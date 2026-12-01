@@ -857,6 +857,7 @@ body.in-session .toast{bottom:calc(80px + var(--dockh,0px) + env(safe-area-inset
 .ss-step .bt button{width:54px;height:44px;border-radius:14px;background:var(--s2);border:0;font-size:24px;font-weight:600;line-height:1;color:var(--text);display:grid;place-items:center;box-shadow:0 1px 0 var(--hi) inset}
 .ss-step .bt button:active{background:var(--acc-solid);color:var(--acc-fg)}
 .ss-step .u{font-size:11.5px;color:var(--muted2);margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ss-pf{font-size:12.5px;line-height:1.4;color:var(--muted);margin:8px 2px 0}
 .ss-save{display:flex;width:100%;height:56px;align-items:center;justify-content:center;gap:8px;border:0;border-radius:16px;background:var(--acc-solid);color:var(--acc-fg);font-weight:700;font-size:17px;box-shadow:0 1px 0 rgba(255,255,255,.2) inset,0 14px 28px -14px rgba(var(--acc-rgb),.8)}
 .ss-save:active{transform:scale(.985)}
 .ss-save .svi{width:20px;height:20px}
@@ -3592,20 +3593,42 @@ function kgUnitShort(e){
   if(m.indexOf('adăugată')>=0)return 'kg în plus față de corp';
   return 'kilograme';
 }
-// Pre-umplerea de până acum: setul 1 din ședința anterioară, setul 2+ din setul precedent
+// v139: ținta de AZI în cifre (aceeași pe care o arată antrenorul), ca să completăm căsuțele cu ea.
+// Interval de repetări („8-10 rep") → capătul de jos. Fără țintă (prima dată, pași, plank) → null.
+function sessTargetNums(e){
+  if(!e||!isRIRRelevant(e.name))return null;
+  var t=null;
+  try{
+    if(e.star){
+      var rec=getRecommendation(e.name,getProgramWeek(currentWorkoutDate?parseRoDate(currentWorkoutDate):null),e.sets,true);
+      if(rec&&rec.action!=='start')t=rec.target;
+    }else{
+      var a=getAccessoryRec(e.name,e);if(a)t=a.targetStr;
+    }
+  }catch(x){t=null;}
+  if(!t)return null;
+  var m=String(t).match(/([\d.]+)\s*kg/),r=String(t).match(/(\d+)(?:\s*[-–]\s*\d+)?\s*rep/);
+  if(!r)return null;
+  return {kg:m?parseFloat(m[1]):'',reps:parseInt(r[1],10)};
+}
+// Pre-umplerea: setul 1 din ținta de azi (altfel din ședința anterioară), setul 2+ din setul precedent salvat
 function sessPrefill(e,s){
   var key=e.name;if(!setData[key])setData[key]={};
   var d=setData[key][s];
   if(d&&(d.touched||d.reps||d.kg||d.reps===0||d.kg===0))return d;
   var pf=null;
   if(s===1){
-    var lp=getLastPerformance(key,getEffectiveDateRo());
-    if(lp&&(lp.kg||lp.reps))pf={reps:lp.reps,kg:lp.kg};
+    var tn=sessTargetNums(e);
+    if(tn)pf={reps:tn.reps,kg:tn.kg,fromTarget:true};
+    else{
+      var lp=getLastPerformance(key,getEffectiveDateRo());
+      if(lp&&(lp.kg||lp.reps))pf={reps:lp.reps,kg:lp.kg};
+    }
   }else{
     for(var ps=s-1;ps>=1;ps--){var pd=setData[key][ps];if(pd&&pd.savedOnServer&&(pd.reps||pd.kg)){pf={reps:pd.reps,kg:pd.kg};break;}}
   }
   d=setData[key][s]=d||{reps:'',kg:''};
-  if(pf){d.reps=pf.reps;d.kg=pf.kg;d.preFilled=true;}
+  if(pf){d.reps=pf.reps;d.kg=pf.kg;d.preFilled=true;d.fromTarget=!!pf.fromTarget;}
   return d;
 }
 // Contextul stepper-elor: setul activ (sau cel pe care îl corectezi)
@@ -3765,6 +3788,7 @@ function renderSession(ei){
     html+='<div class="ss-step"><label for="ssKg">Greutate</label><input id="ssKg" type="number" inputmode="decimal" step="0.5" min="0" placeholder="0" value="'+kgV+'" oninput="sessInput(\'kg\',this.value)"><div class="bt"><button onclick="sessStep(\'kg\',-1)" aria-label="Mai puține kilograme">−</button><button onclick="sessStep(\'kg\',1)" aria-label="Mai multe kilograme">+</button></div><div class="u">'+kgUnitShort(e)+'</div></div>';
     html+='<div class="ss-step"><label for="ssReps">Repetări</label><input id="ssReps" type="number" inputmode="numeric" min="0" placeholder="0" value="'+repV+'" oninput="sessInput(\'reps\',this.value)"><div class="bt"><button onclick="sessStep(\'reps\',-1)" aria-label="Minus o repetare">−</button><button onclick="sessStep(\'reps\',1)" aria-label="Plus o repetare">+</button></div><div class="u">țintă '+escHtml(String(e.target))+'</div></div>';
     html+='</div>';
+    if(!sessionEdit&&v.preFilled&&!v.touched)html+='<p class="ss-pf">'+(v.fromTarget?'Completat din ținta de azi.':(act>1?'Completat din setul dinainte.':'Completat din ședința trecută.'))+' Ai făcut altceva? Schimbă cifra înainte să salvezi.</p>';
     if(sessionEdit)html+='<div class="ss-editrow"><button class="ss-save edit" onclick="sessSave()">'+svi('check')+'<span>Salvează din nou S'+sessionEdit.n+'</span></button><button class="ss-cancel" onclick="sessPickSet('+sessionEdit.n+')">Renunță</button></div>';
     else html+='<button class="ss-save" onclick="sessSave()">'+svi('check')+'<span>Salvează setul '+act+'</span></button>';
   }else{
