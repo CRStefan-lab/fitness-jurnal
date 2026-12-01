@@ -270,11 +270,12 @@ function stagnationAdvice(stagnantStars,target){
 // nu a fost făcut în altă zi a săptămânii. Ziua făcută se recunoaște după exercițiile salvate.
 function missedDays(rows,opts){
   var refN=dayNum(opts.ref||new Date()),mon=mondayOf(refN),active=opts.active||[],exDayOf=opts.exDayOf||[],lists=opts.lists||{};
-  var names={},skipped={};
+  var names={},skipped={},paused={};
   (rows||[]).forEach(function(r){
     if(!r)return;var n=dayNum(r.date);if(n==null||n<mon||n>mon+6)return;
     if(r.type==='antrenament'){(names[n]=names[n]||{})[r.exercise]=1;}
     else if(r.type==='skip')skipped[n]=1;
+    else if(r.type==='daymode'&&r.note==='pauza')paused[n]=1; // v140: pauză aleasă, nu zi uitată
   });
   function doneExDay(n){
     var best=null,bc=0;
@@ -288,7 +289,7 @@ function missedDays(rows,opts){
     var wd=weekdayOf(n);
     if(!active[wd]||names[n]||skipped[n])continue;
     var dk=exDayOf[wd],rec=(doneBy[dk]||[]).length>0; // același antrenament făcut în altă zi a săptămânii = recuperat
-    if(!rec)missed.push({date:roDate(n),n:n,weekday:wd,exDay:dk});
+    if(!rec)missed.push({date:roDate(n),n:n,weekday:wd,exDay:dk,paused:!!paused[n]});
   }
   var nextFree=null;
   for(var f=refN+1;f<=mon+6;f++){if(!active[weekdayOf(f)]){nextFree={date:roDate(f),weekday:weekdayOf(f)};break;}}
@@ -307,6 +308,28 @@ function extendOverride(o,todayIso,isDeload){
 }
 // Energie ≤ 4 sau somn ≤ 4 azi → antrenorul nu forțează progresia
 function lowEnergy(energy,sleep){return (energy!=null&&energy<=4)||(sleep!=null&&sleep<=4);}
+// ═══ v140 — FELUL ZILEI ═══
+// Propunerea din somn și energie: niciuna slabă → normal; una slabă (≤ 4) → menții; amândouă → zi ușoară.
+// Pauza nu se propune niciodată singură: o alege omul.
+function dayModeAuto(energy,sleep){
+  var n=((energy!=null&&energy<=4)?1:0)+((sleep!=null&&sleep<=4)?1:0);
+  return n===2?'usor':(n===1?'mentii':'normal');
+}
+// Zilele ușoare și pauzele din ultimele `days` zile (cu tot cu ref), de după `after` (sfârșitul ultimei săptămâni ușoare).
+// O zi e „ușoară" dacă are seturi salvate cu lt:1 sau alegerea „usor"; „pauză" dacă alegerea e „pauza" și nu are seturi ușoare.
+// opts: {ref, days, after} → {count, days:[{date, mode}]}
+function easyDays(rows,opts){
+  opts=opts||{};
+  var refN=dayNum(opts.ref||new Date()),span=opts.days||14,afterN=opts.after?dayNum(opts.after):null,d={};
+  (rows||[]).forEach(function(r){
+    if(!r)return;var n=dayNum(r.date);if(n==null||n>refN||n<=refN-span)return;
+    if(afterN!==null&&n<=afterN)return;
+    if(r.type==='antrenament'&&(r.lt===1||r.lt===true))d[n]='usor';
+    else if(r.type==='daymode'&&(r.note==='usor'||r.note==='pauza')&&d[n]!=='usor')d[n]=r.note;
+  });
+  var out=Object.keys(d).map(function(k){return +k;}).sort(function(a,b){return a-b;}).map(function(n){return {date:roDate(n),mode:d[n]};});
+  return {count:out.length,days:out};
+}
 // Trendul pe 21 de zile față de zona bună a obiectivului (% din greutate pe săptămână) → ±150 kcal.
 // opts: {points:[{date,weight}], ref, goal:'slabit'|'recomp'|'masa', sex, kcalMin, kcalMax}
 var KCAL_ZONES={slabit:[-1.0,-0.5],recomp:[-0.5,-0.2],masa:[0.1,0.3]};
@@ -460,7 +483,7 @@ var API={
   painAffects:painAffects,zonesFor:zonesFor,painLevel:painLevel,activePains:activePains,painFor:painFor,
   stagnationAdvice:stagnationAdvice,missedDays:missedDays,
   ratingAvg:ratingAvg,stagnationCauses:stagnationCauses,measurementDue:measurementDue,energyVsTraining:energyVsTraining,weeklyVerdict:weeklyVerdict,
-  deloadEnd:deloadEnd,isoOf:isoOf,extendOverride:extendOverride,lowEnergy:lowEnergy,kcalAdvice:kcalAdvice,KCAL_ZONES:KCAL_ZONES,
+  deloadEnd:deloadEnd,isoOf:isoOf,extendOverride:extendOverride,lowEnergy:lowEnergy,dayModeAuto:dayModeAuto,easyDays:easyDays,kcalAdvice:kcalAdvice,KCAL_ZONES:KCAL_ZONES,
   navyBF:navyBF,bodyCompTable:bodyCompTable,
   weightTrend:weightTrend,pullPush:pullPush
 };

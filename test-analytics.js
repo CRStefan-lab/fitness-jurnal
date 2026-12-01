@@ -305,5 +305,25 @@ eq(pp.pull+'/'+pp.push,'8/7','tracțiune 8 / împingere 7 (lateralele și tricep
 eq(pp.low,false,'8:7 nu e sub 1:1');
 eq(A.pullPush(done,cls).low,true,'fără zi de tras: sub 1:1');
 
+// ── v140 — felul zilei
+console.log('▸ v140 — felul zilei (somn, energie, zile ușoare, pauze)');
+eq(A.dayModeAuto(7,7),'normal','somn și energie bune → normal');
+eq(A.dayModeAuto(undefined,undefined),'normal','nimic notat → normal');
+eq(A.dayModeAuto(4,7),'mentii','energie 4 → menții');
+eq(A.dayModeAuto(7,3),'mentii','somn 3 → menții');
+eq(A.dayModeAuto(4,4),'usor','amândouă slabe → zi ușoară');
+eq(A.dayModeAuto(5,5),'normal','5 și 5 nu sunt slabe');
+function dm(d,m){return {date:d,type:'daymode',exercise:'mode',note:m};}
+function lt(d){var s=set(d,'X',10,10);s.lt=1;return s;}
+var ezRows=[lt('24.10.2026'),lt('24.10.2026'),dm('28.10.2026','pauza'),dm('30.10.2026','normal'),dm('02.11.2026','usor'),lt('02.11.2026'),set('03.11.2026','X',10,10),dm('20.10.2026','usor')];
+var ez=A.easyDays(ezRows,{ref:REF,days:14});
+eq(ez.count,3,'trei zile ușoare/pauze în 14 zile (cea din 20.10 e prea veche, „normal” nu se numără)');
+eq(ez.days.map(function(x){return x.date.slice(0,5)+' '+x.mode;}).join(','),'24.10 usor,28.10 pauza,02.11 usor','zilele și felul lor');
+eq(A.easyDays(ezRows,{ref:REF,days:14,after:'2026-10-28'}).count,1,'după o săptămână ușoară încheiată pe 28.10 rămâne una');
+eq(A.easyDays([dm('04.11.2026','pauza'),lt('04.11.2026')],{ref:REF}).days[0].mode,'usor','pauză urmată de seturi ușoare = zi ușoară');
+var mdP=A.missedDays(base.concat([dm('05.11.2026','pauza')]),Object.assign({ref:A.parseRo('07.11.2026')},MOPT));
+eq(mdP.missed.length,1,'joia cu pauză rămâne de recuperat');eq(mdP.missed[0].paused,true,'… și e marcată ca pauză, nu ca zi uitată');
+eq(md.missed[0].paused,false,'fără pauză notată: zi ratată obișnuită');
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);

@@ -543,6 +543,12 @@ input:checked + .slider:before{transform:translateX(20px);background:#fff}
 .why-row>div{flex:1;min-width:0}.why-row .ss-inl{display:inline-block;margin:6px 0 0}
 .energy-line{display:flex;align-items:center;gap:8px;margin:8px 0 2px;padding:9px 12px;border-radius:12px;background:var(--acc-soft);font-size:13px;line-height:1.4}
 .energy-line .svi{width:16px;height:16px;flex:0 0 auto;color:var(--acc2)}.energy-line span{flex:1;min-width:0}
+.dm-list{display:flex;flex-direction:column;gap:8px;margin:2px 0 12px}
+.dm-opt{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--bd2);background:var(--s1);color:var(--text);min-height:56px}
+.dm-opt b{font-size:16px}.dm-opt em{font-style:normal;font-size:12px;font-weight:600;color:var(--acc2)}
+.dm-opt span{grid-column:1 / -1;font-size:13.5px;line-height:1.4;color:var(--muted)}
+.dm-opt.on{border-color:var(--acc);background:var(--acc-soft)}
+.dm-foot{margin-top:0}
 .energy-line button{flex:0 0 auto;border:1px solid var(--bd2);background:var(--s1);color:var(--text);border-radius:999px;padding:6px 10px;font-size:12.5px;font-weight:600}
 .swap-days{display:block;margin-top:6px;font-size:12px;color:var(--muted)}.swap-day{border:1px solid var(--bd);background:var(--s2);color:var(--text);border-radius:999px;padding:4px 10px;font-size:12px;margin:2px 4px 2px 0}
 
@@ -2675,6 +2681,10 @@ function addRow(row){
       return !(r.type==='skip' && r.date===row.date && r.exercise===row.exercise);
     });
   }
+  if(row.type==='daymode'){
+    // v140: felul zilei ales de om (normal / mentii / usor / pauza), unul pe zi
+    s.rows=s.rows.filter(function(r){return !(r.type==='daymode'&&r.date===row.date);});
+  }
   if(row.type==='durere'){
     // o notă de durere pe zonă și zi (zonă în exercise, intensitate 0–10 în reps, text în note, exercițiul în ex)
     s.rows=s.rows.filter(function(r){
@@ -3014,17 +3024,18 @@ function toggleDaySummary(){
 // Săpt. 7 (+1 set): exercițiile de bază din ziua curentă care primesc setul extra (v139: toate, nu doar primul)
 var aziAddSetIdx={};
 var aziDeloadDay=false; // deload (săpt. 8 sau acceptat): ~70% din seturi, ca în ținta antrenorului
+var aziLightDay=false; // v140: zi ușoară (felul zilei): 90% din greutate, un set mai puțin la exercițiile de bază
 // Seturi adăugate azi din meniul ședinței: totalul dorit, per dată+exercițiu (doar în memorie;
 // seturile deja salvate rămân vizibile oricum, prin maxSavedSet)
 var extraSets={};
 function maxSavedSet(name){var d=setData[name],m=0;if(d){for(var k in d){if(d[k]&&d[k].savedOnServer&&+k>m)m=+k;}}return m;}
 function setsLbl(e,n){
   if(n>e.sets)return n+' seturi ('+e.sets+'+'+(n-e.sets)+' azi)';
-  if(n<e.sets)return roCount(n,'set','seturi')+' (deload)';
+  if(n<e.sets)return roCount(n,'set','seturi')+(aziLightDay?' (zi ușoară)':' (deload)');
   return roCount(n,'set','seturi');
 }
 function effectiveSets(e,ei){
-  var base=(aziDeloadDay&&e.sets>1)?Math.max(1,Math.round(e.sets*0.7)):e.sets;
+  var base=(aziDeloadDay&&e.sets>1)?Math.max(1,Math.round(e.sets*0.7)):((aziLightDay&&e.star&&e.sets>1)?e.sets-1:e.sets);
   var n=base+(aziAddSetIdx[ei]?1:0);
   var x=extraSets[getEffectiveDateRo()+'|'+e.name]||0;if(x>n)n=x;
   var m=maxSavedSet(e.name);return m>n?m:n;
@@ -3088,7 +3099,7 @@ function sessionBest(rows){
 // Coloana din dreapta a rândului din agendă. Înainte de antrenament = ținta de AZI, aceeași ca a antrenorului
 // din modul antrenament (greutatea + ce faci: consolidezi / +2 rep / +1 kg ...). După ce ai salvat seturi azi =
 // ce ai făcut, comparat cu data trecută. Fără recomandare (exerciții noi sau personalizate) = ultima ședință.
-var AZI_TAG={BASELINE:'consolidezi',REVENIRE:'revii',CONSOLIDARE:'repeți','MENȚINE':'menții',DELOAD:'deload',START:'prima dată','+1 SET':'+1 set','VARIANTĂ ↑':'variantă mai grea'};
+var AZI_TAG={BASELINE:'consolidezi',REVENIRE:'revii','UȘOR':'zi ușoară',CONSOLIDARE:'repeți','MENȚINE':'menții',DELOAD:'deload',START:'prima dată','+1 SET':'+1 set','VARIANTĂ ↑':'variantă mai grea'};
 function aziTarget(e,firstStar,week){
   var m,r,lbl,up;
   if(e.star){
@@ -3102,7 +3113,7 @@ function aziTarget(e,firstStar,week){
     var a=getAccessoryRec(e.name,e);if(!a)return null;
     m=a.targetStr.match(/([\d.]+)\s*kg/);r=a.targetStr.match(/(\d+)\s*rep/);
     var lm=a.lastStr.match(/(\d+)×([\d.]+)/);
-    lbl={deload:'deload',hold:'repeți',below_min:'atinge minimul'}[a.type];
+    lbl={deload:'deload',hold:'repeți',below_min:'atinge minimul',light:'zi ușoară'}[a.type];
     if(!lbl&&lm&&m&&r)lbl=a.type==='at_max'?'+'+Math.round((parseFloat(m[1])-parseFloat(lm[2]))*100)/100+' kg':'+'+(parseInt(r[1],10)-parseInt(lm[1],10))+' rep';
     if(!lbl)lbl='ca data trecută';
     up=a.type==='at_max'||a.type==='in_range';
@@ -3120,7 +3131,7 @@ function aziRowValue(name,rows,e,firstStar,week,noToday){
   if(byDate[todayRo]&&!noToday){
     var cur=sessionBest(byDate[todayRo]),prev=past[0]?sessionBest(byDate[past[0]]):null;
     var useKg=cur.kg>0,v=useKg?cur.kg:cur.reps,lbl='azi';
-    if(isDlDate(todayRo))lbl='azi, deload';
+    if(isDlDate(todayRo))lbl=byDate[todayRo].some(function(r){return r.lt;})?'azi, zi ușoară':'azi, deload';
     else if(prev){
       var d=Math.round((v-(useKg?prev.kg:prev.reps))*100)/100;
       lbl=d>0?'<em class="ag-up">azi, +'+d+' față de data trecută</em>':(d<0?'<em class="ag-dn">azi, −'+Math.abs(d)+' față de data trecută</em>':'azi, ca data trecută');
@@ -3277,6 +3288,7 @@ function renderToday(){
     }
   }
   aziDeloadDay=(coachWeek>=8||isManualDeload());
+  aziLightDay=!aziDeloadDay&&dayMode()==='usor';
   // Statistici pentru ziua selectată; exercițiile sărite nu intră la seturile așteptate
   var setsToday=0,totalSetsExpected=0,morningDone=0,morningTotal=0,checkDone=0,tonnageToday=0;
   var skippedList=[];
@@ -3313,7 +3325,16 @@ function renderToday(){
     html+='<div class="note"><strong>Corpul cere o pauză.</strong> Stagnezi la '+deloadSuggest.stagnant+' exerciții de bază'+(deloadSuggest.energy!==null?', iar energia ta medie e '+deloadSuggest.energy.toFixed(1)+' din 10':'')+'. O săptămână ușoară acum înseamnă progres mai rapid după.';
     html+='<div class="btn-row note-btns"><button class="btn btn-acc" onclick="acceptManualDeload()">Da, o săptămână ușoară</button><button class="btn btn-ghost" onclick="dismissDeloadSuggest()">Nu acum</button></div></div>';
   }
-  html+=aziCoachCardHtml(!!deloadSuggest);
+  var fatigueSuggest=(!deloadSuggest&&coachTipsOn())?checkFatigueDeload():null;
+  if(fatigueSuggest){
+    html+='<div class="note"><strong>'+(fatigueSuggest.count===3?'A treia zi ușoară sau de pauză în două săptămâni.':fatigueSuggest.count+' zile ușoare sau de pauză în două săptămâni.')+'</strong> Recuperarea a rămas în urmă. O săptămână ușoară acum te repune pe linie mai repede decât încă o zi trasă cu dinții.';
+    html+='<div class="btn-row note-btns"><button class="btn btn-acc" onclick="acceptManualDeload()">Da, o săptămână ușoară</button><button class="btn btn-ghost" onclick="dismissDeloadSuggest()">Nu acum</button></div></div>';
+  }
+  if(dayMode()==='pauza'&&isTrainingExDay(sch.exDay)){
+    html+='<div class="note"><strong>Pauză azi.</strong> Nu te antrenezi: o plimbare ușoară și culcare mai devreme. Antrenamentul de azi ți-l propun din nou în zilele următoare, iar seria nu se strică.';
+    html+='<div class="btn-row note-btns"><button class="btn btn-acc" onclick="setDayMode(\'usor\')">Fac totuși o zi ușoară</button><button class="btn btn-ghost" onclick="openDayModeSheet()">Schimbă</button></div></div>';
+  }
+  html+=aziCoachCardHtml(!!deloadSuggest||!!fatigueSuggest);
   // Săptămâna 8 sau deload acceptat
   if(coachWeek===8||isManualDeload()){
     html+='<div class="note"><strong>Săptămână de descărcare.</strong> Fă doar 3 din 4 seturi (sau 2 din 3), cu greutăți la ~80% și tempo curat, fără efort maxim. Scopul: recuperarea sistemului nervos și a articulațiilor înainte de ciclul nou.<span> Ședințele din deload nu se pun la socoteală: după deload revii la greutățile dinainte, nu la cele de acum.</span></div>';
@@ -3358,7 +3379,7 @@ function renderToday(){
   chip('stare','smile',hasRate?rateLbl.join(' · '):'Stare','',hasRate?'ok':'todo');
   if(!dateOverride&&!dayOverride)html+=quickRateHtml();
   if(checkItems.length)chip('obiective','list','Obiective',checkDone+'/'+checkItems.length,checkDone>=checkItems.length?'ok':'');
-  html+='<div class="ag-st">Ziua ta<span>'+chipsOk+' din '+chipsN+'</span></div><div class="ag-chips">'+chipsHtml+'</div>'+energyLineHtml()+painLineHtml();
+  html+='<div class="ag-st">Ziua ta<span>'+chipsOk+' din '+chipsN+'</span></div><div class="ag-chips">'+chipsHtml+'</div>'+dayModeLineHtml(sch.exDay)+painLineHtml();
 
   // Exercițiile de azi: o agendă, fără câmpuri; atingi un rând și intri în modul antrenament
   var doneEx=0;
@@ -3740,7 +3761,11 @@ function renderSession(ei){
 
   var pn=painForExercise(key);
   if(pn)html+=painCoachHtml(pn,key);
-  if(coachTipsOn()&&(!pn||pn.level==='ok'||pn.level==='watch')&&isRIRRelevant(key)&&energyLowToday()&&!deloadNow()&&getLastPerformance(key,getEffectiveDateRo()))html+='<div class="ss-coach quiet">'+svi('smile')+'<div>Energie sau somn mic azi: menții greutățile de data trecută. <button class="ss-inl" onclick="energyOk()">Mă simt bine azi</button></div></div>';
+  var dmS=dayMode();
+  if(isRIRRelevant(key)&&!deloadNow()&&getLastPerformance(key,getEffectiveDateRo())){
+    if(dmS==='usor')html+='<div class="ss-coach quiet">'+svi('smile')+'<div>Zi ușoară: 90% din greutate'+(e.star&&e.sets>1?' și un set mai puțin':'')+'. Nu se pune la socoteală. <button class="ss-inl" onclick="openDayModeSheet()">Schimbă</button></div></div>';
+    else if(dmS==='mentii'&&coachTipsOn()&&(!pn||pn.level==='ok'||pn.level==='watch'))html+='<div class="ss-coach quiet">'+svi('smile')+'<div>'+(dayModePicked()?'Ai ales să menții azi: greutățile de data trecută.':'Energie sau somn mic azi: menții greutățile de data trecută.')+' <button class="ss-inl" onclick="openDayModeSheet()">Schimbă</button></div></div>';
+  }
   // Antrenorul: o propoziție; restul sub „Mai mult"
   var coachWeek=getProgramWeek(currentWorkoutDate?parseRoDate(currentWorkoutDate):null);
   var more='',openMore=false;
@@ -3918,6 +3943,7 @@ function aziChip(kind){
     h+='<div class="rating-row"><div class="rating-label">Somn</div><input type="range" min="1" max="10" value="'+sl+'" class="rating-slider" id="ratSleep" aria-label="Calitate somn" oninput="updateRating(\'sleep\',this.value)"><div class="rating-value" id="ratSleepVal">'+sl+'/10</div></div>';
     h+='<input class="rate-note-input" type="text" id="noteSleep" aria-label="Notă la somn" placeholder="Notă somn (5 ore, trezit de 3 ori)" value="'+escHtml(rateNoteData.sleep||'')+'" onchange="saveRateNote(\'sleep\',this.value)">';
     h+='<p class="sh-help">Te doare ceva? Notează din rândul „Te doare ceva?" de pe Azi sau, în antrenament, din meniul exercițiului.</p>';
+    if(isTrainingExDay(schedule[idx].exDay))h+='<button class="btn btn-ghost" onclick="closeAziSheet();openDayModeSheet()">Cum faci antrenamentul azi: '+(deloadNow()&&dayMode()!=='pauza'?'deload':DAY_MODES[dayMode()].lbl.toLowerCase())+'</button>';
     openAziSheet('Cum te simți azi',h,function(){
       var ne=document.getElementById('noteEnergy'),ns=document.getElementById('noteSleep');
       if(ne&&ne.value.trim()!==(rateNoteData.energy||''))saveRateNote('energy',ne.value);
@@ -4160,7 +4186,8 @@ function saveSet(keyEnc,setNum,ei,isEdit){
     return false;
   });
   var newRow={date:dateRo,day:schedule[idx].day,type:'antrenament',exercise:key,set:setNum,reps:reps,kg:kg,note:pr?'PR:'+pr.type:'',sts:prevRow?(prevRow.sts||prevRow.ts||Date.now()):Date.now()};
-  if(aziDeloadDay||(prevRow&&isDlRow(prevRow)))newRow.dl=1; // v139: ședință de deload, nu intră în calculele antrenorului
+  if(aziDeloadDay||(prevRow&&(prevRow.dl===1||prevRow.dl===true)))newRow.dl=1; // v139: ședință de deload, nu intră în calculele antrenorului
+  else if(aziLightDay||(prevRow&&prevRow.lt))newRow.lt=1; // v140: zi ușoară, la fel
   var ok=addRow(newRow);
   if(!ok)return;
   setData[key][setNum].savedOnServer=true;
@@ -4188,7 +4215,7 @@ function saveSet(keyEnc,setNum,ei,isEdit){
   var exObj=allExList[ei]||{name:key,sets:1,star:false};
   if(exComplete(exObj,ei)){
     // „Cât de greu" la orice exercițiu cu progresie; doar dacă exercițiul e tot complet (nu s-a anulat între timp)
-    if(isRIRRelevant(key)&&!aziDeloadDay)setTimeout(function(){
+    if(isRIRRelevant(key)&&!aziDeloadDay&&!aziLightDay)setTimeout(function(){
       if(getEffectiveDateRo()===dateRo&&exComplete(exObj,ei))showRIRPrompt(key);
     },900);
     // Navigarea e liberă: „următorul" poate fi și înaintea celui curent
@@ -5514,7 +5541,7 @@ function missedCandidate(){
 }
 function missedCardHtml(c){
   var m=c.m,lbl=(exercises[m.exDay]&&exercises[m.exDay].label)||'';
-  var h='<div class="note coach-card"><strong>Ai ratat '+DP_LONG[m.weekday].toLowerCase()+' ('+escHtml(lbl)+').</strong> ';
+  var h='<div class="note coach-card"><strong>'+(m.paused?'Ai luat pauză ':'Ai ratat ')+DP_LONG[m.weekday].toLowerCase()+' ('+escHtml(lbl)+').</strong> ';
   if(!c.md.todayActive){
     h+='Azi e zi liberă: îl faci azi? Așa nu pierzi '+(lbl?'antrenamentul de '+escHtml(lbl.toLowerCase()):'antrenamentul')+' săptămâna asta.';
     h+='<div class="btn-row note-btns"><button class="btn btn-acc" onclick="missedDo('+m.weekday+')">Fac azi '+escHtml(lbl||DP_LONG[m.weekday])+'</button><button class="btn btn-ghost" onclick="missedDismiss(\''+m.date+'\')">Sar peste</button></div></div>';
@@ -6992,6 +7019,7 @@ function buildWeekSummary(){
       if(r.type==='antrenament'){
         if(!byDay[r.day].exercises[r.exercise])byDay[r.day].exercises[r.exercise]=[];
         byDay[r.day].exercises[r.exercise].push({set:r.set,reps:r.reps,kg:r.kg,pr:r.note&&r.note.indexOf('PR:')===0});
+        if(r.lt)byDay[r.day].light=1;
       }else if(r.type==='checklist'){
         byDay[r.day].checks.push(r.exercise+': '+r.note);
       }else if(r.type==='dimineata'){
@@ -7006,6 +7034,8 @@ function buildWeekSummary(){
       }else if(r.type==='exnote'){
         if(!byDay[r.day].notes)byDay[r.day].notes={};
         byDay[r.day].notes[r.exercise]=r.note;
+      }else if(r.type==='daymode'){
+        byDay[r.day].mode=r.note;
       }else if(r.type==='skip'){
         if(!byDay[r.day].skips)byDay[r.day].skips=[];
         byDay[r.day].skips.push(r.exercise+(r.note?' ('+r.note+')':''));
@@ -7033,6 +7063,8 @@ function buildWeekSummary(){
         if(rn.energy)out+='    notă la energie: '+rn.energy+'\n';
         if(rn.sleep)out+='    notă la somn: '+rn.sleep+'\n';
       }
+      if(byDay[d].light)out+='  Zi ușoară (90% din greutate, un set mai puțin la exercițiile de bază; nu intră la ținte și stagnare)\n';
+      else if(byDay[d].mode&&byDay[d].mode!=='normal'&&DAY_MODES[byDay[d].mode])out+='  Felul zilei, ales: '+DAY_MODES[byDay[d].mode].lbl.toLowerCase()+'\n';
       (byDay[d].pains||[]).forEach(function(p){out+='  🩹 Durere: '+painLine(p)+(p.ex?' (la '+p.ex+')':'')+'\n';});
       Object.keys(byDay[d].exercises).forEach(function(ex){
         var sets=byDay[d].exercises[ex].sort(function(a,b){return a.set-b.set;});
@@ -7891,7 +7923,7 @@ function thumbForExercise(name){
 // PRELOAD DATE PENTRU DATA SELECTATĂ (azi sau backdated)
 // ═══════════════════════════════════════════════════════════════
 function preloadToday(){
-  setData={};checkData={};morningData={};ratingData={};rateNoteData={};exNoteData={};skipData={};painToday={};
+  setData={};checkData={};morningData={};ratingData={};rateNoteData={};exNoteData={};skipData={};painToday={};dayModePick=null;
   var rows=getRowsForDate(getEffectiveDateRo());
   rows.forEach(function(r){
     if(r.type==='antrenament'&&r.exercise&&r.set){
@@ -7919,6 +7951,7 @@ function preloadToday(){
     if(r.type==='skip'&&r.exercise){
       skipData[r.exercise]=r.note||'';
     }
+    if(r.type==='daymode'&&DAY_MODES[r.note])dayModePick=r.note;
   });
 }
 
@@ -7996,7 +8029,7 @@ function startNewCycle(){
 
 // v139: DELOAD-UL NU INTRĂ ÎN CALCULE. Seturile salvate într-o zi de deload poartă dl:1 (saveSet); ținta, „cât de
 // greu", stagnarea și tendința se uită doar la ședințele normale. Fără asta, după deload antrenorul pornea de la 80%.
-function isDlRow(r){return r.dl===1||r.dl===true;}
+function isDlRow(r){return r.dl===1||r.dl===true||r.lt===1||r.lt===true;} // dl = deload, lt = zi ușoară (v140)
 function normalRows(rows){var n=rows.filter(function(r){return !isDlRow(r);});return n.length?n:rows;}
 // Ciclul 2 sau mai departe (după calendar sau după „Începe ciclul nou"): săptămâna 1 = revenire, săptămâna 2 crește deja
 function laterCycle(refDate){
@@ -8160,7 +8193,7 @@ getRecommendation=function(n,w,p,f){
   var why=[baseWhyRec(r0,w)],it=rangeItemFor(n);
   if(it)why.push(rangeWhy(it));
   var r1=painAdjustRec(r0,n);if(r1.action==='pain_hold')why.push(painWhy(r1.pain));
-  var r2=energyAdjustRec(r1);if(r2.action==='energy_hold')why.push(energyWhy());
+  var r2=energyAdjustRec(r1,p);if(r2.action==='energy_hold'||r2.action==='light')why.push(energyWhy());
   r2.whyList=why;return r2;
 };
 getAccessoryRec=function(n,m){
@@ -8196,8 +8229,10 @@ function painWhy(p){
     undo:{label:'Actualizează durerea',fn:"closeAziSheet(true);openPainSheet('"+p.zone+"','')"}};
 }
 function energyWhy(){
-  var p=[];if(ratingData.energy!=null&&ratingData.energy<=4)p.push('energie '+ratingData.energy);if(ratingData.sleep!=null&&ratingData.sleep<=4)p.push('somn '+ratingData.sleep);
-  return {text:'Azi '+p.join(' și ')+': menții greutățile, fără progresie forțată.',undo:{label:'Mă simt bine azi',fn:'closeAziSheet(true);energyOk()'}};
+  var m=dayMode(),src=dayModePicked()?'aleasă de tine':'propusă: '+lowRatingsTxt();
+  if(m==='usor')return {text:'Zi ușoară ('+src+'): 90% din greutate și un set mai puțin la exercițiile de bază. Nu intră la stagnare și nu schimbă ținta următoare.',undo:{label:'Schimbă felul zilei',fn:'closeAziSheet(true);openDayModeSheet()'}};
+  if(dayModePicked())return {text:'Ai ales să menții azi: aceleași greutăți și repetări, fără progresie forțată.',undo:{label:'Schimbă felul zilei',fn:'closeAziSheet(true);openDayModeSheet()'}};
+  return {text:'Azi '+lowRatingsTxt()+': menții greutățile, fără progresie forțată.',undo:{label:'Mă simt bine azi',fn:'closeAziSheet(true);energyOk()'}};
 }
 var _whyList=[];
 function whyBtn(list){_whyList=list||[];return list&&list.length?' <button class="ss-inl why-btn" onclick="openWhySheet()">de ce?</button>':'';}
@@ -8233,33 +8268,117 @@ function toggleCoachTips(on){
   showToast(on?'Sfaturile antrenorului sunt pornite':'Sfaturile antrenorului sunt oprite. Țintele și durerea rămân.',null,true);
   renderToday();
 }
-function energyLowToday(){
-  if(_recOtherDay)return false;
-  try{if(localStorage.getItem('energy_ok')===getEffectiveDateRo())return false;}catch(e){}
-  return Analytics.lowEnergy(ratingData.energy,ratingData.sleep);
+// v140: FELUL ZILEI. Din somn și energie iese propunerea (Analytics.dayModeAuto: una ≤ 4 → menții, amândouă → ușor);
+// omul poate alege orice, inclusiv pauză (rândul „daymode" din jurnal, unul pe zi). Menții = ca în v135. Ușor = 90% din
+// greutate, un set mai puțin la exercițiile de bază, seturile poartă lt:1 și nu intră în calcule (ca deload-ul).
+// Pauză = nu te antrenezi; ziua rămâne de recuperat (cardul zilei ratate o propune din nou), seria nu se strică.
+var DAY_MODES={
+  normal:{lbl:'Normal',d:'Ținta programului.'},
+  mentii:{lbl:'Mențin',d:'Aceleași greutăți și repetări ca data trecută.'},
+  usor:{lbl:'Ușor',d:'90% din greutate și un set mai puțin la exercițiile de bază.'},
+  pauza:{lbl:'Pauză',d:'Azi nu te antrenezi. Antrenamentul ți-l propun din nou în zilele următoare.'}
+};
+var dayModePick=null; // alegerea omului pentru ziua afișată (din jurnal, prin preloadToday)
+function dayModeAuto(){return Analytics.dayModeAuto(ratingData.energy,ratingData.sleep);}
+function dayModePicked(){
+  if(dayModePick&&DAY_MODES[dayModePick])return dayModePick;
+  try{if(localStorage.getItem('energy_ok')===getEffectiveDateRo())return 'normal';}catch(e){} // „Mă simt bine azi" din versiunile vechi
+  return null;
 }
-function energyAdjustRec(r){
-  if(!r||!r.last||!energyLowToday())return r;
-  if(['deload','start','stabilize','hold','pain_hold'].indexOf(r.action)>=0)return r;
-  var kg=parseFloat(r.last.kg)>0?r.last.kg+' kg × ':'';
-  return {action:'energy_hold',tag:'MENȚINE',last:r.last,pain:r.pain,target:kg+r.last.reps+' rep (menții: energie mică azi)',tip:'Energia sau somnul sunt mici azi: aceleași greutăți ca data trecută, tehnică curată. Progresul vine data viitoare.'};
+function dayMode(){
+  if(_recOtherDay)return 'normal';
+  return dayModePicked()||dayModeAuto();
 }
-function energyAdjustAcc(a){
-  if(!a||!energyLowToday()||(a.type!=='in_range'&&a.type!=='at_max'))return a;
-  var lm=String(a.lastStr||'').match(/(\d+)×([\d.]+)/);if(!lm)return a;
-  return {type:'hold',lastStr:a.lastStr,targetStr:lm[1]+' rep × '+lm[2]+' kg',why:'energie mică azi, menții',pain:a.pain};
+function lowRatingsTxt(){
+  var p=[];if(ratingData.sleep!=null&&ratingData.sleep<=4)p.push('somn '+ratingData.sleep);if(ratingData.energy!=null&&ratingData.energy<=4)p.push('energie '+ratingData.energy);
+  return p.join(' și ');
 }
-function energyOk(){
-  try{localStorage.setItem('energy_ok',getEffectiveDateRo());}catch(e){}
-  showToast('Bine. Antrenorul revine la progresia normală azi.',null,true);
+function setDayMode(m){
+  if(!DAY_MODES[m])return;
+  var ok=addRow({date:getEffectiveDateRo(),day:schedule[getEffectiveDayIdx()].day,type:'daymode',exercise:'mode',set:'',reps:'',kg:'',note:m});
+  if(!ok)return;
+  dayModePick=m;
+  try{localStorage.removeItem('energy_ok');}catch(e){}
+  closeAziSheet(true);
+  showToast({normal:'Zi normală: ținta programului.',mentii:'Menții azi: greutățile de data trecută.',usor:'Zi ușoară: 90% din greutate. Nu se pune la socoteală.',pauza:'Pauză azi. Antrenamentul ți-l propun din nou în zilele următoare.'}[m],null,true);
   renderToday();if(sessionOpen)renderSession(sessionExIdx);
 }
-function energyLineHtml(){
-  if(!coachTipsOn()||!energyLowToday())return '';
-  var lowE=ratingData.energy!=null&&ratingData.energy<=4,lowS=ratingData.sleep!=null&&ratingData.sleep<=4;
-  var lead=currentWorkoutDate?'În ziua asta':'Azi';
-  var what=lowE&&lowS?'energie '+ratingData.energy+' și somn '+ratingData.sleep:(lowE?'energie '+ratingData.energy:'somn '+ratingData.sleep);
-  return '<div class="energy-line">'+svi('smile')+'<span>'+lead+' '+what+': antrenorul nu forțează progresia, menții greutățile.</span><button onclick="energyOk()">Mă simt bine azi</button></div>';
+// Înapoi la propunerea antrenorului: ștergem alegerea zilei
+function clearDayMode(){
+  var st=loadStore(),d=getEffectiveDateRo(),row=null;
+  st.rows.forEach(function(r){if(r.type==='daymode'&&r.date===d)row=r;});
+  if(row){markDeleted(st,row);st.rows=st.rows.filter(function(r){return r!==row;});saveStore(st);scheduleDriveSync();}
+  dayModePick=null;
+  try{localStorage.removeItem('energy_ok');}catch(e){}
+  closeAziSheet(true);showToast('Antrenorul decide din nou după somn și energie.',null,true);
+  renderToday();if(sessionOpen)renderSession(sessionExIdx);
+}
+function easyDaysNow(){
+  var until=null;try{until=localStorage.getItem('manual_deload_until');}catch(e){}
+  return Analytics.easyDays(loadStore().rows,{ref:new Date(),days:14,after:until||null});
+}
+function openDayModeSheet(){
+  var cur=dayMode(),auto=dayModeAuto(),picked=dayModePicked(),dl=deloadNow();
+  var h='<p class="sh-help">Antrenorul propune după somn și energie; ultimul cuvânt e al tău. Alegerea se notează în jurnal.</p><div class="dm-list">';
+  (dl?['normal','pauza']:['normal','mentii','usor','pauza']).forEach(function(k){
+    var m=DAY_MODES[k],tag=(k===cur?(picked?'ales':'propus'):(k===auto&&picked?'propus':''));
+    h+='<button class="dm-opt'+(k===cur?' on':'')+'" onclick="setDayMode(\''+k+'\')"'+(k===cur?' aria-current="true"':'')+'><b>'+(dl&&k==='normal'?'Deload':m.lbl)+'</b>'+(tag?'<em>'+tag+'</em>':'')+'<span>'+(dl&&k==='normal'?'Săptămâna de descărcare, ca în program.':m.d)+'</span></button>';
+  });
+  h+='</div>';
+  var ez=easyDaysNow();
+  h+='<p class="sh-help dm-foot">Ziua ușoară și pauza nu intră la stagnare și nu schimbă ținta următoare. La a treia în 14 zile îți propun o săptămână ușoară. Acum: '+ez.count+'.</p>';
+  if(picked)h+='<button class="btn btn-ghost" onclick="clearDayMode()">Lasă antrenorul să decidă</button>';
+  openAziSheet('Cum faci antrenamentul azi',h);
+}
+// Trei zile ușoare sau pauze în 14 zile → propunem săptămâna ușoară (aceleași butoane ca sugestia de la stagnare)
+function checkFatigueDeload(){
+  if(currentWorkoutDate||deloadNow())return null;
+  var dismissed=localStorage.getItem('deload_dismissed_until');
+  if(dismissed&&todayISO()<=dismissed)return null;
+  var ez=easyDaysNow();
+  return ez.count>=3?ez:null;
+}
+function energyLowToday(){return dayMode()==='mentii';}
+function energyAdjustRec(r,plannedSets){
+  if(!r||!r.last)return r;
+  var m=dayMode();
+  if(m==='normal'||m==='pauza'||r.action==='deload'||r.action==='start')return r;
+  var hasKg=parseFloat(r.last.kg)>0;
+  if(m==='usor'){
+    var lk=hasKg?Math.round(r.last.kg*0.9*2)/2:0,lr=hasKg?r.last.reps:Math.max(1,Math.round((parseInt(r.last.reps)||0)*0.9));
+    var ls=plannedSets>1?' · fă doar '+(plannedSets-1)+' din '+plannedSets+' seturi':'';
+    return {action:'light',tag:'UȘOR',last:r.last,pain:r.pain,target:(hasKg?lk+' kg × ':'')+lr+' rep'+ls,
+      tip:'Zi ușoară: 90% din greutate, un set mai puțin, departe de limită. Nu se pune la socoteală: data viitoare ținta pornește tot de la '+(hasKg?r.last.kg+' kg × ':'')+r.last.reps+'.'};
+  }
+  if(['stabilize','hold','pain_hold'].indexOf(r.action)>=0)return r;
+  return {action:'energy_hold',tag:'MENȚINE',last:r.last,pain:r.pain,target:(hasKg?r.last.kg+' kg × ':'')+r.last.reps+' rep (menții: '+(dayModePicked()?'ales de tine':'energie mică azi')+')',tip:dayModePicked()?'Ai ales să menții azi: aceleași greutăți ca data trecută, tehnică curată. Progresul vine data viitoare.':'Energia sau somnul sunt mici azi: aceleași greutăți ca data trecută, tehnică curată. Progresul vine data viitoare.'};
+}
+function energyAdjustAcc(a){
+  if(!a||a.type==='deload')return a;
+  var m=dayMode();
+  if(m!=='usor'&&m!=='mentii')return a;
+  var lm=String(a.lastStr||'').match(/(\d+)×([\d.]+)/);if(!lm)return a;
+  if(m==='usor')return {type:'light',lastStr:a.lastStr,targetStr:lm[1]+' rep × '+(Math.round(parseFloat(lm[2])*0.9*2)/2)+' kg',why:'zi ușoară: 90% din greutate',pain:a.pain};
+  if(a.type!=='in_range'&&a.type!=='at_max')return a;
+  return {type:'hold',lastStr:a.lastStr,targetStr:lm[1]+' rep × '+lm[2]+' kg',why:dayModePicked()?'ai ales să menții azi':'energie mică azi, menții',pain:a.pain};
+}
+function energyOk(){
+  setDayMode('normal');
+}
+// Rândul de pe Azi: felul zilei când nu e cel normal; altfel intrarea discretă spre alegere (doar în zilele de antrenament)
+function dayModeLineHtml(exDay){
+  if(!isTrainingExDay(exDay))return '';
+  var m=dayMode(),picked=dayModePicked(),auto=dayModeAuto(),dl=deloadNow();
+  var btn='<button onclick="openDayModeSheet()">Schimbă</button>';
+  if(m==='pauza')return ''; // pauza are nota ei, sus
+  if(dl)return coachTipsOn()?'<button class="pain-line" onclick="openDayModeSheet()">'+svi('smile')+'Nu ești în formă azi? Poți lua pauză</button>':'';
+  if(m==='usor')return '<div class="energy-line">'+svi('smile')+'<span><b>Zi ușoară</b> ('+(picked?'aleasă de tine':'propusă: '+lowRatingsTxt())+'): 90% din greutate, un set mai puțin la exercițiile de bază. Nu se pune la socoteală.</span>'+btn+'</div>';
+  if(m==='mentii'){
+    if(!coachTipsOn())return '';
+    return '<div class="energy-line">'+svi('smile')+'<span><b>Menții azi</b> ('+(picked?'ales de tine':lowRatingsTxt())+'): aceleași greutăți și repetări ca data trecută, fără progresie forțată.</span>'+btn+'</div>';
+  }
+  if(picked&&auto!=='normal')return '<div class="energy-line">'+svi('smile')+'<span><b>Zi normală</b>, aleasă de tine ('+lowRatingsTxt()+'). Faci ținta programului.</span>'+btn+'</div>';
+  return coachTipsOn()?'<button class="pain-line" onclick="openDayModeSheet()">'+svi('smile')+'Nu ești în formă azi? Alege zi ușoară sau pauză</button>':'';
 }
 // ── Deload manual (acceptat din sugestia auto) ──
 function isManualDeload(){
@@ -8326,7 +8445,7 @@ function checkAutoDeloadSuggest(){
 function getActivityStreak(){
   var days={};
   loadStore().rows.forEach(function(r){
-    if(r.type==='antrenament'||(r.type==='dimineata'&&r.note==='DA')||(r.type==='checklist'&&r.note==='DA'))days[r.date]=true;
+    if(r.type==='antrenament'||(r.type==='dimineata'&&r.note==='DA')||(r.type==='checklist'&&r.note==='DA')||(r.type==='daymode'&&r.note==='pauza'))days[r.date]=true; // v140: pauza aleasă nu rupe seria
   });
   var streak=0;
   var d=new Date();
@@ -9269,6 +9388,11 @@ function closeEdit(){
   editCtx=null;
 }
 
+// Setul corectat sau adăugat din Jurnal păstrează marcajul ședinței (deload / zi ușoară)
+function editSibFlag(oldR,f){
+  var sib=oldR||loadStore().rows.filter(function(r){return r.type==='antrenament'&&r.date===editCtx.date&&r.exercise===editCtx.exercise;})[0];
+  return sib&&(sib[f]===1||sib[f]===true)?1:undefined;
+}
 function saveEdit(){
   if(!editCtx)return;
   var reps=parseFloat(document.getElementById('editReps').value)||0;
@@ -9292,7 +9416,7 @@ function saveEdit(){
     date:editCtx.date,day:editCtx.day,type:'antrenament',
     exercise:editCtx.exercise,set:editCtx.set,reps:reps,kg:kg,note:editPr?'PR:'+editPr.type:'',
     sts:oldR?(oldR.sts||oldR.ts||Date.now()):Date.now(),
-    dl:((oldR&&isDlRow(oldR))||loadStore().rows.some(function(r){return r.type==='antrenament'&&r.date===editCtx.date&&r.exercise===editCtx.exercise&&isDlRow(r);}))?1:undefined
+    dl:editSibFlag(oldR,'dl'),lt:editSibFlag(oldR,'lt')
   });
   showToast(wasNew?'Set adăugat ✓':'Set actualizat ✓');
   var wasToday=editCtx.date===today();
