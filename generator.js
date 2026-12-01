@@ -768,10 +768,10 @@ function generateProgram(profile){
       generatedAt:null, // se completează la integrare (Date interzis în workflow-uri de test)
       goal:profile.goal,
       goalNotes:profile.goal==='slabit'
-        ?'În deficit mare: MENȚINEREA greutăților la ⭐ = succes. Stagnarea nu e alarmă — e mușchi apărat.'
+        ?'În deficit mare: MENȚINEREA greutăților la exercițiile de bază = succes. Stagnarea nu e alarmă — e mușchi apărat.'
         :profile.goal==='masa'
-        ?'În surplus: progresul la ⭐ ar trebui constant. Stagnare 2+ săpt. = verifică somn/calorii.'
-        :'Recomp: progres lent la ⭐ + talie în scădere = plan perfect. Răbdare.',
+        ?'În surplus: progresul la exercițiile de bază ar trebui constant. Stagnare 2+ săpt. = verifică somn/calorii.'
+        :'Recomp: progres lent la exercițiile de bază + talie în scădere = plan perfect. Răbdare.',
       weeksStructure:'Săpt 1-2 baseline · 3-4 +rep · 5-6 +kg · 7 +set · 8 deload — identic pentru toate obiectivele'
     }
   };
