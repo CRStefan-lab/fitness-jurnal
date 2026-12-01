@@ -938,6 +938,7 @@ body.in-session .ss-dock:has(>.show),body.in-session .ss-dock.on{display:flex}
 .pl-cb i{display:block;height:100%;background:var(--acc);border-radius:3px}
 .pl-focus{font-size:13px;color:var(--muted);margin-top:8px}
 .pl-newcycle{margin:12px 0 0}
+.pl-next{margin:12px 0 0}
 .pl-rv{display:flex;align-items:center;gap:8px}
 .pl-bars{display:inline-flex;gap:2px;align-items:flex-end;height:14px}
 .pl-bars i{width:4px;background:var(--bd2);border-radius:1px}
@@ -3087,7 +3088,7 @@ function sessionBest(rows){
 // Coloana din dreapta a rândului din agendă. Înainte de antrenament = ținta de AZI, aceeași ca a antrenorului
 // din modul antrenament (greutatea + ce faci: consolidezi / +2 rep / +1 kg ...). După ce ai salvat seturi azi =
 // ce ai făcut, comparat cu data trecută. Fără recomandare (exerciții noi sau personalizate) = ultima ședință.
-var AZI_TAG={BASELINE:'consolidezi',CONSOLIDARE:'repeți','MENȚINE':'menții',DELOAD:'deload',START:'prima dată','+1 SET':'+1 set','VARIANTĂ ↑':'variantă mai grea'};
+var AZI_TAG={BASELINE:'consolidezi',REVENIRE:'revii',CONSOLIDARE:'repeți','MENȚINE':'menții',DELOAD:'deload',START:'prima dată','+1 SET':'+1 set','VARIANTĂ ↑':'variantă mai grea'};
 function aziTarget(e,firstStar,week){
   var m,r,lbl,up;
   if(e.star){
@@ -3112,13 +3113,15 @@ function aziTarget(e,firstStar,week){
 function aziRowValue(name,rows,e,firstStar,week,noToday){
   var todayRo=getEffectiveDateRo(),ref=parseRoDate(todayRo),byDate={};
   rows.forEach(function(r){if(r.type==='antrenament'&&r.exercise===name)(byDate[r.date]=byDate[r.date]||[]).push(r);});
-  var past=Object.keys(byDate).filter(function(d){if(d===todayRo)return false;var x=parseRoDate(d);return !ref||!x||x<ref;})
+  var isDlDate=function(d){return byDate[d].some(isDlRow);};
+  var past=Object.keys(byDate).filter(function(d){if(d===todayRo||isDlDate(d))return false;var x=parseRoDate(d);return !ref||!x||x<ref;})
     .sort(function(a,b){return parseRoDate(b)-parseRoDate(a);});
   var cell=function(v,u,lbl){return '<span class="ag-rv"><b>'+v+'<small>'+u+'</small></b><small>'+lbl+'</small></span>';};
   if(byDate[todayRo]&&!noToday){
     var cur=sessionBest(byDate[todayRo]),prev=past[0]?sessionBest(byDate[past[0]]):null;
     var useKg=cur.kg>0,v=useKg?cur.kg:cur.reps,lbl='azi';
-    if(prev){
+    if(isDlDate(todayRo))lbl='azi, deload';
+    else if(prev){
       var d=Math.round((v-(useKg?prev.kg:prev.reps))*100)/100;
       lbl=d>0?'<em class="ag-up">azi, +'+d+' față de data trecută</em>':(d<0?'<em class="ag-dn">azi, −'+Math.abs(d)+' față de data trecută</em>':'azi, ca data trecută');
     }
@@ -3265,7 +3268,6 @@ function renderToday(){
   }
 
   var coachWeek=getProgramWeek(currentWorkoutDate?parseRoDate(currentWorkoutDate):null);
-  var coachFocus=WEEK_FOCUS[coachWeek-1]||WEEK_FOCUS[7];
   // Săpt. 7: fiecare exercițiu de bază al zilei primește +1 set (dacă durerea sau energia nu l-au pus pe „menții")
   aziAddSetIdx={};
   for(var fsi=0;fsi<ex.list.length;fsi++){
@@ -3314,7 +3316,7 @@ function renderToday(){
   html+=aziCoachCardHtml(!!deloadSuggest);
   // Săptămâna 8 sau deload acceptat
   if(coachWeek===8||isManualDeload()){
-    html+='<div class="note"><strong>Săptămână de descărcare.</strong> Fă doar 3 din 4 seturi (sau 2 din 3), cu greutăți la ~80% și tempo curat, fără efort maxim. Scopul: recuperarea sistemului nervos și a articulațiilor înainte de ciclul nou.</div>';
+    html+='<div class="note"><strong>Săptămână de descărcare.</strong> Fă doar 3 din 4 seturi (sau 2 din 3), cu greutăți la ~80% și tempo curat, fără efort maxim. Scopul: recuperarea sistemului nervos și a articulațiilor înainte de ciclul nou.<span> Ședințele din deload nu se pun la socoteală: după deload revii la greutățile dinainte, nu la cele de acum.</span></div>';
   }
 
   // Tila zilei: grupa, cifrele zilei, inelul de progres și un singur buton
@@ -4157,7 +4159,9 @@ function saveSet(keyEnc,setNum,ei,isEdit){
     if(r.type==='antrenament'&&r.date===dateRo&&r.exercise===key&&r.set===setNum){prevRow=r;return true;}
     return false;
   });
-  var ok=addRow({date:dateRo,day:schedule[idx].day,type:'antrenament',exercise:key,set:setNum,reps:reps,kg:kg,note:pr?'PR:'+pr.type:'',sts:prevRow?(prevRow.sts||prevRow.ts||Date.now()):Date.now()});
+  var newRow={date:dateRo,day:schedule[idx].day,type:'antrenament',exercise:key,set:setNum,reps:reps,kg:kg,note:pr?'PR:'+pr.type:'',sts:prevRow?(prevRow.sts||prevRow.ts||Date.now()):Date.now()};
+  if(aziDeloadDay||(prevRow&&isDlRow(prevRow)))newRow.dl=1; // v139: ședință de deload, nu intră în calculele antrenorului
+  var ok=addRow(newRow);
   if(!ok)return;
   setData[key][setNum].savedOnServer=true;
   updateDayProgress();
@@ -4184,7 +4188,7 @@ function saveSet(keyEnc,setNum,ei,isEdit){
   var exObj=allExList[ei]||{name:key,sets:1,star:false};
   if(exComplete(exObj,ei)){
     // „Cât de greu" la orice exercițiu cu progresie; doar dacă exercițiul e tot complet (nu s-a anulat între timp)
-    if(isRIRRelevant(key))setTimeout(function(){
+    if(isRIRRelevant(key)&&!aziDeloadDay)setTimeout(function(){
       if(getEffectiveDateRo()===dateRo&&exComplete(exObj,ei))showRIRPrompt(key);
     },900);
     // Navigarea e liberă: „următorul" poate fi și înaintea celui curent
@@ -5903,7 +5907,7 @@ function weekStatus(){
 function exSessionsMap(rows){
   var m={};
   rows.forEach(function(r){
-    if(r.type!=='antrenament')return;
+    if(r.type!=='antrenament'||isDlRow(r))return; // v139: fără ședințele de deload
     var e=m[r.exercise]||(m[r.exercise]={});
     var k=parseFloat(r.kg)||0,p=parseFloat(r.reps)||0,b=e[r.date];
     if(!b||k>b.kg||(k===b.kg&&p>b.reps))e[r.date]={kg:k,reps:p};
@@ -5933,7 +5937,7 @@ function planEdit(){
 }
 function initProgram(sel){
   var cont=document.getElementById('prog-content');if(!cont)return;
-  var week=getProgramWeek(),ci=getCycleInfo(),focus=WEEK_FOCUS[week-1]||WEEK_FOCUS[7];
+  var week=getProgramWeek(),ci=getCycleInfo(),later=laterCycle(),focus=weekFocus(week,later);
   var realDay=todayIdx();
   var selDi=(typeof sel==='number'&&sel>=0&&sel<7)?sel:realDay;
   var ws=weekStatus();
@@ -5956,7 +5960,14 @@ function initProgram(sel){
   html+='<div class="pl-cycle"><div class="pl-cl"><span><b>Săptămâna '+week+'</b> din 8'+(ci.cycle>1?' · ciclul '+ci.cycle:'')+'</span><span>'+dl+'</span></div>';
   html+='<div class="pl-cb"><i style="width:'+Math.round(week/8*100)+'%"></i></div>';
   html+='<div class="pl-focus">Săptămâna asta: '+escHtml(focus.label)+'</div></div>';
-  if(week>=8||ci.absWeek>8)html+='<button class="btn btn-acc pl-newcycle" onclick="startNewCycle()">Începe ciclul nou</button>';
+  // v139: ce se întâmplă după deload, spus limpede
+  if(week>=8){
+    var ccs=getCurrentCycleStart(),nx=ccs?new Date(ccs.getFullYear(),ccs.getMonth(),ccs.getDate()+56):null;
+    html+='<div class="note pl-next"><strong>'+(nx?'Luni, '+ddmm(nx)+', începe ciclul '+(ci.cycle+1)+'.':'După deload începe ciclul următor.')+'</strong> Revii la greutățile dinainte de deload, nu la cele de săptămâna asta. Săptămâna 1 e de revenire, din săptămâna 2 crești din nou. Ședințele din deload nu intră la ținte, la recorduri sau la stagnare, iar „cât de greu a fost" nu se mai întreabă.</div>';
+  }else if(week===1&&later){
+    html+='<div class="note pl-next"><strong>Săptămâna de revenire.</strong> Faci greutățile dinainte de deload, cu numărul obișnuit de seturi. Nu mai cauți greutatea de start: o știi. De săptămâna viitoare crești din nou, întâi în repetări, apoi în kilograme.</div>';
+  }
+  if(week>=8||ci.absWeek>8)html+='<button class="btn '+(week>=8?'btn-ghost':'btn-acc')+' pl-newcycle" onclick="startNewCycle()">'+(week>=8?'Începe ciclul nou de azi':'Începe ciclul nou')+'</button>';
   // Ziua aleasă: exercițiile cu greutatea curentă și tendința din ultimele 4 ședințe
   var sx=exercises[schedule[selDi].exDay];
   html+='<div class="ag-st">'+DP_LONG[selDi]+' · '+escHtml(sx.label)+'<span>'+escHtml(String(sx.duration||''))+'</span></div>';
@@ -5981,8 +5992,8 @@ function initProgram(sel){
   html+='<button class="btn btn-ghost pl-btn" onclick="openDayPlan()">'+svi('cal')+'Schimbă zilele de antrenament</button>';
   // Planul pe 8 săptămâni, pliat
   html+='<details class="ss-more pl-weeks"><summary>Planul pe 8 săptămâni</summary>';
-  WEEK_FOCUS.forEach(function(f,i){
-    var n=i+1;
+  WEEK_FOCUS.forEach(function(f0,i){
+    var n=i+1,f=weekFocus(n,later);
     html+='<div class="pl-wk'+(n===week?' cur':'')+(n<week?' done':'')+'"><b>'+n+'</b><span>'+escHtml(f.label)+'</span>'+(n===week?'<em>acum</em>':(n<week?svi('check'):''))+'</div>';
   });
   html+='</details>';
@@ -6876,7 +6887,7 @@ function buildWeekSummary(){
   if(oldestDate)out+='Program start: '+oldestDate.toLocaleDateString('ro-RO')+' ('+weeksSince+' săpt. activitate)\n';
   var curWeek=getProgramWeek();
   var cycleInfo=getCycleInfo();
-  out+='Săptămâna program: '+curWeek+'/8'+(cycleInfo.cycle>1?' (Ciclul '+cycleInfo.cycle+')':'')+' — Focus oficial: '+(WEEK_FOCUS[curWeek-1]||WEEK_FOCUS[7]).label+'\n';
+  out+='Săptămâna program: '+curWeek+'/8'+(cycleInfo.cycle>1?' (Ciclul '+cycleInfo.cycle+')':'')+' — Focus oficial: '+weekFocus(curWeek,laterCycle()).label+'\n';
   out+='='.repeat(50)+'\n\n';
 
   // === GREUTATE: media pe 7 zile + trend ===
@@ -6938,7 +6949,7 @@ function buildWeekSummary(){
 
   // === SMART COACH ===
   out+='🎯 SMART COACH — STATUS COMPLET\n';
-  out+='Săptămâna program: '+curWeek+'/8 — Focus: '+(WEEK_FOCUS[curWeek-1]||WEEK_FOCUS[7]).label+'\n\n';
+  out+='Săptămâna program: '+curWeek+'/8 — Focus: '+weekFocus(curWeek,laterCycle()).label+'\n\n';
   var stars=getStarExercises();
   stars.forEach(function(s){
     _recOtherDay=(s.dayKey!==todayExDay());
@@ -7678,6 +7689,7 @@ function mergeRemote(remote){
   var merged=[];for(var k in map){if(dels[k]&&dels[k]>(map[k].ts||0))continue;merged.push(map[k]);}
   saveStore({version:1,rows:merged,deleted:dels});
   try{migrateDayNotesStore();}catch(e){console.error('migrare note',e);}
+  try{migrateDeloadFlags();}catch(e){console.error('migrare deload',e);}
 }
 
 function setSyncBadge(state,text){
@@ -7923,6 +7935,10 @@ var WEEK_FOCUS=[
   {label:'+1 set la exercițiile de bază',short:'+set'},
   {label:'Deload: greutăți la 80%, mai puține seturi',short:'Deload'}
 ];
+// v139: din ciclul 2, primele două săptămâni nu mai sunt „găsește greutatea": o știi deja
+var WEEK_FOCUS_LATER={0:{label:'Revenire: greutățile dinainte de deload',short:'Revenire'},1:{label:'+1-2 repetări la exercițiile de bază',short:'+rep'}};
+function weekFocus(week,later){var i=Math.max(1,Math.min(8,week||1))-1;return (later&&WEEK_FOCUS_LATER[i])||WEEK_FOCUS[i];}
+function ddmm(d){return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0');}
 
 function getCycleStartDate(){
   // Manual override dacă user a apăsat "Start ciclu nou"
@@ -7965,7 +7981,7 @@ function getProgramWeek(refDate){
 }
 
 function startNewCycle(){
-  if(!confirm('Începi un CICLU NOU de 8 săptămâni?\n\nGreutățile rămân (Smart Coach continuă de la nivelul actual), dar săptămâna revine la 1 (baseline → progresie).\n\nUtil după ce ai terminat un ciclu complet.'))return;
+  if(!confirm('Începi un CICLU NOU de 8 săptămâni?\n\nGreutățile rămân (Smart Coach continuă de la nivelul actual), dar săptămâna revine la 1: revii la greutățile dinainte de deload, apoi crești din nou.\n\nUtil după ce ai terminat un ciclu complet.'))return;
   var d=new Date();
   var iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   localStorage.setItem('program_cycle_start',iso);
@@ -7978,6 +7994,29 @@ function startNewCycle(){
   if(document.getElementById('tab-program').classList.contains('act'))initProgram();
 }
 
+// v139: DELOAD-UL NU INTRĂ ÎN CALCULE. Seturile salvate într-o zi de deload poartă dl:1 (saveSet); ținta, „cât de
+// greu", stagnarea și tendința se uită doar la ședințele normale. Fără asta, după deload antrenorul pornea de la 80%.
+function isDlRow(r){return r.dl===1||r.dl===true;}
+function normalRows(rows){var n=rows.filter(function(r){return !isDlRow(r);});return n.length?n:rows;}
+// Ciclul 2 sau mai departe (după calendar sau după „Începe ciclul nou"): săptămâna 1 = revenire, săptămâna 2 crește deja
+function laterCycle(refDate){
+  if(getCycleInfo(refDate).cycle>1)return true;
+  try{return (parseInt(localStorage.getItem('cycles_completed'))||0)>0;}catch(e){return false;}
+}
+function effRefDate(){return currentWorkoutDate?parseRoDate(currentWorkoutDate):null;}
+// Marchează ședințele din săptămâna 8 a ciclului salvate înainte de v139 (o trecere, apoi nu mai găsește nimic)
+function migrateDeloadFlags(){
+  var a=cycleAnchor();if(!a)return 0;
+  var st=loadStore(),a0=Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()),ch=0,now=Date.now();
+  st.rows.forEach(function(r){
+    if(r.type!=='antrenament'||isDlRow(r))return;
+    var d=parseRoDate(r.date);if(!d)return;
+    var wk=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-a0)/86400000/7);
+    if(wk>=0&&wk%8===7){r.dl=1;r.ts=now;ch++;}
+  });
+  if(ch){saveStore(st);scheduleDriveSync();console.log('Deload: '+ch+' seturi marcate');}
+  return ch;
+}
 function getLastPerformance(exerciseName,excludeDate){
   var exRef=excludeDate?parseRoDate(excludeDate):null;
   // excludeDate = sare peste o anumită dată (ex: AZI, ca recomandarea să fie stabilă în timpul sesiunii)
@@ -7988,6 +8027,7 @@ function getLastPerformance(exerciseName,excludeDate){
     return true;
   });
   if(!rows.length) return null;
+  rows=normalRows(rows); // ședințele de deload contează doar dacă nu există altele
   var byDate={};
   rows.forEach(function(r){
     if(!byDate[r.date])byDate[r.date]=[];
@@ -8016,7 +8056,7 @@ function findExerciseMeta(name){
 function detectStagnation(exerciseName){
   var todayRo=getEffectiveDateRo();
   var rows=loadStore().rows.filter(function(r){
-    if(r.type!=='antrenament'||r.exercise!==exerciseName||r.date===todayRo)return false;
+    if(r.type!=='antrenament'||r.exercise!==exerciseName||r.date===todayRo||isDlRow(r))return false;
     var rd2=parseRoDate(r.date),ref2=parseRoDate(todayRo);return !(rd2&&ref2&&rd2>ref2);
   });
   if(rows.length<3) return null;
@@ -8028,6 +8068,10 @@ function detectStagnation(exerciseName){
   });
   var dates=Object.keys(byDate).sort(function(a,b){return parseRoDate(b)-parseRoDate(a);});
   if(dates.length<2) return null;
+  // v139: „stagnare" doar dacă programul chiar cerea progres în ultima ședință. În săptămânile în care ceri să repeți
+  // (1–2 în primul ciclu, 1 după deload, 7 = același kg cu un set în plus) două ședințe egale sunt planul, nu o problemă.
+  var lref=parseRoDate(dates[0]),lwk=getProgramWeek(lref);
+  if(lwk>=7||lwk<(laterCycle(lref)?2:3))return null;
   var lastSets=byDate[dates[0]];
   var prevSets=byDate[dates[1]];
   var lastMaxKg=Math.max.apply(null,lastSets.map(function(s){return parseFloat(s.kg)||0;}));
@@ -8099,9 +8143,11 @@ function isRIRRelevant(name){
 }
 
 function getLastRIR(exerciseName){
-  var todayRo=getEffectiveDateRo();
-  var rirRows=loadStore().rows.filter(function(r){
-    if(r.type!=='rir'||r.exercise!==exerciseName||r.date===todayRo)return false;
+  var todayRo=getEffectiveDateRo(),all=loadStore().rows,dlDates={};
+  // v139: răspunsul dat într-o zi de deload nu spune nimic despre greutățile normale
+  all.forEach(function(r){if(r.type==='antrenament'&&r.exercise===exerciseName&&isDlRow(r))dlDates[r.date]=1;});
+  var rirRows=all.filter(function(r){
+    if(r.type!=='rir'||r.exercise!==exerciseName||r.date===todayRo||dlDates[r.date])return false;
     var rd1=parseRoDate(r.date),ref1=parseRoDate(todayRo);return !(rd1&&ref1&&rd1>ref1);
   }).sort(function(a,b){return (parseRoDate(b.date)||0)-(parseRoDate(a.date)||0);});
   return rirRows.length?rirRows[0].note:null; // 'easy' | 'ok' | 'hard'
@@ -8130,7 +8176,7 @@ function stripEmo(t){return String(t||'').replace(EMO_EDGE_RE,'').replace(/[\u{1
 function baseWhyRec(r,week){
   if(r.action==='deload'){
     if(isManualDeload())return {text:'Săptămână ușoară până pe '+isoToRo(localStorage.getItem('manual_deload_until')||'').slice(0,5)+': greutăți la ~80%, mai puține seturi.',undo:{label:'Oprește săptămâna ușoară',fn:'deloadStop()'}};
-    return {text:'Săptămâna 8 din 8: descărcarea programată, greutăți la ~80% și mai puține seturi.'};
+    return {text:'Săptămâna 8 din 8: descărcarea programată, greutăți la ~80% și mai puține seturi. Ținta pornește de la ultima ședință normală; ședințele din deload nu intră la ținte, recorduri sau stagnare.'};
   }
   if(r.action==='start')return {text:'Prima dată la acest exercițiu: găsești greutatea de lucru.'};
   return {text:'Programul, săptămâna '+week+' din 8: '+stripEmo(r.tip||r.tag).replace(/^Săpt\.\s*\d+\s*:\s*/,'')};
@@ -8514,9 +8560,11 @@ function bwRecommendation(name,week,plannedSets,firstStar,last,minRep,maxRep){
   var reps=parseInt(last.reps)||0;
   if(isManualDeload()||week>=8){
     var dr=Math.max(1,Math.round(reps*0.7)),ds=plannedSets?Math.max(1,Math.round(plannedSets*0.7)):null;
-    return {action:'deload',tag:'DELOAD',last:last,target:dr+' rep'+(ds?' · fă doar '+ds+' din '+plannedSets+' seturi':', -30% seturi'),tip:'Deload — mișcări curate, departe de eșec.'};
+    return {action:'deload',tag:'DELOAD',last:last,target:dr+' rep'+(ds?' · fă doar '+ds+' din '+plannedSets+' seturi':', -30% seturi'),tip:'Deload: mișcări curate, departe de eșec. După deload revii la '+reps+' repetări; ședința de azi nu se pune la socoteală.'};
   }
-  if(week<=2)return {action:'stabilize',tag:'BASELINE',last:last,target:reps+' rep (consolidează)',tip:'Săpt. '+week+': fixează tiparul — tempo 2-1-2, amplitudine completă.'};
+  var later=laterCycle(effRefDate());
+  if(week===1&&later)return {action:'stabilize',tag:'REVENIRE',last:last,target:reps+' rep (revenire)',tip:'Săpt. 1: revenire după deload. Faci repetările dinainte de deload. De săptămâna viitoare crești din nou.'};
+  if(week<=2&&!later)return {action:'stabilize',tag:'BASELINE',last:last,target:reps+' rep (consolidează)',tip:'Săpt. '+week+': fixează tiparul — tempo 2-1-2, amplitudine completă.'};
   var rir=week<=6?getLastRIR(name):null;
   if(rir==='hard')return {action:'stabilize',tag:'CONSOLIDARE',last:last,target:reps+' rep (repetă)',tip:'Ultima sesiune a fost la limită 😮‍💨 — repetă, tehnica întâi.'};
   if(week===7){
@@ -8546,11 +8594,13 @@ function getRecommendation(exerciseName,week,plannedSets,firstStar){
     var dlS=plannedSets?Math.max(1,Math.round(plannedSets*0.7)):null;
     return {action:'deload',tag:'DELOAD',last:last,
       target:dlKg+' kg × '+last.reps+' rep'+(dlS?' · fă doar '+dlS+' din '+plannedSets+' seturi':', -30% seturi'),
-      tip:'Deload activ — recuperare. Tempo curat, fără efort maxim.'};
+      tip:'Săptămână ușoară: recuperare, tempo curat, fără efort maxim. După ea revii la '+last.kg+' kg × '+last.reps+'; ședințele ușoare nu se pun la socoteală.'};
   }
 
-  // RIR din sesiunea trecută modulează agresivitatea (doar săpt. 3-6, cu date)
-  var rir=(week>=3&&week<=6&&last)?getLastRIR(exerciseName):null;
+  // v139: din ciclul 2, săptămâna 1 = revenire la greutățile dinainte de deload, iar săptămâna 2 crește deja
+  var later=laterCycle(effRefDate());
+  // RIR din sesiunea trecută modulează agresivitatea (săpt. 3-6; din ciclul 2 și săpt. 2), cu date
+  var rir=(week>=(later?2:3)&&week<=6&&last)?getLastRIR(exerciseName):null;
 
   if(!last){
     return {
@@ -8560,7 +8610,14 @@ function getRecommendation(exerciseName,week,plannedSets,firstStar){
     };
   }
 
-  if(week<=2){
+  if(week===1&&later){
+    return {
+      action:'stabilize',tag:'REVENIRE',last:last,
+      target:last.kg+' kg × '+last.reps+' rep (revenire)',
+      tip:'Săpt. 1: revenire după deload. Faci greutățile dinainte de deload, nu pe cele din deload. De săptămâna viitoare crești din nou.'
+    };
+  }
+  if(week<=2&&!later){
     return {
       action:'stabilize',tag:'BASELINE',last:last,
       target:last.kg+' kg × '+last.reps+' rep (consolidează)',
@@ -8625,7 +8682,7 @@ function getRecommendation(exerciseName,week,plannedSets,firstStar){
     return {
       action:'deload',tag:'DELOAD',last:last,
       target:deloadKg+' kg × '+last.reps+' rep'+(dl8S?' · fă doar '+dl8S+' din '+plannedSets+' seturi':', -30% seturi'),
-      tip:'Săpt. 8: recovery activă. Tempo curat, fără efort maxim.'
+      tip:'Săpt. 8: recuperare activă, tempo curat, fără efort maxim. Luni revii la '+last.kg+' kg × '+last.reps+'; ședința de azi nu se pune la socoteală.'
     };
   }
   return null;
@@ -8635,7 +8692,7 @@ function getRecommendation(exerciseName,week,plannedSets,firstStar){
 function getTrend(exerciseName){
   var byDate={};
   loadStore().rows.forEach(function(r){
-    if(r.type!=='antrenament'||r.exercise!==exerciseName)return;
+    if(r.type!=='antrenament'||r.exercise!==exerciseName||isDlRow(r))return; // v139: fără ședințele de deload
     if(!byDate[r.date])byDate[r.date]=[];
     byDate[r.date].push(r);
   });
@@ -8722,7 +8779,7 @@ function getAccessoryRec(exerciseName,exMeta){
       type:'deload',
       lastStr:last.reps+'×'+last.kg+'kg',
       targetStr:last.reps+' rep × '+dlKgA+' kg'+(dlSetsA?' · '+dlSetsA+' din '+exMeta.sets+' seturi':''),
-      why:'deload — recuperare, nu progresie',
+      why:'deload: recuperare, nu se pune la socoteală',
       color:'var(--purple)'
     };
   }
@@ -9234,7 +9291,8 @@ function saveEdit(){
   addRow({
     date:editCtx.date,day:editCtx.day,type:'antrenament',
     exercise:editCtx.exercise,set:editCtx.set,reps:reps,kg:kg,note:editPr?'PR:'+editPr.type:'',
-    sts:oldR?(oldR.sts||oldR.ts||Date.now()):Date.now()
+    sts:oldR?(oldR.sts||oldR.ts||Date.now()):Date.now(),
+    dl:((oldR&&isDlRow(oldR))||loadStore().rows.some(function(r){return r.type==='antrenament'&&r.date===editCtx.date&&r.exercise===editCtx.exercise&&isDlRow(r);}))?1:undefined
   });
   showToast(wasNew?'Set adăugat ✓':'Set actualizat ✓');
   var wasToday=editCtx.date===today();
@@ -10550,6 +10608,7 @@ window.addEventListener('load',function(){
   safeRun(applyNutTargetsToChecklist);
   safeRun(pauseOverridesInDeload);
   safeRun(migrateDayNotesStore); // v130: durerea scrisă în nota de energie → rândul de durere (o dată)
+  safeRun(migrateDeloadFlags); // v139: ședințele din săptămâna 8 salvate înainte de v139 primesc marcajul de deload
   safeRun(preloadToday);
   safeRun(renderToday);
   safeRun(initNutritie);
