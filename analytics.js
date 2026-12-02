@@ -526,6 +526,174 @@ function weekLog(rows,monday){
   return out;
 }
 
+// ── v145 — Plan, partea 2: săptămâna schimbată ──
+// Fiecare zi are o stare: 0 = pauză, 1 = antrenament, 2 = fără echipament. Antrenorul așază ce a rămas din săptămână:
+// ce e făcut rămâne pe loc; dacă zilele nu ajung, unul devine „Tot corpul", scurt; cu cel mult două zile în toată
+// săptămâna sunt doar antrenamente scurte, iar săptămâna se reia (hold). Fără niciun antrenament = săptămână de pauză.
+var WEEK_SHORT='~scurt';
+// o.rest = antrenamentele care mai sunt de făcut (cele pe care săptămâna obișnuită le are de la ziua „from" încolo,
+// în ordine; ce a trecut nu se recuperează aici) · o.st = cele 7 stări · o.from = prima zi care se poate schimba (0–7)
+// o.done = câte antrenamente sunt deja făcute săptămâna asta (cu cel păstrat pentru azi) · o.doneReal = câte dintre
+// ele sunt întregi (nu scurte) · o.bwRank = {cheie: rang}, mai mic = merge mai bine doar cu corpul
+function arrangeWeek(o){
+  o=o||{};
+  var st=o.st||[],from=Math.max(0,Math.min(7,o.from||0)),rest=(o.rest||[]).slice(),rank=o.bwRank||{};
+  var done=o.done||0,realTaken=o.doneReal==null?done:o.doneReal,i;
+  var left=rest.length,free=[];
+  for(i=from;i<7;i++)if(st[i]===1||st[i]===2)free.push(i);
+  var asked=free.length,total=done+free.length,q;
+  if(free.length>=rest.length)q=rest.slice();
+  else if(total<=2)q=free.map(function(){return WEEK_SHORT;});
+  else{q=rest.slice(0,free.length-1);q.push(WEEK_SHORT);}
+  free=free.slice(0,q.length);
+  var days=[null,null,null,null,null,null,null];
+  function rk(k){return rank[k]==null?(k===WEEK_SHORT?50:99):rank[k];}
+  // zilele fără echipament primesc întâi ce merge bine doar cu corpul
+  free.filter(function(d){return st[d]===2;}).forEach(function(d){
+    var best=0;for(var k=1;k<q.length;k++)if(rk(q[k])<rk(q[best]))best=k;
+    days[d]={k:q.splice(best,1)[0],bw:1};
+  });
+  free.filter(function(d){return st[d]!==2;}).forEach(function(d){days[d]={k:q.shift()};});
+  var n=0,shorts=0,bws=0,full=0,lastDay=-1;
+  days.forEach(function(x,d){if(!x)return;n++;lastDay=d;if(x.k===WEEK_SHORT){shorts++;x.sh=1;}else full++;if(x.bw)bws++;});
+  return {days:days,n:n,shorts:shorts,bws:bws,full:full,asked:asked,extra:asked-n,left:left,done:done,
+    hold:realTaken===0&&full===0,shortLast:shorts>0&&lastDay>=0&&days[lastDay].k===WEEK_SHORT};
+}
+// Cheia din program a unei zile așezate: „luni", „luni~bw", „~scurt", „~scurt~bw"
+function weekDayKey(x){return x?String(x.k)+(x.bw?'~bw':''):null;}
+function weekBaseKey(key){key=String(key||'');var b=key.replace(/~bw$/,'');return {k:b,bw:b!==key,sh:b===WEEK_SHORT};}
+// O săptămână schimbată, așa cum e păstrată: {st:[7], days:[7 × null|{k,bw}], from, hold}; keys = antrenamentele care există acum
+function weekPlanValid(wp,keys){
+  if(!wp||!wp.st||!wp.days||wp.st.length!==7||wp.days.length!==7)return false;
+  if(typeof wp.from!=='number'||wp.from<0||wp.from>7)return false;
+  for(var i=0;i<7;i++){
+    if(wp.st[i]!==0&&wp.st[i]!==1&&wp.st[i]!==2)return false;
+    var x=wp.days[i];
+    if(x===null||x===undefined)continue;
+    if(typeof x!=='object'||typeof x.k!=='string')return false;
+    if(x.k!==WEEK_SHORT&&(keys||[]).indexOf(x.k)<0)return false;
+  }
+  return true;
+}
+// Antrenamentul scurt, de tot corpul: câte un exercițiu de bază pentru picioare, împins și tras, plus a doua mișcare
+// de picioare. workouts = [{key, list:[{name, star, group:'push'|'pull'|'legs'|'core', pattern}]}], în ordinea săptămânii.
+function shortWorkout(workouts,max){
+  max=max||4;
+  var cand=[],seen={},used={},out=[];
+  (workouts||[]).forEach(function(w){
+    (w.list||[]).forEach(function(e,i){
+      if(!e||!e.name||seen[e.name])return;seen[e.name]=1;
+      cand.push({key:w.key,idx:i,name:e.name,star:!!e.star,group:e.group||'core',pattern:e.pattern||null});
+    });
+  });
+  function take(g,notPattern){
+    var c=null;
+    [true,false].some(function(star){
+      for(var i=0;i<cand.length;i++){
+        var x=cand[i];
+        if(used[x.name]||x.star!==star||(g&&x.group!==g))continue;
+        if(notPattern&&x.pattern===notPattern)continue;
+        c=x;return true;
+      }
+      return false;
+    });
+    if(c){used[c.name]=1;out.push(c);}
+    return c;
+  }
+  var legs=take('legs');take('push');take('pull');
+  if(legs&&legs.pattern)take('legs',legs.pattern);
+  // program fără una dintre grupe: completăm cu ce mai are de bază, ca să nu rămână un antrenament de un exercițiu
+  while(out.length<Math.min(3,max)){
+    var more=null;
+    for(var i=0;i<cand.length;i++){if(!used[cand[i].name]&&cand[i].star&&cand[i].group!=='core'){more=cand[i];break;}}
+    if(!more)break;
+    used[more.name]=1;out.push(more);
+  }
+  return out.slice(0,max);
+}
+// Antrenamentele de „cam 30 de minute": exercițiile de bază, completate până la trei cu primele accesorii; ordinea rămâne
+function trimWorkout(list,max){
+  max=max||3;list=list||[];
+  if(list.length<=max)return list.slice();
+  var keep={},n=0,i;
+  for(i=0;i<list.length&&n<max;i++)if(list[i]&&list[i].star){keep[i]=1;n++;}
+  for(i=0;i<list.length&&n<max;i++)if(!keep[i]){keep[i]=1;n++;}
+  return list.filter(function(e,j){return keep[j];});
+}
+// Varianta „fără echipament" a unui antrenament. items = [{name, pattern, group, needsEq, star}];
+// pool = exercițiile care se fac doar cu corpul [{id,name,pattern,prio,level,risky,starEligible,unilateral,timeBased,regressionOf}].
+// Întoarce [{name, from, id|null, kept, star, unilateral, timeBased}]; ce nu are variantă se scoate.
+var BW_FALLBACK={izo_piept:'push_h',izo_umeri:'push_v',glute:'hinge',lunge:'squat',spate_post:'pull',biceps:'pull',triceps:'push_h',gambe:'squat'};
+var BW_GROUP_PATTERN={push:'push_h',pull:'pull',legs:'squat',core:'core'};
+function bodyweightList(items,pool,opts){
+  opts=opts||{};items=items||[];pool=pool||[];
+  var used={},usedId={},out=[];
+  items.forEach(function(it){if(it&&!it.needsEq)used[it.name]=1;});
+  // varianta mai ușoară / mai grea a unui exercițiu deja pus nu se pune lângă el (ar fi aceeași mișcare de două ori)
+  function related(x){
+    if(x.regressionOf&&usedId[x.regressionOf])return true;
+    for(var i=0;i<pool.length;i++)if(pool[i].regressionOf&&pool[i].regressionOf===x.id&&used[pool[i].name])return true;
+    return false;
+  }
+  function find(pattern,star){
+    if(!pattern)return null;
+    var c=pool.filter(function(x){
+      if(x.pattern!==pattern||used[x.name]||related(x))return false;
+      if(opts.beginner&&(x.level>1||x.risky))return false;
+      return true;
+    }).sort(function(a,b){
+      if(star&&!!a.starEligible!==!!b.starEligible)return a.starEligible?-1:1;
+      return (a.prio||0)-(b.prio||0);
+    });
+    return c[0]||null;
+  }
+  items.forEach(function(it){
+    if(!it||!it.name)return;
+    if(!it.needsEq){out.push({name:it.name,from:it.name,id:null,kept:true,star:!!it.star});return;}
+    var alt=find(it.pattern,it.star)||find(BW_FALLBACK[it.pattern],it.star)||find(BW_GROUP_PATTERN[it.group],it.star);
+    if(!alt)return;
+    used[alt.name]=1;if(alt.id)usedId[alt.id]=1;
+    out.push({name:alt.name,from:it.name,id:alt.id||null,kept:false,star:!!it.star&&!!alt.starEligible,unilateral:!!alt.unilateral,timeBased:!!alt.timeBased});
+  });
+  return out;
+}
+// Cât de bine merge un antrenament doar cu corpul: câte exerciții își păstrează mișcarea (mai mic = mai bine)
+function bwRankOf(items,pool,opts){
+  var bl=bodyweightList(items,pool,opts),n=(items||[]).length;
+  return n?Math.round((1-bl.length/n)*100):99;
+}
+// Săptămâna din ciclu, când unele săptămâni „se reiau". anchor = lunea de început; held = lunile săptămânilor care nu
+// se numără (scurte sau de pauză); ref = ziua întrebată. Săptămâna ținută pe loc poartă numărul celei care o urmează.
+function heldNums(anchor,held){
+  var a=dayNum(anchor),out=[],seen={};
+  if(a==null)return out;
+  (held||[]).forEach(function(h){var n=dayNum(h);if(n==null||n<a||(n-a)%7!==0||seen[n])return;seen[n]=1;out.push(n);});
+  return out.sort(function(x,y){return x-y;});
+}
+function cyclePos(anchor,held,ref){
+  var a=dayNum(anchor),r=dayNum(ref||new Date());
+  if(a==null||r==null)return {week:1,cycle:1,absWeek:1,held:false};
+  var raw=Math.floor((r-a)/7);if(raw<0)raw=0;
+  var mon=a+raw*7,hn=heldNums(anchor,held),before=0,isHeld=false;
+  hn.forEach(function(n){if(n<mon)before++;else if(n===mon)isHeld=true;});
+  var abs=raw-before+1;
+  return {week:((abs-1)%8)+1,cycle:Math.floor((abs-1)/8)+1,absWeek:abs,held:isHeld};
+}
+// Lunea (număr de zi) a săptămânii cu numărul absWeek. first = prima săptămână din calendar cu acel număr
+// (cea ținută pe loc, dacă există); altfel cea care se numără.
+function cycleMonday(anchor,held,absWeek,first){
+  var a=dayNum(anchor);if(a==null)return null;
+  var hn=heldNums(anchor,held),isH={},k,before=0;
+  hn.forEach(function(n){isH[n]=1;});
+  absWeek=Math.max(1,absWeek||1);
+  for(k=0;k<absWeek+hn.length+1;k++){
+    var mon=a+k*7,abs=k-before+1;
+    if(abs===absWeek&&(first||!isH[mon]))return mon;
+    if(isH[mon])before++;
+  }
+  return a+(absWeek-1+hn.length)*7;
+}
+
 var API={
   parseRo:parseRo,dayNum:dayNum,fromDayNum:fromDayNum,weekdayOf:weekdayOf,mondayOf:mondayOf,roDate:roDate,
   adherence:adherence,
@@ -538,7 +706,9 @@ var API={
   deloadEnd:deloadEnd,isoOf:isoOf,extendOverride:extendOverride,lowEnergy:lowEnergy,dayModeAuto:dayModeAuto,easyDays:easyDays,kcalAdvice:kcalAdvice,KCAL_ZONES:KCAL_ZONES,
   navyBF:navyBF,bodyCompTable:bodyCompTable,
   weightTrend:weightTrend,pullPush:pullPush,
-  PLAN_UNDO_HOURS:PLAN_UNDO_HOURS,planSnapshot:planSnapshot,planUndoValid:planUndoValid,planRestoreOps:planRestoreOps,planMinutes:planMinutes,weekLog:weekLog
+  PLAN_UNDO_HOURS:PLAN_UNDO_HOURS,planSnapshot:planSnapshot,planUndoValid:planUndoValid,planRestoreOps:planRestoreOps,planMinutes:planMinutes,weekLog:weekLog,
+  WEEK_SHORT:WEEK_SHORT,arrangeWeek:arrangeWeek,weekDayKey:weekDayKey,weekBaseKey:weekBaseKey,weekPlanValid:weekPlanValid,shortWorkout:shortWorkout,trimWorkout:trimWorkout,
+  bodyweightList:bodyweightList,bwRankOf:bwRankOf,cyclePos:cyclePos,cycleMonday:cycleMonday
 };
 if(typeof module!=='undefined'&&module.exports){module.exports=API;}
 else{root.Analytics=API;}

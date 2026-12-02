@@ -390,5 +390,210 @@ eq(wl[0].date+' '+wl[0].sets+' '+wl[0].exercises,'02.11.2026 3 2','luni: 3 setur
 eq(wl[1].sets,0,'marți: doar o notă, niciun set');
 eq(wl[3].sets,1,'joi: un set');eq(wl[6].date,'08.11.2026','duminica e ultima zi; lunea următoare nu intră');
 
+// ── v145 — Plan, partea 2: săptămâna schimbată ──
+console.log('▸ Săptămâna schimbată — antrenorul așază ce a rămas');
+(function(){
+  var W4=['a','b','c','d'],S=A.WEEK_SHORT;
+  function keys(r){return r.days.map(function(x){return x?A.weekDayKey(x):'-';}).join(' ');}
+  // săptămână viitoare, zile destule
+  var r=A.arrangeWeek({rest:W4,st:[1,1,0,1,1,0,0],from:0});
+  eq(keys(r),'a b - c d - -','patru zile, patru antrenamente, în ordine');
+  eq(r.n+' '+r.shorts+' '+r.extra+' '+r.hold,'4 0 0 false','nimic scurt, nimic în plus, săptămâna se numără');
+  // zilele se mută: aceleași antrenamente, alte zile
+  eq(keys(A.arrangeWeek({rest:W4,st:[0,1,1,0,0,1,1],from:0})),'- a b - - c d','zilele mutate primesc antrenamentele în ordine');
+  // zile în plus rămân pauză
+  r=A.arrangeWeek({rest:W4,st:[1,1,1,1,1,1,0],from:0});
+  eq(keys(r),'a b c d - - -','șase zile cerute, planul are patru: primele patru');eq(r.extra,2,'două zile în plus rămân pauză');
+  // zilele nu ajung: ultimul e scurt
+  r=A.arrangeWeek({rest:W4,st:[1,0,1,0,1,0,0],from:0});
+  eq(keys(r),'a - b - '+S+' - -','trei zile din patru: două întregi și unul scurt');
+  eq(r.shorts+' '+r.shortLast+' '+r.hold,'1 true false','cel scurt e ultimul; săptămâna se numără');
+  assert(r.days[4].sh===1,'ziua scurtă e marcată');
+  // una sau două zile: doar scurte, săptămâna se reia
+  r=A.arrangeWeek({rest:W4,st:[0,1,0,0,1,0,0],from:0});
+  eq(keys(r),'- '+S+' - - '+S+' - -','două zile: două antrenamente scurte');eq(r.hold,true,'săptămâna se reia');
+  r=A.arrangeWeek({rest:W4,st:[0,0,0,1,0,0,0],from:0});
+  eq(keys(r)+' '+r.hold,'- - - '+S+' - - - true','o zi: un antrenament scurt, săptămâna se reia');
+  // nicio zi: pauză
+  r=A.arrangeWeek({rest:W4,st:[0,0,0,0,0,0,0],from:0});
+  eq(r.n+' '+r.hold,'0 true','nicio zi: săptămână de pauză, nu se numără');
+  // program de două zile, două zile: e programul întreg, nu „scurt"
+  r=A.arrangeWeek({rest:['a','b'],st:[1,0,0,1,0,0,0],from:0});
+  eq(keys(r)+' '+r.hold,'a - - b - - - false','program de două zile făcut întreg: se numără');
+  r=A.arrangeWeek({rest:['a','b'],st:[1,0,0,0,0,0,0],from:0});
+  eq(keys(r)+' '+r.hold,S+' - - - - - - true','program de două zile, o singură zi: scurt, se reia');
+  // săptămâna în curs: ce e făcut rămâne, se mută doar ce mai era de făcut
+  r=A.arrangeWeek({rest:['c','d'],st:[1,1,0,0,0,1,1],from:3,done:2});
+  eq(keys(r),'- - - - - c d','luni și marți făcute: c și d merg pe zilele alese');eq(r.left,2,'mai erau două de făcut');
+  r=A.arrangeWeek({rest:['c','d'],st:[1,1,0,1,0,0,0],from:3,done:2});
+  eq(keys(r)+' '+r.hold,'- - - '+S+' - - - false','o singură zi pentru două antrenamente: unul scurt; săptămâna se numără');
+  r=A.arrangeWeek({rest:['c','d'],st:[1,1,0,1,0,0,0],from:3,done:1});
+  eq(keys(r)+' '+r.hold,'- - - '+S+' - - - false','un antrenament întreg făcut + unul scurt: se numără');
+  // antrenamentul de azi e păstrat (azi se schimbă din Azi)
+  r=A.arrangeWeek({rest:['d'],st:[1,1,1,0,0,1,0],from:3,done:3});
+  eq(keys(r),'- - - - - d -','azi = c, păstrat; d se mută pe ziua aleasă');
+  r=A.arrangeWeek({rest:['d'],st:[1,1,1,0,0,0,0],from:3,done:3});
+  eq(r.n+' '+r.hold,'0 false','restul săptămânii pauză după trei antrenamente: se numără');
+  // nimic făcut până miercuri, o singură zi rămasă
+  r=A.arrangeWeek({rest:['c','d'],st:[0,0,0,0,1,0,0],from:3,done:0});
+  eq(keys(r)+' '+r.hold,'- - - - '+S+' - - true','o singură zi în toată săptămâna: scurt, se reia');
+  // un antrenament scurt deja făcut + încă o zi: tot scurt, tot se reia
+  r=A.arrangeWeek({rest:['c','d'],st:[0,0,0,0,1,0,0],from:3,done:1,doneReal:0});
+  eq(keys(r)+' '+r.hold,'- - - - '+S+' - - true','scurt + scurt: săptămâna se reia');
+  // ce nu se mai recuperează: nimic din ce a trecut nu intră în ce a rămas
+  r=A.arrangeWeek({rest:['d'],st:[1,1,0,1,1,0,0],from:4,done:1});
+  eq(keys(r)+' '+r.shorts,'- - - - d - - 0','zile ratate la început: vinerea rămâne cum era, nimic nu devine scurt');
+  // zilele trecute nu se ating nici dacă sunt marcate
+  r=A.arrangeWeek({rest:['c','d'],st:[1,1,1,1,1,1,1],from:5,done:2});
+  eq(keys(r),'- - - - - c d','se așază doar de la ziua „from" încolo');
+  // fără echipament: primește ce merge mai bine doar cu corpul
+  r=A.arrangeWeek({rest:W4,st:[1,2,0,1,1,0,0],from:0,bwRank:{a:60,b:40,c:0,d:20}});
+  eq(keys(r),'a c~bw - b d - -','ziua fără echipament primește antrenamentul cel mai potrivit; restul rămân în ordine');
+  eq(r.bws,1,'un antrenament fără echipament');
+  r=A.arrangeWeek({rest:W4,st:[2,2,0,0,0,0,0],from:0});
+  eq(keys(r)+' '+r.hold,S+'~bw '+S+'~bw - - - - - true','două zile fără echipament: scurte, cu corpul');
+  r=A.arrangeWeek({rest:W4,st:[1,0,1,0,2,0,0],from:0,bwRank:{a:10,b:30}});
+  eq(keys(r),'b - '+S+' - a~bw - -','scurtul nu mai e ultimul când ziua fără echipament ia alt antrenament');
+  eq(r.shortLast,false,'antrenorul nu mai spune „ultimul”');
+  // chei care se repetă (același antrenament de două ori pe săptămână)
+  r=A.arrangeWeek({rest:['b','a','b'],st:[0,0,1,1,1,0,0],from:2,done:1});
+  eq(keys(r),'- - b a b - -','antrenamentele care se repetă rămân fiecare la rândul lui');
+  eq(A.arrangeWeek().n,0,'fără date: nimic, fără eroare');
+  // chei
+  eq(JSON.stringify(A.weekBaseKey('luni~bw')),'{"k":"luni","bw":true,"sh":false}','cheia de bază a variantei fără echipament');
+  eq(JSON.stringify(A.weekBaseKey(S+'~bw')),'{"k":"~scurt","bw":true,"sh":true}','scurt + fără echipament');
+  eq(JSON.stringify(A.weekBaseKey('joi')),'{"k":"joi","bw":false,"sh":false}','antrenament obișnuit');
+  eq(A.weekDayKey(null),null,'zi de pauză: fără cheie');
+})();
+console.log('▸ Săptămâna schimbată — ce se păstrează e valid doar cât există antrenamentele');
+(function(){
+  var S=A.WEEK_SHORT,ok={st:[1,0,2,0,1,0,0],days:[null,null,{k:'c',bw:1},null,{k:S,sh:1},null,null],from:2,hold:false};
+  assert(A.weekPlanValid(ok,['a','b','c']),'plan bun');
+  assert(!A.weekPlanValid(ok,['a','b']),'antrenamentul „c” nu mai există (program refăcut): planul nu se mai aplică');
+  assert(A.weekPlanValid({st:[0,0,0,0,0,0,0],days:[null,null,null,null,null,null,null],from:0,hold:true},[]),'săptămâna de pauză e validă');
+  assert(!A.weekPlanValid(null,['a'])&&!A.weekPlanValid({},['a']),'lipsă: nu');
+  assert(!A.weekPlanValid({st:[1,1,1],days:[],from:0},['a']),'lungime greșită: nu');
+  assert(!A.weekPlanValid({st:[3,0,0,0,0,0,0],days:[null,null,null,null,null,null,null],from:0},['a']),'stare necunoscută: nu');
+  assert(!A.weekPlanValid({st:[1,0,0,0,0,0,0],days:['a',null,null,null,null,null,null],from:0},['a']),'zi stricată: nu');
+  assert(!A.weekPlanValid({st:[1,0,0,0,0,0,0],days:[{k:'a'},null,null,null,null,null,null],from:9},['a']),'„from” în afara săptămânii: nu');
+})();
+console.log('▸ Antrenamentul scurt, de tot corpul');
+(function(){
+  var prog=[
+    {key:'luni',list:[{name:'Împins înclinat',star:true,group:'push',pattern:'push_h'},{name:'Împins sus',star:true,group:'push',pattern:'push_v'},{name:'Laterale',star:false,group:'push',pattern:'izo_umeri'}]},
+    {key:'marti',list:[{name:'Goblet squat',star:true,group:'legs',pattern:'squat'},{name:'Sumo squat',star:false,group:'legs',pattern:'squat'},{name:'Îndreptări românești',star:true,group:'legs',pattern:'hinge'},{name:'Gambe',star:false,group:'legs',pattern:'gambe'}]},
+    {key:'joi',list:[{name:'Ramat cu bara',star:true,group:'pull',pattern:'pull'},{name:'Biceps',star:false,group:'pull',pattern:'biceps'}]},
+    {key:'vineri',list:[{name:'Hip thrust',star:true,group:'legs',pattern:'glute'},{name:'Împins înclinat',star:true,group:'push',pattern:'push_h'},{name:'Abdomene',star:false,group:'core',pattern:'core'}]}
+  ];
+  var sw=A.shortWorkout(prog);
+  eq(sw.map(function(x){return x.name;}).join(' | '),'Goblet squat | Împins înclinat | Ramat cu bara | Îndreptări românești','picioare, împins, tras și a doua mișcare de picioare');
+  eq(sw.map(function(x){return x.key+':'+x.idx;}).join(' '),'marti:0 luni:0 joi:0 marti:2','fiecare știe din ce antrenament vine');
+  eq(A.shortWorkout(prog,3).map(function(x){return x.name;}).join(' | '),'Goblet squat | Împins înclinat | Ramat cu bara','la 30 de minute: trei exerciții');
+  // grupă fără exercițiu de bază: se ia accesoriul
+  var p2=[{key:'a',list:[{name:'Genuflexiuni',star:true,group:'legs',pattern:'squat'},{name:'Flotări',star:true,group:'push',pattern:'push_h'},{name:'Ramat prosop',star:false,group:'pull',pattern:'pull'}]}];
+  eq(A.shortWorkout(p2).map(function(x){return x.name;}).join(' | '),'Genuflexiuni | Flotări | Ramat prosop','tras fără exercițiu de bază: intră accesoriul');
+  // program doar de picioare + împins: completăm din ce are
+  var p3=[{key:'a',list:[{name:'Squat',star:true,group:'legs',pattern:'squat'},{name:'Presă',star:true,group:'legs',pattern:'squat'},{name:'Împins',star:true,group:'push',pattern:'push_h'},{name:'Împins sus',star:true,group:'push',pattern:'push_v'}]}];
+  eq(A.shortWorkout(p3).map(function(x){return x.name;}).join(' | '),'Squat | Împins | Presă','fără tras și fără altă mișcare de picioare: se completează până la trei');
+  eq(A.shortWorkout([]).length,0,'fără program: listă goală');
+  // exercițiu fără mișcare cunoscută (program vechi): nu se ia de două ori picioare la întâmplare
+  var p4=[{key:'a',list:[{name:'X',star:true,group:'legs'},{name:'Y',star:true,group:'legs'},{name:'P',star:true,group:'push'},{name:'T',star:true,group:'pull'}]}];
+  eq(A.shortWorkout(p4).map(function(x){return x.name;}).join(' '),'X P T','mișcare necunoscută: rămân trei');
+})();
+console.log('▸ Antrenamente de „cam 30 de minute”');
+(function(){
+  function L(a){return a.map(function(x){return {name:x[0],star:!!x[1]};});}
+  function N(l){return l.map(function(x){return x.name;}).join(' ');}
+  eq(N(A.trimWorkout(L([['a',1],['b',1],['c',0],['d',0],['e',0]]))),'a b c','două de bază + primul accesoriu');
+  eq(N(A.trimWorkout(L([['a',1],['b',0],['c',0],['d',0]]))),'a b c','unul de bază + două accesorii');
+  eq(N(A.trimWorkout(L([['a',1],['b',0],['c',1],['d',0],['e',1]]))),'a c e','trei de bază, în ordinea lor');
+  eq(N(A.trimWorkout(L([['a',0],['b',1],['c',0],['d',1]]))),'a b d','ordinea din antrenament se păstrează');
+  eq(N(A.trimWorkout(L([['a',1],['b',1],['c',1],['d',1]]))),'a b c','patru de bază: primele trei');
+  eq(N(A.trimWorkout(L([['a',1],['b',0]]))),'a b','antrenament deja scurt: neatins');
+  eq(A.trimWorkout(null).length,0,'fără listă: gol');
+})();
+console.log('▸ Varianta fără echipament a unui antrenament');
+(function(){
+  var POOL=[
+    {id:'fl',name:'Flotări',pattern:'push_h',prio:4,level:1,starEligible:true},
+    {id:'fld',name:'Flotări declinate',pattern:'push_h',prio:5,level:2,starEligible:true},
+    {id:'pk',name:'Pike push-up',pattern:'push_v',prio:4,level:2,starEligible:true},
+    {id:'pkg',name:'Pike pe genunchi',pattern:'push_v',prio:5,level:1,starEligible:true,regressionOf:'pk'},
+    {id:'dip',name:'Dips la scaun',pattern:'triceps',prio:6,level:1},
+    {id:'sq',name:'Genuflexiuni',pattern:'squat',prio:5,level:1,starEligible:true},
+    {id:'bs',name:'Bulgarian',pattern:'squat',prio:6,level:2,starEligible:true,unilateral:true},
+    {id:'gb',name:'Glute bridge',pattern:'hinge',prio:4,level:1,starEligible:true},
+    {id:'pl',name:'Plank',pattern:'core',prio:4,level:1,timeBased:true},
+    {id:'rm',name:'Ramat sub masă',pattern:'pull',prio:6,level:2,starEligible:true},
+    {id:'rp',name:'Ramat cu prosop',pattern:'pull',prio:9,level:1,starEligible:true}
+  ];
+  var day=[
+    {name:'Împins înclinat',pattern:'push_h',group:'push',needsEq:true,star:true},
+    {name:'Împins sus',pattern:'push_v',group:'push',needsEq:true,star:true},
+    {name:'Laterale',pattern:'izo_umeri',group:'push',needsEq:true},
+    {name:'Fluturări',pattern:'izo_piept',group:'push',needsEq:true},
+    {name:'Extensii triceps',pattern:null,group:'push',needsEq:true}
+  ];
+  var bl=A.bodyweightList(day,POOL);
+  eq(bl.map(function(x){return x.name;}).join(' | '),'Flotări | Pike push-up | Flotări declinate','aceeași mișcare, doar cu corpul; fără dubluri și fără varianta ușoară a aceluiași exercițiu');
+  eq(bl[0].from+' '+bl[0].id+' '+bl[0].star,'Împins înclinat fl true','știe pe cine înlocuiește și rămâne de bază');
+  eq(bl[2].star,false,'accesoriul rămâne accesoriu');
+  eq(bl.length,3,'exercițiile fără nicio variantă liberă se scot');
+  eq(A.bodyweightList([{name:'Împins sus',pattern:'push_v',group:'push',needsEq:true},{name:'Laterale',pattern:'push_v',group:'x',needsEq:true}],[POOL[3],POOL[2]]).map(function(x){return x.name;}).join(' | '),'Pike push-up','nici varianta grea lângă cea ușoară, în oricare ordine');
+  eq(A.bodyweightList([{name:'Extensii',pattern:'triceps',group:'push',needsEq:true}],POOL)[0].name,'Dips la scaun','accesoriul cu mișcare proprie își găsește varianta');
+  // începător: fără variantele grele
+  var bb=A.bodyweightList(day.slice(0,2),POOL,{beginner:true});
+  eq(bb.map(function(x){return x.name;}).join(' | '),'Flotări | Pike pe genunchi','începător: doar nivelul 1');
+  // ce nu cere echipament rămâne
+  var legs=[{name:'Goblet squat',pattern:'squat',group:'legs',needsEq:true,star:true},{name:'Genuflexiuni',pattern:'squat',group:'legs',needsEq:false},{name:'Hip thrust',pattern:'glute',group:'legs',needsEq:true,star:true},{name:'Plank',pattern:'core',group:'core',needsEq:false}];
+  var bl2=A.bodyweightList(legs,POOL);
+  eq(bl2.map(function(x){return x.name+(x.kept?'*':'');}).join(' | '),'Bulgarian | Genuflexiuni* | Glute bridge | Plank*','ce se face deja cu corpul rămâne și nu se dublează');
+  eq(bl2[0].unilateral,true,'ține minte că e pe o parte');
+  eq(A.bodyweightList([{name:'Abdomene cu greutate',pattern:'core',group:'core',needsEq:true}],POOL)[0].timeBased,true,'ține minte că e pe timp');
+  eq(A.bodyweightList([{name:'Ceva',group:'pull',needsEq:true}],POOL)[0].name,'Ramat sub masă','fără mișcare cunoscută: după grupă');
+  eq(A.bodyweightList([],POOL).length,0,'listă goală');
+  // rangul: cât din antrenament își păstrează mișcarea
+  eq(A.bwRankOf(day,POOL),40,'trei din cinci rămân');
+  eq(A.bwRankOf(legs,POOL),0,'toate rămân');
+  eq(A.bwRankOf([{name:'Curl',pattern:'biceps',group:'x',needsEq:true}],[]),100,'nimic nu rămâne');
+  eq(A.bwRankOf([],POOL),99,'fără exerciții');
+})();
+console.log('▸ Săptămâna din ciclu, când unele săptămâni se reiau');
+(function(){
+  var AN='05.10.2026'; // luni
+  function pos(ref,held){var c=A.cyclePos(AN,held||[],ref);return c.cycle+'/'+c.week+(c.held?'h':'');}
+  eq(pos('05.10.2026'),'1/1','prima zi');eq(pos('11.10.2026'),'1/1','duminica primei săptămâni');
+  eq(pos('12.10.2026'),'1/2','a doua luni');eq(pos('23.11.2026'),'1/8','săptămâna 8');eq(pos('30.11.2026'),'2/1','ciclul 2');
+  eq(pos('01.10.2026'),'1/1','înainte de început: săptămâna 1');
+  // săptămâna 3 (19.10) ținută pe loc
+  var H=['2026-10-19'];
+  eq(pos('18.10.2026',H),'1/2','înainte de ea nimic nu se schimbă');
+  eq(pos('21.10.2026',H),'1/3h','săptămâna ținută poartă numărul 3');
+  eq(pos('26.10.2026',H),'1/3','săptămâna următoare e tot 3: se reia');
+  eq(pos('02.11.2026',H),'1/4','apoi merge mai departe');
+  eq(pos('30.11.2026',H),'1/8','deload-ul vine cu o săptămână mai târziu');eq(pos('07.12.2026',H),'2/1','la fel și ciclul 2');
+  // două la rând + una mai târziu
+  var H2=['2026-10-19','2026-10-26','2026-11-16'];
+  eq(pos('26.10.2026',H2),'1/3h','a doua săptămână ținută: tot 3');eq(pos('02.11.2026',H2),'1/3','abia acum se face săptămâna 3');
+  eq(pos('16.11.2026',H2),'1/5h','a treia ținută');eq(pos('23.11.2026',H2),'1/5','și reluată');
+  // luni care nu se potrivesc sau sunt dinainte de început se ignoră; dublurile nu se numără de două ori
+  eq(pos('02.11.2026',['2026-10-20','2026-09-28','2026-10-19','19.10.2026']),'1/4','doar 19.10 contează, o singură dată');
+  eq(A.cyclePos(null,[],'02.11.2026').week,1,'fără început: săptămâna 1');
+  // lunea unei săptămâni
+  function mon(abs,held,first){return A.roDate(A.cycleMonday(AN,held||[],abs,first));}
+  eq(mon(1),'05.10.2026','săptămâna 1');eq(mon(4),'26.10.2026','săptămâna 4, fără nimic ținut');eq(mon(9),'30.11.2026','începutul ciclului 2');
+  eq(mon(3,H),'26.10.2026','săptămâna 3 care se numără e cea reluată');
+  eq(mon(3,H,true),'19.10.2026','prima cu numărul 3 e cea ținută');
+  eq(mon(2,H),'12.10.2026','cele dinainte nu se mișcă');eq(mon(4,H),'02.11.2026','cele de după se mută cu o săptămână');
+  eq(mon(9,H,true),'07.12.2026','ciclul 2 începe o săptămână mai târziu');
+  eq(mon(3,H2),'02.11.2026','după două ținute la rând');eq(mon(3,H2,true),'19.10.2026','prima dintre ele');
+  eq(mon(5,H2),'23.11.2026','și după a treia');eq(mon(5,H2,true),'16.11.2026','a treia ținută e prima cu numărul 5');
+  eq(A.cycleMonday(null,[],3),null,'fără început: nimic');
+  // dus-întors: poziția lunii găsite e chiar săptămâna cerută
+  var okAll=true;
+  for(var w=1;w<=20;w++){var m=A.cycleMonday(AN,H2,w),c=A.cyclePos(AN,H2,A.fromDayNum(m));if(c.absWeek!==w||c.held)okAll=false;var m1=A.cycleMonday(AN,H2,w,true);if(A.cyclePos(AN,H2,A.fromDayNum(m1)).absWeek!==w)okAll=false;}
+  assert(okAll,'pentru fiecare săptămână 1–20, lunea găsită are chiar numărul cerut');
+})();
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);
