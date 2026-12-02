@@ -2219,6 +2219,14 @@ div.rb-ex{box-sizing:border-box}
       </p>
       <div id="snapList"><div class="help c">Se încarcă…</div></div>
 
+      <div class="notif-row" style="margin-top:12px">
+        <div style="flex:1">
+          <div class="notif-lbl">Pozele de progres în backup</div>
+          <div class="notif-sub" id="backupPhotosStatus">Backup-ul conține și pozele de progres.</div>
+        </div>
+        <label class="sw"><input type="checkbox" id="backupPhotosToggle" aria-label="Pozele de progres în backup" checked onchange="toggleBackupPhotos()"><span class="slider"></span></label>
+      </div>
+
       <div class="stitle" id="shareTitle">Share backup rapid</div>
       <p class="help" id="shareDesc">
         Un tap → meniul de share al telefonului → trimite datele către Drive, Mail, Telegram, orice. Zero setup.
@@ -2241,7 +2249,6 @@ div.rb-ex{box-sizing:border-box}
         <button class="btn btn-ghost" onclick="document.getElementById('fileImport').click()">Importă</button>
       </div>
       <input type="file" id="fileImport" accept="application/json" style="display:none" onchange="importJSON(event)">
-      <p class="help">Backup-ul conține jurnalul, programul, setările și pozele de progres.</p>
 
       <div id="fsaWrapper" style="display:none">
         <div class="stitle">Sincronizare fișier (desktop)</div>
@@ -8843,18 +8850,39 @@ function todayDateForFile(){
 }
 
 // Backup complet: jurnalul + ce face programul utilizabil pe alt telefon (program, profil, zile, înlocuiri, ciclu)
-var BACKUP_KEYS=['week_plans','workout_time','show_goals','coach_tips','kcal_advice_until','target_overrides','stag_dismiss','nutrition_targets','custom_program','user_profile','legacy_program','training_days','training_days_temp','exercise_swaps','morning_swaps','program_cycle_start','cycles_completed','first_cycle_done','manual_deload_until','bar_weight','show_morning','app_theme','app_mode','app_lang'];
+var BACKUP_KEYS=['backup_photos','week_plans','workout_time','show_goals','coach_tips','kcal_advice_until','target_overrides','stag_dismiss','nutrition_targets','custom_program','user_profile','legacy_program','training_days','training_days_temp','exercise_swaps','morning_swaps','program_cycle_start','cycles_completed','first_cycle_done','manual_deload_until','bar_weight','show_morning','app_theme','app_mode','app_lang'];
 function buildBackup(){
   var s=loadStore(),set={};
   BACKUP_KEYS.forEach(function(k){var v=localStorage.getItem(k);if(v!==null)set[k]=v;});
   s.settings=set;
-  if(_photoBackup&&_photoBackup.length)s.photos=_photoBackup;
+  if(backupPhotosOn()&&_photoBackup&&_photoBackup.length)s.photos=_photoBackup;
   return s;
 }
 // POZELE ÎN BACKUP: fișierul duce și pozele de progres (câmpul `photos`: dateISO, dateRo, data = imaginea ca text
 // base64), ca să ajungă pe telefonul nou. buildBackup e sincron (share-ul cere gestul utilizatorului), așa că pozele
 // se pregătesc din timp în `_photoBackup`: la pornire și după fiecare poză adăugată sau ștearsă. null = încă nepregătite.
-var _photoBackup=null,_photoBackupP=null,_photoBackupSeq=0;
+// Comutatorul din Setări → Backup (`backup_photos` = '0' → fără poze) le scoate din fișier; atunci nici nu se mai pregătesc.
+var _photoBackup=null,_photoBackupP=null,_photoBackupSeq=0,_photoStats=null;
+function backupPhotosOn(){try{return localStorage.getItem('backup_photos')!=='0';}catch(e){return true;}}
+function toggleBackupPhotos(){
+  var t=document.getElementById('backupPhotosToggle');
+  localStorage.setItem('backup_photos',(t&&t.checked)?'1':'0');
+  _photoBackup=null;updateBackupPhotosUI();photoBackupRefresh();
+}
+function updateBackupPhotosUI(){
+  var t=document.getElementById('backupPhotosToggle'),el=document.getElementById('backupPhotosStatus');
+  if(!t||!el)return;
+  var on=backupPhotosOn(),st=_photoStats,txt;
+  t.checked=on;
+  if(!on)txt='Oprit: pozele nu intră în backup și rămân doar pe acest telefon.';
+  else if(!st)txt='Backup-ul conține și pozele de progres.';
+  else if(!st.n)txt='Backup-ul va conține și pozele de progres (încă nu ai niciuna).';
+  else{
+    var kb=st.bytes*4/3/1024; // în fișier, poza e text base64: cu o treime mai mare
+    txt='Poze: '+st.n+' · cam '+(kb>=1000?String(Math.round(kb/102.4)/10).replace('.',',')+' MB':Math.max(1,Math.round(kb))+' KB')+' în fișierul de backup';
+  }
+  el.textContent=txt;
+}
 function blobToDataUrl(blob){
   return new Promise(function(resolve){
     try{var fr=new FileReader();fr.onload=function(){resolve(String(fr.result||''));};fr.onerror=function(){resolve('');};fr.readAsDataURL(blob);}catch(e){resolve('');}
@@ -8863,16 +8891,18 @@ function blobToDataUrl(blob){
 function photoBackupRefresh(){
   var seq=++_photoBackupSeq;
   _photoBackupP=getAllPhotos().catch(function(){return [];}).then(function(photos){
+    if(seq===_photoBackupSeq)_photoStats={n:photos.length,bytes:photos.reduce(function(a,p){return a+((p.blob&&p.blob.size)||0);},0)};
+    if(!backupPhotosOn())return [];
     photos.sort(function(a,b){return a.dateISO<b.dateISO?-1:(a.dateISO>b.dateISO?1:0);});
     return Promise.all(photos.map(function(p){return blobToDataUrl(p.blob).then(function(u){return {dateISO:p.dateISO,dateRo:p.dateRo,data:u};});}));
   }).catch(function(){return [];}).then(function(list){
-    if(seq===_photoBackupSeq)_photoBackup=list.filter(function(x){return PHOTO_DATA_RX.test(x.data);});
+    if(seq===_photoBackupSeq){_photoBackup=list.filter(function(x){return PHOTO_DATA_RX.test(x.data);});updateBackupPhotosUI();}
   });
   return _photoBackupP;
 }
 // Backup cerut înainte ca pozele să fie pregătite (primele secunde după pornire): așteaptă, apoi reia. → true = am amânat
 function photoBackupWait(again){
-  if(_photoBackup!==null)return false;
+  if(!backupPhotosOn()||_photoBackup!==null)return false;
   (_photoBackupP||photoBackupRefresh()).then(again);
   return true;
 }
@@ -11823,19 +11853,27 @@ function photoDb(){
   });
 }
 
+// Pozele se păstrează mici, ca aplicația și backup-ul să nu crească: latura mare 960 px (se văd pe cel mult jumătate
+// de ecran), WebP 80%. Safari nu poate scrie WebP (întoarce alt tip) → JPEG 75%. Pozele vechi (1080 px, JPEG 85%) rămân cum sunt.
+var PHOTO_MAX_DIM=960;
+function photoEncode(cv,cb){
+  var jpg=function(){cv.toBlob(cb,'image/jpeg',0.75);};
+  try{cv.toBlob(function(b){if(b&&b.type==='image/webp')cb(b);else jpg();},'image/webp',0.8);}catch(e){jpg();}
+}
 function addProgressPhoto(ev){
   var f=ev.target.files[0];if(!f)return;
   ev.target.value='';
-  // Comprim la max 1080px, JPEG
+  // Comprim: latura mare PHOTO_MAX_DIM, WebP (JPEG unde browserul nu poate scrie WebP), vezi photoEncode
   var img=new Image();
   img.onload=function(){
-    var maxDim=1080;
+    var maxDim=PHOTO_MAX_DIM;
     var scale=Math.min(1,maxDim/Math.max(img.width,img.height));
     var cv=document.createElement('canvas');
     cv.width=Math.round(img.width*scale);cv.height=Math.round(img.height*scale);
-    cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+    var cx=cv.getContext('2d');cx.imageSmoothingQuality='high'; // micșorare curată (altfel apar zimți la poze de 12+ MP)
+    cx.drawImage(img,0,0,cv.width,cv.height);
     URL.revokeObjectURL(img.src);
-    cv.toBlob(function(blob){
+    photoEncode(cv,function(blob){
       if(!blob){showToast('Nu am putut procesa poza','var(--red)');return;}
       photoDb().then(function(db){
         var tx=db.transaction('photos','readwrite');
@@ -11847,7 +11885,7 @@ function addProgressPhoto(ev){
         };
         tx.onerror=function(){showToast('Nu am putut salva poza (spațiu plin?)','var(--red)');};
       }).catch(function(){showToast('Stocarea pozelor nu e disponibilă (mod privat?)','var(--red)');});
-    },'image/jpeg',0.85);
+    });
   };
   img.onerror=function(){URL.revokeObjectURL(img.src);showToast('Format de poză nesuportat — încearcă JPG sau PNG','var(--red)');};
   img.src=URL.createObjectURL(f);
@@ -12479,6 +12517,7 @@ function requestPersistentStorage(force){
 window.addEventListener('appinstalled',function(){requestPersistentStorage(true);});
 window.addEventListener('load',function(){
   safeRun(requestPersistentStorage);
+  safeRun(updateBackupPhotosUI);
   setTimeout(function(){safeRun(photoBackupRefresh);},2000); // pozele, pregătite pentru backup
   safeRun(function(){applyMode(localStorage.getItem('app_mode')||'');}); // sincronizează meta theme-color cu aspectul salvat
   safeRun(applyMorningSwaps); // înlocuirile de dimineață, peste rutina activă
