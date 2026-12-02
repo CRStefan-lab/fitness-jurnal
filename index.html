@@ -1668,6 +1668,25 @@ div.rb-ex{box-sizing:border-box}
   .rb-d3 .g{gap:6px}
   #prog-content .rb-two .rb-pill{font-size:15px;padding:0 4px}
 }
+/* ═══════════════════════════════════════════════════════════════
+   REGISTRU BLEUMARIN, lotul 6 (v146): „SPUNE-I ANTRENORULUI" CU DURATĂ.
+   Foile cu alegeri (zona, cât de tare, de când, cât ține) și răspunsul antrenorului.
+   ═══════════════════════════════════════════════════════════════ */
+.rb-chips{display:grid;gap:8px}
+.rb-chips .rb-pill{padding:0 4px;font-size:14px;min-width:0;white-space:normal;line-height:1.1;text-align:center}
+.rb-chips.c4 .rb-pill{padding:0 2px;font-size:13.5px;letter-spacing:-.01em}
+#aziSheet .rb-two .rb-pill{padding:0 8px;min-width:0}
+.rb-scale{display:flex;justify-content:space-between;gap:10px;padding-top:6px;font-size:14px;color:var(--muted)}
+.rb-answer{background:var(--band);padding-top:14px;padding-bottom:14px;margin-top:14px}
+.rb-answer>small{font-size:14px;color:var(--muted)}
+.rb-answer>p{margin:4px 0 0;font-size:20px;line-height:1.3;font-weight:600}
+.rb-answer>p.rb-pnote{font-size:14px;line-height:1.4;font-weight:400;padding:8px 0 0}
+.rb-sbleed{margin-left:-20px;margin-right:-20px;padding-left:20px;padding-right:20px}
+#aziSheetBody>.rb-answer:first-child{margin-top:6px}
+#aziSheet.noact .sh-done{display:none}
+.rb-tb-s{min-height:40px;font-weight:400}
+.rb-lab>span>span{display:inline}
+@media (max-width:370px){.rb-answer>p{font-size:18px}.rb-chips .rb-pill{font-size:13px}.rb-chips.c4 .rb-pill{font-size:12px;padding:0}}
 </style>
 </head>
 <body class="on-azi">
@@ -3511,6 +3530,7 @@ function checkDayChanged(){
     setData={};checkData={};
     try{applyDayPlan();}catch(e){} // lunea: săptămâna nouă poate fi așezată altfel (v145)
     preloadToday();
+    try{careDaily();}catch(e){}
     initHeader();
     renderToday();
     initNutritie();
@@ -4055,7 +4075,7 @@ function aziSentence(c){
     return 'Gata pe azi: '+setsTxt;
   }
   if(!training)return c.ex.list.length?'Azi e zi de recuperare: mișcare ușoară, fără greutăți.':'Azi e zi liberă. Odihna face parte din plan.';
-  if(m==='pauza')return 'Azi pauză. Antrenamentul te așteaptă în zilele următoare.';
+  if(m==='pauza')return (!picked&&auto==='pauza')?'Ești răcit: azi pauză. Antrenamentul nu fuge.':'Azi pauză. Antrenamentul te așteaptă în zilele următoare.';
   if(deloadNow())return 'Săptămână de descărcare: mai ușor, ca să te refaci.';
   if(picked){
     if(m==='mentii')return 'Azi păstrăm greutățile de data trecută.';
@@ -4071,6 +4091,7 @@ function aziDot5(v){return v===undefined||v===null?0:Math.max(1,Math.min(5,Math.
 function aziWhyHtml(c){
   var picked=dayModePicked(),auto=dayModeAuto(),nm={normal:'normal',mentii:'mențin',usor:'ușor',pauza:'pauză'};
   if(deloadNow()&&dayMode()!=='pauza')return rbSp(['E săptămână de descărcare: mai puține seturi și greutăți la 80%.','Nu se pune la socoteală: după ea revii la greutățile dinainte.']);
+  if(!picked&&auto==='pauza')return rbSp(['Mi-ai spus că ești răcit sau bolnav.','Până te faci bine, zilele de antrenament sunt de pauză.','Dacă te simți în stare, alegi tu o zi ușoară.']);
   if(picked)return rbSp([picked===auto?'Ai ales la fel cum propusesem și eu.':'Eu propusesem „'+nm[auto]+'”.',picked===auto?'':'Ai ales tu altfel și așa rămâne notat.']);
   var s=aziDot5(ratingData.sleep),e=aziDot5(ratingData.energy),a=[];
   if(!s&&!e)a.push('Nu mi-ai spus încă de somn și energie, așa că merg pe program.');
@@ -4097,19 +4118,21 @@ function openTellCoach(){
   var se=sessionOpen?sessList()[sessionExIdx]:null;
   if(se){
     var ssk=encKey(se.name);guideDay=todayExDay();
-    h+=tellItem('Mă doare la exercițiul ăsta','notezi zona și cât de tare; țin cont de azi încolo','closeAziSheet(true);openPainSheet(\''+zoneForExercise(se.name)+'\',\''+ssk+'\')');
+    h+=tellItem('Mă doare la exercițiul ăsta','notezi zona și cât de tare; țin cont de azi încolo','openCarePain(\'pain\',\''+zoneForExercise(se.name)+'\',\''+ssk+'\')');
     if(swapAlternativesHtml(se.name))h+=tellItem('Vreau alt exercițiu în locul lui','alternative cu aceeași mișcare','closeAziSheet(true);sessSwap(\''+ssk+'\')');
     h+=tellItem('Notez ceva la exercițiu',exNoteData[se.name]?'<span data-noi18n>'+escHtml(exNoteData[se.name])+'</span>':'apare la exercițiu și în jurnal','closeAziSheet(true);sessNoteSheet()');
-  }else h+=tellItem('Mă doare ceva','notezi zona și cât de tare; țin cont la exercițiile care o încarcă','closeAziSheet(true);openPainSheet()');
-  h+=tellItem('M-am lovit sau am o entorsă','la fel, și te întreb zilnic până trece','closeAziSheet(true);openPainSheet()');
+  }else h+=tellItem('Mă doare ceva','notezi zona și cât de tare; țin cont la exercițiile care o încarcă','openCarePain(\'pain\')');
+  h+=tellItem('M-am lovit sau am o entorsă','la fel, și te întreb până trece','openCarePain(\'lovit\')');
+  if(training&&!dl)h+=tellItem('Am febră musculară','aceleași greutăți ca data trecută','tellMode(\'mentii\')');
+  if(!currentWorkoutDate)h+=tellItem('Sunt răcit sau bolnav','pauză până te faci bine, fără vină','openCareSimple(\'racit\')');
   if(training){
-    if(!dl)h+=tellItem('Am febră musculară','aceleași greutăți ca data trecută','tellMode(\'mentii\')');
-    h+=tellItem('Sunt răcit sau bolnav','pauză azi, fără vină','tellMode(\'pauza\')');
     if(!dl)h+=tellItem('Sunt foarte obosit','zi ușoară: 90% din greutate, un set mai puțin','tellMode(\'usor\')');
     h+=tellItem('Am puțin timp','doar exercițiile de bază','tellShort()');
   }
+  if(planBwAllowed()&&!currentWorkoutDate)h+=tellItem('Nu am echipamentul','variante doar cu corpul, pentru cât timp spui','openCareSimple(\'echip\')');
   h+=tellItem('Altceva','scrii tu, în câteva cuvinte','tellNote()');
   h+='</div>';
+  careSt=null;
   openAziSheet('Spune-i antrenorului',h);
 }
 function tellMode(m){setDayMode(m);if(sessionOpen&&m==='pauza')showTab('azi');}
@@ -4130,6 +4153,464 @@ function tellNote(){
     function(){var ni=document.getElementById('tellNoteIn');if(ni&&ni.value.trim()!==(rateNoteData.energy||'')){saveRateNote('energy',ni.value);showToast('Am notat.',null,true);}});
 }
 
+// ═══════════════════════════════════════════════════════════════
+// REGISTRU BLEUMARIN, lotul 6 (v146): „SPUNE-I ANTRENORULUI" CU DURATĂ + „ȚI-A TRECUT?"
+// Ce ține minte antrenorul mai multe zile stă în coach_care (o durere sau o lovitură pe zonă, o răceală, lipsa
+// echipamentului), fiecare cu „cât crezi că ține". Regulile sunt în analytics.js (careNew, careDue, careDefer,
+// careWhen, careList, careGearDays), cu teste. Durerea rămâne și în jurnal (rândul „durere", 0–10), ca până acum:
+// treapta 1–2 = continui, 3 = fără progresie, 4–5 = ce încarcă zona e scos la fiecare antrenament, până spui că a
+// trecut. Răceala = zilele de antrenament sunt propuse ca pauză. Fără echipament = zilele trec pe varianta doar cu
+// corpul în week_plans (starea 2), cu zilele atinse ținute minte ca să poată fi puse la loc.
+// ═══════════════════════════════════════════════════════════════
+var _careRaw=null,_careObj=[],_careCache={k:'',v:[]},careSt=null;
+function careStored(){
+  var raw=null;try{raw=localStorage.getItem('coach_care');}catch(e){}
+  if(raw!==_careRaw){_careRaw=raw;try{_careObj=Analytics.careClean(JSON.parse(raw||'[]'));}catch(e){_careObj=[];}}
+  return _careObj;
+}
+function careSave(list){
+  list=Analytics.careClean(list);
+  try{if(list.length)localStorage.setItem('coach_care',JSON.stringify(list));else localStorage.removeItem('coach_care');}catch(e){}
+  _painCache.k='';_careCache.k='';
+}
+function careKeep(){var k={};careStored().forEach(function(e){if(Analytics.careIsPain(e))k[e.zone]=1;});return k;}
+// Durerile active la o dată: cele ținute minte nu expiră singure după o săptămână
+function activePainsAt(rows,ref){return Analytics.activePains(rows,ref,7,careKeep());}
+function careNow(){
+  careStored();
+  var k=today()+'|'+_storeVer+'|'+(_careRaw||'');
+  if(_careCache.k!==k)_careCache={k:k,v:Analytics.careList(careStored(),activePainsAt(loadStore().rows,new Date()),new Date())};
+  return _careCache.v;
+}
+function careGet(id){return careNow().filter(function(e){return e.id===id;})[0]||null;}
+function careUpsert(e){var l=careStored().filter(function(x){return x.id!==e.id;});l.push(e);careSave(l);}
+function careRemove(id){careSave(careStored().filter(function(x){return x.id!==id;}));}
+function careColdOn(){return careNow().some(function(e){return e.kind==='racit';});}
+function careTrainingToday(){return isTrainingExDay(schedule[todayIdx()].exDay);}
+function careTodayStarted(){return getRowsForDate(today()).some(function(r){return r.type==='antrenament';});}
+// ── în cuvinte ──
+var CARE_WD_NEXT=['lunea viitoare','marțea viitoare','miercurea viitoare','joia viitoare','vinerea viitoare','sâmbăta viitoare','duminica viitoare'];
+var CARE_DUR_LBL=[['azi','Doar azi'],['zile','Câteva zile'],['sapt','O săptămână'],['nustiu','Nu știu']];
+var CARE_SINCE_LBL=[['azi','De azi'],['zile','De câteva zile'],['mult','De mai mult']];
+var CARE_GRP=[['glezna','Gleznă'],['genunchi','Genunchi'],['sold','Șold'],['spate','Spate'],['umar','Umăr'],['cot','Cot'],['incheietura','Încheietură'],['gat','Gât']];
+function careWhenTxt(e){
+  var w=Analytics.careWhen(e,new Date());
+  if(w.t==='each')return 'înainte de fiecare antrenament';
+  if(w.t==='today')return 'azi';
+  if(w.t==='tomorrow')return 'mâine';
+  if(w.t==='nextweek')return CARE_WD_NEXT[w.wd];
+  return DP_LONG[w.wd].toLowerCase();
+}
+function careWho(e){return Analytics.careIsPain(e)?Analytics.painZoneLabel(e.zone):(e.kind==='racit'?'Răceală':'Fără echipament');}
+function careWhoLc(e){return Analytics.careIsPain(e)?painZoneArt(e):(e.kind==='racit'?'răceala':'fără echipament');}
+function careGearFixed(e){return e.kind==='echip'&&e.dur!=='nustiu';}
+// rândul mic de sub nume: când întreabă din nou sau până când ține
+function careSubHtml(e,short){
+  if(careGearFixed(e)){var w=Analytics.careWhen(e,new Date());return w.t==='today'?'<span>doar azi</span>':'<span>până</span> <span>'+DP_LONG[w.wd].toLowerCase()+'</span>';}
+  if(e.kind==='echip')return '<span>'+(short?'până îmi spui':'până îmi spui că îl ai din nou')+'</span>';
+  return '<span>te întreb</span> <span>'+careWhenTxt(e)+'</span>';
+}
+function careSinceTxt(e){
+  var n=Analytics.careSinceDays(e,new Date()),el=Math.round((new Date().setHours(0,0,0,0)-parseRoDate(e.from))/86400000);
+  if(el<=0)return {azi:'de azi',zile:'de câteva zile',mult:'de mai mult'}[e.since]||'de azi';
+  if(n===1)return 'de ieri';
+  return 'de '+roCount(n,'zi','zile');
+}
+// Rândul de pe Azi: cât ține o problemă, „Spune-i antrenorului" devine „Ți-a trecut?" (același loc)
+function careAziRowHtml(){
+  var L=careNow(),ex=' style="margin-top:4px"';
+  if(!L.length)return rbRow('Spune-i antrenorului','durere, răceală, puțin timp','openTellCoach()',ex);
+  var onlyGear=L.every(function(e){return e.kind==='echip';});
+  var who=L.map(function(e){return '<span>'+careWhoLc(e)+'</span>';}).join(', ');
+  return rbRow(onlyGear?'Ai din nou echipamentul?':'Ți-a trecut?',who+' · <span>'+(onlyGear?'spune-mi când îl ai':(L.length>1?'spune-mi când trec':'spune-mi când trece'))+'</span>','openCare()',ex);
+}
+// Rândul din Plan
+function carePlanRowHtml(){
+  var L=careNow();
+  if(!L.length)return planRow('openTellCoach()','Spune-i antrenorului','o durere, o răceală, o zi grea');
+  var who=L.map(function(e){return '<span>'+careWhoLc(e)+'</span>';}).join(', ');
+  return planRow('openCare()','Ține cont de',who+' · '+(L.length===1?careSubHtml(L[0]):'<span>îmi spui când trec</span>'));
+}
+// Nota unei zile din Plan (de azi încolo): ce face antrenorul cu ea cât ține problema
+function carePlanDayNote(list,tr){
+  if(!tr)return '';
+  var L=careNow(),i,e;
+  for(i=0;i<L.length;i++){
+    e=L[i];
+    if(e.kind==='racit')return '<p class="rb-pnote" style="padding:0 0 10px"><span>Ține cont de</span> <span>răceală</span>: <span>dacă nu ți-a trecut, ziua e de pauză.</span></p>';
+    if(Analytics.careIsPain(e)&&e.lvl>=3&&(list||[]).some(function(x){return Analytics.painAffects(e.zone,volumeInfoFor(x.name),x.name);}))
+      return '<p class="rb-pnote" style="padding:0 0 10px"><span>Ține cont de</span> <span>'+painZoneArt(e)+'</span>: <span>'+(e.lvl>=4?'ce încarcă zona e scos, până spui că a trecut.':'ce încarcă zona rămâne la greutatea de acum, până spui că a trecut.')+'</span></p>';
+  }
+  return '';
+}
+// ── foile ──
+function careSheetOpen(title,html){
+  openAziSheet(title,html);
+  document.getElementById('aziSheet').classList.add('noact');
+}
+function careChips(items,sel,key,cols){
+  return '<div class="rb-chips'+(cols>=4?' c4':'')+'" style="grid-template-columns:repeat('+cols+',minmax(0,1fr))">'+items.map(function(x){
+    var on=String(x[0])===String(sel);
+    return '<button class="rb-pill'+(on?' on':'')+'" data-k="'+key+':'+x[0]+'" onclick="careSet(\''+key+'\',\''+x[0]+'\')" aria-pressed="'+on+'"'+(x[2]?' aria-label="'+x[2]+'"':'')+'>'+x[1]+'</button>';
+  }).join('')+'</div>';
+}
+function careSet(k,v){
+  if(!careSt)return;
+  careSt[k]=k==='lvl'?+v:v;
+  if(k==='g')careSt.side=(v==='umar'||v==='genunchi')?((careSt.side==='dr')?'dr':'st'):(v==='spate'?(careSt.side==='sus'?'sus':'jos'):'');
+  careSheetRender();
+  // foaia s-a redesenat: focusul rămâne pe ce ai atins (tastatură, cititor de ecran)
+  var el=document.querySelector('#aziSheetBody [data-k="'+k+':'+v+'"]');
+  if(el)try{el.focus({preventScroll:true});}catch(e){}
+}
+function careZoneOf(g,side){
+  if(!g)return '';
+  if(g==='genunchi'||g==='umar')return g+(side==='dr'?'_dr':'_st');
+  if(g==='spate')return side==='sus'?'spate_sus':'lombar';
+  return g;
+}
+function careGrpOf(zone){
+  var m=/^(umar|genunchi)_(st|dr)$/.exec(zone||'');
+  if(m)return {g:m[1],side:m[2]};
+  if(zone==='spate_sus')return {g:'spate',side:'sus'};
+  if(zone==='lombar')return {g:'spate',side:'jos'};
+  return {g:zone&&zone!=='altul'?zone:'',side:''};
+}
+function careAnswerHtml(text,note){return '<div class="rb-answer rb-sbleed"><small>Antrenorul</small><p>'+text+'</p>'+(note?'<p class="rb-pnote">'+note+'</p>':'')+'</div>';}
+function careDaysHtml(nums){
+  var a=nums.map(function(n){return '<span>'+DP_LONG[Analytics.weekdayOf(n)].toLowerCase()+'</span>';});
+  return a.length>1?a.slice(0,-1).join(', ')+' <span>și</span> '+a[a.length-1]:a.join('');
+}
+function careNamesHtml(names){return names.map(function(n){return '<span>'+escHtml(n)+'</span>';}).join(' · ');}
+// Exercițiile de azi care încarcă zona și încă nu sunt făcute sau sărite
+function careAffectedToday(zone){
+  var o={open:false,list:[],n:0};
+  if(currentWorkoutDate||!isTrainingExDay(schedule[getEffectiveDayIdx()].exDay))return o;
+  sessList().forEach(function(e,ei){
+    if(skipData[e.name]!==undefined||exComplete(e,ei))return;
+    o.open=true;o.n++;
+    if(Analytics.painAffects(zone,volumeInfoFor(e.name),e.name))o.list.push({name:e.name,done:exDoneCount(e,ei)});
+  });
+  if(dayMode()==='pauza')o.open=false;
+  return o;
+}
+// „Mă doare ceva" / „M-am lovit": zona, cât de tare, de când, cât crezi că ține → ce face antrenorul
+function openCarePain(kind,zone,exEnc){
+  var gz=careGrpOf(zone),cur=zone?careGet('p|'+zone):null;
+  careSt={sheet:'pain',kind:kind==='lovit'?'lovit':'pain',g:gz.g,side:gz.side,lvl:cur?cur.lvl:3,since:cur?cur.since:'azi',dur:cur?cur.dur:'zile',ex:exEnc?decodeURIComponent(exEnc):''};
+  careSheetRender();
+}
+function openPainSheet(zone,exEnc){openCarePain('pain',zone,exEnc);}
+function carePainAnswer(st){
+  var zone=careZoneOf(st.g,st.side),o={ok:false,zone:zone,cut:[],text:'<span>Alege zona și cât de tare doare.</span>',note:''};
+  if(!zone)return o;
+  var who='<span>'+Analytics.painZoneLabel(zone)+'</span>',af=careAffectedToday(zone),names=af.list.map(function(x){return x.name;});
+  o.ok=true;
+  if(st.lvl<=2)o.text=who+', <span>ușor: continui normal. Dacă se înrăutățește, te oprești.</span>';
+  else if(!af.open)o.text=who+': <span>azi nu mai ai nimic de făcut. Țin cont de la antrenamentul următor.</span>';
+  else if(!names.length)o.text=who+': <span>antrenamentul de azi nu încarcă zona, deci rămâne. Țin minte.</span>';
+  else if(st.lvl===3){
+    if(names.length>=af.n)o.text=who+': <span>azi păstrezi greutățile de data trecută, fără progresie. Tot antrenamentul încarcă zona.</span>';
+    else{o.text=who+': <span>azi păstrezi greutatea de data trecută la ce încarcă zona. Restul rămâne.</span>';o.note='<span>Fără progresie azi:</span> '+careNamesHtml(names);}
+  }else{
+    o.cut=af.list.filter(function(x){return !x.done;}).map(function(x){return x.name;});
+    if(o.cut.length>=af.n)o.text=who+': <span>azi scot tot antrenamentul, fiindcă fiecare exercițiu încarcă zona. Nu pierzi nimic: îl reiei când trece.</span>';
+    else{
+      o.text=who+': <span>azi scot ce încarcă zona. Restul rămâne.</span>';
+      if(o.cut.length)o.note='<span>Scot azi:</span> '+careNamesHtml(o.cut);
+    }
+  }
+  return o;
+}
+function carePainHtml(){
+  var st=careSt,a=carePainAnswer(st),h='';
+  if(st.ex)h+='<p class="sh-help">La <b data-noi18n>'+escHtml(st.ex)+'</b>.</p>';
+  h+='<div class="rb-lab" style="padding-top:0"><span>Zona</span></div>'+careChips(CARE_GRP,st.g,'g',4);
+  if(st.g==='umar'||st.g==='genunchi')h+='<div class="rb-two">'+[['st','Stânga'],['dr','Dreapta']].map(function(x){return '<button class="rb-pill'+(st.side===x[0]?' on':'')+'" data-k="side:'+x[0]+'" onclick="careSet(\'side\',\''+x[0]+'\')" aria-pressed="'+(st.side===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';
+  if(st.g==='spate')h+='<div class="rb-two">'+[['sus','Sus'],['jos','Jos (lombar)']].map(function(x){return '<button class="rb-pill'+(st.side===x[0]?' on':'')+'" data-k="side:'+x[0]+'" onclick="careSet(\'side\',\''+x[0]+'\')" aria-pressed="'+(st.side===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';
+  h+='<div class="rb-lab"><span>Cât de tare</span></div>'+careChips([1,2,3,4,5].map(function(n){return [n,'<span data-noi18n>'+n+'</span>','Cât de tare: '+n+' din 5'];}),st.lvl,'lvl',5)+'<div class="rb-scale"><span>abia simt</span><span>nu pot folosi zona</span></div>';
+  h+='<div class="rb-lab"><span>De când</span></div>'+careChips(CARE_SINCE_LBL,st.since,'since',3);
+  h+='<div class="rb-lab"><span>Cât crezi că ține</span></div>'+careChips(CARE_DUR_LBL,st.dur,'dur',2);
+  var again=a.ok?'<span>Te întreb din nou</span> <span>'+careWhenTxt(Analytics.careNew({kind:'pain',zone:a.zone,dur:st.dur},new Date()))+'</span>. <span>Nu pun nimic la loc fără să te întreb.</span>':'';
+  h+=careAnswerHtml(a.text,(a.note?a.note+'<br>':'')+again);
+  h+=(a.ok?'<button class="rb-primary c" style="margin-top:14px" onclick="careSayPain()">Așa fac</button>':'')+'<button class="rb-textbtn" onclick="openTellCoach()">Înapoi</button>';
+  return h;
+}
+function careSayPain(){
+  var st=careSt,a=st?carePainAnswer(st):null;if(!a||!a.ok)return;
+  var zone=a.zone,inten=Analytics.painFromLvl5(st.lvl),dRo=getEffectiveDateRo(),idx=getEffectiveDayIdx();
+  var note=[st.kind==='lovit'?'lovitură':'',{zile:'de câteva zile',mult:'de mai mult'}[st.since]||''].filter(Boolean).join(', ');
+  var exName=st.ex||((painToday[zone]||{}).ex||'');
+  if(!addRow({date:dRo,day:schedule[idx].day,type:'durere',exercise:zone,set:'',reps:String(inten),kg:'',note:note,ex:exName}))return;
+  painToday[zone]={intensity:inten,text:note,ex:exName};
+  var e=Analytics.careNew({kind:st.kind,zone:zone,lvl:st.lvl,since:st.since,dur:st.dur},new Date(),Date.now());
+  if(st.lvl>=4)e.cut=today();
+  careUpsert(e);
+  if(st.lvl<4)careRestoreToday(zone);
+  var curCut=false,cur=sessionOpen?sessList()[sessionExIdx]:null;
+  a.cut.forEach(function(nm){
+    if(skipData[nm]!==undefined)return;
+    addRow({date:dRo,day:schedule[idx].day,type:'skip',exercise:nm,set:'',reps:'',kg:'',note:'Durere sau disconfort'});
+    skipData[nm]='Durere sau disconfort';
+    if(cur&&cur.name===nm)curCut=true;
+  });
+  careSt=null;closeAziSheet(true);
+  showToast(a.cut.length?(a.cut.length===1?'Țin minte. Am scos un exercițiu de azi.':'Țin minte. Am scos '+a.cut.length+' exerciții de azi.'):'Țin minte.',null,true);
+  renderToday();
+  if(curTabName==='program')initProgram();
+  if(sessionOpen&&curCut){stopRestTimer();sessNextAfter();}
+}
+// „Sunt răcit sau bolnav" și „Nu am echipamentul": răspunsul antrenorului + pentru cât timp
+function openCareSimple(kind){
+  var cur=careGet(kind);
+  careSt={sheet:kind,dur:cur?cur.dur:(kind==='echip'?'azi':'zile')};
+  careSheetRender();
+}
+function careColdHtml(){
+  var st=careSt,pause=careTrainingToday()&&!currentWorkoutDate&&!careTodayStarted()&&!planTodayDone();
+  var e=Analytics.careNew({kind:'racit',dur:st.dur},new Date());
+  var h=careAnswerHtml('<span>'+(pause?'Azi pauză. Te întorci când te simți bine, antrenamentul nu fuge.':'Odihnește-te. Până te faci bine, zilele de antrenament sunt de pauză.')+'</span>','<span>Nu e pe placul tău? Te întorci și alegi tu.</span>');
+  h+='<div class="rb-lab"><span>Pentru cât timp</span><span><span>te întreb</span> <span>'+careWhenTxt(e)+'</span></span></div>'+careChips(CARE_DUR_LBL,st.dur,'dur',2);
+  return h+'<button class="rb-primary c" style="margin-top:14px" onclick="careSayCold()">Așa fac</button><button class="rb-textbtn" onclick="openTellCoach()">Înapoi</button>';
+}
+function careSayCold(){
+  var st=careSt;if(!st)return;
+  var pause=careTrainingToday()&&!currentWorkoutDate&&!careTodayStarted()&&!planTodayDone();
+  careUpsert(Analytics.careNew({kind:'racit',dur:st.dur},new Date(),Date.now()));
+  careSt=null;
+  if(pause&&dayModePicked()!=='pauza'){tellMode('pauza');if(curTabName==='program')initProgram();return;}
+  closeAziSheet(true);showToast('Țin minte. Fă-te bine.',null,true);renderToday();
+  if(curTabName==='program')initProgram();
+}
+// Zilele (numere de zi) trecute pe varianta fără echipament. dry = doar spune ce s-ar schimba. Întoarce [{n, iso, key}].
+function careGearApply(dayNums,dry){
+  var byWeek={},changed=[],plans=planPlansCopy(),todayN=Analytics.dayNum(new Date()),started=careTodayStarted()||!!currentWorkoutDate||planTodayDone();
+  if(!planBwAllowed())return changed;
+  dayNums.forEach(function(n){
+    if(n<todayN||(n===todayN&&started))return;
+    var m=Analytics.mondayOf(n);(byWeek[m]=byWeek[m]||[]).push(n-m);
+  });
+  Object.keys(byWeek).map(Number).sort(function(a,b){return a-b;}).forEach(function(m){
+    var mon=Analytics.isoOfNum(m),old=weekPlanOf(mon),sch=weekScheduleFor(mon),idxs=byWeek[m],first=Math.min.apply(null,idxs),d;
+    var wp=old?JSON.parse(JSON.stringify(old)):{st:planStOf(sch),days:[null,null,null,null,null,null,null],from:7,hold:false,ts:0};
+    var from=Math.min(wp.from,first),any=false;
+    // zilele dintre prima zi atinsă și ce era deja așezat rămân cum sunt acum
+    for(d=from;d<wp.from;d++){
+      var b=isTrainingExDay(sch[d].exDay)?Analytics.weekBaseKey(sch[d].exDay):null;
+      wp.days[d]=b?{k:b.k,bw:b.bw}:null;wp.st[d]=b?(b.bw?2:1):0;
+    }
+    idxs.forEach(function(di){
+      var x=wp.days[di];if(!x||x.bw)return;
+      var key=Analytics.weekDayKey({k:x.k,bw:true});
+      if(!exercises[key])return;
+      x.bw=true;wp.st[di]=2;any=true;changed.push({n:m+di,iso:Analytics.isoOfNum(m+di),key:key});
+    });
+    if(!any)return;
+    wp.from=from;wp.ts=Date.now();plans[mon]=wp;
+  });
+  if(changed.length&&!dry)saveWeekPlans(plans);
+  return changed;
+}
+// Pune la loc zilele (de azi încolo) pe care le-a trecut antrenorul pe „fără echipament"
+function careGearRevert(e){
+  var plans=planPlansCopy(),tIso=todayISO(),started=careTodayStarted()||planTodayDone(),touched={},any=false;
+  (e.days||[]).forEach(function(iso){
+    if(iso<tIso||(iso===tIso&&started))return;
+    var n=Analytics.dayNum(iso),m=Analytics.mondayOf(n),mon=Analytics.isoOfNum(m),d=n-m,wp=plans[mon];
+    if(!wp||!weekPlanOf(mon)||!wp.days[d]||!wp.days[d].bw)return;
+    wp.days[d].bw=false;wp.st[d]=1;touched[mon]=1;any=true;
+  });
+  Object.keys(touched).forEach(function(mon){
+    var wp=plans[mon];
+    function sig(s){return s.map(function(x){return x.exDay;}).join('|');}
+    if(!wp.hold&&sig(scheduleWith(mon,wp))===sig(regularScheduleFor(mon)))delete plans[mon];
+  });
+  if(any)saveWeekPlans(plans);
+  return any;
+}
+function careDayIsBw(iso){
+  var n=Analytics.dayNum(iso),m=Analytics.mondayOf(n),wp=weekPlanOf(Analytics.isoOfNum(m)),d=n-m;
+  return !!(wp&&d>=wp.from&&wp.days[d]&&wp.days[d].bw);
+}
+function careGearAnswer(st){
+  var todayN=Analytics.dayNum(new Date()),P=careGearApply(Analytics.careGearDays(st.dur,todayN),true),o={ok:true,text:'',note:'',P:P};
+  var has=P.length&&P[0].n===todayN,rest=P.filter(function(x){return x.n!==todayN;});
+  var daysH=careDaysHtml(rest.map(function(x){return x.n;}));
+  if(!P.length){
+    if(st.dur==='nustiu')o.text='<span>De la antrenamentul următor primești variante doar cu corpul, până îmi spui că ai din nou echipamentul.</span>';
+    else{o.ok=false;o.text='<span>'+(st.dur==='azi'?'Azi nu ai un antrenament cu echipament. Alege pentru cât timp.':'În zilele astea nu ai antrenamente cu echipament: nu e nimic de schimbat.')+'</span>';}
+    return o;
+  }
+  if(has){
+    o.text='<span>Azi faci varianta doar cu corpul.</span>'+(rest.length?' <span>La fel</span> '+daysH+'.':'');
+    var l=(exercises[P[0].key]&&exercises[P[0].key].list)||[];
+    o.note='<span>Azi:</span> '+careNamesHtml(l.map(function(x){return x.name;}))+'<br>';
+  }else o.text='<span>Primești variante doar cu corpul</span> '+daysH+'.';
+  if(st.dur==='nustiu')o.text+=' <span>Apoi la fel, până îmi spui că ai din nou echipamentul.</span>';
+  o.note+='<span>Zilele le vezi și le schimbi în Plan, la „Zilele mele”.</span>';
+  return o;
+}
+function careGearHtml(){
+  var st=careSt,a=careGearAnswer(st);
+  var h=careAnswerHtml(a.text,a.note);
+  h+='<div class="rb-lab"><span>Pentru cât timp</span></div>'+careChips(CARE_DUR_LBL,st.dur,'dur',2);
+  return h+(a.ok?'<button class="rb-primary c" style="margin-top:14px" onclick="careSayGear()">Așa fac</button>':'')+'<button class="rb-textbtn" onclick="openTellCoach()">Înapoi</button>';
+}
+function careSayGear(){
+  var st=careSt;if(!st||!careGearAnswer(st).ok)return;
+  var old=careStored().filter(function(x){return x.kind==='echip';})[0];
+  var snap=planRemember();
+  if(old)careGearRevert(old);
+  var e=Analytics.careNew({kind:'echip',dur:st.dur},new Date(),Date.now());
+  var ch=careGearApply(Analytics.careGearDays(st.dur,Analytics.dayNum(new Date())));
+  e.days=ch.map(function(x){return x.iso;});e.wk=thisMondayIso();
+  careUpsert(e);
+  careSt=null;closeAziSheet(true);
+  if(ch.length)planSay('<span>Fără echipament:</span> '+careDaysHtml(ch.map(function(x){return x.n;}))+' <span>'+(ch.length===1?'e pe varianta doar cu corpul.':'sunt pe varianta doar cu corpul.')+'</span>',snap);
+  refreshAfterDayPlan();
+  if(ch.length){careCutToday(true);renderToday();}
+  if(sessionOpen)showTab('azi');
+  showToast(ch.length?'Țin minte. Primești variante doar cu corpul.':'Țin minte. De la antrenamentul următor, variante doar cu corpul.',null,true);
+}
+function careSheetRender(){
+  var st=careSt;if(!st)return;
+  var mc=document.querySelector('#aziSheet .modal-content'),open=document.getElementById('aziSheet').classList.contains('show'),y=mc&&open?mc.scrollTop:0;
+  if(st.sheet==='pain')careSheetOpen(st.kind==='lovit'?'Unde te-ai lovit?':'Unde te doare?',carePainHtml());
+  else if(st.sheet==='racit')careSheetOpen('Sunt răcit sau bolnav',careColdHtml());
+  else careSheetOpen('Nu am echipamentul',careGearHtml());
+  if(mc)mc.scrollTop=y;
+}
+// „Ți-a trecut?": ce ține minte antrenorul, cu „A trecut" / „Încă nu" / „Mai am ceva de spus"
+function openCare(id){
+  var L=careNow();
+  if(!L.length){openTellCoach();return;}
+  var e=id?L.filter(function(x){return x.id===id;})[0]:(L.length===1?L[0]:null),h;
+  if(!e){
+    h='<div class="rb-opts">';
+    L.forEach(function(x,i){h+=planOpt('openCare(\''+x.id+'\')',careWho(x),careSubHtml(x),i===L.length-1);});
+    h+='</div><p class="rb-pnote">Nu pun nimic la loc fără să te întreb. Atinge ce a trecut.</p><button class="rb-textbtn" onclick="openTellCoach()">Mai am ceva de spus</button>';
+    careSheetOpen('Ține cont de',h);return;
+  }
+  var pain=Analytics.careIsPain(e),gear=e.kind==='echip',t,note,w=Analytics.careWhen(e,new Date());
+  if(pain)t='<span>'+(e.lvl>=4?'Scot ce încarcă zona, la fiecare antrenament.':(e.lvl===3?'La exercițiile care încarcă zona păstrezi greutatea, fără progresie.':'Continui normal. Dacă se înrăutățește, te oprești.'))+'</span>';
+  else if(gear)t=careGearFixed(e)?(w.t==='today'?'<span>Azi faci varianta doar cu corpul. De mâine revii la programul obișnuit.</span>':'<span>Antrenamentele sunt pe variante doar cu corpul</span> <span>până</span> <span>'+DP_LONG[w.wd].toLowerCase()+'</span>. <span>Apoi revii la programul obișnuit.</span>'):'<span>Antrenamentele sunt pe variante doar cu corpul, până îmi spui că ai din nou echipamentul.</span>';
+  else t='<span>Până te faci bine, zilele de antrenament sunt de pauză. Antrenamentele nu se pierd.</span>';
+  if(!careGearFixed(e)&&w.t!=='today')t+=' <span>Te întreb din nou</span> <span>'+careWhenTxt(e)+'</span>.';
+  if(gear)note='<span>Zilele le vezi și le schimbi în Plan, la „Zilele mele”.</span>';
+  else note='<span>Nu pun nimic la loc fără să te întreb. Poți spune oricând că a trecut.</span>'+(pain?' <span>'+(Analytics.careSinceDays(e,new Date())>=14?'Ține de peste două săptămâni: merită văzut de un medic.':'Dacă ține mai mult de două săptămâni, merită văzut de un medic.')+'</span>':'');
+  h=(pain?'<p class="sh-help"><span data-noi18n>'+e.lvl+'</span> <span>din 5</span> · <span>'+careSinceTxt(e)+'</span></p>':'')+careAnswerHtml(t,note);
+  h+='<button class="rb-primary c" style="margin-top:14px" onclick="careOff(\''+e.id+'\')">'+(gear?'Am din nou echipamentul':'A trecut')+'</button>';
+  h+='<button class="rb-textbtn" onclick="careNotYet(\''+e.id+'\')">Încă nu</button><button class="rb-textbtn rb-tb-s" onclick="openTellCoach()">Mai am ceva de spus</button>';
+  careSheetOpen(careWho(e),h);
+}
+// Ce a fost scos azi pentru o zonă se întoarce (durerea a trecut sau a scăzut), dacă nu îl ține afară altă durere puternică
+function careRestoreToday(zone){
+  if(currentWorkoutDate)return 0;
+  var back=[],s=loadStore(),dRo=today();
+  Object.keys(skipData).forEach(function(nm){
+    if(skipData[nm]!=='Durere sau disconfort'||!Analytics.painAffects(zone,volumeInfoFor(nm),nm))return;
+    var p=painForExercise(nm);
+    if(!p||p.level!=='swap')back.push(nm);
+  });
+  if(!back.length)return 0;
+  s.rows=s.rows.filter(function(r){var m=(r.type==='skip'&&r.date===dRo&&back.indexOf(r.exercise)>=0);if(m)markDeleted(s,r);return !m;});
+  if(saveStore(s))scheduleDriveSync();
+  back.forEach(function(nm){delete skipData[nm];});
+  return back.length;
+}
+function careAfter(){
+  renderToday();
+  if(curTabName==='program')initProgram();
+}
+function careOff(id){
+  var e=careGet(id);
+  closeAziSheet(true);
+  if(!e){careAfter();return;}
+  if(Analytics.careIsPain(e)){
+    var live=!currentWorkoutDate,idx=todayIdx();
+    addRow({date:today(),day:schedule[idx].day,type:'durere',exercise:e.zone,set:'',reps:'0',kg:'',note:'a trecut',ex:''});
+    careRemove(id);
+    if(live){
+      painToday[e.zone]={intensity:0,text:'a trecut',ex:''};
+      careRestoreToday(e.zone);
+    }
+    showToast('Mă bucur. Exercițiile revin treptat.',null,true);
+  }else if(e.kind==='racit'){
+    careRemove(id);
+    if(e.from===todayISO()&&dayModePicked()==='pauza'&&!careTodayStarted()&&!currentWorkoutDate)clearDayMode();
+    showToast('Mă bucur. Reluăm de unde ai rămas.',null,true);
+  }else{
+    careGearRevert(e);careRemove(id);
+    refreshAfterDayPlan();
+    careCutToday(true);renderToday();
+    if(sessionOpen)showTab('azi');
+    showToast('Bine. Revii la programul cu echipament.',null,true);
+    return;
+  }
+  careAfter();
+}
+function careNotYet(id){
+  var e=careGet(id);
+  closeAziSheet(true);
+  if(!e)return;
+  if(Analytics.careDue(e,new Date(),careTrainingToday())){
+    careUpsert(Analytics.careDefer(e,new Date()));
+    showToast('Bine. Țin cont în continuare.',null,true);
+    careAfter();
+  }
+}
+// Întrebarea antrenorului, la termenul spus (sau înaintea fiecărui antrenament, la „nu știu")
+function careAskCardHtml(){
+  if(currentWorkoutDate||currentWorkoutDay!==null)return '';
+  var tr=careTrainingToday(),L=careNow().filter(function(e){return Analytics.careDue(e,new Date(),tr);});
+  if(!L.length)return '';
+  var e=L[0],gear=e.kind==='echip',pain=Analytics.careIsPain(e);
+  var q=gear?'Ai din nou echipamentul?':(pain?'<span>Ți-a trecut</span> <span>'+painZoneArt(e)+'</span>?':'Ți-a trecut răceala?');
+  var h='<div class="note coach-card"><strong>'+q+'</strong> <span>'+(gear?'Până îmi spui, antrenamentele rămân pe variante doar cu corpul.':'Până îmi spui, țin cont în continuare.')+'</span>';
+  if(pain&&Analytics.careSinceDays(e,new Date())>=14)h+=' <span>Ține de peste două săptămâni: merită văzut de un medic.</span>';
+  return h+'<div class="btn-row note-btns"><button class="btn btn-acc" onclick="careOff(\''+e.id+'\')">'+(gear?'Da, îl am':'A trecut')+'</button><button class="btn btn-ghost" onclick="careNotYet(\''+e.id+'\')">Încă nu</button></div></div>';
+}
+// O dată pe zi (la pornire și la schimbarea zilei): curățenie, săptămâna nouă fără echipament, ce se scoate azi
+function careDaily(){
+  var L=careNow(),ids={},st=careStored(),tIso=todayISO();
+  L.forEach(function(e){ids[e.id]=1;});
+  // lipsa de echipament ale cărei zile au fost puse la loc din Plan (sau prin „M-am răzgândit") nu mai are obiect
+  L.forEach(function(e){
+    if(e.kind!=='echip')return;
+    var fut=(e.days||[]).filter(function(iso){return iso>=tIso;});
+    if(fut.length&&!fut.some(careDayIsBw))delete ids[e.id];
+  });
+  if(st.some(function(e){return !ids[e.id];})){careSave(st.filter(function(e){return ids[e.id];}));L=careNow();}
+  if(currentWorkoutDate||currentWorkoutDay!==null)return;
+  var changedPlan=false;
+  L.forEach(function(e){
+    if(e.kind!=='echip'||e.dur!=='nustiu')return;
+    var add=Analytics.careGearExtend(e,new Date());if(!add.length)return;
+    var ch=careGearApply(add),c=JSON.parse(JSON.stringify(e));
+    c.days=(c.days||[]).concat(ch.map(function(x){return x.iso;}));c.wk=thisMondayIso();
+    careUpsert(c);
+    if(ch.length)changedPlan=true;
+  });
+  if(changedPlan){applyDayPlan();preloadToday();}
+  careCutToday();
+}
+// Durere puternică ținută minte: ce încarcă zona e scos și azi (o dată pe zi; ce reiei tu rămâne reluat).
+// force = lista de azi tocmai s-a schimbat (fără echipament pus sau scos), deci se judecă din nou.
+function careCutToday(force){
+  if(currentWorkoutDate||currentWorkoutDay!==null||!careTrainingToday())return;
+  careNow().forEach(function(e){
+    if(!Analytics.careIsPain(e)||e.level!=='swap'||(!force&&e.cut===today()))return;
+    var idx=todayIdx();
+    careAffectedToday(e.zone).list.forEach(function(x){
+      if(x.done)return;
+      addRow({date:today(),day:schedule[idx].day,type:'skip',exercise:x.name,set:'',reps:'',kg:'',note:'Durere sau disconfort'});
+      skipData[x.name]='Durere sau disconfort';
+    });
+    var c=JSON.parse(JSON.stringify(e));delete c.implicit;delete c.level;delete c.intensity;c.cut=today();
+    careUpsert(c);
+  });
+}
+
 // ── „Țin minte": ce a reținut antrenorul (din jurnal și din setări), cel mult trei rânduri la vedere ──
 function aziMemItems(c){
   var out=[],ref=parseRoDate(getEffectiveDateRo())||new Date(),rows=c.allRows;
@@ -4144,8 +4625,12 @@ function aziMemItems(c){
   if(fb&&fb.classList.contains('show'))out.push({a:'Sincronizarea cu fișierul',b:'oprită · atinge ca s-o pornești',f:'fsaReconnect()'});
   var ih=document.getElementById('installHint');
   if(ih&&ih.classList.contains('show'))out.push({a:'Aplicația pe ecranul telefonului',b:'cum o pui acolo',f:'openInstallTip()'});
-  Analytics.activePains(rows,ref).forEach(function(p){
-    out.push({a:Analytics.painZoneLabel(p.zone),b:(p.intensity!=null?p.intensity+' din 10 · ':'')+when(p.date),f:'openPainSheet(\''+p.zone+'\')'});
+  careNow().forEach(function(e){
+    var b;
+    if(Analytics.careIsPain(e))b='<span><span data-noi18n>'+e.lvl+'</span> din 5</span> · <span>'+careSinceTxt(e)+'</span>';
+    else if(e.kind==='racit')b='<span>pauză</span> · '+careSubHtml(e);
+    else b=careSubHtml(e,true)+' · <span>vezi în Plan</span>';
+    out.push({a:careWho(e),b:b,f:'openCare(\''+e.id+'\')'});
   });
   var picked=dayModePicked();
   if(picked&&isTrainingExDay(c.sch.exDay))out.push({a:'Felul zilei',b:'ales de tine: '+({normal:'normal',mentii:'mențin',usor:'ușor',pauza:'pauză'}[picked])});
@@ -4264,10 +4749,9 @@ function renderToday(){
       if(picked)html+='<button class="rb-textbtn" onclick="clearDayMode()">Las antrenorul să propună</button>';
     }
   }
-  if(!dateOverride)html+=rbRow('Spune-i antrenorului','durere, răceală, puțin timp','openTellCoach()',' style="margin-top:4px"');
+  if(!dateOverride)html+=careAziRowHtml();
   html+='</section>';
   if(!over)html+=aziCardHtml(c);
-  else html+=painFollowCardHtml();
   // Blocurile în care intri: mereu în același loc
   if(c.morningTotal>0){
     var md=c.morningDone,mt=c.morningTotal;
@@ -4972,6 +5456,7 @@ function kpOk(){
 // ── Foile (sheet-uri) din Azi și din meniul ședinței ──
 var aziSheetOnClose=null;
 function openAziSheet(title,bodyHtml,onClose){
+  document.getElementById('aziSheet').classList.remove('noact');
   document.getElementById('aziSheetTtl').textContent=title;
   document.getElementById('aziSheetBody').innerHTML=bodyHtml;
   aziSheetOnClose=onClose||null;
@@ -6497,65 +6982,21 @@ function updateRating(id,val){
 // BUG 4 (v130): durerea nu mai ajunge în nota de energie. Un rând „durere" pe zi: zonă, intensitate 0–10, text.
 // v131: durerea se notează în foaia ei — din meniul exercițiului (zona propusă după exercițiu) sau din rândul de pe Azi.
 // O notă pe zonă și zi; exercițiul la care a apărut stă în câmpul ex.
-function painIntShow(v){var el=document.getElementById('painIntVal');if(el)el.textContent=v+'/10';}
+// Zona propusă când spui „mă doare la exercițiul ăsta": cea notată ultima dintre cele pe care le încarcă; altfel
+// cea mai probabilă (spatele de jos la îndreptări, umărul la împins, genunchiul la genuflexiuni), partea dreaptă
+var ZONE_GUESS=['lombar','umar','genunchi','sold','cot','incheietura','glezna','spate_sus','gat'];
 function zoneForExercise(name){
   var c=Analytics.zonesFor(volumeInfoFor(name),name);if(!c.length)return '';
-  // dacă una dintre zone a mai fost notată, o propunem pe aceea (partea corectă a corpului)
   var rows=loadStore().rows.filter(function(r){return r.type==='durere'&&c.indexOf(r.exercise)>=0;}).sort(function(a,b){return (parseRoDate(b.date)||0)-(parseRoDate(a.date)||0);});
-  return rows.length?rows[0].exercise:c[0];
+  if(rows.length)return rows[0].exercise;
+  function rank(z){var i=ZONE_GUESS.indexOf(z.replace(/_(st|dr)$/,''));return i<0?99:i;}
+  return c.slice().sort(function(x,y){return rank(x)-rank(y);})[0];
 }
-function openPainSheet(zone,exEnc){
-  var exName=exEnc?decodeURIComponent(exEnc):'';
-  zone=zone||''; // fără zonă = o durere nouă (nu deschidem peste una existentă)
-  var cur=painToday[zone]||{},pi=cur.intensity==null?3:cur.intensity;
-  var h=exName?'<p class="sh-help">La <b data-noi18n>'+escHtml(exName)+'</b>. Antrenorul ține cont de ea la exercițiile care încarcă zona.</p>':'<p class="sh-help">Antrenorul ține cont de ea la exercițiile care încarcă zona.</p>';
-  var other=Object.keys(painToday).filter(function(z){return z!==zone;});
-  if(other.length)h+='<p class="sh-help pain-other">Notate deja azi: '+other.map(function(z){var p=painToday[z];return escHtml(Analytics.painZoneLabel(z))+(p.intensity!=null?' '+p.intensity+'/10':'');}).join(' · ')+'. Fiecare zonă are nota ei.</p>';
-  h+='<select class="select-box" id="painZone" aria-label="Zona durerii" onchange="painZoneChange()">';
-  if(!zone)h+='<option value="" selected disabled>Alege zona</option>';
-  Analytics.PAIN_ZONES.forEach(function(z){h+='<option value="'+z.id+'"'+(z.id===zone?' selected':'')+'>'+z.label+'</option>';});
-  h+='</select>';
-  h+='<div class="rating-row"><div class="rating-label">Intensitate</div><input type="range" min="0" max="10" value="'+pi+'" class="rating-slider" id="painInt" aria-label="Intensitatea durerii" oninput="painIntShow(this.value)"><div class="rating-value" id="painIntVal">'+pi+'/10</div></div>';
-  h+='<p class="sh-help pain-scale">0–3: continui normal · 4–6: fără progresie · 7–10: înlocuiești sau sari</p>';
-  h+='<input class="rate-note-input" type="text" id="painText" aria-label="Notă la durere" placeholder="Ce simți și când (ex. la coborâre, la ultimele repetări)" value="'+escHtml(cur.text||'')+'">';
-  h+='<div class="btn-row"><button class="btn btn-acc" onclick="savePainSheet(\''+(exEnc||'')+'\')">Salvează</button>'+'<button class="btn btn-ghost" id="painDelBtn" onclick="deletePainToday()"'+(painToday[zone]?'':' style="display:none"')+'>Șterge nota</button></div>';
-  h+='<button class="btn btn-ghost pain-more" onclick="savePainSheet(\''+(exEnc||'')+'\',true)">Salvează și notează altă zonă</button>';
-  openAziSheet('Durere sau disconfort',h);
-}
-function painZoneChange(){
-  var z=document.getElementById('painZone').value,cur=painToday[z]||{};
-  var it=document.getElementById('painInt'),tx=document.getElementById('painText');
-  if(it){it.value=cur.intensity==null?3:cur.intensity;painIntShow(it.value);}
-  if(tx)tx.value=cur.text||'';
-  var db=document.getElementById('painDelBtn');if(db)db.style.display=painToday[z]?'':'none';
-}
-function savePainSheet(exEnc,another){
-  var zone=document.getElementById('painZone').value;
-  if(!zone){showToast('Alege zona','var(--amber)');return;}
-  var inten=parseInt(document.getElementById('painInt').value,10)||0,text=(document.getElementById('painText').value||'').trim();
-  var exName=exEnc?decodeURIComponent(exEnc):((painToday[zone]||{}).ex||'');
-  var idx=getEffectiveDayIdx();
-  addRow({date:getEffectiveDateRo(),day:schedule[idx].day,type:'durere',exercise:zone,set:'',reps:String(inten),kg:'',note:text,ex:exName});
-  painToday[zone]={intensity:inten,text:text,ex:exName};
-  var lv=Analytics.painLevel(inten),zl=painZoneArt({zone:zone});
-  showToast(lv==='swap'?'Notat. La exercițiile care încarcă '+zl+' îți propun înlocuirea.':(lv==='hold'?'Notat. La exercițiile care încarcă '+zl+': fără progresie până se liniștește.':'Notat.'),null,true);
-  if(another){openPainSheet('',exEnc);return;} // foaia se redeschide goală pentru următoarea zonă
-  closeAziSheet();
-  if(sessionOpen)renderSession(sessionExIdx);
-}
-function deletePainToday(){
-  var zone=document.getElementById('painZone').value,dRo=getEffectiveDateRo(),s=loadStore();
-  s.rows=s.rows.filter(function(r){var m=(r.type==='durere'&&r.date===dRo&&r.exercise===zone);if(m)markDeleted(s,r);return !m;});
-  saveStore(s);scheduleDriveSync();
-  delete painToday[zone];
-  showToast('Nota de durere ștearsă',null,true);
-  closeAziSheet();
-  if(sessionOpen)renderSession(sessionExIdx);
-}
-// Rândul de pe Azi: durerile active (cu modifică) sau „Te doare ceva?"
+
+// Cutia antrenorului din antrenament, la exercițiile care încarcă o zonă dureroasă
 function painCoachHtml(p,name){
   var sk=encKey(name),zl=painZoneArt(p),h;
-  if(p.level==='ok')return '<div class="ss-coach quiet">'+svi('alert')+'<div>Ai notat o durere ușoară la '+zl+' ('+p.intensity+'/10). Continui normal; oprește dacă crește.</div></div>';
+  if(p.level==='ok')return '<div class="ss-coach quiet">'+svi('alert')+'<div>Ai notat o durere ușoară la '+zl+' ('+painLv(p)+' din 5). Continui normal; oprește dacă crește.</div></div>';
   if(p.level==='watch')return '<div class="ss-coach warn">'+svi('alert')+'<div>Ai notat durere la '+zl+'. <button class="ss-inl" onclick="openPainSheet(\''+p.zone+'\',\''+sk+'\')">Cât de tare?</button>'+painWarmupHtml(name)+'</div></div>';
   h='<div class="ss-coach warn">'+svi('alert')+'<div>'+escHtml(painTip(p));
   h+='<div class="ss-pain-btns">';
@@ -6564,27 +7005,6 @@ function painCoachHtml(p,name){
   if(skipData[name]===undefined)h+='<button onclick="skipExercise(\''+sk+'\',\'Durere sau disconfort\')">Sar azi</button>';
   h+='<button onclick="openPainSheet(\''+p.zone+'\',\''+sk+'\')">Actualizează durerea</button></div>'+painWarmupHtml(name)+'</div></div>';
   return h;
-}
-// Întrebarea zilnică cât ține o durere activă: „Mai doare?"
-function painFollowCardHtml(){
-  if(currentWorkoutDate||currentWorkoutDay!==null)return '';
-  var act=activePainsNow().filter(function(p){return !p.askedToday;});
-  if(!act.length)return '';
-  var p=act[0],zl=painZoneArt(p);
-  var h='<div class="note coach-card"><strong>Mai doare '+escHtml(zl)+'?</strong> Ultima notă: '+(p.intensity!=null?p.intensity+'/10, ':'')+p.date+'.';
-  if(p.sinceDays>=14)h+=' Ține de '+roCount(p.sinceDays,'zi','zile')+': dacă nu trece, mergi la un medic sau kinetoterapeut.';
-  h+='<div class="btn-row note-btns"><button class="btn btn-acc" onclick="painFollow(\''+p.zone+'\',\'gone\')">Nu mai doare</button><button class="btn btn-ghost" onclick="painFollow(\''+p.zone+'\',\'same\')">La fel</button><button class="btn btn-ghost" onclick="painFollow(\''+p.zone+'\',\'worse\')">Mai rău</button></div></div>';
-  return h;
-}
-function painFollow(zone,ans){
-  var p=activePainsNow().filter(function(x){return x.zone===zone;})[0];if(!p)return;
-  var i=p.intensity,note={gone:'nu mai doare',same:'la fel',worse:'mai rău'}[ans];
-  if(ans==='gone')i=0;else if(ans==='worse')i=Math.min(10,(i==null?4:i)+2);
-  var idx=getEffectiveDayIdx();
-  addRow({date:getEffectiveDateRo(),day:schedule[idx].day,type:'durere',exercise:zone,set:'',reps:i==null?'':String(i),kg:'',note:note,ex:p.ex||''});
-  painToday[zone]={intensity:i,text:note,ex:p.ex||''};
-  showToast(ans==='gone'?'Bine. Antrenorul revine la progresia normală.':(ans==='worse'?'Notat. Azi ușor cu zona asta.':'Notat.'),null,true);
-  renderToday();
 }
 // v131: STAGNAREA VINE CU O SOLUȚIE. Pe un ⭐ de azi plat de 6 săptămâni: o recomandare (Analytics.stagnationAdvice)
 // și alternativele ei. „Nu acum" ascunde cardul 14 zile (stag_dismiss = {nume: 'yyyy-mm-dd'}).
@@ -6662,7 +7082,7 @@ function programSince(rows){
   return (first&&parseRoDate(first))||new Date();
 }
 function missedCandidate(){
-  if(currentWorkoutDate||currentWorkoutDay!==null)return null;
+  if(currentWorkoutDate||currentWorkoutDay!==null||careColdOn())return null;
   var lists={};allExKeys().forEach(function(dk){lists[dk]=(exercises[dk].list||[]).map(function(e){return e.name;});});
   var allRows=loadStore().rows;
   var md=Analytics.missedDays(allRows.filter(function(r){return r.type!=='antrenament'||isRIRRelevant(r.exercise);}),{active:activeWeekdays(),exDayOf:schedule.map(function(x){return x.exDay;}),lists:lists,ref:new Date(),since:programSince(allRows)});
@@ -6770,24 +7190,13 @@ function ppAdd(nameEnc,sets){
 function ppLater(){try{localStorage.setItem('pp_dismiss',today());}catch(e){}renderToday();}
 // Cardul antrenorului de pe Azi: unul singur, în ordinea durere → zi ratată → stagnare → tras/împins → calorii
 function aziCoachCardHtml(deloadShown){
-  var h=painFollowCardHtml();if(h)return h;
+  var h=careAskCardHtml();if(h)return h;
   if(!coachTipsOn())return '';
   var mc=missedCandidate();if(mc)return missedCardHtml(mc);
   if(!deloadShown&&!currentWorkoutDate&&currentWorkoutDay===null){var c=stagCandidate();if(c)return stagCardHtml(c);}
   var pf=ppFixCandidate();if(pf)return ppFixCardHtml(pf);
   if(!currentWorkoutDate&&currentWorkoutDay===null)return kcalCardHtml(kcalAdviceNow());
   return '';
-}
-function painLineHtml(){
-  var act=Analytics.activePains(loadStore().rows,parseRoDate(getEffectiveDateRo())||new Date());
-  if(!act.length)return '<button class="pain-line" onclick="openPainSheet()">'+svi('plus')+'Te doare ceva? Notează</button>';
-  // fiecare durere activă are rândul ei (modifici zona respectivă) + rândul pentru o zonă nouă
-  var h='<div class="pain-lines">';
-  act.forEach(function(p){
-    h+='<button class="pain-line on" onclick="openPainSheet(\''+p.zone+'\')">'+svi('alert')+'<span>Durere: <b>'+escHtml(Analytics.painZoneLabel(p.zone))+'</b>'+(p.intensity!=null?' '+p.intensity+'/10':'')+(p.daysSince?' · '+p.date.slice(0,5):'')+'</span><em>modifică</em></button>';
-  });
-  h+='<button class="pain-line" onclick="openPainSheet()">'+svi('plus')+'Altă durere</button></div>';
-  return h;
 }
 // Migrarea (o dată, apoi idempotentă): notele de energie care descriu durere → rândul „durere"; textul din rating → notă
 function migrateDayNotesStore(){
@@ -7216,7 +7625,7 @@ function planMainHtml(){
   h+='<div class="rb-lab" style="padding-top:14px"><span>Stabilești cu antrenorul</span><span>schimbi orice</span></div>';
   h+=planBoxHtml();
   h+='<div class="rb-prows">';
-  h+=planRow('openTellCoach()','Spune-i antrenorului','o durere, o răceală, o zi grea');
+  h+=carePlanRowHtml();
   h+=planRow('planGoalSheet()','Obiectiv',planLc(planGoalLbl(nutGoal())));
   var tdays=[];regularScheduleFor(thisMondayIso()).forEach(function(sc,di){if(isTrainingExDay(sc.exDay))tdays.push(di);});
   var dsum=planDaysHtml(tdays);
@@ -7308,6 +7717,7 @@ function planDayHtml(){
   else if(past)lead=tr?'Încă nefăcut. Îl poți face azi.':'Zi de pauză.';
   else lead=tr?'Ce te așteaptă '+dn+'.':'Zi de pauză, cu mișcare ușoară.';
   h+='<p class="rb-lead">'+lead+'</p>';
+  if(!did&&!past&&!oldWeek)h+=carePlanDayNote(list,tr);
   list.forEach(function(x,k){
     var last=k===list.length-1?' last':'';
     if(did){
@@ -8510,7 +8920,7 @@ function lsSet(x,weighted){return weighted?x.kg+' kg × '+x.reps+' ('+x.date+')'
 function lsScore(x,weighted){return weighted?x.score.toFixed(1)+' kg':x.reps+' rep';}
 function buildPainSection(){
   var rows=loadStore().rows;
-  var act=Analytics.activePains(rows,new Date()),head='';
+  var act=activePainsAt(rows,new Date()),head='';
   if(act.length){
     head+='  Active acum:\n';
     act.forEach(function(p){
@@ -8850,7 +9260,7 @@ function todayDateForFile(){
 }
 
 // Backup complet: jurnalul + ce face programul utilizabil pe alt telefon (program, profil, zile, înlocuiri, ciclu)
-var BACKUP_KEYS=['backup_photos','week_plans','workout_time','show_goals','coach_tips','kcal_advice_until','target_overrides','stag_dismiss','nutrition_targets','custom_program','user_profile','legacy_program','training_days','training_days_temp','exercise_swaps','morning_swaps','program_cycle_start','cycles_completed','first_cycle_done','manual_deload_until','bar_weight','show_morning','app_theme','app_mode','app_lang'];
+var BACKUP_KEYS=['coach_care','backup_photos','week_plans','workout_time','show_goals','coach_tips','kcal_advice_until','target_overrides','stag_dismiss','nutrition_targets','custom_program','user_profile','legacy_program','training_days','training_days_temp','exercise_swaps','morning_swaps','program_cycle_start','cycles_completed','first_cycle_done','manual_deload_until','bar_weight','show_morning','app_theme','app_mode','app_lang'];
 function buildBackup(){
   var s=loadStore(),set={};
   BACKUP_KEYS.forEach(function(k){var v=localStorage.getItem(k);if(v!==null)set[k]=v;});
@@ -8989,7 +9399,7 @@ function resetAll(){
   if(!confirm('Sigur? Ultima confirmare.'))return;
   localStorage.removeItem(STORAGE_KEY);
   // Starea derivată din jurnal (ciclu, deload, digest, backup) — altfel Smart Coach ar crede că ești în săpt. 6
-  ['program_cycle_start','manual_deload_until','deload_dismissed_until','digest_shown_week','last_backup_ts','cycles_completed','first_cycle_done'].forEach(function(k){localStorage.removeItem(k);});
+  ['program_cycle_start','manual_deload_until','deload_dismissed_until','digest_shown_week','last_backup_ts','cycles_completed','first_cycle_done','coach_care'].forEach(function(k){localStorage.removeItem(k);});
   showToast('Date șterse');
   fsaAfterReplace().then(function(){setTimeout(function(){location.reload();},500);});
 }
@@ -9903,8 +10313,9 @@ function detectStagnation(exerciseName){
 var _painCache={k:'',v:[]};
 function activePainsNow(){
   var raw='';try{raw=localStorage.getItem(STORAGE_KEY)||'';}catch(e){}
-  var d=getEffectiveDateRo(),k=d+'|'+_storeVer+'|'+raw.length;
-  if(_painCache.k!==k)_painCache={k:k,v:Analytics.activePains(loadStore().rows,parseRoDate(d)||new Date())};
+  careStored();
+  var d=getEffectiveDateRo(),k=d+'|'+_storeVer+'|'+raw.length+'|'+(_careRaw||'');
+  if(_painCache.k!==k)_painCache={k:k,v:activePainsAt(loadStore().rows,parseRoDate(d)||new Date())};
   return _painCache.v;
 }
 function painForExercise(name){return Analytics.painFor(activePainsNow(),volumeInfoFor(name),name);}
@@ -9912,10 +10323,11 @@ function painZoneLow(p){return (Analytics.painZoneLabel(p.zone)||'').toLowerCase
 // forma cu articol, pentru propoziții („Mai doare umărul drept?")
 var PAIN_ART={umar_st:'umărul stâng',umar_dr:'umărul drept',cot:'cotul',incheietura:'încheietura',gat:'gâtul',spate_sus:'spatele (sus)',lombar:'zona lombară',sold:'șoldul',genunchi_st:'genunchiul stâng',genunchi_dr:'genunchiul drept',glezna:'glezna',altul:'zona notată'};
 function painZoneArt(p){return PAIN_ART[p.zone]||painZoneLow(p);}
+function painLv(p){return Analytics.painLvl5(p.intensity);}
 function painTip(p){
   var zl=painZoneArt(p),t;
-  if(p.level==='swap')t='Durere puternică la '+zl+' ('+p.intensity+'/10). Înlocuiește exercițiul sau sari-l azi.';
-  else t='Durere la '+zl+' ('+p.intensity+'/10): aceeași greutate ca data trecută, fără progresie. Dacă în timpul setului trece de 5/10, oprește.';
+  if(p.level==='swap')t='Durere puternică la '+zl+' ('+painLv(p)+' din 5). Înlocuiește exercițiul sau sari-l azi.';
+  else t='Durere la '+zl+' ('+painLv(p)+' din 5): aceeași greutate ca data trecută, fără progresie. Dacă în timpul setului crește, oprește.';
   if(p.sinceDays>=14)t+=' Ține de '+roCount(p.sinceDays,'zi','zile')+': dacă nu trece, mergi la un medic sau kinetoterapeut.';
   return t;
 }
@@ -10000,7 +10412,7 @@ function rangeWhy(it){
     undo:{label:'Revino acum la '+it.origTarget,fn:"overrideStop('"+it._dk+"','"+encKey(it.name)+"')"}};
 }
 function painWhy(p){
-  return {text:'Durere la '+painZoneArt(p)+(p.intensity!=null?' ('+p.intensity+'/10)':'')+': '+(p.level==='swap'?'fără progresie și recomandarea de înlocuire.':'fără progresie până se liniștește.'),
+  return {text:'Durere la '+painZoneArt(p)+(p.intensity!=null?' ('+painLv(p)+' din 5)':'')+': '+(p.level==='swap'?'fără progresie și recomandarea de înlocuire.':'fără progresie până se liniștește.'),
     undo:{label:'Actualizează durerea',fn:"closeAziSheet(true);openPainSheet('"+p.zone+"','')"}};
 }
 function energyWhy(){
@@ -10054,7 +10466,8 @@ var DAY_MODES={
   pauza:{lbl:'Pauză',d:'Azi nu te antrenezi. Antrenamentul ți-l propun din nou în zilele următoare.'}
 };
 var dayModePick=null; // alegerea omului pentru ziua afișată (din jurnal, prin preloadToday)
-function dayModeAuto(){return Analytics.dayModeAuto(ratingData.energy,ratingData.sleep);}
+// v146: cât ține o răceală spusă antrenorului, zilele de antrenament sunt propuse ca pauză
+function dayModeAuto(){return (!currentWorkoutDate&&careColdOn())?'pauza':Analytics.dayModeAuto(ratingData.energy,ratingData.sleep);}
 function dayModePicked(){
   if(dayModePick&&DAY_MODES[dayModePick])return dayModePick;
   try{if(localStorage.getItem('energy_ok')===getEffectiveDateRo())return 'normal';}catch(e){} // „Mă simt bine azi" din versiunile vechi
@@ -10432,7 +10845,7 @@ function hmInfo(ro){
 // v136: cu o durere activă pe zona exercițiului, încălzirea e mai lentă și are o regulă de oprire
 function painWarmupHtml(name){
   var last=getLastPerformance(name,getEffectiveDateRo());
-  var rule=' Urci doar dacă nu doare; dacă la încălzire trece de 3/10, înlocuiește exercițiul azi.';
+  var rule=' Urci doar dacă nu doare; dacă la încălzire durerea crește, înlocuiește exercițiul azi.';
   if(!last||!last.kg||last.kg<15)return '<p class="hint warm"><b>Încălzire mai lentă (durere):</b> un set de 12–15 repetări foarte ușor înainte.'+rule+'</p>';
   var isBara=name.toLowerCase().indexOf('bara')>=0;
   function rnd(x){return isBara?Math.round(x/2.5)*2.5:Math.round(x);}
@@ -11599,7 +12012,7 @@ function digestBilantHtml(off){
   h+=row('Grupe sub bandă',sub.length?sub.map(function(g){return g.label;}).join(', '):'niciuna');
   if(pp.pull||pp.push)h+=row('Tras / împins',pp.pull+' / '+pp.push+(pp.ratio!=null?' = '+String(pp.ratio).replace('.',',')+' : 1':''));
   if(wt.enough)h+=row('Greutate',String(wt.ma7).replace('.',',')+' kg'+(wt.trendPerWeek!=null?' · '+trendTxt(wt.trendPerWeek):''));
-  h+=row('Dureri active',pains.length?pains.map(function(p){return Analytics.painZoneLabel(p.zone)+(p.intensity!=null?' '+p.intensity+'/10':'');}).join(', '):'niciuna');
+  h+=row('Dureri active',pains.length?pains.map(function(p){return Analytics.painZoneLabel(p.zone)+(p.intensity!=null?' '+painLv(p)+'/5':'');}).join(', '):'niciuna');
   h+='</div>';
   var t;
   if(v.kind==='pain')t='Ai grijă la '+painZoneArt({zone:v.zone})+': fără progresie la exercițiile care o încarcă, până nu mai doare.';
@@ -12531,6 +12944,7 @@ window.addEventListener('load',function(){
   safeRun(migrateDayNotesStore); // v130: durerea scrisă în nota de energie → rândul de durere (o dată)
   safeRun(migrateDeloadFlags); // v139: ședințele din săptămâna 8 salvate înainte de v139 primesc marcajul de deload
   safeRun(preloadToday);
+  safeRun(careDaily); // v146: ce ține minte antrenorul (săptămâna nouă fără echipament, ce se scoate azi la durere)
   safeRun(renderToday);
   safeRun(initNutritie);
 

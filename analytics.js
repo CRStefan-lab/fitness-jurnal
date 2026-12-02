@@ -231,8 +231,9 @@ function painLevel(i){if(i===null||i===''||i===undefined||isNaN(+i))return 'watc
 function intOf(v){return (v===''||v==null||isNaN(parseInt(v,10)))?null:parseInt(v,10);}
 // Durerile active: ultima notă pe zonă, cu intensitate > 0 (sau nenotată) și la cel mult 7 zile de azi.
 // sinceDays = de cât timp ține lanțul de note fără pauză mai lungă de 7 zile (pentru „mergi la medic")
-function activePains(rows,ref,windowDays){
-  windowDays=windowDays||7;
+// keep = {zonă: 1}: zonele pe care antrenorul le ține minte până spui că au trecut (v146) nu expiră singure
+function activePains(rows,ref,windowDays,keep){
+  windowDays=windowDays||7;keep=keep||{};
   var refN=dayNum(ref||new Date()),byZone={};
   (rows||[]).forEach(function(r){
     if(!r||r.type!=='durere'||!r.exercise)return;
@@ -242,9 +243,9 @@ function activePains(rows,ref,windowDays){
   var out=[];
   Object.keys(byZone).forEach(function(z){
     var L=byZone[z].sort(function(a,b){return a.n-b.n;}),last=L[L.length-1];
-    if(last.i===0||refN-last.n>windowDays)return;
+    if(last.i===0||(!keep[z]&&refN-last.n>windowDays))return;
     var k=L.length-1;
-    while(k>0&&L[k-1].i!==0&&(L[k].n-L[k-1].n)<=windowDays)k--;
+    while(k>0&&L[k-1].i!==0&&(keep[z]||(L[k].n-L[k-1].n)<=windowDays))k--;
     out.push({zone:z,intensity:last.i,level:painLevel(last.i),date:last.date,text:last.text,ex:last.ex,
       daysSince:refN-last.n,askedToday:last.n===refN,sinceDays:refN-L[k].n,since:L[k].date});
   });
@@ -254,6 +255,128 @@ function activePains(rows,ref,windowDays){
 function painFor(pains,info,name){
   for(var i=0;i<(pains||[]).length;i++){if(painAffects(pains[i].zone,info,name))return pains[i];}
   return null;
+}
+
+// ═══ v146 — „SPUNE-I ANTRENORULUI" CU DURATĂ ═══
+// Ce ține minte antrenorul mai multe zile: o durere sau o lovitură (pe zonă), o răceală, lipsa echipamentului.
+// O intrare (coach_care): {id, kind:'pain'|'lovit'|'racit'|'echip', zone, lvl 1–5, since:'azi'|'zile'|'mult',
+//   dur:'azi'|'zile'|'sapt'|'nustiu', from:'yyyy-mm-dd', ask:'yyyy-mm-dd'|null, asked, days:[iso], cut, ts}
+// Antrenorul întreabă la termenul spus (ask) sau, la „nu știu", înaintea fiecărui antrenament; nu pune nimic la loc
+// fără să întrebe. Lipsa echipamentului pe un termen spus se încheie singură, odată cu ultima zi.
+var CARE_KINDS=['pain','lovit','racit','echip'],CARE_DURS=['azi','zile','sapt','nustiu'],CARE_SINCE=['azi','zile','mult'];
+var CARE_ASK={azi:1,zile:3,sapt:7},CARE_AGAIN={azi:1,zile:2,sapt:3},CARE_SINCE_DAYS={azi:0,zile:3,mult:14};
+function isoOfNum(n){var d=fromDayNum(n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+// Scara din foaie are cinci trepte; în jurnal durerea rămâne 0–10 (1–2 = continui, 3 = fără progresie, 4–5 = scos)
+function painLvl5(i){i=intOf(i);if(i===null)return null;return i<=0?0:Math.min(5,Math.ceil(i/2));}
+function painFromLvl5(l){l=Math.round(+l)||0;return [0,2,3,5,7,9][Math.max(0,Math.min(5,l))];}
+function careIsPain(e){return !!e&&(e.kind==='pain'||e.kind==='lovit');}
+function careId(kind,zone){return (kind==='pain'||kind==='lovit')?'p|'+zone:kind;}
+function careValid(e){
+  if(!e||typeof e!=='object'||CARE_KINDS.indexOf(e.kind)<0||CARE_DURS.indexOf(e.dur)<0)return false;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(e.from||''))||dayNum(e.from)===null)return false;
+  if(e.ask!==null&&e.ask!==undefined&&(!/^\d{4}-\d{2}-\d{2}$/.test(String(e.ask))||dayNum(e.ask)===null))return false;
+  if(careIsPain(e)&&!painZoneLabel(e.zone))return false;
+  return e.id===careId(e.kind,e.zone);
+}
+// Lista păstrată, curățată (din backup sau de pe alt telefon poate veni orice); o intrare pe id, ultima câștigă
+function careClean(list){
+  var by={},order=[];
+  (Array.isArray(list)?list:[]).forEach(function(e){
+    if(!careValid(e))return;
+    if(!by[e.id])order.push(e.id);
+    var c={id:e.id,kind:e.kind,dur:e.dur,from:e.from,ask:e.ask||null,ts:+e.ts||0};
+    if(careIsPain(e)){c.zone=e.zone;c.lvl=Math.max(1,Math.min(5,Math.round(+e.lvl)||3));c.since=CARE_SINCE.indexOf(e.since)>=0?e.since:'azi';if(e.cut)c.cut=String(e.cut);}
+    if(e.asked&&dayNum(e.asked)!==null)c.asked=String(e.asked);
+    if(e.kind==='echip'){
+      c.days=(Array.isArray(e.days)?e.days:[]).filter(function(x){return /^\d{4}-\d{2}-\d{2}$/.test(String(x));});
+      if(/^\d{4}-\d{2}-\d{2}$/.test(String(e.wk||''))&&dayNum(e.wk)!==null)c.wk=String(e.wk);
+    }
+    by[e.id]=c;
+  });
+  return order.map(function(id){return by[id];});
+}
+// O intrare nouă, spusă azi (ref). o = {kind, zone, lvl, since, dur}
+function careNew(o,ref,now){
+  var n=dayNum(ref||new Date()),dur=CARE_DURS.indexOf(o.dur)>=0?o.dur:'nustiu';
+  var e={id:careId(o.kind,o.zone),kind:o.kind,dur:dur,from:isoOfNum(n),ask:CARE_ASK[dur]?isoOfNum(n+CARE_ASK[dur]):null,ts:now||0};
+  if(careIsPain(o)){e.zone=o.zone;e.lvl=Math.max(1,Math.min(5,Math.round(+o.lvl)||3));e.since=CARE_SINCE.indexOf(o.since)>=0?o.since:'azi';}
+  if(o.kind==='echip'){e.days=[];if(dur!=='nustiu')e.ask=null;}
+  return e;
+}
+// Ultima zi fără echipament, când omul a spus un termen (altfel null: ține până spune el)
+function careEndNum(e){
+  if(!e||e.kind!=='echip'||e.dur==='nustiu')return null;
+  return dayNum(e.from)+({azi:0,zile:3,sapt:6}[e.dur]);
+}
+// Zilele acoperite de „fără echipament" (numere de zi): azi / azi + 3 / șapte zile / până duminică, apoi săptămână cu săptămână
+function careGearDays(dur,fromN){
+  var end=dur==='azi'?fromN:(dur==='zile'?fromN+3:(dur==='sapt'?fromN+6:mondayOf(fromN)+6)),out=[];
+  for(var n=fromN;n<=end;n++)out.push(n);
+  return out;
+}
+// La „nu știu": zilele din săptămâna lui ref (de la ref încolo), dacă săptămâna asta nu a fost încă așezată.
+// e.wk = lunea ultimei săptămâni așezate (o dată pe săptămână: ce schimbă omul în ea după aceea rămâne).
+function careGearExtend(e,ref){
+  if(!e||e.kind!=='echip'||e.dur!=='nustiu')return [];
+  var refN=dayNum(ref||new Date()),out=[],last=dayNum(e.wk);
+  if(last===null)last=dayNum(e.from);
+  if(mondayOf(last)>=mondayOf(refN))return [];
+  for(var n=refN;n<=mondayOf(refN)+6;n++)out.push(n);
+  return out;
+}
+// Întreabă antrenorul azi? training = azi e zi de antrenament
+function careDue(e,ref,training){
+  if(!e)return false;
+  var refN=dayNum(ref||new Date()),fromN=dayNum(e.from);
+  if(e.kind==='echip'&&e.dur!=='nustiu')return false;
+  if(e.asked&&dayNum(e.asked)===refN)return false;
+  if(e.dur==='nustiu'||!e.ask)return !!training&&refN>fromN;
+  return refN>=dayNum(e.ask);
+}
+// „Încă nu": întreabă din nou peste o zi, două sau trei (după cât a spus omul că ține); la „nu știu", la următorul antrenament
+function careDefer(e,ref){
+  var refN=dayNum(ref||new Date()),c={},k;
+  for(k in e)if(Object.prototype.hasOwnProperty.call(e,k)&&k!=='implicit'&&k!=='level'&&k!=='intensity')c[k]=e[k];
+  c.asked=isoOfNum(refN);
+  if(c.dur!=='nustiu')c.ask=isoOfNum(refN+(CARE_AGAIN[c.dur]||1));
+  return c;
+}
+// Când întreabă din nou, ca să poată fi spus în cuvinte: {t:'each'|'today'|'tomorrow'|'weekday'|'nextweek'|'until', wd, n}
+function careWhen(e,ref){
+  var refN=dayNum(ref||new Date());
+  if(e.kind==='echip'&&e.dur!=='nustiu'){var end=careEndNum(e);return {t:end<=refN?'today':'until',wd:weekdayOf(end),n:end-refN};}
+  if(e.dur==='nustiu'||!e.ask)return {t:'each'};
+  var d=dayNum(e.ask)-refN,wd=weekdayOf(dayNum(e.ask));
+  if(d<=0)return {t:'today',wd:wd,n:0};
+  if(d===1)return {t:'tomorrow',wd:wd,n:1};
+  return {t:d>=7?'nextweek':'weekday',wd:wd,n:d};
+}
+// De câte zile ține (cu ce a spus omul la „de când")
+function careSinceDays(e,ref){return dayNum(ref||new Date())-dayNum(e.from)+(CARE_SINCE_DAYS[e.since]||0);}
+// Ce ține minte antrenorul ACUM: intrările păstrate, fără durerile care au trecut (ultima notă 0) și fără lipsa de
+// echipament încheiată, plus durerile active notate înainte de v146 (fără termen: întreabă la fiecare antrenament).
+// pains = activePains(rows, ref, 7, keep) cu keep = zonele păstrate.
+function careList(stored,pains,ref){
+  var refN=dayNum(ref||new Date()),byZone={},out=[],seen={};
+  (pains||[]).forEach(function(p){byZone[p.zone]=p;});
+  careClean(stored).forEach(function(e){
+    if(careIsPain(e)){
+      var p=byZone[e.zone];if(!p)return;
+      seen[e.zone]=1;
+      var l=painLvl5(p.intensity);
+      e.lvl=l===null?e.lvl:Math.max(1,l);e.level=p.level;e.intensity=p.intensity;
+      if(p.askedToday&&dayNum(e.from)!==refN)e.asked=isoOfNum(refN);
+    }else if(e.kind==='echip'){var end=careEndNum(e);if(end!==null&&end<refN)return;}
+    out.push(e);
+  });
+  (pains||[]).forEach(function(p){
+    if(seen[p.zone])return;
+    var l=painLvl5(p.intensity),from=dayNum(p.since||p.date);
+    var e={id:careId('pain',p.zone),kind:'pain',zone:p.zone,lvl:l===null?3:Math.max(1,l),since:'azi',dur:'nustiu',from:isoOfNum(from===null?refN:from),ask:null,ts:0,implicit:true,level:p.level,intensity:p.intensity};
+    if(p.askedToday)e.asked=isoOfNum(refN);
+    out.push(e);
+  });
+  return out.sort(function(a,b){return dayNum(a.from)-dayNum(b.from)||(a.ts||0)-(b.ts||0);});
 }
 
 // ═══ v131 — STAGNAREA VINE CU O SOLUȚIE ═══
@@ -708,7 +831,10 @@ var API={
   weightTrend:weightTrend,pullPush:pullPush,
   PLAN_UNDO_HOURS:PLAN_UNDO_HOURS,planSnapshot:planSnapshot,planUndoValid:planUndoValid,planRestoreOps:planRestoreOps,planMinutes:planMinutes,weekLog:weekLog,
   WEEK_SHORT:WEEK_SHORT,arrangeWeek:arrangeWeek,weekDayKey:weekDayKey,weekBaseKey:weekBaseKey,weekPlanValid:weekPlanValid,shortWorkout:shortWorkout,trimWorkout:trimWorkout,
-  bodyweightList:bodyweightList,bwRankOf:bwRankOf,cyclePos:cyclePos,cycleMonday:cycleMonday
+  bodyweightList:bodyweightList,bwRankOf:bwRankOf,cyclePos:cyclePos,cycleMonday:cycleMonday,
+  CARE_DURS:CARE_DURS,CARE_SINCE:CARE_SINCE,isoOfNum:isoOfNum,painLvl5:painLvl5,painFromLvl5:painFromLvl5,careIsPain:careIsPain,careId:careId,careValid:careValid,
+  careClean:careClean,careNew:careNew,careEndNum:careEndNum,careGearDays:careGearDays,careGearExtend:careGearExtend,careDue:careDue,careDefer:careDefer,
+  careWhen:careWhen,careSinceDays:careSinceDays,careList:careList
 };
 if(typeof module!=='undefined'&&module.exports){module.exports=API;}
 else{root.Analytics=API;}

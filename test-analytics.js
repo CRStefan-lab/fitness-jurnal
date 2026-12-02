@@ -595,5 +595,113 @@ console.log('▸ Săptămâna din ciclu, când unele săptămâni se reiau');
   assert(okAll,'pentru fiecare săptămână 1–20, lunea găsită are chiar numărul cerut');
 })();
 
+// ═══ v146 — „Spune-i antrenorului" cu durată ═══
+(function(){
+  console.log('\n── Antrenorul ține minte: durată, întrebare, „a trecut" ──');
+  var REF='02.12.2026'; // miercuri
+  // scara cu cinci trepte ↔ 0–10 din jurnal
+  eq([0,1,2,3,4,5].map(A.painFromLvl5).join(','),'0,2,3,5,7,9','cinci trepte → intensitatea din jurnal');
+  eq([0,1,2,3,4,5,6,7,8,9,10].map(A.painLvl5).join(','),'0,1,1,2,2,3,3,4,4,5,5','intensitatea → treapta');
+  eq(A.painLvl5(''),null,'nenotată rămâne nenotată');
+  eq([1,2,3,4,5].map(function(l){return A.painLevel(A.painFromLvl5(l));}).join(','),'ok,ok,hold,swap,swap','1–2 continui, 3 fără progresie, 4–5 scos');
+  eq([1,2,3,4,5].map(function(l){return A.painLvl5(A.painFromLvl5(l));}).join(','),'1,2,3,4,5','dus-întors');
+  // intrarea nouă
+  var p=A.careNew({kind:'pain',zone:'umar_dr',lvl:4,since:'zile',dur:'zile'},REF,7);
+  eq(p.id,'p|umar_dr','durerea are id pe zonă');eq(p.from,'2026-12-02','de azi');eq(p.ask,'2026-12-05','câteva zile: întreabă peste trei');
+  eq(A.careNew({kind:'racit',dur:'azi'},REF).ask,'2026-12-03','doar azi: întreabă mâine');
+  eq(A.careNew({kind:'racit',dur:'sapt'},REF).ask,'2026-12-09','o săptămână: miercurea viitoare');
+  eq(A.careNew({kind:'racit',dur:'nustiu'},REF).ask,null,'nu știu: fără termen');
+  eq(A.careNew({kind:'lovit',zone:'glezna',lvl:9,dur:'x'},REF).lvl,5,'treapta e ținută între 1 și 5');
+  eq(A.careNew({kind:'lovit',zone:'glezna',dur:'x'},REF).dur,'nustiu','durată necunoscută = nu știu');
+  var g=A.careNew({kind:'echip',dur:'zile'},REF);
+  eq(g.ask,null,'lipsa echipamentului pe termen spus nu întreabă');eq(A.careEndNum(g),A.dayNum('05.12.2026'),'ține azi + trei zile');
+  eq(A.careEndNum(A.careNew({kind:'echip',dur:'azi'},REF)),A.dayNum(REF),'doar azi');
+  eq(A.careEndNum(A.careNew({kind:'echip',dur:'sapt'},REF)),A.dayNum('08.12.2026'),'șapte zile');
+  eq(A.careEndNum(A.careNew({kind:'echip',dur:'nustiu'},REF)),null,'fără termen');
+  // valid / curățat
+  assert(A.careValid(p)&&A.careValid(g),'intrările noi sunt valide');
+  assert(!A.careValid({id:'racit',kind:'racit',dur:'azi',from:'02.12.2026'}),'data trebuie să fie ISO');
+  assert(!A.careValid({id:'p|x',kind:'pain',zone:'x',dur:'azi',from:'2026-12-02'}),'zonă necunoscută');
+  assert(!A.careValid({id:'racit',kind:'pain',zone:'cot',dur:'azi',from:'2026-12-02'}),'id-ul trebuie să se potrivească');
+  var cl=A.careClean([p,{kind:'x'},null,'a',{id:'racit',kind:'racit',dur:'azi',from:'2026-12-01',ask:'2026-12-02',junk:1},A.careNew({kind:'pain',zone:'umar_dr',lvl:2,dur:'azi'},REF,9)]);
+  eq(cl.length,2,'gunoiul e aruncat, dublura pe aceeași zonă se unește');
+  eq(cl[0].lvl,2,'ultima intrare pe zonă câștigă');eq(cl[1].junk,undefined,'câmpurile străine nu trec');
+  eq(A.careClean('x').length,0,'orice altceva decât o listă = nimic');
+  // zilele fără echipament
+  function days(d){return A.careGearDays(d,A.dayNum(REF)).map(A.roDate).map(function(x){return x.slice(0,2);}).join(',');}
+  eq(days('azi'),'02','doar azi');eq(days('zile'),'02,03,04,05','azi și încă trei');eq(days('sapt'),'02,03,04,05,06,07,08','șapte zile');
+  eq(days('nustiu'),'02,03,04,05,06','nu știu: până duminică');
+  var gn=A.careNew({kind:'echip',dur:'nustiu'},REF);gn.days=['2026-12-02','2026-12-04'];gn.wk='2026-11-30';
+  eq(A.careGearExtend(gn,'05.12.2026').length,0,'aceeași săptămână: nimic de adăugat');
+  eq(A.careGearExtend(gn,'07.12.2026').map(A.roDate).map(function(x){return x.slice(0,2);}).join(','),'07,08,09,10,11,12,13','săptămâna nouă, întreagă');
+  eq(A.careGearExtend(gn,'10.12.2026').map(A.roDate).map(function(x){return x.slice(0,2);}).join(','),'10,11,12,13','deschis joi: de joi încolo');
+  gn.wk='2026-12-07';
+  eq(A.careGearExtend(gn,'09.12.2026').length,0,'o dată pe săptămână, chiar dacă omul a pus o zi la loc');
+  eq(A.careGearExtend(gn,'14.12.2026').length,7,'și săptămâna de după');
+  delete gn.wk;eq(A.careGearExtend(gn,'07.12.2026').length,7,'fără săptămână notată: se ia după ziua în care a spus');
+  eq(A.careGearExtend(gn,'04.12.2026').length,0,'iar săptămâna în care a spus e deja așezată');
+  eq(A.careGearExtend(g,'07.12.2026').length,0,'pe termen spus nu se prelungește');
+  eq(A.careClean([{id:'echip',kind:'echip',dur:'nustiu',from:'2026-12-02',days:['2026-12-02','x',5],wk:'2026-11-30'}])[0].days.length,1,'zilele stricate nu trec');
+  eq(A.careClean([{id:'echip',kind:'echip',dur:'nustiu',from:'2026-12-02',wk:'2026-11-30'}])[0].wk,'2026-11-30','săptămâna așezată se păstrează');
+  // când întreabă
+  assert(!A.careDue(p,REF,true),'în ziua în care ai spus nu întreabă');
+  assert(!A.careDue(p,'04.12.2026',true),'înainte de termen nu întreabă');
+  assert(A.careDue(p,'05.12.2026',false),'la termen întreabă, și în zi de pauză');
+  assert(A.careDue(p,'09.12.2026',false),'și după, până primește un răspuns');
+  var pn=A.careNew({kind:'pain',zone:'cot',lvl:3,dur:'nustiu'},REF);
+  assert(!A.careDue(pn,REF,true),'nu știu: nu în aceeași zi');
+  assert(A.careDue(pn,'03.12.2026',true),'nu știu: înaintea fiecărui antrenament');
+  assert(!A.careDue(pn,'03.12.2026',false),'nu știu: nu în zilele de pauză');
+  assert(!A.careDue(g,'05.12.2026',true)&&!A.careDue(g,'06.12.2026',true),'lipsa echipamentului pe termen nu întreabă');
+  assert(A.careDue(A.careNew({kind:'echip',dur:'nustiu'},REF),'04.12.2026',true),'fără termen: întreabă înaintea antrenamentului');
+  // „Încă nu"
+  var d1=A.careDefer(p,'05.12.2026');
+  eq(d1.ask,'2026-12-07','câteva zile: întreabă din nou peste două');eq(d1.asked,'2026-12-05','reține că a întrebat azi');
+  assert(!A.careDue(d1,'05.12.2026',true)&&!A.careDue(d1,'06.12.2026',true)&&A.careDue(d1,'07.12.2026',true),'nu mai întreabă până la noul termen');
+  eq(p.ask,'2026-12-05','intrarea veche nu e atinsă');
+  eq(A.careDefer(A.careNew({kind:'racit',dur:'azi'},REF),'03.12.2026').ask,'2026-12-04','doar azi: din nou mâine');
+  eq(A.careDefer(A.careNew({kind:'racit',dur:'sapt'},REF),'09.12.2026').ask,'2026-12-12','o săptămână: din nou peste trei zile');
+  var dn=A.careDefer(pn,'03.12.2026');
+  eq(dn.ask,null,'nu știu rămâne fără termen');
+  assert(!A.careDue(dn,'03.12.2026',true)&&A.careDue(dn,'04.12.2026',true),'azi nu mai întreabă, la următorul antrenament da');
+  eq(A.careDefer({id:'p|cot',kind:'pain',zone:'cot',dur:'nustiu',from:'2026-12-01',implicit:true,level:'hold',intensity:5},'03.12.2026').implicit,undefined,'intrarea dedusă devine una păstrată');
+  // în cuvinte
+  function when(e,ref){var w=A.careWhen(e,ref);return w.t+(w.wd!==undefined?':'+w.wd:'');}
+  eq(when(A.careNew({kind:'racit',dur:'azi'},REF),REF),'tomorrow:3','mâine');
+  eq(when(p,REF),'weekday:5','sâmbătă');eq(when(p,'04.12.2026'),'tomorrow:5','cu o zi înainte: mâine');eq(when(p,'06.12.2026'),'today:5','termen trecut: azi');
+  eq(when(A.careNew({kind:'racit',dur:'sapt'},REF),REF),'nextweek:2','miercurea viitoare');
+  eq(when(pn,REF),'each','înainte de fiecare antrenament');
+  eq(when(g,REF),'until:5','fără echipament până sâmbătă');eq(when(g,'05.12.2026'),'today:5','ultima zi');
+  eq(when(A.careNew({kind:'echip',dur:'nustiu'},REF),REF),'each','fără termen');
+  // de când ține
+  eq(A.careSinceDays(p,'05.12.2026'),6,'trei zile de când a spus + „de câteva zile"');
+  eq(A.careSinceDays(A.careNew({kind:'pain',zone:'cot',lvl:3,since:'mult',dur:'zile'},REF),REF),14,'„de mai mult" = două săptămâni');
+  eq(A.careSinceDays(pn,'10.12.2026'),8,'fără „de când": doar zilele scurse');
+  // durerile ținute minte nu expiră după o săptămână
+  var rows=[{type:'durere',date:'20.11.2026',exercise:'umar_dr',reps:'7'},{type:'durere',date:'20.11.2026',exercise:'cot',reps:'5'}];
+  eq(A.activePains(rows,REF).length,0,'fără „ține minte": după 7 zile nu mai sunt active');
+  var kp=A.activePains(rows,REF,7,{umar_dr:1});
+  eq(kp.length,1,'cu „ține minte": zona rămâne');eq(kp[0].zone,'umar_dr','doar zona păstrată');eq(kp[0].sinceDays,12,'de 12 zile');
+  rows.push({type:'durere',date:'30.11.2026',exercise:'umar_dr',reps:'0'});
+  eq(A.activePains(rows,REF,7,{umar_dr:1}).length,0,'„a trecut" (0) o încheie oricum');
+  var rows2=[{type:'durere',date:'01.11.2026',exercise:'umar_dr',reps:'5'},{type:'durere',date:'20.11.2026',exercise:'umar_dr',reps:'7'}];
+  eq(A.activePains(rows2,REF,7,{umar_dr:1})[0].since,'01.11.2026','lanțul unei zone păstrate nu se rupe la pauze lungi');
+  // lista de acum
+  var act=A.activePains([{type:'durere',date:'02.12.2026',exercise:'umar_dr',reps:'7'},{type:'durere',date:'30.11.2026',exercise:'genunchi_st',reps:'4'}],REF);
+  var L=A.careList([p,A.careNew({kind:'racit',dur:'zile'},'01.12.2026',3),{kind:'gunoi'}],act,REF);
+  eq(L.map(function(e){return e.id;}).join(' '),'p|genunchi_st racit p|umar_dr','durerea veche apare singură, în ordinea în care au început');
+  eq(L[0].implicit,true,'cea dedusă e marcată');eq(L[0].dur,'nustiu','și nu are termen');eq(L[0].from,'2026-11-30','începe la prima notă');eq(L[0].lvl,2,'4 din 10 = treapta 2');
+  eq(L[2].level,'swap','cea păstrată primește nivelul din jurnal');eq(L[2].asked,undefined,'nota din ziua în care ai spus nu înseamnă „am întrebat"');
+  eq(A.careList([p],[],REF).length,0,'durerea care a trecut (nu mai e activă) iese din listă');
+  var L2=A.careList([p],A.activePains([{type:'durere',date:'02.12.2026',exercise:'umar_dr',reps:'7'},{type:'durere',date:'05.12.2026',exercise:'umar_dr',reps:'3'}],'05.12.2026',7,{umar_dr:1}),'05.12.2026');
+  eq(L2[0].lvl,2,'treapta urmează ultima notă');eq(L2[0].asked,'2026-12-05','notă nouă azi = azi nu mai întreabă');
+  assert(!A.careDue(L2[0],'05.12.2026',true),'deci nu e la termen');
+  eq(A.careList([g],[],'05.12.2026').length,1,'fără echipament: ultima zi încă se vede');
+  eq(A.careList([g],[],'06.12.2026').length,0,'a doua zi s-a încheiat singură');
+  eq(A.careList([A.careNew({kind:'echip',dur:'nustiu'},REF)],[],'30.12.2026').length,1,'fără termen rămâne până spui tu');
+  eq(A.careList([A.careNew({kind:'racit',dur:'azi'},REF)],[],'30.12.2026').length,1,'răceala nu trece singură: întreabă');
+  eq(A.careList(null,null,REF).length,0,'nimic păstrat, nimic activ');
+})();
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);
