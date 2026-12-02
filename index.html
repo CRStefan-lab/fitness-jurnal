@@ -1446,6 +1446,153 @@ body.on-azi .install-hint,body.sub-screen .hdr,body.sub-screen .install-hint{dis
   .rb-block>svg{width:36px}
   .rb-pill{padding:0 14px}
 }
+/* ══════════════════════════════════════════════════════════════════
+   REGISTRU BLEUMARIN, lotul 3 (v143): ANTRENAMENTUL.
+   Lista (rânduri cu ținta în dreapta), ecranul unui exercițiu (setul, pauza, „cât de greu"), tastatura proprie, finalul.
+   ══════════════════════════════════════════════════════════════════ */
+.rb-ex{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;width:100%;min-height:58px;padding:7px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--text);text-align:left}
+.rb-ex.last{border-bottom:1px solid var(--line)}
+.rb-ex>svg{color:var(--text)}
+.rb-ex b{display:block;font-size:17px;font-weight:500;line-height:1.2}
+.rb-ex small{font-size:14px;color:var(--muted)}
+.rb-ex strong{font-size:20px;font-weight:500;white-space:nowrap}
+.rb-ex.first b,.rb-ex.first strong{font-weight:700}
+.rb-ex.done b,.rb-ex.done strong,.rb-ex.done>svg{color:var(--muted)}
+.rb-addrow{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.rb-addrow .rb-rowlink{min-height:58px}
+.rb-primary small{font-size:15px;font-weight:400}
+.rb-fl{display:block;font-size:14px;color:var(--muted);margin:0 0 4px}
+/* Ecranul unui exercițiu: fără bara de jos; cifrele și butonul stau jos, la îndemână */
+body.in-session{padding-bottom:0}
+body.in-session .bnav,body.in-session #restTimer,body.in-session #rirPrompt,body.in-session #ssDock{display:none!important}
+body.in-session #tab-sesiune.act{display:flex;flex-direction:column;box-sizing:border-box;min-height:100vh;min-height:100dvh;padding-top:calc(env(safe-area-inset-top) + 6px);padding-bottom:0}
+#sesiune-content{display:flex;flex-direction:column;flex:1 1 auto}
+body.in-session .toast{top:calc(env(safe-area-inset-top) + 8px);bottom:auto!important}
+body.in-session .upd-pill{bottom:calc(72px + env(safe-area-inset-bottom))}
+body.has-upd.in-session{padding-bottom:0}
+.rb-shd{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:50px;font-size:14px;color:var(--muted)}
+.rb-rail{display:grid;gap:6px;margin:6px 0 0}
+.rb-rail button{height:26px;padding:10px 0;border:0;background:none;min-width:0}
+.rb-rail i{display:block;height:6px;border-radius:3px;background:var(--line)}
+.rb-rail .on i{background:var(--acc)}
+.rb-rail [aria-current] i{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--acc)}
+.rb-ttl.sm{grid-template-columns:28px 1fr;margin-top:10px}
+.rb-ttl.sm>svg{color:var(--text)}
+.rb-ttl.sm h1{font-size:24px}
+.rb-sets{display:grid;gap:8px;margin-top:14px}
+.rb-sets>div,.rb-sets>button{height:52px;box-sizing:border-box;border-radius:8px;border:1px solid var(--line);background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);padding:0;min-width:0}
+.rb-sets small{font-size:12px}
+.rb-sets b{font-size:15px;white-space:nowrap}
+.rb-sets .ok{color:var(--text)}
+.rb-sets.n5{gap:6px}
+.rb-sets.n5 b{font-size:13px;letter-spacing:-.2px}
+.rb-sets.n5 .cur b{font-size:12px}
+.rb-saved{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px;padding-top:6px;font-size:15px;line-height:1.35;color:var(--muted)}
+.rb-saved button{flex:none;min-height:44px;padding:0 0 0 10px;border:0;background:none;color:var(--acc);font-size:15px;font-weight:600}
+body.in-session #undoToast{display:none!important}
+.rb-sets .cur{border:2px solid var(--acc);color:var(--acc)}
+.rb-sets .add{border:1.5px dashed var(--acc);color:var(--acc)}
+.rb-focus{padding:12px 0}
+.rb-coachline{display:flex;gap:8px;align-items:flex-start;margin:0;font-size:17px;line-height:1.35;font-weight:600}
+.rb-coachline svg{flex:none;color:var(--sun);margin-top:1px}
+.rb-cue{margin:0;font-size:15px;line-height:1.4}
+.rb-cue small{display:block;font-size:14px;color:var(--muted)}
+.rb-lab2{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding-top:10px;font-size:14px;color:var(--muted)}
+.rb-lab2 b{color:var(--text)}
+.rb-lab2 span+span{text-align:right}
+.rb-chart{display:block;width:100%;height:76px}
+.rb-chart text{font-family:inherit}
+.rb-more{margin:0 0 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.rb-more summary{display:flex;justify-content:space-between;align-items:center;min-height:46px;color:var(--acc);font-size:16px;font-weight:600;list-style:none;cursor:pointer}
+.rb-more summary::-webkit-details-marker{display:none}
+.rb-more summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-right:4px}
+.rb-more[open] summary::after{transform:rotate(-135deg)}
+.rb-more .hint{margin:0 0 10px;padding:0;border:0;background:none;font-size:14.5px;line-height:1.45;color:var(--text)}
+.rb-more .rb-rowlink{border-top:1px solid var(--line)}
+#sesiune-content .ss-coach{border:0;border-radius:0;background:var(--band);margin:12px calc(-1 * var(--gut)) 0;padding:12px var(--gut);font-size:15px;line-height:1.4;box-shadow:none}
+#sesiune-content .ss-coach>svg{color:var(--text)}
+.rb-inp{margin-top:auto;background:var(--band);padding-top:4px;padding-bottom:14px;position:sticky;bottom:calc(56px + env(safe-area-inset-bottom));z-index:5;display:flex;flex-direction:column}
+.rb-step{display:grid;grid-template-columns:1fr 56px 96px 56px;gap:8px;align-items:center;min-height:68px;border-top:1px solid var(--line)}
+.rb-step:first-child{border-top:0}
+.rb-step.last{border-bottom:1px solid var(--line)}
+.rb-step b{display:block;font-size:17px;font-weight:500}
+.rb-step small{font-size:14px;color:var(--muted)}
+.rb-rnd{width:56px;height:56px;border:1.5px solid var(--acc);border-radius:50%;background:none;color:var(--acc);font-size:28px;line-height:1;padding:0}
+.rb-num{height:56px;border:0;border-radius:0;background:none;color:var(--text);font-size:38px;font-weight:700;padding:0;box-shadow:inset 0 -2px 0 var(--acc);font-variant-numeric:tabular-nums}
+.rb-foot2{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);position:sticky;bottom:0;background:var(--bg);z-index:5;margin:0 calc(-1 * var(--gut))}
+.rb-foot2 button{height:56px;border:0;background:none;color:var(--acc);font-size:16px;font-weight:600;padding:0 6px}
+.rb-foot2 button+button{border-left:1px solid var(--line)}
+/* Pauza și „cât de greu" */
+.rb-pnote.big{font-size:15px;padding-top:16px}
+.rb-clock{margin-top:36px;text-align:center}
+.rb-clock small{display:block;font-size:17px;color:var(--muted)}
+.rb-clock b{display:block;font-size:112px;line-height:1;font-variant-numeric:tabular-nums}
+.rb-bar{height:8px;border-radius:4px;background:var(--line);margin-top:18px;overflow:hidden}
+.rb-bar i{display:block;height:8px;border-radius:4px;background:var(--text);transition:width .25s linear}
+.rb-next{margin-top:28px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.rb-next small{display:block;font-size:14px;color:var(--muted)}
+.rb-next span b{font-size:17px;font-weight:500}
+.rb-next strong{font-size:20px;white-space:nowrap}
+body.ss-full #sesiune-content>.rb-primary{margin-top:auto!important;margin-bottom:calc(14px + env(safe-area-inset-bottom))}
+body.ss-full #sesiune-content>.rb-primary:before{content:none}
+body.ss-full #sesiune-content>.rb-textbtn{margin-top:auto;margin-bottom:calc(8px + env(safe-area-inset-bottom))}
+body.ss-full #sesiune-content>.rb-pnote+.rb-primary,body.ss-full #sesiune-content>.rb-pnote+.rb-textbtn{padding-top:0}
+.rb-felt{display:flex;flex-direction:column;justify-content:center;gap:3px;box-sizing:border-box;width:100%;min-height:76px;margin-bottom:10px;padding:0 18px;border:1.5px solid var(--acc);border-radius:12px;background:none;color:var(--acc);text-align:left}
+.rb-felt b{font-size:20px}
+.rb-felt small{font-size:15px;color:var(--muted)}
+/* Tastatura proprie */
+#kpSheet .modal-content{padding-top:18px}
+.rb-kval{display:flex;align-items:baseline;gap:8px;padding:2px 0 12px}
+.rb-kval b{font-size:56px;line-height:1;font-variant-numeric:tabular-nums}
+.rb-kval span{font-size:20px;color:var(--muted)}
+.rb-kval em{margin-left:auto;font-style:normal;font-size:14px;color:var(--muted)}
+.rb-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.rb-keys button{height:58px;border:1px solid var(--line);border-radius:10px;background:var(--s1);color:var(--text);font-size:26px;font-weight:600;padding:0}
+.rb-keys button:active{background:var(--band)}
+/* Finalul */
+.rb-sky.top{margin-top:0}
+#lista-content>.rb-sky.top{height:calc(130px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);box-sizing:border-box}
+.rb-stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:14px}
+.rb-stats div{display:flex;flex-direction:column;gap:2px;padding:12px 0;min-width:0}
+.rb-stats div+div{border-left:1px solid var(--line);padding-left:14px}
+.rb-stats svg{color:var(--muted)}
+.rb-stats b{font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.rb-stats small{font-size:14px;color:var(--muted)}
+.rb-rec{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;min-height:52px;padding:6px 0;border-bottom:1px solid var(--line);font-size:17px}
+.rb-rec svg{color:var(--sun)}
+.rb-rec span b{display:block;font-size:14px;font-weight:400;color:var(--muted)}
+.rb-rec strong{white-space:nowrap}
+.rb-ar{display:inline-flex;vertical-align:-3px;margin-right:4px}
+.rb-wk{display:flex;gap:6px;align-items:center}
+.rb-wk i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.rb-wk i.on{background:var(--text)}
+/* „Anulează": sus, liniștit */
+.undo-toast .u-btn{color:var(--acc);font-size:15px;border-left:1px solid var(--line)}
+.undo-toast .u-bar{background:var(--acc)}
+.undo-toast.pr .u-msg{color:var(--text)}
+.undo-toast.pr .u-bar{background:var(--sun)}
+#aziSheet .skip-pill{min-height:46px;padding:0 16px;font-size:15px}
+#aziSheet .sh-pills{gap:8px}
+@media (max-height:700px){
+  .rb-step{min-height:60px}
+  .rb-inp .rb-pnote{display:none}
+  .rb-inp .rb-primary{margin-top:10px!important}
+  .rb-inp{padding-bottom:10px}
+  .rb-clock{margin-top:20px}
+  .rb-next{margin-top:18px}
+}
+@media (max-width:370px){
+  .rb-step{grid-template-columns:1fr 50px 84px 50px;gap:6px}
+  .rb-rnd{width:50px;height:50px}
+  .rb-num{font-size:34px}
+  .rb-clock b{font-size:96px}
+  .rb-ex strong{font-size:18px}
+  .rb-sets{gap:6px}
+  .rb-sets b{font-size:14px}
+  .rb-sets.n5{grid-template-columns:repeat(3,1fr)!important}
+  .rb-sets.n5 b{font-size:14px;letter-spacing:0}
+  .rb-stats b{font-size:24px}
+}
 </style>
 </head>
 <body class="on-azi">
@@ -2216,11 +2363,15 @@ body.on-azi .install-hint,body.sub-screen .hdr,body.sub-screen .install-hint{dis
 
 <div class="undo-toast" id="undoToast">
   <div class="u-msg" id="undoMsg"></div>
-  <button class="u-btn" onclick="undoLastSet()">↩ Anulează</button>
+  <button class="u-btn" onclick="undoLastSet()">Anulează</button>
   <div class="u-bar" id="undoBar"></div>
 </div>
 
 <div class="ss-dock" id="ssDock"></div>
+
+<div class="modal" id="kpSheet" onclick="if(event.target===this)kpClose()">
+  <div class="modal-content" role="dialog" aria-modal="true" aria-label="Scrie cifra"><div id="kpBody"></div></div>
+</div>
 
 <div class="modal" id="aziSheet" onclick="if(event.target===this)closeAziSheet()">
   <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="aziSheetTtl">
@@ -3702,7 +3853,13 @@ function aziDotsRow(icon,lbl,key){
 function tellItem(title,sub,onclick){return '<button class="rb-rowlink rb-tell" onclick="'+onclick+'"><span>'+title+'<small>'+sub+'</small></span>'+RB_CHEV+'</button>';}
 function openTellCoach(){
   var training=isTrainingExDay(schedule[getEffectiveDayIdx()].exDay),dl=deloadNow(),h='<p class="sh-help">Îmi spui ce s-a întâmplat, iar eu potrivesc ziua. Rămâne notat la „Țin minte”.</p><div class="rb-tells">';
-  h+=tellItem('Mă doare ceva','notezi zona și cât de tare; țin cont la exercițiile care o încarcă','closeAziSheet(true);openPainSheet()');
+  var se=sessionOpen?sessList()[sessionExIdx]:null;
+  if(se){
+    var ssk=encKey(se.name);guideDay=todayExDay();
+    h+=tellItem('Mă doare la exercițiul ăsta','notezi zona și cât de tare; țin cont de azi încolo','closeAziSheet(true);openPainSheet(\''+zoneForExercise(se.name)+'\',\''+ssk+'\')');
+    if(swapAlternativesHtml(se.name))h+=tellItem('Vreau alt exercițiu în locul lui','alternative cu aceeași mișcare','closeAziSheet(true);sessSwap(\''+ssk+'\')');
+    h+=tellItem('Notez ceva la exercițiu',exNoteData[se.name]?'<span data-noi18n>'+escHtml(exNoteData[se.name])+'</span>':'apare la exercițiu și în jurnal','closeAziSheet(true);sessNoteSheet()');
+  }else h+=tellItem('Mă doare ceva','notezi zona și cât de tare; țin cont la exercițiile care o încarcă','closeAziSheet(true);openPainSheet()');
   h+=tellItem('M-am lovit sau am o entorsă','la fel, și te întreb zilnic până trece','closeAziSheet(true);openPainSheet()');
   if(training){
     if(!dl)h+=tellItem('Am febră musculară','aceleași greutăți ca data trecută','tellMode(\'mentii\')');
@@ -3714,7 +3871,7 @@ function openTellCoach(){
   h+='</div>';
   openAziSheet('Spune-i antrenorului',h);
 }
-function tellMode(m){setDayMode(m);}
+function tellMode(m){setDayMode(m);if(sessionOpen&&m==='pauza')showTab('azi');}
 // „Am puțin timp": accesoriile de azi se sar (motiv „Fără timp"); se pot relua din ecranul fiecăruia
 function tellShort(){
   var idx=getEffectiveDayIdx(),list=sessList(),n=0;
@@ -3918,6 +4075,8 @@ function renderLista(){
   var html='',sch=c.sch,ex=c.ex,idx=c.idx,allRows=c.allRows,coachWeek=c.coachWeek,curIdx=c.curIdx,nEx=c.nEx,dateOverride=c.dateOverride,dayOverride=c.dayOverride,isRecovery=c.isRecovery;
   var setsToday=c.setsToday,totalSetsExpected=c.totalSetsExpected,tonnageToday=c.tonnageToday,skippedList=c.skippedList,morningDone=c.morningDone,morningTotal=c.morningTotal,checkDone=c.checkDone;
   var training=isTrainingExDay(sch.exDay),m=dayMode(),done=aziDayDone(c);
+  // Ziua e gata: ecranul de final (rămâne aici cât e ziua; atingi un exercițiu ca să corectezi)
+  if(done){cont.innerHTML=rbDoneHtml(c);animateHero();return;}
   html+='<section class="rb-head cool rb-bleed"><button class="rb-back" onclick="showTab(\'azi\')">'+RB_BACK+'Înapoi la Azi</button><div class="rb-ttl">'+RB_DB+'<span><h1>'+(isRecovery?'Recuperarea':'Antrenamentul')+'</h1><small>'+escHtml(ex.label)+' · '+roCount(totalSetsExpected,'set','seturi')+(/\d/.test(c.durTxt)?' · '+escHtml(c.durTxt):'')+'</small></span></div></section>';
   if(training&&m==='pauza'&&!dateOverride){
     html+='<p class="rb-lead">Azi e pauză. Antrenamentul rămâne pentru zilele următoare.</p><div class="rb-setrow first"><span>Antrenamentul</span><span>ți-l propun din nou</span></div><div class="rb-setrow"><span>Seria ta</span><span>rămâne întreagă</span></div>';
@@ -3926,137 +4085,16 @@ function renderLista(){
   }
   var lead;
   if(dateOverride||dayOverride)lead='Notezi pentru '+(dateOverride?dayNice(schedule[c.dateDayIdx].day).toLowerCase()+', '+isoToRo(currentWorkoutDate).slice(0,5):'azi')+(dayOverride?', cu antrenamentul de '+dayNice(schedule[idx].day).toLowerCase():'')+'.';
-  else if(done)lead='Ai terminat. Atinge un exercițiu ca să corectezi.';
   else if(isRecovery)lead='Mișcare ușoară. Bifezi ce ai făcut.';
   else if(deloadNow())lead='Săptămână de descărcare: mai puține seturi, greutăți la 80%.';
   else lead={normal:'Azi mergi pe program: '+aziFocus(coachWeek)+'.',mentii:'Azi păstrăm greutățile.',usor:'Azi ușor: 90% din greutate.'}[m]||'';
   html+='<p class="rb-lead">'+lead+'</p>';
-  // Exercițiile de azi: o agendă, fără câmpuri; atingi un rând și intri în modul antrenament
-  var doneEx=0;
-  ex.list.forEach(function(e,ei){if(skipData[e.name]===undefined&&exComplete(e,ei))doneEx++;});
-  var stRight=(dateOverride||dayOverride)?dayNice(schedule[idx].day).toLowerCase():(doneEx?doneEx+' din '+nEx+' gata':'');
-  html+='<div class="rb-lab"><span>'+(isRecovery?'Activitățile de azi':'Exercițiile de azi')+'</span><span>'+stRight+'</span></div>';
-  html+='<div class="ag-rows">';
-  ex.list.forEach(function(e,ei){
-    var key=e.name;
-    if(!setData[key])setData[key]={};
-    var effS=effectiveSets(e,ei),dn=exDoneCount(e,ei),isSk=skipData[key]!==undefined,comp=!isSk&&dn>=effS;
-    var no=isSk?'<span class="ag-no skip">'+(ei+1)+'</span>':(comp?'<span class="ag-no ok">'+svi('check')+'</span>':'<span class="ag-no'+(e.star?' star':'')+'">'+(ei+1)+'</span>');
-    var sub;
-    if(isSk){
-      sub='Sărit: '+escHtml(skipData[key]||'fără motiv')+(dn?' · '+roCount(dn,'set salvat','seturi salvate'):'');
-    }else{
-      var setsTxt=setsLbl(e,effS);
-      var tgt=String(e.target==null?'':e.target).trim();
-      var tgtTxt=/^[\d]+([–—-][\d]+)?$/.test(tgt)?' × '+tgt:((tgt&&tgt!=='—')?' · '+escHtml(tgt):'');
-      sub=(dn>0&&!comp?dn+' din '+setsTxt:setsTxt)+tgtTxt+(e.star?' · de bază':(isRIRRelevant(e.name)?' · accesoriu':''));
-      var pz=painForExercise(key);
-      if(pz&&pz.level!=='ok')sub+=' · <em class="ag-pain">'+(pz.level==='swap'?'durere: înlocuiește':'durere: fără progresie')+'</em>';
-    }
-    var nowPill=(ei===curIdx)?'<span class="ag-now">Acum</span>':'';
-    html+='<button class="ag-row g-'+groupOf(key)+(isSk?' skipped':'')+(comp?' done':'')+(ei===curIdx?' now':'')+'" onclick="openSession('+ei+')">';
-    html+='<span class="ag-mus"></span>'+no+'<span class="ag-rm"><span class="ag-rt">'+escHtml(key)+'</span><span class="ag-rs">'+nowPill+sub+'</span></span>';
-    html+=(isRIRRelevant(key)?aziRowValue(key,allRows,e,!!aziAddSetIdx[ei],coachWeek):'')+'</button>';
-  });
-  html+='<button class="ag-row add" onclick="addCustomExerciseDialog()"><span class="ag-mus"></span><span class="ag-no">'+svi('plus')+'</span><span class="ag-rm"><span class="ag-rt">Adaugă un exercițiu în plus</span><span class="ag-rs">Doar pentru azi, pe lângă program</span></span></button>';
-  html+='</div>';
-
-  if(curIdx>=0)html+='<button class="rb-primary c" style="margin-top:16px" onclick="startWorkout()">'+(isRecovery?'Bifează activitățile':(setsToday===0?'Începe':'Continuă'))+'</button>';
-  // Rezumatul zilei, când toate seturile sunt salvate (recalculat din date, persistă)
-  if(totalSetsExpected>0&&setsToday>=totalSetsExpected){
-    var sumDateRo=getEffectiveDateRo();
-    var dayRows=getRowsForDate(sumDateRo).filter(function(r){return r.type==='antrenament';});
-    var prs=dayRows.filter(function(r){return r.note&&r.note.indexOf('PR:')===0;});
-    var prBest={};
-    prs.forEach(function(r){
-      var k=r.exercise+'|'+r.note;
-      var score=(parseFloat(r.kg)||0)*1000+(parseFloat(r.reps)||0);
-      if(!prBest[k]||score>prBest[k].score)prBest[k]={r:r,score:score};
-    });
-    var prKeys=Object.keys(prBest);
-    var sumNames={};ex.list.forEach(function(e){sumNames[e.name]=1;});
-    var prevByDate={};var todayD=parseRoDate(sumDateRo);
-    loadStore().rows.forEach(function(r){
-      if(r.type!=='antrenament'||!sumNames[r.exercise]||r.date===sumDateRo)return;
-      var d=parseRoDate(r.date);
-      if(!d||!todayD||d>=todayD)return;
-      (prevByDate[r.date]=prevByDate[r.date]||[]).push(r);
-    });
-    var prevDates=Object.keys(prevByDate).sort(function(a,b){return parseRoDate(b)-parseRoDate(a);});
-    var prevTon=0,prevDate=null;
-    if(prevDates.length){
-      prevDate=prevDates[0];
-      prevByDate[prevDate].forEach(function(r){prevTon+=(parseFloat(r.kg)||0)*(parseFloat(r.reps)||0);});
-    }
-    var sumCollapsed=summaryCollapsed[sumDateRo]===true;
-    var sumStreak=getActivityStreak();
-    html+='<div class="card summary'+(sumCollapsed?'':' open')+'" id="daySummaryCard">';
-    html+='<div class="card-hd" onclick="toggleDaySummary()">';
-    html+='<div class="hud-dot"></div>';
-    html+='<div class="ex-main"><div class="card-ttl">'+(isRecovery?'Zi de recuperare bifată':(skippedList.length?'Zi încheiată':'Zi completă'))+'</div>';
-    html+='<div class="card-sub">'+setsToday+' seturi'+(prKeys.length?', '+prKeys.length+(prKeys.length===1?' record':' recorduri'):'')+(skippedList.length?', '+skippedList.length+(skippedList.length===1?' exercițiu sărit':' exerciții sărite'):'')+'</div></div>';
-    html+='<div class="card-chev" aria-hidden="true">▼</div></div>';
-    html+='<div class="card-bd sum-bd">';
-    html+='<div class="sum-center">';
-    if(tonnageToday>0){
-      html+='<div class="hud-hero" id="heroTon" data-target="'+Math.round(tonnageToday)+'" data-date="'+sumDateRo+'">'+Math.round(tonnageToday).toLocaleString('ro-RO')+'</div>';
-      html+='<div class="hud-hero-lbl">kg ridicate azi</div>';
-    }else{
-      html+='<div class="hud-hero" id="heroTon" data-target="'+setsToday+'" data-date="'+sumDateRo+'">'+setsToday+'</div>';
-      html+='<div class="hud-hero-lbl">seturi salvate azi</div>';
-    }
-    if(prevDate&&prevTon>0&&tonnageToday>0){
-      var tonDelta=tonnageToday-prevTon;
-      var tonPct=Math.round(tonDelta/prevTon*100);
-      html+='<div class="hud-chip'+(tonDelta<0?' down':'')+'">'+(tonDelta>=0?'+':'−')+Math.abs(Math.round(tonDelta)).toLocaleString('ro-RO')+' kg ('+(tonPct>=0?'+':'')+tonPct+'%) față de '+prevDate.slice(0,5)+'</div>';
-    }
-    html+='</div>';
-    html+='<div class="hud-grid">';
-    html+='<div class="hud-tile"><div class="hud-tile-val">'+(ex.list.length-skippedList.length)+'</div><div class="hud-tile-lbl">exerciții</div></div>';
-    html+='<div class="hud-tile"><div class="hud-tile-val">'+setsToday+'</div><div class="hud-tile-lbl">seturi</div></div>';
-    html+='<div class="hud-tile hud-t3"><div class="hud-tile-val">'+prKeys.length+'</div><div class="hud-tile-lbl">recorduri</div></div>';
-    if(sumStreak>=2){
-      html+='<div class="hud-tile"><div class="hud-tile-val">'+sumStreak+'</div><div class="hud-tile-lbl">zile la rând</div></div>';
-    }else if(morningTotal>0){
-      html+='<div class="hud-tile"><div class="hud-tile-val">'+morningDone+'/'+morningTotal+'</div><div class="hud-tile-lbl">dimineață</div></div>';
-    }else{
-      html+='<div class="hud-tile"><div class="hud-tile-val">'+checkDone+'/'+checkItems.length+'</div><div class="hud-tile-lbl">obiective</div></div>';
-    }
-    html+='</div>';
-    if(prKeys.length){
-      html+='<div class="hud-pr"><div class="hud-pr-ttl">Recorduri azi</div>';
-      prKeys.forEach(function(k){
-        var r=prBest[k].r;
-        var prLbl={kg:'greutate maximă',reps:'repetări maxime',volume:'volum maxim'}[r.note.slice(3)]||r.note.slice(3);
-        html+='<div class="hud-pr-row"><div class="pr-name">'+escHtml(r.exercise)+'</div><div class="pr-val">'+r.reps+'×'+r.kg+' kg</div><div class="pr-kind">'+prLbl+'</div></div>';
-      });
-      html+='</div>';
-    }
-    if(ratingData.energy||ratingData.sleep){
-      html+='<div class="sum-bars">';
-      if(ratingData.energy){
-        html+='<div class="sum-bar"><div class="sum-bar-hd"><span>Energie</span><strong>'+ratingData.energy+'/10</strong></div><div class="hud-bar"><div style="width:'+(ratingData.energy*10)+'%;background:var(--acc)"></div></div></div>';
-      }
-      if(ratingData.sleep){
-        html+='<div class="sum-bar"><div class="sum-bar-hd"><span>Somn</span><strong>'+ratingData.sleep+'/10</strong></div><div class="hud-bar"><div style="width:'+(ratingData.sleep*10)+'%;background:var(--purple)"></div></div></div>';
-      }
-      html+='</div>';
-    }
-    if(rateNoteData.energy||rateNoteData.sleep){
-      html+='<p class="hint">';
-      if(rateNoteData.energy)html+='Energie: <span data-noi18n>'+escHtml(rateNoteData.energy)+'</span><br>';
-      if(rateNoteData.sleep)html+='Somn: <span data-noi18n>'+escHtml(rateNoteData.sleep)+'</span>';
-      html+='</p>';
-    }
-    if(skippedList.length){
-      html+='<p class="hint" style="color:var(--amber)">Sărite: '+skippedList.map(function(s){return escHtml(s.name)+' ('+escHtml(s.reason)+')';}).join(', ')+'</p>';
-    }
-    html+='<p class="sum-foot">Recuperarea începe acum: proteinele și somnul de 7 ore fac creșterea.</p>';
-    html+='</div></div>';
-  }
-
+  html+=rbListRowsHtml(c);
+  html+='<div class="rb-addrow"><button class="rb-rowlink" onclick="openAddExercise()"><span>Adaugă un exercițiu<small>doar pentru azi</small></span>'+RB_CHEV+'</button></div>';
+  var need=rbNeedTxt(ex.list);
+  if(need&&!done)html+='<p class="rb-pnote">'+need+'</p>';
+  if(curIdx>=0)html+='<button class="rb-primary" style="margin-top:14px" onclick="startWorkout()"><span>'+(isRecovery?'Bifează':(setsToday===0?'Începe':'Continuă'))+'</span><small>'+(/\d/.test(c.durTxt)?escHtml(c.durTxt):'')+'</small></button>';
   cont.innerHTML=html;
-  animateHero();
 }
 
 // ── Ecranul „Dimineața": rutina scurtă, cu bife mari și „cum se face" ──
@@ -4164,17 +4202,14 @@ function openSession(ei){
   if(changed)window.scrollTo(0,0);
 }
 function closeSession(){
-  showTab('lista');
-  var c=document.getElementById('daySummaryCard');
-  if(c)setTimeout(function(){c.scrollIntoView({behavior:'smooth',block:'center'});},150);
+  showTab('lista');window.scrollTo(0,0);
 }
-// Docul: mută cele trei elemente plutitoare în doc (sau înapoi)
+// v143: docul nu mai e folosit. Pauza și „cât de greu" sunt stări ale ecranului (renderSession); „Anulează" rămâne sus.
 function sessDockMount(on){
   var dock=document.getElementById('ssDock');if(!dock)return;
   ['undoToast','rirPrompt','restTimer'].forEach(function(id){
-    var el=document.getElementById(id);if(!el)return;
-    if(on){if(el.parentNode!==dock)dock.appendChild(el);}
-    else if(el.parentNode===dock){document.body.insertBefore(el,dock);}
+    var el=document.getElementById(id);
+    if(el&&el.parentNode===dock)document.body.insertBefore(el,dock);
   });
 }
 function sessMinutes(){
@@ -4246,7 +4281,7 @@ function sessStep(field,dir){
   var inc=field==='kg'?(isBarbellEx(c.e)?2.5:1):1;
   var nv=Math.max(0,Math.round(((parseFloat(c.v[field])||0)+dir*inc)*100)/100);
   sessSetVal(c,field,nv);
-  var inp=document.getElementById(field==='kg'?'ssKg':'ssReps');if(inp)inp.value=nv;
+  var inp=document.getElementById(field==='kg'?'ssKg':'ssReps');if(inp)inp.textContent=rbNum(nv);
   if(navigator.vibrate)navigator.vibrate(15);
 }
 // Atingere pe un set salvat = îl corectezi; a doua atingere pe același set renunță
@@ -4256,7 +4291,7 @@ function sessPickSet(n){
   var d=setData[e.name]&&setData[e.name][n];
   if(!d||!d.savedOnServer)return;
   sessionEdit={n:n,reps:d.reps,kg:d.kg};
-  renderSession(sessionExIdx);sessKeepSaveVisible();
+  renderSession(sessionExIdx);
 }
 function sessSave(){
   var ei=sessionExIdx,e=sessList()[ei];if(!e)return;
@@ -4273,21 +4308,285 @@ function sessSave(){
   saveSet(encKey(key),n,ei,!!sessionEdit);
   var ok=!!(setData[key][n]&&setData[key][n].savedOnServer);
   if(sessionEdit){if(ok)sessionEdit=null;else if(orig)setData[key][n]=orig;}
-  if(ok){renderSession(ei);sessKeepSaveVisible();}
-  else{var ri=document.getElementById('ssReps');if(ri&&!(parseFloat(ri.value)>0)){try{ri.focus();}catch(x){}}}
+  if(ok){renderSession(ei);window.scrollTo(0,0);}
+  else{var cv=sessCtx();if(cv&&!(parseFloat(cv.v.reps)>0))kpOpen('reps');}
 }
 
-// După salvare docul crește: butonul principal rămâne deasupra lui (derulare scurtă, doar dacă e nevoie)
-function sessKeepSaveVisible(){
-  setTimeout(function(){
-    var b=document.querySelector('#sesiune-content .ss-save'),d=document.getElementById('ssDock');
-    if(!b||!sessionOpen)return;
-    var limit=(d&&d.offsetHeight?d.getBoundingClientRect().top:window.innerHeight-80)-12;
-    // butonul de actualizare (poziția finală, nu cea din animația de intrare)
-    var up=document.getElementById('updateBanner');if(up&&up.classList.contains('show'))limit=Math.min(limit,window.innerHeight-parseFloat(getComputedStyle(up).bottom)-up.offsetHeight-12);
-    var over=b.getBoundingClientRect().bottom-limit;
-    if(over>0)window.scrollBy({top:over,behavior:'smooth'});
-  },80);
+// ═══════════════════════════════════════════════════════════════
+// REGISTRU BLEUMARIN, lotul 3 (v143): ANTRENAMENTUL.
+// Ecranul unui exercițiu are trei stări, în aceeași secțiune #tab-sesiune: setul (cifre mari, − / +, tastatura proprie),
+// pauza (ceasul mare; motorul și sunetul pauzei sunt cele vechi, aici doar se afișează) și „cât de greu a fost".
+// Lista și ecranul de final sunt în renderLista (lotul 2 + bucata de mai jos).
+// ═══════════════════════════════════════════════════════════════
+function rbIc(d,w,sw){return '<svg width="'+w+'" height="'+w+'" viewBox="0 0 '+w+' '+w+'" fill="none" stroke="currentColor" stroke-width="'+(sw||2)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';}
+var RB_EQ={
+  gantere:rbIc('<path d="M9 14h10M5 10v8M8 8v12M20 8v12M23 10v8"/>',28),
+  bara:rbIc('<path d="M2 14h24M6 9v10M9 7v14M19 7v14M22 9v10"/>',28),
+  tractiuni:rbIc('<path d="M4 6h20M6 6v18M22 6v18"/>',28),
+  aparat:rbIc('<rect x="7" y="4" width="14" height="20" rx="2"/><path d="M11 9h6M11 13h6M11 17h6"/>',28),
+  saltea:rbIc('<rect x="3" y="16" width="22" height="6" rx="3"/><path d="M6 12h16"/>',28),
+  corp:rbIc('<circle cx="14" cy="7" r="3"/><path d="M7 24c0-7 3-10 7-10s7 3 7 10"/>',28)
+};
+var RB_MEDAL=rbIc('<circle cx="11" cy="14" r="5"/><path d="M8 3l3 6 3-6"/>',22,1.8);
+var RB_UP=rbIc('<path d="M8 13V3M4 7l4-4 4 4"/>',16,1.8),RB_SAME=rbIc('<path d="M3 6h10M3 10h10"/>',16,1.8),RB_DOWN=rbIc('<path d="M8 3v10M4 9l4 4 4-4"/>',16,1.8);
+var RB_SETS=rbIc('<circle cx="11" cy="11" r="8"/><path d="M7 11l3 3 5-6"/>',22,1.6),RB_CLOCK=rbIc('<circle cx="11" cy="11" r="8"/><path d="M11 6v5l3 2"/>',22,1.6),RB_KG=rbIc('<path d="M6 9h10l2 10H4z"/><circle cx="11" cy="6" r="2"/>',22,1.6);
+// Ghidul exercițiului (biblioteca, apoi cel vechi) și echipamentul lui
+function rbGuideOf(name){
+  var g=null;
+  if(window.ProgramGenerator){var d=ProgramGenerator.EXERCISE_DB.find(function(x){return x.name===name;});if(d)g={tip:d.ghid&&d.ghid.tip,eq:d.equipment||[]};}
+  if(!g){var o=ghidEx.find(function(x){return x.name===name;});if(o)g={tip:o.tip,eq:null,tag:o.tag};}
+  return g;
+}
+function rbEqIcon(name){
+  var g=rbGuideOf(name),n=String(name).toLowerCase(),k;
+  if(g&&g.eq){
+    k=g.eq.indexOf('bara')>=0?'bara':(g.eq.indexOf('tractiuni')>=0?'tractiuni':((g.eq.indexOf('cablu')>=0||g.eq.indexOf('aparate')>=0)?'aparat':(g.eq.indexOf('gantere')>=0?'gantere':'corp')));
+  }else if(/\bbar[aă]\b|barbell/.test(n))k='bara';
+  else if(/ganter|dumbbell|goblet/.test(n))k='gantere';
+  else if(/trac[tț]iuni|dead hang|pull-?up|chin/.test(n))k='tractiuni';
+  else if(/cablu|aparat|helcometru|pres[aă] picioare/.test(n))k='aparat';
+  else if(!isRIRRelevant(name)||/plank|abdomen|stretch|mobilit/.test(n))k='saltea';
+  else k=(g&&g.tag&&/ganter/.test(g.tag))?'gantere':'corp';
+  return RB_EQ[k];
+}
+function rbNum(v){var s=String(Math.round((parseFloat(v)||0)*100)/100);return window.APP_LANG==='en'?s:s.replace('.',',');}
+function rbTgt(kg,reps){return parseFloat(kg)>0?rbNum(kg)+' kg × '+rbNum(reps):roCount(parseFloat(reps)||0,'repetare','repetări');}
+function rbE1(kg,reps){kg=parseFloat(kg)||0;reps=parseFloat(reps)||0;return kg>0?kg*(1+reps/30):reps;}
+function rbCoachWeek(){return getProgramWeek(currentWorkoutDate?parseRoDate(currentWorkoutDate):null);}
+// Ținta de azi a unui exercițiu, într-o formă pe care o pot arăta lista, ecranul setului și finalul
+function rbPlanOf(e,ei){
+  var key=e.name,o={nums:null,why:[],note:'',lead:'',first:false,rec:null,acc:null};
+  var tl=rbTargetTxt(e);
+  if(!isRIRRelevant(key)){o.lead=tl?'Ținta: '+tl+'.':'Notezi cât ai făcut.';return o;}
+  o.nums=sessTargetNums(e);
+  var act='';
+  try{
+    if(e.star){var r=getRecommendation(key,rbCoachWeek(),e.sets,!!aziAddSetIdx[ei]);o.rec=r;if(r){act=r.action;o.why=r.whyList||[];}}
+    else{
+      var a=getAccessoryRec(key,e);o.acc=a;
+      if(a){
+        act=a.type;o.why=a.whyList||[];
+        if(act==='at_max')act='add_kg';
+        else if(act==='in_range'){var lpa=getLastPerformance(key,getEffectiveDateRo());act=(o.nums&&lpa&&o.nums.reps-lpa.reps===1)?'add_rep':'more_reps';}
+      }
+    }
+  }catch(x){}
+  var pz=painForExercise(key);
+  if(e.custom&&!getLastPerformance(key,getEffectiveDateRo())){o.note='adăugat azi';o.first=true;}
+  else if(act==='start'||(!o.nums&&!getLastPerformance(key,getEffectiveDateRo()))){o.note='prima dată';o.first=true;}
+  else o.note={add_rep:'+1 repetare',add_kg:'puțin mai greu',add_set:'+1 set',deload:'descărcare',light:'90%',harder:'mai greu',more_reps:'mai multe repetări',below_min:'spre ținta de jos'}[act]||'la fel';
+  if(pz&&pz.level!=='ok'&&pz.level!=='watch')o.note=pz.level==='swap'?'durere: înlocuiește':'durere: fără progresie';
+  if(o.first)o.lead='Prima dată la acest exercițiu. Azi găsești greutatea potrivită.';
+  else if(o.nums)o.lead=({add_rep:'O repetare în plus: ',add_kg:'Puțin mai greu: ',add_set:'Un set în plus: ',deload:'Descărcare: ',light:'Zi ușoară: ',harder:'Mai greu azi: ',more_reps:'Mai multe repetări: ',below_min:'Întâi ținta de jos: ',hold:'La fel ca data trecută: ',stabilize:'La fel ca data trecută: ',energy_hold:'La fel ca data trecută: ',pain_hold:'La fel ca data trecută: '}[act]||'Azi: ')+rbTgt(o.nums.kg,o.nums.reps)+'.';
+  else o.lead=tl?'Ținta: '+tl+'.':'Notezi cât ai făcut.';
+  return o;
+}
+// Ținta scrisă în program („8–12", „30 sec"), sau '' dacă nu are
+function rbTargetTxt(e){var t=escHtml(String(targetLblOf(e.target)==null?'':targetLblOf(e.target)).trim());return (t&&t!=='—'&&t!=='-')?t:'';}
+function rbBestToday(key){
+  var d=setData[key],b=null;if(!d)return null;
+  Object.keys(d).forEach(function(s){var x=d[s];if(x&&x.savedOnServer&&(!b||rbE1(x.kg,x.reps)>rbE1(b.kg,b.reps)))b=x;});
+  return b;
+}
+function rbLastSavedSet(key){var m=maxSavedSet(key);return m?{n:m,d:setData[key][m]}:null;}
+function rbSetIsRecord(key,n){
+  return getRowsForDate(getEffectiveDateRo()).some(function(r){return r.type==='antrenament'&&r.exercise===key&&r.set===n&&r.note&&r.note.indexOf('PR:')===0;});
+}
+function rbIsRecordToday(key){
+  return getRowsForDate(getEffectiveDateRo()).some(function(r){return r.type==='antrenament'&&r.exercise===key&&r.note&&r.note.indexOf('PR:')===0;});
+}
+// Ședințele dinainte de ziua afișată (cea mai bună serie din fiecare), cele mai vechi primele
+function rbHistory(key,rows,max){
+  var m=exSessionsMap(rows||loadStore().rows)[key]||{},ref=parseRoDate(getEffectiveDateRo());
+  return Object.keys(m).map(function(d){return {date:d,t:parseRoDate(d),kg:m[d].kg,reps:m[d].reps};})
+    .filter(function(x){return x.t&&ref&&x.t<ref;}).sort(function(a,b){return a.t-b.t;}).slice(-(max||5));
+}
+function rbShortDate(d){return d.toLocaleDateString('ro-RO',{day:'numeric',month:'short'});}
+
+// ── Lista antrenamentului: rânduri cu ținta în dreapta ──
+function rbListRowsHtml(c){
+  var h='',list=c.ex.list;
+  list.forEach(function(e,ei){
+    var key=e.name;if(!setData[key])setData[key]={};
+    var effS=effectiveSets(e,ei),dn=exDoneCount(e,ei),isSk=skipData[key]!==undefined,comp=!isSk&&dn>=effS,p=rbPlanOf(e,ei);
+    var rr=isRIRRelevant(key),tt=rr?'':rbTargetTxt(e);
+    var note=isSk?'sărit azi':(comp?'făcut':(dn?dn+' din '+roCount(effS,'set','seturi'):roCount(effS,'set','seturi')+(p.note?' · '+p.note:'')+(tt?' · '+tt:'')));
+    var ls=rbLastSavedSet(key),val;
+    if(ls&&rr)val=rbTgt(ls.d.kg,ls.d.reps);
+    else if(ls)val=rbNum(ls.d.reps);
+    else if(p.nums)val=rbTgt(p.nums.kg,p.nums.reps);
+    else val=rr?'—':'';
+    h+='<button class="rb-ex'+(ei===c.curIdx?' first':'')+(comp||isSk?' done':'')+'" onclick="openSession('+ei+')">'+rbEqIcon(key)+'<span><b>'+escHtml(key)+'</b><small>'+note+'</small></span><strong>'+val+'</strong></button>';
+  });
+  return h;
+}
+// „Adaugă un exercițiu": o foaie cu trei câmpuri, în locul celor trei întrebări pe rând
+function openAddExercise(){
+  var h='<p class="sh-help">Rămâne doar pentru azi, pe lângă program.</p>';
+  h+='<label class="rb-fl" for="addExName">Numele exercițiului</label><input class="set-note-input" id="addExName" type="text" maxlength="60" placeholder="Flexii la bară">';
+  h+='<div class="rb-two" style="margin-top:12px"><div><label class="rb-fl" for="addExSets">Seturi</label><input class="set-note-input" id="addExSets" type="number" inputmode="numeric" min="1" max="10" value="3"></div><div><label class="rb-fl" for="addExReps">Repetări (țintă)</label><input class="set-note-input" id="addExReps" type="text" maxlength="12" value="8-12"></div></div>';
+  h+='<button class="rb-primary c" style="margin-top:16px" onclick="addExerciseSave()">Adaugă</button>';
+  openAziSheet('Adaugă un exercițiu',h);
+}
+function addExerciseSave(){
+  var n=document.getElementById('addExName'),name=n?n.value.trim().replace(/[<>"`]/g,''):'';
+  if(!name){showToast('Scrie numele exercițiului.',null,true);if(n)try{n.focus();}catch(e){}return;}
+  if(sessList().some(function(x){return x.name===name;})){showToast('Exercițiul e deja în lista de azi.',null,true);return;}
+  var sets=Math.max(1,Math.min(10,parseInt(document.getElementById('addExSets').value,10)||3));
+  var reps=(document.getElementById('addExReps').value||'8-12').trim().replace(/[<>"`]/g,'')||'8-12';
+  if(!setData[name])setData[name]={};
+  var ck=getEffectiveDateRo()+'|'+getEffectiveDayIdx();
+  customExercises[ck]=customExercises[ck]||[];
+  customExercises[ck].push({name:name,sets:sets,target:reps,star:false,custom:true});
+  saveCustomExtras();
+  closeAziSheet(true);renderToday();
+  showToast('Exercițiu adăugat, doar pentru azi.',null,true);
+}
+// „Ai nevoie de…": doar când toate exercițiile rămase sunt din bibliotecă (altfel nu ghicim)
+function rbNeedTxt(list){
+  var set={},unknown=false,n=0;
+  list.forEach(function(e,ei){
+    if(skipData[e.name]!==undefined||exComplete(e,ei)||!isRIRRelevant(e.name))return;
+    var g=rbGuideOf(e.name);n++;
+    if(!g||!g.eq){unknown=true;return;}
+    g.eq.forEach(function(q){set[q]=1;});
+  });
+  if(unknown||!n)return '';
+  var L={gantere:'gantere',bara:'bară cu discuri',banca:'o bancă',tractiuni:'bară de tracțiuni',cablu:'aparat cu cablu',aparate:'aparate'},o=[];
+  ['gantere','bara','banca','tractiuni','cablu','aparate'].forEach(function(k){if(set[k])o.push(L[k]);});
+  return o.length?'Ai nevoie de: '+o.join(', ')+'.':'Nu ai nevoie de echipament.';
+}
+// Ecranul de final: fraza, trei cifre, recordurile și ce ai făcut (atingi ca să corectezi)
+function rbDoneHtml(c){
+  var list=c.ex.list,rows=c.allRows,dateRo=getEffectiveDateRo(),time=skyTime(),h='';
+  var recs=[],allOk=true,ton=0,repsT=0,t0=null,t1=null;
+  getRowsForDate(dateRo).forEach(function(r){
+    if(r.type!=='antrenament')return;
+    var a=r.sts||r.ts,b=r.ts||r.sts;
+    if(a&&(t0===null||a<t0))t0=a;if(b&&(t1===null||b>t1))t1=b;
+  });
+  var body='';
+  list.forEach(function(e,ei){
+    var key=e.name,b=rbBestToday(key),sk=skipData[key]!==undefined,note,val,ar='';
+    var d=setData[key]||{};
+    Object.keys(d).forEach(function(s){if(d[s]&&d[s].savedOnServer){ton+=(parseFloat(d[s].kg)||0)*(parseFloat(d[s].reps)||0);repsT+=parseFloat(d[s].reps)||0;}});
+    if(!b){note=sk?'sărit azi':'nefăcut';val='—';if(!sk)allOk=false;}
+    else{
+      val=isRIRRelevant(key)?rbTgt(b.kg,b.reps):rbNum(b.reps);
+      if(rbIsRecordToday(key))recs.push({name:key,val:val});
+      var p=rbPlanOf(e,ei);
+      if(p.nums&&rbE1(b.kg,b.reps)<rbE1(p.nums.kg,p.nums.reps)-0.001)allOk=false;
+      var hs=rbHistory(key,rows,1),last=hs[0];
+      if(!isRIRRelevant(key))note='făcut';
+      else if(!last)note='prima dată';
+      else{var df=rbE1(b.kg,b.reps)-rbE1(last.kg,last.reps);ar=df>0.001?RB_UP:(df>-0.001?RB_SAME:RB_DOWN);note=df>0.001?'peste data trecută':(df>-0.001?'ca data trecută':'sub data trecută');}
+    }
+    body+='<button class="rb-ex" onclick="openSession('+ei+')">'+rbEqIcon(key)+'<span><b>'+escHtml(key)+'</b><small>'+(ar?'<span class="rb-ar">'+ar+'</span>':'')+note+'</small></span><strong>'+val+'</strong></button>';
+  });
+  var mins=(t0&&t1&&!c.dateOverride)?Math.max(1,Math.round((t1-t0)/60000)):null;if(mins!==null&&mins>240)mins=null;
+  var msg;
+  if(c.totalSetsExpected===0)msg='Ai sărit tot azi. Exercițiile se reiau data viitoare.';
+  else if(c.isRecovery)msg='Gata. Odihnă bună.';
+  else if(recs.length)msg='Gata. '+(recs.length===1?'Un record azi.':recs.length+' recorduri azi.');
+  else if(aziDeloadDay)msg='Gata. Săptămâna de descărcare merge mai departe.';
+  else if(aziLightDay)msg='Gata. Zi ușoară, făcută.';
+  else msg='Gata. '+(allOk&&!c.skippedList.length?'Ai făcut tot ce ți-ai propus.':'Ai venit și ai făcut-o.');
+  // al câtelea antrenament din săptămână
+  var wkN=0,wkDone=0;
+  for(var wi=0;wi<7;wi++){if(isTrainingExDay(schedule[wi].exDay)){wkN++;if(c.wkFlag[wi]&&c.wkFlag[wi].tr)wkDone++;}}
+  var wk='';
+  if(wkN&&agWeekOff===0&&!c.isRecovery){wk='<span class="rb-wk" role="img" aria-label="'+Math.min(wkDone,wkN)+' din '+wkN+' antrenamente, săptămâna asta">';for(var q=0;q<wkN;q++)wk+='<i class="'+(q<wkDone?'on':'')+'"></i>';wk+='</span>';}
+  h+='<div class="rb-sky rb-bleed top" role="img" aria-label="Cerul zilei: '+SKY_LBL.normal+', '+TIME_LBL[time]+'">'+skyHtml(time,'normal')+'</div>';
+  h+='<section class="rb-coach"><div class="rb-cap"><span>'+(c.dateOverride?dayNice(schedule[c.dateDayIdx].day)+', '+isoToRo(currentWorkoutDate).slice(0,5):'Antrenamentul de azi')+'</span>'+wk+'</div><p class="rb-say" style="min-height:0">'+msg+'</p>';
+  if(c.setsToday>0){
+    h+='<div class="rb-stats"><div>'+RB_SETS+'<b>'+c.setsToday+'</b><small>'+(c.setsToday===1?'set':'seturi')+'</small></div>';
+    if(mins!==null)h+='<div>'+RB_CLOCK+'<b>'+mins+'</b><small>'+(mins===1?'minut':'minute')+'</small></div>';
+    else if(ton>0||!c.isRecovery)h+='<div>'+RB_SETS+'<b>'+c.nEx+'</b><small>'+(c.nEx===1?'exercițiu':'exerciții')+'</small></div>';
+    else h+='<div></div>';
+    if(ton<=0&&c.isRecovery)h+='<div>'+RB_KG+'<b>'+c.nEx+'</b><small>'+(c.nEx===1?'activitate':'activități')+'</small></div></div>';
+    else h+='<div>'+RB_KG+'<b id="heroTon" data-target="'+Math.round(ton>0?ton:repsT)+'" data-date="'+dateRo+'">'+Math.round(ton>0?ton:repsT).toLocaleString('ro-RO')+'</b><small>'+(ton>0?'kg ridicate':'repetări')+'</small></div></div>';
+  }
+  recs.forEach(function(x){h+='<div class="rb-rec">'+RB_MEDAL+'<span>'+escHtml(x.name)+'<b>record personal</b></span><strong>'+x.val+'</strong></div>';});
+  h+='<div class="rb-lab"><span>Ce ai făcut</span><span>atinge ca să corectezi</span></div>'+body;
+  h+='<div class="rb-addrow"><button class="rb-rowlink" onclick="openAddExercise()"><span>Adaugă un exercițiu<small>doar pentru azi</small></span>'+RB_CHEV+'</button></div>';
+  h+='</section>'+aziMemHtml(c)+'<button class="rb-primary c" style="margin-top:16px" onclick="showTab(\'azi\')">Înapoi la Azi</button>';
+  return h;
+}
+
+// ── Ecranul unui exercițiu ──
+function sessResting(){return !!restTimerState.deadline;}
+function sessFmtClock(s){s=Math.max(0,s);return Math.floor(s/60)+':'+(s%60<10?'0':'')+(s%60);}
+function sessHeadHtml(list,ei){
+  var h='<div class="rb-shd"><button class="rb-back" onclick="closeSession()">'+RB_BACK+'Antrenament</button><span>'+(ei+1)+' din '+list.length+'</span></div>';
+  h+='<div class="rb-rail ss-rail" style="grid-template-columns:repeat('+list.length+',1fr)">';
+  list.forEach(function(x,i){
+    var on=skipData[x.name]!==undefined||exComplete(x,i)||i===ei;
+    h+='<button class="'+(on?'on':'')+'" onclick="openSession('+i+')" aria-label="Exercițiul '+(i+1)+': '+escHtml(x.name)+'"'+(i===ei?' aria-current="step"':'')+'><i></i></button>';
+  });
+  return h+'</div>';
+}
+function sessWhy(){
+  var e=sessList()[sessionExIdx];if(!e)return;
+  var p=rbPlanOf(e,sessionExIdx);
+  if(p.why&&p.why.length){_whyList=p.why;openWhySheet();return;}
+  openAziSheet('De ce așa?','<p class="sh-help">'+(p.first?'Nu ai mai făcut exercițiul ăsta, deci nu am de unde porni. Începi ușor și urci până rămân două, trei repetări în rezervor. De data viitoare pornesc de aici.':'Ținta vine din programul tău: '+escHtml(targetLblOf(e.target))+'.')+'</p>');
+}
+// Sub seturi: o singură vorbă a antrenorului și graficul ultimelor dăți
+function sessFocusHtml(e,ei,p,rows){
+  var key=e.name,ls=rbLastSavedSet(key),effS=effectiveSets(e,ei),dn=exDoneCount(e,ei),h='<section class="rb-focus">',line='',medal=false;
+  var hist=isRIRRelevant(key)?rbHistory(key,rows,5):[];
+  if(ls&&rbIsRecordToday(key)){var bb=rbBestToday(key);line='Record personal: '+rbTgt(bb.kg,bb.reps)+'.';medal=true;}
+  else if(ls&&isRIRRelevant(key)){
+    var left=effS-dn,lt=left>0?' Mai ai '+(left===1?'un set.':left+' seturi.'):'';
+    if(p.nums){var df=rbE1(ls.d.kg,ls.d.reps)-rbE1(p.nums.kg,p.nums.reps);line='Setul '+ls.n+': '+(df>0.001?'peste țintă.':(df>-0.001?'exact cât ținta.':'sub țintă. E în regulă, păstrezi greutatea.'))+lt;}
+    else line='Setul '+ls.n+' e notat.'+lt;
+  }
+  if(line)h+='<p class="rb-coachline">'+(medal?RB_MEDAL:'')+'<span>'+line+'</span></p>';
+  else{var g=rbGuideOf(key),cue=g&&g.tip?rbCue(g.tip):'';if(cue)h+='<p class="rb-cue"><small>De ținut minte</small>'+cue+'</p>';}
+  if(hist.length){
+    var data=hist.map(function(x){return {d:rbShortDate(x.t),kg:x.kg,reps:x.reps};}),tb=rbBestToday(key);
+    if(tb&&!aziLightDay&&!aziDeloadDay)data.push({d:'azi',kg:parseFloat(tb.kg)||0,reps:parseFloat(tb.reps)||0,today:true});
+    var d0=data[0],dN=data[data.length-1],up=rbE1(dN.kg,dN.reps)>rbE1(d0.kg,d0.reps)+0.001,nn=data.length;
+    if(nn>=2){
+      var vals=data.map(function(x){return rbE1(x.kg,x.reps);}),mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals);
+      var px=function(i){return Math.round(14+i*322/(nn-1));},py=function(v){return Math.round(48-(mx>mn?(v-mn)/(mx-mn):0.5)*28);};
+      var pts=data.map(function(x,i){return px(i)+','+py(vals[i]);}).join(' ');
+      var s='<svg class="rb-chart" viewBox="0 0 350 76" role="img" aria-label="Ultimele dăți: '+rbTgt(d0.kg,d0.reps)+' → '+rbTgt(dN.kg,dN.reps)+'">';
+      s+='<path d="M'+px(0)+',56 L'+pts.split(' ').join(' L')+' L'+px(nn-1)+',56 Z" style="fill:var(--band)"/>';
+      s+='<polyline points="'+pts+'" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--text)"/>';
+      data.forEach(function(x,i){
+        if(i===nn-1)s+=x.today?'<circle cx="'+px(i)+'" cy="'+py(vals[i])+'" r="5" stroke-width="3" style="fill:var(--bg);stroke:var(--acc)"/>':'<circle cx="'+px(i)+'" cy="'+py(vals[i])+'" r="5" style="fill:var(--text)"/>';
+        else s+='<circle cx="'+px(i)+'" cy="'+py(vals[i])+'" r="3" style="fill:var(--text)"/>';
+      });
+      s+='<text x="'+px(0)+'" y="'+(py(vals[0])-9)+'" text-anchor="start" style="fill:var(--muted);font-size:13px">'+rbTgt(d0.kg,d0.reps)+'</text>';
+      s+='<text x="'+(px(nn-1)+6)+'" y="'+(py(vals[nn-1])-10)+'" text-anchor="end" style="fill:var(--text);font-size:14px;font-weight:700">'+rbTgt(dN.kg,dN.reps)+'</text>';
+      s+='<text x="'+px(0)+'" y="72" text-anchor="start" style="fill:var(--muted);font-size:13px">'+d0.d+'</text><text x="'+(px(nn-1)+6)+'" y="72" text-anchor="end" style="fill:var(--muted);font-size:13px">'+dN.d+'</text></svg>';
+      h+='<div class="rb-lab2"><span>'+(nn===2?'Ultimele două dăți':'Ultimele '+nn+' dăți')+'</span><span>'+(up?'urci':'pe loc')+'</span></div>'+s;
+    }else h+='<div class="rb-lab2"><span>Data trecută, '+d0.d+'</span><span><b>'+rbTgt(d0.kg,d0.reps)+'</b></span></div>';
+  }
+  return h+'</section>';
+}
+// Sfatul scurt de sub seturi: dacă e lung, doar prima propoziție (restul e la „Cum se face")
+function rbCue(t){
+  t=String(t||'');
+  if(window.APP_LANG==='en'&&I18N.on)t=I18N.T(t); // sfatul întreg are traducere; bucata tăiată n-ar avea
+  if(t.length<=90)return '<span data-noi18n>'+t+'</span>';
+  var x=t.replace(/<[^>]+>/g,''),m=x.match(/^.*?[.!?](?=\s|$)/);
+  return '<span data-noi18n>'+((m&&m[0].length>=20&&m[0].length<=140)?escHtml(m[0]):escHtml(x.slice(0,110).replace(/\s+\S*$/,''))+'…')+'</span>';
+}
+function sessMoreHtml(e,ei,p,pn){
+  var key=e.name,more='';
+  if(p.rec&&p.rec.tip&&p.rec.action!=='start')more+='<p class="hint">'+p.rec.tip+'</p>';
+  if(p.first&&isRIRRelevant(key))more+='<p class="hint"><b>Cum găsești greutatea:</b> primul set cu cea mai mică opțiune (gantere mici sau bara goală). Mai puteai face lejer 5 repetări în plus? Urcă puțin la setul următor. Te oprești unde rămân doar 2-3 repetări în rezervor: aceea e greutatea ta, de data viitoare antrenorul preia de aici. Prea greu și cu minimul? Deschide ghidul, există o variantă mai ușoară.</p>';
+  if(e.star&&(!pn||pn.level==='ok'))more+=buildWarmupHint(key);
+  var kgc=kgConventionFor(e);if(kgc)more+='<p class="hint">'+kgc+'</p>';
+  var rb=rirHistoryBadge(key);if(rb)more+='<p class="hint">Cât de greu a fost ultimele dăți: '+rb+'</p>';
+  if(isBarbellEx(e))more+='<button class="rb-rowlink" onclick="sessPlateSheet()"><span>Ce discuri pun pe bară<small>calculatorul de discuri</small></span>'+RB_CHEV+'</button>';
+  return more?'<details class="rb-more"><summary>Încălzire și detalii</summary>'+more+'</details>':'';
+}
+function sessNextAfter(){
+  var list=sessList(),nx=nextOpenEx(list,sessionExIdx);
+  if(nx>=0)openSession(nx);else closeSession();
 }
 function renderSession(ei){
   var cont=document.getElementById('sesiune-content');if(!cont)return;
@@ -4297,114 +4596,136 @@ function renderSession(ei){
   sessionExIdx=ei;
   var e=list[ei],key=e.name,sk=encKey(key);
   if(!setData[key])setData[key]={};
-  var N=list.length,effS=effectiveSets(e,ei),done=exDoneCount(e,ei);
-  var skipped=skipData[key]!==undefined;
-  var html='';
-  var mins=sessMinutes();
-  html+='<div class="ss-top"><button class="ss-back" onclick="closeSession()">'+svi('chl')+'Lista</button>';
-  html+='<div class="ss-pos">Exercițiul '+(ei+1)+' din '+N+(mins!==null?' · '+mins+' min':'')+'</div>';
-  html+='<button class="ss-menu" onclick="sessMenu()" aria-label="Mai multe opțiuni">'+svi('more')+'</button></div>';
-  // Bara de progres: un segment pe exercițiu, fiecare atingibil
-  html+='<div class="ss-rail">';
-  list.forEach(function(x,i){
-    var xs=skipData[x.name]!==undefined,xd=exDoneCount(x,i),xn=effectiveSets(x,i);
-    var cls=xs?'skip':(xd>=xn?'ok':'');
-    if(i===ei)cls+=' cur';
-    html+='<button class="'+cls+'" style="--p:'+(xn?Math.round(xd/xn*100):0)+'%" onclick="openSession('+i+')" aria-label="Exercițiul '+(i+1)+': '+escHtml(x.name)+'"'+(i===ei?' aria-current="step"':'')+'><i></i></button>';
-  });
-  html+='</div>';
-  // Vecinii: exercițiul dinainte și cel de după
-  html+='<div class="ss-nav">';
-  if(ei>0){
-    var pv=list[ei-1],pvOk=skipData[pv.name]===undefined&&exComplete(pv,ei-1);
-    html+='<button class="'+(pvOk?'ok':'')+'" onclick="openSession('+(ei-1)+')">'+svi('chl')+'<em>'+ei+' · '+escHtml(pv.name)+'</em>'+(pvOk?svi('check'):'')+'</button>';
-  }else html+='<span></span>';
-  if(ei<N-1){
-    var nx=list[ei+1],nxOk=skipData[nx.name]===undefined&&exComplete(nx,ei+1);
-    html+='<button class="'+(nxOk?'ok':'')+'" onclick="openSession('+(ei+1)+')"><em>'+(ei+2)+' · '+escHtml(nx.name)+'</em>'+(nxOk?svi('check'):'')+svi('chr')+'</button>';
-  }else html+='<span></span>';
-  html+='</div>';
-  // Titlu + grupa + ținta
-  html+='<h2 class="ss-ttl">'+escHtml(key)+'</h2>';
-  html+='<div class="ss-sub"><span class="ag-tag g-'+groupOf(key)+'">'+escHtml(muscleLabelOf(key))+'</span><span>'+setsLbl(e,effS)+' · țintă '+escHtml(targetLblOf(e.target))+(e.star?' · de bază':(isRIRRelevant(e.name)?' · accesoriu':''))+'</span></div>';
+  var effS=effectiveSets(e,ei),done=exDoneCount(e,ei),skipped=skipData[key]!==undefined;
+  var html=sessHeadHtml(list,ei),foot='';
+  document.body.classList.remove('ss-full');
 
-  if(skipped){
-    html+='<div class="ss-skip">Sărit azi: '+escHtml(skipData[key]||'fără motiv')+(done?' ('+roCount(done,'set salvat','seturi salvate')+')':'')+'. Nu intră la „zi completă" și se reia data viitoare.</div>';
-    html+='<button class="ss-save" onclick="unskipExercise(\''+sk+'\')">Reia exercițiul</button>';
-    var nxs=nextOpenEx(list,ei);
-    html+=nxs>=0?'<button class="btn btn-ghost ss-alt" onclick="openSession('+nxs+')">Exercițiul următor</button>':'<button class="btn btn-ghost ss-alt" onclick="closeSession()">Înapoi la listă</button>';
-    cont.innerHTML=html;
-    return;
+  // 1. „Cât de greu a fost": întrebarea vine imediat după ultimul set al unui exercițiu
+  if(rirPromptEx){
+    var fe=null,fi=-1;list.forEach(function(x,i){if(x.name===rirPromptEx){fe=x;fi=i;}});
+    html+='<p class="rb-pnote big">'+escHtml(rirPromptEx)+(fe?' · '+roCount(exDoneCount(fe,fi),'set făcut','seturi făcute'):'')+'</p>';
+    html+='<p class="rb-say" style="margin-top:10px;min-height:0">Cât de greu a fost ultimul set?</p><div style="height:14px"></div>';
+    [['easy','Ușor','mai puteam 4 sau mai multe'],['ok','Potrivit','mai puteam 2 sau 3'],['hard','La limită','ultima abia a ieșit']].forEach(function(x){html+='<button class="rb-felt" onclick="saveRIR(\''+x[0]+'\')"><b>'+x[1]+'</b><small>'+x[2]+'</small></button>';});
+    html+='<p class="rb-pnote">Din răspuns iese ținta de data viitoare: ușor înseamnă mai mult, la limită înseamnă la fel.</p>';
+    html+='<button class="rb-textbtn" onclick="dismissRIR()">Sar întrebarea</button>';
+    document.body.classList.add('ss-full');cont.innerHTML=html;return;
   }
-
-  var pn=painForExercise(key);
-  if(pn)html+=painCoachHtml(pn,key);
-  var dmS=dayMode();
-  if(isRIRRelevant(key)&&!deloadNow()&&getLastPerformance(key,getEffectiveDateRo())){
-    if(dmS==='usor')html+='<div class="ss-coach quiet">'+svi('smile')+'<div>Zi ușoară: 90% din greutate'+(e.star&&e.sets>1?' și un set mai puțin':'')+'. Nu se pune la socoteală. <button class="ss-inl" onclick="openDayModeSheet()">Schimbă</button></div></div>';
-    else if(dmS==='mentii'&&coachTipsOn()&&(!pn||pn.level==='ok'||pn.level==='watch'))html+='<div class="ss-coach quiet">'+svi('smile')+'<div>'+(dayModePicked()?'Ai ales să menții azi: greutățile de data trecută.':'Energie sau somn mic azi: menții greutățile de data trecută.')+' <button class="ss-inl" onclick="openDayModeSheet()">Schimbă</button></div></div>';
-  }
-  // Antrenorul: o propoziție; restul sub „Mai mult"
-  var coachWeek=getProgramWeek(currentWorkoutDate?parseRoDate(currentWorkoutDate):null);
-  var more='',openMore=false;
-  if(e.star){
-    var rec=getRecommendation(key,coachWeek,e.sets,!!aziAddSetIdx[ei]);
-    if(rec){
-      var lastTxt=rec.last?'Ultima dată '+rec.last.reps+(parseFloat(rec.last.kg)>0?' × '+rec.last.kg+' kg':' rep')+'. ':'';
-      var trend=getTrend(key);
-      html+='<div class="ss-coach">'+svi('bulb')+'<div>'+lastTxt+'<b>Azi: '+escHtml(rec.target)+'</b>'+whyBtn(rec.whyList)+(trend?' <span class="trend" style="color:'+trend.color+'" title="Tendința ultimelor 3 sesiuni">'+trend.arrow+'</span>':'')+rirHistoryBadge(key)+'</div></div>';
-      if(rec.tip&&rec.action!=='start')more+='<p class="hint">'+rec.tip+'</p>';
-      if(rec.action==='start'){
-        openMore=(done===0);
-        more+='<p class="hint"><b>Cum găsești greutatea:</b> primul set cu cea mai mică opțiune (gantere mici sau bara goală). Mai puteai face lejer 5 repetări în plus? Urcă puțin la setul următor. Te oprești unde rămân doar 2-3 repetări în rezervor: aceea e greutatea ta, de data viitoare antrenorul preia de aici. Prea greu și cu minimul? Deschide ghidul, există o variantă mai ușoară.</p>';
-      }
+  // 2. Pauza: ceasul mare; sunetul și numărătoarea sunt ale motorului de pauză
+  if(sessResting()){
+    var ls=rbLastSavedSet(key),rem=Math.ceil((restTimerState.deadline-Date.now())/1000),nxT,nxV='';
+    if(!skipped&&!exComplete(e,ei)){
+      var nset=firstOpenSetOf(e,ei),pv=sessPrefill(e,nset);
+      nxT='Setul '+nset+' din '+effS;nxV=(pv&&(pv.reps||pv.kg))?(isRIRRelevant(key)?rbTgt(pv.kg,pv.reps):rbNum(pv.reps)):'';
+    }else{
+      var nxi=nextOpenEx(list,ei);
+      if(nxi>=0){var np=rbPlanOf(list[nxi],nxi);nxT=escHtml(list[nxi].name);nxV=np.nums?rbTgt(np.nums.kg,np.nums.reps):'';}
+      else nxT='Finalul antrenamentului';
     }
-    var stag=detectStagnation(key);
-    if(stag&&coachTipsOn())html+='<div class="ss-coach warn">'+svi('alert')+'<div><b>Stagnare 2 săptămâni:</b> '+stag.prevReps+'×'+stag.prevKg+' → '+stag.lastReps+'×'+stag.lastKg+'. Verifică somnul, caloriile sau ia o mini-pauză.</div></div>';
-    if(!pn||pn.level==='ok')more+=buildWarmupHint(key); // cu durere, încălzirea stă în cutia de durere
-  }else{
-    var acc=getAccessoryRec(key,e);
-    if(acc)html+='<div class="ss-coach quiet">'+svi('bulb')+'<div>Ultima dată '+acc.lastStr+'. <b>Opțional azi: '+acc.targetStr+'</b> <span class="coach-why">('+acc.why+')</span>'+whyBtn(acc.whyList)+rirHistoryBadge(key)+'</div></div>';
+    var canUndo=!!(undoCtx&&ls&&undoCtx.key===key&&undoCtx.setNum===ls.n&&undoCtx.date===getEffectiveDateRo());
+    html+='<div class="rb-saved"><span>'+escHtml(key)+(ls?' · setul '+ls.n+' salvat: '+(isRIRRelevant(key)?rbTgt(ls.d.kg,ls.d.reps):rbNum(ls.d.reps)):'')+'</span>'+(canUndo?'<button onclick="undoLastSet()">Anulează setul</button>':'')+'</div>';
+    if(ls&&rbSetIsRecord(key,ls.n))html+='<p class="rb-coachline" style="margin-top:6px">'+RB_MEDAL+'<span>Record personal.</span></p>';
+    html+='<div class="rb-clock"><small data-noi18n>'+(window.APP_LANG==='en'?'Rest':'Pauză')+'</small><b id="ssClk" aria-live="off">'+sessFmtClock(rem)+'</b></div>';
+    html+='<div class="rb-bar"><i id="ssClkBar" style="width:'+Math.max(0,Math.min(100,(1-rem/(restTimerState.total||1))*100))+'%"></i></div>';
+    html+='<div class="rb-two" style="margin-top:18px"><button class="rb-pill" onclick="restTimerAdjust(-15)">−15 s</button><button class="rb-pill" onclick="restTimerAdjust(15)">+15 s</button></div>';
+    html+='<div class="rb-next"><span><small>Urmează</small><b>'+nxT+'</b></span><strong>'+nxV+'</strong></div>';
+    html+='<p class="rb-pnote">'+(getRestTimerCfg().sound?'Sună când se termină.':'Sunetul e oprit: te uiți la ceas.')+'</p>';
+    html+='<button class="rb-primary" style="margin-top:22px" onclick="sessRestGo()"><span>Sunt gata</span><small>sar pauza</small></button>';
+    document.body.classList.add('ss-full');cont.innerHTML=html;return;
   }
-  var kgc=kgConventionFor(e);
-  if(kgc)more+='<p class="hint">'+kgc+'</p>';
-  if(more)html+='<details class="ss-more"'+(openMore?' open':'')+'><summary>Mai mult</summary>'+more+'</details>';
-  if(exNoteData[key])html+='<div class="ss-note"><b>Notă:</b> <span data-noi18n>'+escHtml(exNoteData[key])+'</span></div>';
-
-  // Pastilele de seturi: salvate (atinge ca să corectezi), acum, următoarele
+  // 3. Setul
+  var p=rbPlanOf(e,ei),pn=painForExercise(key),rows=loadStore().rows;
+  html+='<div class="rb-ttl sm">'+rbEqIcon(key)+'<span><h1>'+escHtml(key)+'</h1><small>'+escHtml(muscleLabelOf(key)||'')+(e.star?' · de bază':(e.custom?' · adăugat azi':(isRIRRelevant(key)?' · accesoriu':'')))+'</small></span></div>';
+  if(skipped){
+    html+='<p class="rb-lead">Sărit azi: '+escHtml(skipData[key]||'fără motiv')+'.</p><p class="rb-pnote">'+(done?roCount(done,'set salvat','seturi salvate')+' rămân în jurnal. ':'')+'Exercițiul se reia data viitoare.</p>';
+    html+='<button class="rb-pill" style="margin-top:14px;align-self:flex-start" onclick="unskipExercise(\''+sk+'\')">Îl fac totuși</button>';
+    html+='<button class="rb-primary c" style="margin-top:16px" onclick="sessNextAfter()">Mai departe</button>';
+    cont.innerHTML=html;return;
+  }
+  html+='<p class="rb-lead" style="margin:12px 0 0">'+p.lead+'</p>';
+  html+='<div class="rb-two" style="margin-top:10px"><button class="rb-pill" onclick="sessWhy()">De ce așa?</button><button class="rb-pill" onclick="openGuideByName(\''+sk+'\',todayExDay())">Cum se face</button></div>';
+  if(pn)html+=painCoachHtml(pn,key);
+  if(exNoteData[key])html+='<p class="rb-pnote">Nota ta: <span data-noi18n>'+escHtml(exNoteData[key])+'</span></p>';
   var act=sessionEdit?sessionEdit.n:firstOpenSetOf(e,ei);
-  html+='<div class="ss-sets">';
+  var nTiles=effS+1,nCols=nTiles<=5?nTiles:Math.ceil(nTiles/2);
+  html+='<div class="rb-sets'+(nCols===5?' n5':'')+'" style="grid-template-columns:repeat('+nCols+',1fr)">';
   for(var s=1;s<=effS;s++){
-    var sd=setData[key][s],isS=!!(sd&&sd.savedOnServer),cls,val;
-    if(sessionEdit&&sessionEdit.n===s){cls='edit';val='corectezi';}
-    else if(isS){cls='ok';val=fmtSet(sd);}
-    else if(!sessionEdit&&s===act){cls='cur';val='acum';}
-    else{cls='fut';val='—';}
-    var tap=(isS||cls==='edit');
-    html+='<button class="ss-sp '+cls+'"'+(tap?' onclick="sessPickSet('+s+')" aria-label="Corectează setul '+s+'"':' tabindex="-1"')+'>S'+s+(s>e.sets?'+':'')+'<b>'+val+'</b></button>';
+    var sd=setData[key][s],isS=!!(sd&&sd.savedOnServer),ed=!!(sessionEdit&&sessionEdit.n===s);
+    if(isS||ed)html+='<button class="'+(ed?'cur':'ok')+'" onclick="sessPickSet('+s+')" aria-label="Setul '+s+(isS?': '+(isRIRRelevant(key)?rbTgt(sd.kg,sd.reps):rbNum(sd.reps)):'')+'. Atinge ca să corectezi."><small>Set '+s+'</small><b>'+(ed?'corectezi':(parseFloat(sd.kg)>0?rbNum(sd.kg)+' × '+rbNum(sd.reps):rbNum(sd.reps)))+'</b></button>';
+    else html+='<div class="'+(s===act&&!sessionEdit?'cur':'')+'"><small>Set '+s+'</small><b>'+(s===act&&!sessionEdit?'acum':'—')+'</b></div>';
   }
-  html+='</div>';
-
+  html+='<button class="add" onclick="sessAddSet()" aria-label="Adaugă un set, doar pentru azi"><small>încă unul</small><b>+ set</b></button></div>';
+  html+=sessFocusHtml(e,ei,p,rows)+sessMoreHtml(e,ei,p,pn);
+  html+='<section class="rb-inp rb-bleed">';
   if(act){
-    var c=sessCtx(),v=c?c.v:{reps:'',kg:''};
-    var kgV=(v.kg===''||v.kg==null)?'':escHtml(String(v.kg)),repV=(v.reps===''||v.reps==null)?'':escHtml(String(v.reps));
-    html+='<div class="ss-steps">';
-    html+='<div class="ss-step"><label for="ssKg">Greutate</label><input id="ssKg" type="number" inputmode="decimal" step="0.5" min="0" placeholder="0" value="'+kgV+'" oninput="sessInput(\'kg\',this.value)"><div class="bt"><button onclick="sessStep(\'kg\',-1)" aria-label="Mai puține kilograme">−</button><button onclick="sessStep(\'kg\',1)" aria-label="Mai multe kilograme">+</button></div><div class="u">'+kgUnitShort(e)+'</div></div>';
-    html+='<div class="ss-step"><label for="ssReps">Repetări</label><input id="ssReps" type="number" inputmode="numeric" min="0" placeholder="0" value="'+repV+'" oninput="sessInput(\'reps\',this.value)"><div class="bt"><button onclick="sessStep(\'reps\',-1)" aria-label="Minus o repetare">−</button><button onclick="sessStep(\'reps\',1)" aria-label="Plus o repetare">+</button></div><div class="u">țintă '+escHtml(String(e.target))+'</div></div>';
-    html+='</div>';
-    if(!sessionEdit&&v.preFilled&&!v.touched)html+='<p class="ss-pf">'+(v.fromTarget?'Completat din ținta de azi.':(act>1?'Completat din setul dinainte.':'Completat din ședința trecută.'))+' Ai făcut altceva? Schimbă cifra înainte să salvezi.</p>';
-    if(sessionEdit)html+='<div class="ss-editrow"><button class="ss-save edit" onclick="sessSave()">'+svi('check')+'<span>Salvează din nou S'+sessionEdit.n+'</span></button><button class="ss-cancel" onclick="sessPickSet('+sessionEdit.n+')">Renunță</button></div>';
-    else html+='<button class="ss-save" onclick="sessSave()">'+svi('check')+'<span>Salvează setul '+act+'</span></button>';
+    var c=sessCtx(),v=c?c.v:{reps:'',kg:''},rr=isRIRRelevant(key);
+    if(rr)html+='<div class="rb-step"><span><b>Greutate</b><small>'+kgUnitShort(e)+'</small></span><button class="rb-rnd" onclick="sessStep(\'kg\',-1)" aria-label="Mai puțin">−</button><button class="rb-num" id="ssKg" onclick="kpOpen(\'kg\')" aria-label="Greutate. Atinge ca să scrii altă cifră.">'+rbNum(v.kg)+'</button><button class="rb-rnd" onclick="sessStep(\'kg\',1)" aria-label="Mai mult">+</button></div>';
+    html+='<div class="rb-step last"><span><b>'+(rr?'Repetări':'Cât ai făcut')+'</b><small>'+(rbTargetTxt(e)?'ținta '+escHtml(String(e.target)):'')+'</small></span><button class="rb-rnd" onclick="sessStep(\'reps\',-1)" aria-label="Mai puține">−</button><button class="rb-num" id="ssReps" onclick="kpOpen(\'reps\')" aria-label="Repetări. Atinge ca să scrii altă cifră.">'+rbNum(v.reps)+'</button><button class="rb-rnd" onclick="sessStep(\'reps\',1)" aria-label="Mai multe">+</button></div>';
+    if(sessionEdit){
+      html+='<p class="rb-pnote">Corectezi setul '+sessionEdit.n+'. Pune ce ai făcut de fapt.</p>';
+      html+='<button class="rb-primary" style="margin-top:12px" onclick="sessSave()"><span>Salvează din nou setul '+sessionEdit.n+'</span><small>corectare</small></button><button class="rb-textbtn" onclick="sessPickSet('+sessionEdit.n+')">Renunț la corectare</button>';
+    }else{
+      if(v.preFilled&&!v.touched)html+='<p class="rb-pnote">'+(v.fromTarget?'Completat din țintă.':(act>1?'Completat din setul dinainte.':'Completat din ședința trecută.'))+' Atinge cifra ca să scrii alta.</p>';
+      html+='<button class="rb-primary" style="margin-top:12px" onclick="sessSave()"><span>Salvează setul '+act+'</span><small>'+(act<effS?'apoi pauză':'ultimul')+'</small></button>';
+    }
   }else{
-    var nxi=nextOpenEx(list,ei);
-    html+='<p class="ss-allset">Toate seturile sunt salvate. Atinge un set ca să-l corectezi.</p>';
-    if(nxi>=0)html+='<button class="ss-save" onclick="openSession('+nxi+')"><span>Exercițiul următor</span>'+svi('arr')+'</button>';
-    else html+='<button class="ss-save done" onclick="closeSession()">'+svi('check')+'<span>Vezi rezumatul zilei</span></button>';
+    html+='<p class="rb-lead" style="margin:14px 0 0">Toate seturile sunt făcute.</p><p class="rb-pnote">Ai greșit o cifră? Atinge setul și îl corectezi. Mai ai putere? Adaugi unul cu „+ set”.</p>';
+    html+='<button class="rb-primary c" style="margin-top:14px" onclick="sessNextAfter()">Mai departe</button>';
   }
-  html+='<div class="ss-ghosts"><button onclick="openGuideByName(\''+sk+'\',todayExDay())">'+svi('book')+'Cum se face</button>';
-  if(act&&!sessionEdit)html+='<button onclick="sessSkipMenu()">'+svi('skip')+(done?'Sari restul':'Sari exercițiul')+'</button>';
-  html+='</div>';
+  html+='</section>';
+  html+='<div class="rb-foot2"><button onclick="openTellCoach()">Spune-i antrenorului</button>'+((act&&!sessionEdit)?'<button onclick="sessSkipMenu()">'+(done?'Sar restul':'Sar exercițiul')+'</button>':'<button onclick="closeSession()">Lista</button>')+'</div>';
   cont.innerHTML=html;
+}
+// „Sunt gata" sau sfârșitul pauzei: înapoi la set (sau la exercițiul următor, dacă ăsta e terminat)
+function sessRestGo(){stopRestTimer();sessRestEnded();}
+function sessRestEnded(){
+  if(!sessionOpen)return;
+  var list=sessList(),e=list[sessionExIdx];
+  if(!rirPromptEx&&e&&(skipData[e.name]!==undefined||exComplete(e,sessionExIdx))){var nx=nextOpenEx(list,sessionExIdx);if(nx>=0){openSession(nx);return;}}
+  renderSession(sessionExIdx);
+}
+// După răspunsul la „cât de greu": pauza (dacă merge), exercițiul următor sau finalul
+function sessAfterFelt(){
+  if(!sessionOpen)return;
+  if(sessResting()){renderSession(sessionExIdx);return;}
+  var list=sessList(),e=list[sessionExIdx];
+  if(e&&(skipData[e.name]!==undefined||exComplete(e,sessionExIdx)))sessNextAfter();else renderSession(sessionExIdx);
+}
+// ── Tastatura proprie: cifre mari, fără tastatura telefonului peste ecran ──
+var kpState=null;
+function kpOpen(f){
+  var c=sessCtx();if(!c)return;
+  var v=c.v[f];
+  kpState={f:f,v:(v===''||v==null)?'':rbNum(v),fresh:true};
+  kpRender();document.getElementById('kpSheet').classList.add('show');
+}
+function kpClose(){kpState=null;document.getElementById('kpSheet').classList.remove('show');}
+function kpRender(){
+  var b=document.getElementById('kpBody');if(!b||!kpState)return;
+  var isKg=kpState.f==='kg',c=sessCtx(),e=c?c.e:null,dec=window.APP_LANG==='en'?'.':',';
+  var lp=e?getLastPerformance(e.name,getEffectiveDateRo()):null,lv=lp?(isKg?lp.kg:lp.reps):null;
+  var h='<p class="rb-pnote">'+(isKg?'Greutate, '+(e?kgUnitShort(e):'kilograme'):(e&&!isRIRRelevant(e.name)?'Cât ai făcut':'Repetări'))+'</p>';
+  h+='<div class="rb-kval"><b>'+(kpState.v===''?'0':kpState.v)+'</b><span>'+(isKg?'kg':(e&&!isRIRRelevant(e.name)?'':'repetări'))+'</span>'+(lv!=null&&lv!==''?'<em>data trecută '+rbNum(lv)+'</em>':'')+'</div>';
+  h+='<div class="rb-four" style="margin-top:0">'+(isKg?[-2.5,-1,1,2.5]:[-2,-1,1,2]).map(function(d){return '<button class="rb-pill" onclick="kpQuick('+d+')">'+(d<0?'−':'+')+rbNum(Math.abs(d))+'</button>';}).join('')+'</div>';
+  h+='<div class="rb-keys">'+['1','2','3','4','5','6','7','8','9',isKg?dec:'','0','x'].map(function(k){return k===''?'<span></span>':'<button onclick="kpKey(\''+k+'\')"'+(k==='x'?' aria-label="Șterge"':'')+'>'+(k==='x'?'⌫':k)+'</button>';}).join('')+'</div>';
+  h+='<button class="rb-primary c" style="margin-top:14px" onclick="kpOk()">Gata</button>';
+  b.innerHTML=h;
+}
+function kpKey(k){
+  if(!kpState)return;
+  var dec=window.APP_LANG==='en'?'.':',';
+  if(k==='x')kpState.v=kpState.v.slice(0,-1);
+  else if(k===dec){if(kpState.fresh)kpState.v='';if(kpState.v.indexOf(dec)<0)kpState.v=(kpState.v===''?'0':kpState.v)+dec;}
+  else{if(kpState.fresh)kpState.v='';if(kpState.v.replace(dec,'').length<6)kpState.v+=k;}
+  kpState.fresh=false;kpRender();
+}
+function kpVal(){return parseFloat(String((kpState&&kpState.v)||'0').replace(',','.'))||0;}
+function kpQuick(d){if(!kpState)return;kpState.v=rbNum(Math.max(0,Math.round((kpVal()+d)*100)/100));kpState.fresh=false;kpRender();}
+function kpOk(){
+  if(!kpState)return;
+  var f=kpState.f,val=kpVal();
+  val=f==='kg'?Math.round(val*100)/100:Math.round(val);
+  sessInput(f,val);kpClose();
+  if(sessionOpen)renderSession(sessionExIdx);
 }
 
 // ── Foile (sheet-uri) din Azi și din meniul ședinței ──
@@ -4427,21 +4748,6 @@ function closeAziSheet(noRefresh){
 function shItem(icon,title,sub,onclick){
   return '<button class="sh-item" onclick="'+onclick+'"><span class="gl-ico">'+svi(icon)+'</span><span class="sh-t"><b>'+title+'</b><small>'+sub+'</small></span></button>';
 }
-function sessMenu(){
-  var ei=sessionExIdx,e=sessList()[ei];if(!e)return;
-  var sk=encKey(e.name),skipped=skipData[e.name]!==undefined,complete=exComplete(e,ei);
-  var h='<div class="sh-list">';
-  if(!skipped&&!complete)h+=shItem('skip','Sari exercițiul','Cu motiv; se reia data viitoare','closeAziSheet(true);sessSkipMenu()');
-  if(!skipped)h+=shItem('plus','Adaugă un set','Un set în plus, doar azi','sessAddSet()');
-  h+=shItem('alert','Simt durere aici','Zona, cât de tare; antrenorul ține cont','closeAziSheet(true);openPainSheet(\''+zoneForExercise(e.name)+'\',\''+sk+'\')');
-  h+=shItem('edit','Notă',exNoteData[e.name]?escHtml(exNoteData[e.name]):'Umăr ok, ușor azi…','closeAziSheet(true);sessNoteSheet()');
-  guideDay=todayExDay();
-  if(swapAlternativesHtml(e.name))h+=shItem('swap','Înlocuiește','Alternative cu aceeași mișcare','closeAziSheet(true);sessSwap(\''+sk+'\')');
-  if(isBarbellEx(e))h+=shItem('bar','Calculator de discuri','Ce discuri pui pe bară','closeAziSheet(true);sessPlateSheet()');
-  h+=shItem('book','Cum se face','Pașii, greșelile, video','closeAziSheet(true);openGuideByName(\''+sk+'\',todayExDay())');
-  h+='</div>';
-  openAziSheet(e.name,h);
-}
 function sessSkipMenu(){
   var e=sessList()[sessionExIdx];if(!e)return;
   var sk=encKey(e.name);
@@ -4451,14 +4757,14 @@ function sessSkipMenu(){
     h+='<button class="skip-pill" onclick="closeAziSheet(true);skipExercise(\''+sk+'\',\''+rp+'\')'+then+'">'+rp+'</button>';
   });
   h+='<button class="skip-pill" onclick="closeAziSheet(true);skipExerciseCustom(\''+sk+'\')">Alt motiv</button></div>';
-  openAziSheet('Sari exercițiul',h);
+  openAziSheet('Sar exercițiul',h);
 }
 function sessAddSet(){
   var ei=sessionExIdx,e=sessList()[ei];if(!e)return;
   extraSets[getEffectiveDateRo()+'|'+e.name]=effectiveSets(e,ei)+1;
   sessionEdit=null;
-  closeAziSheet();
-  showToast('Set în plus adăugat',null,true);
+  closeAziSheet(true);
+  if(sessionOpen)renderSession(sessionExIdx);else{renderToday();showToast('Set în plus adăugat',null,true);}
 }
 function sessNoteSheet(){
   var e=sessList()[sessionExIdx];if(!e)return;
@@ -4553,7 +4859,7 @@ function aziChip(kind){
   var sec=document.getElementById('tab-sesiune');if(!sec)return;
   var x0=null,y0=0;
   sec.addEventListener('touchstart',function(ev){
-    if(ev.touches.length!==1||(ev.target.closest&&ev.target.closest('input,.ss-rail,details'))){x0=null;return;}
+    if(ev.touches.length!==1||rirPromptEx||sessResting()||(ev.target.closest&&ev.target.closest('input,.ss-rail,details'))){x0=null;return;}
     x0=ev.touches[0].clientX;y0=ev.touches[0].clientY;
   },{passive:true});
   sec.addEventListener('touchend',function(ev){
@@ -4774,10 +5080,10 @@ function saveSet(keyEnc,setNum,ei,isEdit){
   undoCtx={key:key,setNum:setNum,ei:ei,date:dateRo,prevRow:prevRow};
   var valStr=kg>0?reps+'×'+kg+'kg':reps+' rep';
   if(pr){
-    showUndoToast('PR NOU: '+pr.label+' · '+valStr,true);
+    showUndoToast('Record personal: '+rbTgt(kg,reps),true);
     if(navigator.vibrate)navigator.vibrate([100,50,100,50,200]);
   }else{
-    showUndoToast('S'+setNum+' ✓ · '+valStr,false);
+    showUndoToast('Setul '+setNum+' salvat: '+rbTgt(kg,reps),false);
     if(navigator.vibrate)navigator.vibrate(30);
   }
   if(isEdit){
@@ -4785,7 +5091,7 @@ function saveSet(keyEnc,setNum,ei,isEdit){
     // Un set mai vechi sau corectat mai târziu nu pornește nimic.
     if(prevRow&&!restTimerState.deadline&&Date.now()-(prevRow.sts||prevRow.ts||0)<=10*60000&&isLatestSavedSet(prevRow,dateRo)){
       var exL=sessList(),exE=exL[ei]||{name:key,sets:1,star:false};
-      if(!(exComplete(exE,ei)&&nextOpenEx(exL,ei)<0))startRestTimer(!!exE.star);
+      if(!(exComplete(exE,ei)&&nextOpenEx(exL,ei)<0)&&restWorthy(key))startRestTimer(!!exE.star);
     }
     return;
   }
@@ -4795,14 +5101,16 @@ function saveSet(keyEnc,setNum,ei,isEdit){
     // „Cât de greu" la orice exercițiu cu progresie; doar dacă exercițiul e tot complet (nu s-a anulat între timp)
     if(isRIRRelevant(key)&&!aziDeloadDay&&!aziLightDay)setTimeout(function(){
       if(getEffectiveDateRo()===dateRo&&exComplete(exObj,ei))showRIRPrompt(key);
-    },900);
+    },sessionOpen?0:900);
     // Navigarea e liberă: „următorul" poate fi și înaintea celui curent
-    if(nextOpenEx(allExList,ei)<0)setTimeout(showWorkoutComplete,800);
-    else startRestTimer(!!exObj.star);
-  }else{
+    if(nextOpenEx(allExList,ei)<0)setTimeout(showWorkoutComplete,sessionOpen?0:800);
+    else if(restWorthy(key))startRestTimer(!!exObj.star);
+  }else if(restWorthy(key)){
     startRestTimer(!!exObj.star);
   }
 }
+// v143: pauza pornește doar după exerciții (și plank); după pași, stretching sau mobilitate nu are rost
+function restWorthy(name){return isRIRRelevant(name)||String(name).toLowerCase().indexOf('plank')===0;}
 
 // ═══════════════════════════════════════════════════════════════
 // Setul corectat era cel salvat ultimul azi? (comparăm momentul salvării lui cu al tuturor celorlalte seturi ale zilei)
@@ -4885,14 +5193,8 @@ function skipExercise(keyEnc,reason){
   addRow({date:getEffectiveDateRo(),day:schedule[idx].day,type:'skip',exercise:key,set:'',reps:'',kg:'',note:reason||''});
   skipData[key]=reason||'';
   renderToday();
-  // Dacă skip-ul tocmai a încheiat ziua → celebrare + scroll la rezumat
-  var sum=document.getElementById('daySummaryCard');
-  if(sum){
-    showToast('⤼ Sărit — zi încheiată ✓','var(--green)');
-    setTimeout(function(){sum.scrollIntoView({behavior:'smooth',block:'center'});},350);
-  }else{
-    showToast('⤼ Sărit azi — se reia data viitoare','var(--amber)');
-  }
+  showToast('Sărit azi. Se reia data viitoare.',null,true);
+  if(sessionOpen){stopRestTimer();sessNextAfter();}
 }
 
 function skipExerciseCustom(keyEnc){
@@ -4909,7 +5211,7 @@ function unskipExercise(keyEnc){
   if(saveStore(s))scheduleDriveSync();
   delete skipData[key];
   renderToday();
-  showToast('↩ Reluat — hai că poți!');
+  showToast('Reluat.',null,true);
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -4918,6 +5220,7 @@ function unskipExercise(keyEnc){
 var undoCtx=null;
 function showUndoToast(msg,isPR){
   var t=document.getElementById('undoToast');
+  if(sessionOpen){t.classList.remove('show');clearTimeout(t._timer);return;} // v143: în antrenament, „Anulează" e pe ecranul pauzei
   document.getElementById('undoMsg').textContent=msg;
   t.classList.toggle('pr',!!isPR);
   var bar=document.getElementById('undoBar');
@@ -4957,7 +5260,7 @@ function undoLastSet(){
   }
   stopRestTimer();
   renderToday();
-  showToast('↩ Set anulat'+(c.prevRow?' — valorile anterioare au revenit':''),'var(--amber)');
+  showToast(c.prevRow?'Corectare anulată. Cifrele dinainte au revenit.':'Set anulat.',null,true);
   if(navigator.vibrate)navigator.vibrate(20);
 }
 
@@ -5360,6 +5663,10 @@ function updateRestTimerDisplay(remaining){
     bar.style.width=pct+'%';
   }
   var ring=document.getElementById('restTimerRing');
+  // v143: ceasul mare din antrenament (doar afișare; la final ecranul se întoarce la set)
+  var big=document.getElementById('ssClk');
+  if(big){big.textContent=sessFmtClock(s);var bb=document.getElementById('ssClkBar');if(bb&&restTimerState.total)bb.style.width=Math.max(0,Math.min(100,(1-s/restTimerState.total)*100))+'%';}
+  if(remaining<=0&&!restTimerState.finished&&sessionOpen)setTimeout(sessRestEnded,0);
   if(ring&&restTimerState.total){var RC=2*Math.PI*18;ring.setAttribute('stroke-dasharray',RC.toFixed(1));ring.setAttribute('stroke-dashoffset',(RC*(1-Math.max(0,Math.min(1,s/restTimerState.total)))).toFixed(1));}
 }
 
@@ -5453,6 +5760,7 @@ function updateRestTimerDur(){
 var rirPromptEx=null;
 function showRIRPrompt(exName){
   rirPromptEx=exName;
+  if(sessionOpen){renderSession(sessionExIdx);window.scrollTo(0,0);return;} // în antrenament întrebarea e un ecran, nu o bandă
   var el=document.getElementById('rirPrompt');
   document.getElementById('rirPromptTitle').textContent='Cât de greu: '+exName.slice(0,28)+(exName.length>28?'…':'');
   el.classList.add('show');
@@ -5465,8 +5773,9 @@ function dismissRIR(){
   el.classList.remove('show');
   clearTimeout(el._t);
   rirPromptEx=null;
+  if(sessionOpen){sessAfterFelt();return;}
   // Alegere informată: userul află exact ce pierde când sare peste
-  showToast('Sărit — săpt. viitoare primești ținta standard, fără ajustare la tine');
+  showToast('Sărit. Data viitoare primești ținta programului, fără potrivire.',null,true);
 }
 
 function saveRIR(val){
@@ -5477,38 +5786,16 @@ function saveRIR(val){
   el.classList.remove('show');
   clearTimeout(el._t);
   rirPromptEx=null;
-  showToast(val==='easy'?'Notat — data viitoare escaladăm':val==='hard'?'Notat — data viitoare consolidăm (repeți exact)':'Notat — progresia continuă normal');
+  if(sessionOpen){sessAfterFelt();return;}
+  showToast(val==='easy'?'Notat. Data viitoare urci.':val==='hard'?'Notat. Data viitoare repeți la fel.':'Notat. Mergi mai departe pe program.',null,true);
 }
 
 function showWorkoutComplete(){
-  // Calculează stats
-  var idx=getEffectiveDayIdx();
-  var sch=schedule[idx];
-  var ex=exercises[sch.exDay];
-  var totalSets=0,totalTonnage=0;
-  ex.list.forEach(function(e,ei){
-    var key=e.name;
-    if(!setData[key])return;
-    for(var s=1;s<=effectiveSets(e,ei);s++){
-      var sd=setData[key][s];
-      if(sd&&sd.savedOnServer){
-        totalSets++;
-        totalTonnage+=(parseFloat(sd.kg)||0)*(parseFloat(sd.reps)||0);
-      }
-    }
-  });
-  // Verifică PRs azi
-  var todayRows=getRowsForDate(getEffectiveDateRo());
-  var prCount=todayRows.filter(function(r){return r.note&&r.note.indexOf('PR:')===0;}).length;
-  showToast('Antrenament complet! '+totalSets+' seturi · '+totalTonnage.toFixed(0)+' kg total'+(prCount?' · '+prCount+' PR':''),'var(--green)');
   if(navigator.vibrate)navigator.vibrate([200,100,200,100,200]);
-  if(sessionOpen){stopRestTimer();renderSession(sessionExIdx);return;}
-  // Re-randează ca să apară cardul persistent "Rezumatul zilei" + scroll la el
-  setTimeout(function(){
-    renderToday();
-    var c=document.getElementById('daySummaryCard');
-    if(c)c.scrollIntoView({behavior:'smooth',block:'center'});
-  },1200);
+  // v143: în antrenament, finalul e ecranul de final (după „cât de greu", dacă întrebarea e pe ecran)
+  if(sessionOpen){stopRestTimer();if(rirPromptEx)renderSession(sessionExIdx);else closeSession();return;}
+  showToast('Antrenament complet.',null,true);
+  renderToday();
 }
 
 function renderChecklist(){
@@ -11080,23 +11367,6 @@ function emailBackup(){
 }
 
 // Adaugă exercițiu custom (în plus față de program)
-function addCustomExerciseDialog(){
-  var name=prompt('Nume exercițiu custom (ex: "Tricep dips"):');
-  if(!name||!name.trim())return;
-  name=name.trim().replace(/[<>"`]/g,'');
-  if(!name)return;
-  var sets=parseInt(prompt('Câte seturi? (default 3)','3'))||3;
-  var reps=prompt('Țintă rep (ex: "8-12" sau "10"):','8-12')||'8-12';
-  // Adaug în setData direct
-  if(!setData[name])setData[name]={};
-  // Marchez ca "custom" în storage la primul save (set 1)
-  var ck=getEffectiveDateRo()+'|'+getEffectiveDayIdx();
-  customExercises[ck]=customExercises[ck]||[];
-  customExercises[ck].push({name:name,sets:sets,target:reps,star:false,custom:true});
-  saveCustomExtras();
-  renderToday();
-  showToast('Exercițiu adăugat ✓');
-}
 
 // ═══════════════════════════════════════════════════════════════
 // AUTO-BACKUP SILENȚIOS — snapshot zilnic rotativ (7 zile) în IndexedDB
