@@ -5,6 +5,27 @@ App personal devenit multi-user, în drum spre Google Play. Limbi: **română** 
 - **Live**: https://crstefan-lab.github.io/fitness-jurnal/ (GitHub Pages, repo `CRStefan-lab/fitness-jurnal`)
 - **Push pe `main` = deploy instant** — PWA-ul tuturor userilor se auto-actualizează (banner "Versiune nouă")
 
+## ÎN LUCRU: mutarea designului „Registru bleumarin" (dec 2026) — citește asta întâi
+
+Ownerul a aprobat pe 3 dec 2026 mutarea noului design în aplicație. Tot ce trebuie e în dosarul `design/` din acest repo:
+
+- `design/PLAN-registru-bleumarin.md` — **planul aprobat: 11 loturi, v141–v151**, cu regulile mutării și jurnalul loturilor (completează-l după fiecare lot).
+- `design/DECIZII-design.md` — toate deciziile luate cu ownerul, în ordinea în care s-au luat (cele de la sfârșit le înlocuiesc pe cele dinainte).
+- `design/prototip-registru-bleumarin.html` — prototipul funcțional = **modelul de urmat** pentru aspect, texte și comportament (un fragment HTML fără `<html>`; ca să-l vezi local, învelește-l cu doctype + meta charset + viewport). Publicat și la https://claude.ai/artifact/UPbYT3zDnqay7iZth4SA1N (privat, al ownerului).
+
+Ritmul hotărât: **un lot pe rând**; după fiecare lot se urcă versiunea live și se așteaptă ca ownerul să o încerce pe telefon înainte de lotul următor. Niciun lot nu schimbă formatul datelor. Cronometrul de pauză (sunetul cu ecranul stins, v119–v120) nu se atinge ca logică.
+
+## Cum se lucrează cu ownerul
+
+- **Răspunde mereu în română**, pe înțelesul unui om netehnic: fără nume de funcții sau fișiere în mesaje, cu ce s-a schimbat și ce poate încerca.
+- **Designul îl hotărăște Claude**; ownerul reacționează la rezultat (prototip, capturi, versiunea live), nu la schițe tehnice.
+- **Schimbările mari de funcționalitate: întâi plan + „da"-ul ownerului**, apoi test care arată problema → reparare → raport pe fiecare punct; commit-uri separate, un singur bump de versiune la final, push pe `main`.
+- Mesajele de commit se termină cu `Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>`.
+- **Drepturi de autor:** niciun clip, imagine sau text al altora în aplicație (urmează monetizarea). Doar link către o căutare YouTube sau conținut propriu (desene făcute de noi).
+- Temele de culoare pornesc din combinațiile lui Sanzo Wada, dar **numerele „Wada" nu apar nicăieri în aplicație**.
+- Fără roșu, flăcări, „ratat" sau alte semne de vinovăție; cel mult o propoziție a antrenorului pe ecran; un singur buton plin pe ecran.
+- Amânate de owner (nu le propune din nou fără motiv): monetizarea, omulețul și animațiile exercițiilor, numele internațional al aplicației.
+
 ## Stare curentă (decembrie 2026, SW `fitness-v140-felul-zilei`; secțiunea de mai jos descrie v112, notele v116–v140 sunt la „Arhitectura logică")
 
 **Aspectul de acum = „Caiet de sală" + „Nivelul următor" (v106–v112, vezi paragraful NIVELUL URMĂTOR mai jos).** Bulletele de design de mai jos (Pro HUD, Atelier, stunning pass, v102–v104) sunt ISTORIE: funcțiile descrise există încă, dar aspectul lor a fost înlocuit. Straturile CSS stau în ordine la finalul `<style>`: Caiet de sală (v106) → lotul A → lotul B → lotul C; modifică stratul cel mai nou, nu regulile vechi.

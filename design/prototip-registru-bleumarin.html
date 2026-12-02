@@ -1,0 +1,1564 @@
+<title>Fitness Jurnal Prototip</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: o singură coloană de telefon; Azi are locuri fixe și două blocuri în care intri. */
+:root{
+  --bg:#EEF1F6; --ink:#0B1A36; --muted:#566276; --line:#C9D2E2; --band:#DFE5EE; --acc:#1C4286; --on:#FFFFFF;
+  --warm:#FAF3DE; --sun:#E2B540; --seg:#F0DA9F; --outer:#DCE2EC; --card:#FFFFFF; --scrim:rgba(8,14,28,.45);
+  --f:'Atkinson Hyperlegible Next','Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --gl:max(20px, env(safe-area-inset-left, 0px)); --gr:max(20px, env(safe-area-inset-right, 0px));
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --bg:#0F1B2F; --ink:#EFF2F7; --muted:#9EA5AF; --line:#384252; --band:#1D293B; --acc:#8EA0C2; --on:#0F1B2F; --warm:#393A32; --sun:#B79A44; --seg:#5A5338; --outer:#0A1322; --card:#16233A; --scrim:rgba(0,0,0,.6); color-scheme:dark }
+}
+:root[data-theme="dark"]{ --bg:#0F1B2F; --ink:#EFF2F7; --muted:#9EA5AF; --line:#384252; --band:#1D293B; --acc:#8EA0C2; --on:#0F1B2F; --warm:#393A32; --sun:#B79A44; --seg:#5A5338; --outer:#0A1322; --card:#16233A; --scrim:rgba(0,0,0,.6); color-scheme:dark }
+html,body{height:100%}
+body{background:var(--outer);color:var(--ink);font:400 16px/1.4 var(--f)}
+button{font:inherit;cursor:pointer;color:inherit}
+a{color:var(--acc)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.app{max-width:430px;margin:0 auto;min-height:100%;background:var(--bg);display:flex;flex-direction:column;font-variant-numeric:tabular-nums}
+.pad{padding-left:var(--gl);padding-right:var(--gr)}
+.col{display:flex;flex-direction:column}
+.grow{flex-grow:1}
+.hd{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-size:14px;color:var(--muted)}
+.icon-btn{width:44px;height:44px;margin-right:-10px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:var(--acc)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding-bottom:10px}
+.day{height:48px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:15px;font-weight:600}
+.day.today{border:2px solid var(--acc);color:var(--acc)}
+.day.sel{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.day i{width:6px;height:6px;border-radius:50%;box-sizing:border-box}
+.day i.done{background:currentColor}
+.day i.plan{border:1.5px solid currentColor;opacity:.75}
+.sky{display:block;width:100%;height:130px;border:0;padding:0;background:var(--band);overflow:hidden}
+.sky svg{display:block;width:100%;height:130px}
+.cap{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted)}
+.say{margin:4px 0 0;font-size:23px;line-height:1.25;font-weight:600;text-wrap:balance;min-height:58px}
+.state{display:grid;grid-template-columns:18px 70px auto;gap:8px;align-items:center;justify-content:start;font-size:15px}
+.dots{display:flex}
+.dot{width:40px;height:40px;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center}
+.dot i{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dot.on i{background:var(--ink)}
+.pill{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:46px;padding:0 18px;border:1.5px solid var(--acc);border-radius:999px;background:none;color:var(--acc);font-size:16px;font-weight:600;text-decoration:none}
+.pill.on{background:var(--acc);color:var(--on)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.primary{display:flex;justify-content:space-between;align-items:center;box-sizing:border-box;width:100%;height:54px;padding:0 20px;border:0;border-radius:8px;background:var(--acc);color:var(--on);font-size:18px;font-weight:700}
+.primary small{font-size:15px;font-weight:400}
+.primary.c{justify-content:center}
+.rowlink{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:46px;padding:0;border:0;background:none;color:var(--acc);font-size:16px;font-weight:600;text-align:left}
+.rowlink small{display:block;font-size:14px;font-weight:400;color:var(--muted)}
+.textbtn{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;border:0;background:none;color:var(--acc);font-size:16px;font-weight:600}
+.panel{margin:12px 0 0;font-size:15px;line-height:1.4}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.four .pill{padding:0;font-size:15px}
+.block{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;margin-top:8px;padding-top:14px;padding-bottom:14px}
+.block.warm,.head.warm{background:var(--warm)}
+.block.cool,.head.cool{background:var(--band)}
+.block b{font-size:18px}
+.block small{display:block;font-size:14px;color:var(--muted)}
+.segs{display:flex;gap:6px;padding-top:6px}
+.segs i{width:22px;height:6px;border-radius:3px;background:var(--line)}
+.warm .segs i{background:var(--seg)}
+.warm .segs i.on{background:var(--sun)}
+.cool .segs i.on{background:var(--acc)}
+.mem{margin-top:16px;background:var(--band);padding-top:12px;padding-bottom:12px}
+.mem h3{margin:0 0 4px;font-size:14px;font-weight:400;color:var(--muted)}
+.mem div{display:flex;justify-content:space-between;gap:12px;min-height:30px;align-items:center;font-size:15.5px}
+.mem div span+span{font-size:14px;color:var(--muted);text-align:right}
+.proto{font-size:13px;color:var(--muted);padding-top:12px;padding-bottom:14px}
+.nav{position:sticky;bottom:0;margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav button{height:60px;border:0;background:none;color:var(--muted);font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.nav button.on{color:var(--acc);font-weight:700}
+.lab{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:14px 0 8px;font-size:14px;color:var(--muted)}
+.ex{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;width:100%;min-height:58px;padding:0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left}
+.ex.last{border-bottom:1px solid var(--line)}
+.ex b{display:block;font-size:17px;font-weight:500;line-height:1.2}
+.ex small{font-size:14px;color:var(--muted)}
+.ex strong{font-size:20px;font-weight:500;white-space:nowrap}
+.ex.first b,.ex.first strong{font-weight:700}
+.ex.done b,.ex.done strong{color:var(--muted)}
+.back{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;height:46px;padding:0 18px 0 12px;border:1.5px solid var(--acc);border-radius:999px;background:none;color:var(--acc);font-size:16px;font-weight:600}
+.head{padding-top:12px;padding-bottom:18px;display:flex;flex-direction:column}
+.ttl{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;margin-top:16px}
+.ttl.sm{grid-template-columns:28px 1fr}
+.ttl h1{margin:0;font-size:26px;line-height:1.1}
+.ttl small{font-size:15px;color:var(--muted)}
+.lead{margin:16px 0 8px;font-size:20px;line-height:1.3;font-weight:600;text-wrap:balance}
+.mrow{display:grid;grid-template-columns:28px 1fr 46px 46px;gap:10px;align-items:center;min-height:66px;border-top:1px solid var(--line)}
+.mrow.last{border-bottom:1px solid var(--line)}
+.mrow b{display:block;font-size:17px;font-weight:500}
+.mrow small{font-size:14px;color:var(--muted)}
+.q{width:46px;height:46px;border:1.5px solid var(--acc);border-radius:50%;background:none;color:var(--acc);font-size:18px;font-weight:700}
+.chk{width:46px;height:46px;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center}
+.chk i{width:30px;height:30px;border-radius:8px;border:2px solid var(--acc);box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:var(--on)}
+.chk.on i{background:var(--acc)}
+.note{font-size:14px;line-height:1.4;color:var(--muted);padding-top:10px}
+.stepline{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:baseline;padding:13px 0;border-top:1px solid var(--line);font-size:17px;line-height:1.35}
+.stepline b{font-weight:700}
+.later{margin-top:16px;height:120px;box-sizing:border-box;border:1.5px dashed var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 30px;font-size:14px;color:var(--muted)}
+.easier{margin-top:6px;background:var(--band);padding-top:12px;padding-bottom:12px;display:flex;flex-direction:column;gap:4px}
+.easier small{font-size:14px;color:var(--muted)}
+.easier span{font-size:17px}
+.rail{display:grid;gap:6px;margin-top:12px}
+.rail i{height:6px;border-radius:3px;background:var(--line)}
+.rail i.on{background:var(--acc)}
+.sets{display:grid;gap:8px;margin-top:14px}
+.sets div{height:52px;border-radius:8px;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted)}
+.sets small{font-size:12px}
+.sets b{font-size:15px}
+.sets .ok{color:var(--ink)}
+.sets .cur{border:2px solid var(--acc);color:var(--acc)}
+.sets button{height:52px;border-radius:8px;border:1px solid var(--line);background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--ink);padding:0}
+.sets button.cur{border:2px solid var(--acc);color:var(--acc)}
+.sets button.add{border:1.5px dashed var(--acc);color:var(--acc)}
+.hist{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end}
+.hist div{display:flex;flex-direction:column;gap:3px}
+.hist i{display:block;border-radius:4px 4px 0 0;background:var(--line)}
+.hist .l i{background:var(--ink)}
+.hist b{font-size:16px}
+.hist small{font-size:14px;color:var(--muted)}
+.cue{margin:10px 0 0;font-size:15px;line-height:1.4}
+.cue small{display:block;font-size:14px;color:var(--muted)}
+.focus{padding-top:12px;padding-bottom:12px}
+.coachline{display:flex;gap:8px;align-items:flex-start;margin:0;font-size:17px;line-height:1.35;font-weight:600}
+.coachline svg{flex:none;color:var(--sun);margin-top:1px}
+.lab2{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding-top:10px;font-size:14px;color:var(--muted)}
+.lab2 b{color:var(--ink)}
+.lab2 span+span{text-align:right}
+.ladder{display:flex;gap:5px;padding-top:6px}
+.ladder i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.ladder i.on{background:var(--ink)}
+.ladwrap{display:block;width:100%;padding:0;margin-top:8px;border:0;background:none;text-align:left;color:var(--ink)}
+.rule{display:block;font-size:15px;line-height:1.4}
+.pbar{display:block;height:10px;border-radius:5px;background:var(--line);margin-top:6px;overflow:hidden}
+.pbar i{display:block;height:10px;border-radius:5px;background:var(--ink)}
+.path{display:flex;align-items:stretch;gap:6px}
+.pb{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+.pb.on{border:2px solid var(--ink)}
+.pb small{font-size:13px;color:var(--muted)}
+.pb b{font-size:15px;white-space:nowrap}
+.path svg{align-self:center;flex:none;color:var(--muted)}
+.chart{display:block;width:100%;height:76px}
+.hrow{display:flex;justify-content:space-between;align-items:center;min-height:30px;border-top:1px solid var(--line);font-size:15px}
+.hrow span{color:var(--muted)}
+.hrow b{font-weight:500}
+.hrow.on b{font-weight:700}
+.htiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:2px}
+.ht{display:flex;flex-direction:column;gap:1px;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+.ht.on{border:2px solid var(--ink)}
+.ht small{font-size:13px;color:var(--muted)}
+.ht b{font-size:18px}
+.tl{display:grid;grid-template-columns:repeat(3,1fr);position:relative;padding-top:4px}
+.tl::before{content:"";position:absolute;left:6px;right:6px;top:9px;height:2px;background:var(--line)}
+.tp{position:relative;display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.tp:nth-child(2){align-items:center}
+.tp:nth-child(3){align-items:flex-end}
+.tp i{width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--muted);box-sizing:border-box}
+.tp.on i{background:var(--ink);border-color:var(--ink)}
+.tp b{font-size:15px;padding-top:4px}
+.tp small{font-size:13px;color:var(--muted)}
+.ladcap{display:block;padding-top:6px;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:14px}
+.stats div{display:flex;flex-direction:column;gap:2px;padding:12px 0}
+.stats div+div{border-left:1px solid var(--line);padding-left:14px}
+.stats svg{color:var(--muted)}
+.stats b{font-size:28px;line-height:1.1}
+.stats small{font-size:14px;color:var(--muted)}
+.rec{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;min-height:52px;border-bottom:1px solid var(--line);font-size:17px}
+.rec svg{color:var(--sun)}
+.rec span b{display:block;font-size:14px;font-weight:400;color:var(--muted)}
+.ar{display:inline-flex;vertical-align:-3px;margin-right:4px}
+.wk{display:flex;gap:6px;align-items:center}
+.wk i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.wk i.on{background:var(--ink)}
+.inp{margin-top:auto;background:var(--band);padding-top:4px;padding-bottom:14px;position:sticky;bottom:calc(56px + env(safe-area-inset-bottom,0px));z-index:5}
+.step{display:grid;grid-template-columns:1fr 56px 96px 56px;gap:8px;align-items:center;min-height:68px;border-top:1px solid var(--line)}
+.step.last{border-bottom:1px solid var(--line)}
+.step b{display:block;font-size:17px;font-weight:500}
+.step small{font-size:14px;color:var(--muted)}
+.rnd{width:56px;height:56px;border:1.5px solid var(--acc);border-radius:50%;background:none;color:var(--acc);font-size:28px;line-height:1;padding:0}
+.num{height:56px;border:0;background:none;color:var(--ink);font-size:38px;font-weight:700;padding:0;box-shadow:inset 0 -2px 0 var(--acc)}
+.foot2{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);position:sticky;bottom:0;background:var(--bg);z-index:5}
+.foot2 button{height:56px;border:0;background:none;color:var(--acc);font-size:16px;font-weight:600}
+.foot2 button+button{border-left:1px solid var(--line)}
+.sheet-bg{position:fixed;inset:0;background:var(--scrim);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{width:100%;max-width:430px;max-height:92%;overflow:auto;box-sizing:border-box;background:var(--bg);border-radius:16px 16px 0 0;padding-top:10px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto}
+.sheet h2{margin:14px 0 10px;font-size:23px;line-height:1.25;font-weight:600}
+.opt{display:grid;grid-template-columns:1fr 16px;gap:10px;align-items:center;width:100%;min-height:62px;padding:0;border:0;border-top:1px solid var(--line);background:none;text-align:left;color:var(--acc)}
+.opt.last{border-bottom:1px solid var(--line)}
+.opt b{display:block;font-size:17px;font-weight:600}
+.opt small{font-size:14px;color:var(--muted)}
+.chips{display:grid;gap:8px}
+.chips .pill{padding:0 4px;font-size:14px}
+.scale{display:flex;justify-content:space-between;padding-top:6px;font-size:14px;color:var(--muted)}
+.answer{background:var(--band);padding-top:14px;padding-bottom:4px;margin-top:14px}
+.answer small{font-size:14px;color:var(--muted)}
+.answer p{margin:4px 0 0;font-size:20px;line-height:1.3;font-weight:600}
+textarea{width:100%;box-sizing:border-box;min-height:96px;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+.kval{display:flex;align-items:baseline;gap:8px;padding:2px 0 12px}
+.kval b{font-size:56px;line-height:1}
+.kval span{font-size:20px;color:var(--muted)}
+.kval em{margin-left:auto;font-style:normal;font-size:14px;color:var(--muted)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.keys button{height:58px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:26px;font-weight:600}
+.clock{margin-top:40px;text-align:center}
+.clock small{display:block;font-size:17px;color:var(--muted)}
+.clock b{display:block;font-size:112px;line-height:1}
+.bar{height:8px;border-radius:4px;background:var(--line);margin-top:18px;overflow:hidden}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--ink)}
+.next{margin-top:28px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.next small{display:block;font-size:14px;color:var(--muted)}
+.next span b{font-size:17px;font-weight:500}
+.next strong{font-size:20px}
+.felt{display:flex;flex-direction:column;justify-content:center;gap:3px;box-sizing:border-box;width:100%;min-height:76px;margin-bottom:10px;padding:0 18px;border:1.5px solid var(--acc);border-radius:12px;background:none;color:var(--acc);text-align:left}
+.felt b{font-size:20px}
+.felt small{font-size:15px;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}
+.tile{padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;text-align:left;display:flex;flex-direction:column;box-sizing:border-box}
+.tile.on{border:2px solid var(--acc)}
+.tile svg{display:block;width:100%;height:50px}
+.tile span{display:flex;align-items:center;gap:6px;height:44px;padding:0 8px;font-size:14px;font-weight:500}
+.tile.on span{font-weight:700}
+.tile span i{width:14px;height:14px;border-radius:50%;flex:none}
+.set-row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px;border-bottom:1px solid var(--line);font-size:17px}
+.set-row span+span{font-size:15px;color:var(--muted);text-align:right}
+.three{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px}
+.three .pill{padding:0;font-size:15px}
+.wks{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:10px}
+.wkb{height:40px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--muted);font-size:15px;font-weight:600;padding:0}
+.wkb.past{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.wkb.now{border:2px solid var(--acc);color:var(--acc)}
+.wkb.sel{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.wkcap{display:flex;justify-content:space-between;padding-top:6px;font-size:14px;color:var(--muted)}
+.drow{display:grid;grid-template-columns:86px 1fr auto;gap:10px;align-items:center;width:100%;min-height:52px;padding:0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;font-size:17px}
+.drow.last{border-bottom:1px solid var(--line)}
+.drow span:first-child{font-size:15px;color:var(--muted)}
+.drow.today span:first-child{color:var(--acc);font-weight:700}
+.drow b{font-weight:500}
+.drow.today b{font-weight:700}
+.drow.rest b{font-weight:400;color:var(--muted)}
+.drow em{font-style:normal;font-size:14px;color:var(--muted);display:inline-flex;align-items:center;gap:4px}
+.drow.today em{color:var(--acc);font-weight:700}
+.drow b small{display:block;font-size:14px;font-weight:400;color:var(--muted)}
+.pnote{margin:0 0 10px;padding:10px 12px;border-radius:8px;background:var(--band);font-size:15px;line-height:1.35}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px 0;justify-items:center;padding:2px 0 8px}
+.cal span{font-size:13px;color:var(--muted);height:20px}
+.cal i{width:34px;height:34px;border-radius:50%;box-sizing:border-box;border:1.5px solid transparent;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px;color:var(--muted)}
+.cal i.on{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
+.cal i.soft{border-color:var(--ink);color:var(--ink)}
+.cal i.now{border:2.5px solid var(--acc);color:var(--acc);font-weight:700}
+.cal i.fut{border:1.5px dashed var(--muted)}
+.calleg i{width:14px;height:14px;border-radius:50%;box-sizing:border-box;border:1.5px solid var(--line);display:block}
+.calleg i.on{background:var(--ink);border-color:var(--ink)}
+.calleg i.soft{border-color:var(--ink)}
+.calnav{display:flex;justify-content:space-between;align-items:center;padding-bottom:4px}
+.calnav b{font-size:18px}
+.calnav button{width:46px;height:46px;border:1.5px solid var(--acc);border-radius:50%;background:none;color:var(--acc);display:flex;align-items:center;justify-content:center;padding:0}
+.calnav button[disabled]{border-color:var(--line);color:var(--line)}
+.rzcard{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin-top:14px;padding:14px 16px;border:0;border-radius:8px;background:var(--warm);color:var(--ink);text-align:left;font-size:17px;font-weight:700}
+.rzcard small{display:block;font-size:14px;font-weight:400;color:var(--muted)}
+.rz-h{margin:6px 0 2px;font-size:42px;line-height:1.05;font-weight:700}
+.rz-big{display:block;width:100%;margin-top:18px;padding:18px 0;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left}
+.rz-big em{display:block;padding-top:10px;font-style:normal;font-size:14px;font-weight:700;color:var(--acc)}
+.cmprow{display:flex;flex-wrap:wrap;gap:6px;padding-top:12px;color:var(--ink)}
+.mem button.memlink{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;padding:0;border:0;background:none;color:var(--acc);font-size:15.5px;font-weight:700;text-align:left}
+.mem button.memlink span+span{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:400}
+.rzp{flex:1;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.rzseg{display:flex;align-items:center;gap:4px;padding-top:12px;padding-bottom:8px}
+.rzseg i{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.rzseg i.on{background:var(--ink)}
+.rzx{margin-left:10px;height:40px;padding:0 2px;border:0;background:none;color:var(--acc);font-size:15px;font-weight:700}
+.rzbody{flex:1;display:flex;flex-direction:column;justify-content:center;padding-top:16px;padding-bottom:16px}
+.rz-cap{font-size:17px;color:var(--muted)}
+.rz-x{margin:8px 0 0;font-size:58px;line-height:1;font-weight:700}
+.rz-num{display:block;font-size:120px;line-height:1;font-weight:700;margin:2px 0}
+.rz-num.sm{font-size:60px;margin:10px 0 4px}
+.rz-t{margin:6px 0 0;font-size:34px;line-height:1.1}
+.rz-s{margin:10px 0 14px;font-size:22px;line-height:1.3;font-weight:600;text-wrap:balance}
+.rz-q{margin:12px 0 20px;font-size:30px;line-height:1.25;font-weight:700;text-wrap:balance}
+.rzbar{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;padding-top:10px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.rzbar.one{grid-template-columns:1fr}
+.rzback{width:56px;height:54px;border:1.5px solid var(--acc);border-radius:8px;background:none;color:var(--acc);display:flex;align-items:center;justify-content:center;padding:0}
+.rz-big b{display:block;font-size:44px;line-height:1}
+.rz-big small{display:block;padding-top:6px;font-size:16px;color:var(--muted)}
+.calleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--muted);padding-bottom:4px}
+.calleg span{display:inline-flex;align-items:center;gap:6px}
+.calleg i{width:14px;height:14px}
+.bigchart{display:block;width:100%;height:auto;margin-top:12px}
+.prw{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:46px;border-top:1px solid var(--line);font-size:16px}
+.prw.last{border-bottom:1px solid var(--line)}
+.prw span{color:var(--muted)}
+.prw b{font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.nrow{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;min-height:64px;border-top:1px solid var(--line)}
+.nrow b{display:block;font-size:17px;font-weight:600}
+.nrow small{font-size:14px;color:var(--muted)}
+.nrow strong{font-size:20px;font-weight:700;white-space:nowrap}
+.pdots{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:0 0 12px 40px}
+.pdots button{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--acc);background:none;padding:0}
+.pdots button.on{background:var(--acc)}
+.pdots span{flex-basis:100%;font-size:14px;color:var(--muted)}
+.plate{display:grid;grid-template-columns:84px 1fr;gap:16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.plate b{display:block;font-size:17px;font-weight:600;padding-bottom:4px}
+.plate span{display:flex;align-items:center;gap:8px;font-size:15px;line-height:1.5}
+.plate span i{width:12px;height:12px;border-radius:3px;flex:none;border:1px solid var(--ink)}
+.nval{font-size:24px;font-weight:700;text-align:center}
+.wbig{display:grid;grid-template-columns:56px 1fr 56px;gap:10px;align-items:center;margin-top:10px}
+.wbig b{font-size:46px;text-align:center;line-height:1}
+.scale{background:var(--warm);margin-top:14px;padding-top:14px;padding-bottom:16px}
+.scale .ttl{margin-top:0}
+.nav button{position:relative}
+.navdot{position:absolute;top:9px;left:calc(50% + 9px);width:9px;height:9px;border-radius:50%;background:var(--sun);border:1.5px solid var(--bg)}
+.undo{display:block;min-height:40px;margin-top:4px;padding:0;border:0;background:none;color:var(--acc);font-size:15px;font-weight:700;text-align:left}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;padding:12px 0 10px;font-size:14px;color:var(--muted)}
+.leg span{display:inline-flex;align-items:center;gap:5px}
+.d3{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;min-height:58px;border-top:1px solid var(--line);font-size:17px}
+.d3.last{border-bottom:1px solid var(--line)}
+.d3 small{display:block;font-size:14px;color:var(--muted)}
+.d3 .g{display:flex;gap:8px}
+.s3{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:none;color:var(--muted);padding:0;display:flex;align-items:center;justify-content:center}
+.s3.on{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.tog{display:grid;grid-template-columns:1fr 46px;align-items:center;width:100%;min-height:54px;padding:0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;font-size:17px}
+.tog.last{border-bottom:1px solid var(--line)}
+.tog small{display:block;font-size:14px;color:var(--muted)}
+.phase{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:center;min-height:60px;border-top:1px solid var(--line)}
+.phase.last{border-bottom:1px solid var(--line)}
+.phase>b{font-size:20px}
+.phase span b{display:block;font-size:17px;font-weight:500}
+.phase span small{font-size:14px;color:var(--muted)}
+.phase em{font-style:normal;font-size:14px;font-weight:700;color:var(--acc)}
+.phase.now span b{font-weight:700}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:min(340px, calc(100% - 32px));background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:15px;z-index:30}
+</style>
+
+<div class="app" id="app"></div>
+<div id="layer"></div>
+
+<script>
+(function () {
+'use strict';
+
+/* ───── culori: aceleași formule ca pe planșă ───── */
+var W = '#ffffff', K = '#000000';
+function rgb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
+function hx(c) { return '#' + c.map(function (v) { v = Math.round(v); return (v < 16 ? '0' : '') + v.toString(16); }).join('').toUpperCase(); }
+function mix(a, b, t) { var A = rgb(a), B = rgb(b); return hx([0, 1, 2].map(function (i) { return A[i] * (1 - t) + B[i] * t; })); }
+function lum(h) { var c = rgb(h).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+function contrast(a, b) { var x = lum(a), y = lum(b); if (x < y) { var t = x; x = y; y = t; } return (x + 0.05) / (y + 0.05); }
+
+var THEMES = [
+  { key: 'Bleumarin', acc: '#1c4286', bgsrc: '#1c4286', bgt: 0.925, sky: mix('#1c4286', W, 0.84), horizon: '#ebd3a2', sun: '#e2b540', hills: [mix('#1c4286', W, 0.68), mix('#1c4286', W, 0.45), mix('#1c4286', W, 0.18)] },
+  { key: 'Mare', acc: '#064f6e', bgsrc: '#a7d4e4', bgt: 0.78, sky: mix('#a7d4e4', W, 0.35), horizon: mix('#c2ae93', W, 0.2), sun: '#c2ae93', hills: ['#a7d4e4', mix('#064f6e', W, 0.45), mix('#064f6e', W, 0.1)] },
+  { key: 'Pădure', acc: '#004f46', bgsrc: '#437742', bgt: 0.9, sky: mix('#437742', W, 0.82), horizon: '#fdbf68', sun: '#d6b43e', hills: [mix('#437742', W, 0.5), '#437742', '#004f46'] },
+  { key: 'Măslin', acc: '#555832', bgsrc: '#ffefae', bgt: 0.62, sky: mix('#ffefae', W, 0.35), horizon: '#eea78c', sun: '#ffefae', hills: [mix('#555832', W, 0.6), mix('#555832', W, 0.35), '#555832'] },
+  { key: 'Pământ', acc: '#793327', bgsrc: '#c2ae93', bgt: 0.8, sky: mix('#547076', W, 0.7), horizon: '#c2ae93', sun: '#d6b43e', hills: [mix('#547076', W, 0.4), '#547076', mix('#793327', K, 0.1)] },
+  { key: 'Vișină', acc: '#7d133a', bgsrc: '#f9c1ce', bgt: 0.76, sky: mix('#b6bfc1', W, 0.5), horizon: '#f9c1ce', sun: '#a36752', hills: ['#b6bfc1', mix('#7d133a', W, 0.45), mix('#7d133a', W, 0.06)] },
+  { key: 'Liliac', acc: '#4f4086', bgsrc: '#4f4086', bgt: 0.91, sky: mix('#4f4086', W, 0.82), horizon: mix('#a36752', W, 0.4), sun: '#ebd3a2', hills: [mix('#4f4086', W, 0.62), mix('#4f4086', W, 0.4), mix('#4f4086', W, 0.1)] },
+  { key: 'Ardezie', acc: '#34454c', bgsrc: '#34454c', bgt: 0.93, sky: mix('#b5decc', W, 0.45), horizon: '#eeb480', sun: '#ae5224', hills: ['#b5decc', mix('#34454c', W, 0.45), '#34454c'] },
+  { key: 'Contrast', acc: '#000000', bgsrc: null, bgt: 0, sky: '#E9E9E9', horizon: '#D2D2D2', sun: '#FFFFFF', hills: ['#BDBDBD', '#7A7A7A', '#1A1A1A'] }
+];
+function themeOf(key) { for (var i = 0; i < THEMES.length; i++) if (THEMES[i].key === key) return THEMES[i]; return THEMES[0]; }
+function tokens(t, dark) {
+  if (t.key === 'Contrast') {
+    return dark ? { acc: '#FFFFFF', on: '#000000', bg: '#000000', ink: '#FFFFFF', muted: '#D6D6D6', line: '#7A7A7A', band: '#161616', cloud: '#5A5A5A', warm: '#161616', sun: '#FFFFFF', seg: '#5A5A5A', outer: '#000000', card: '#161616', dark: true }
+                : { acc: '#000000', on: '#FFFFFF', bg: '#FFFFFF', ink: '#000000', muted: '#3A3A3A', line: '#8A8A8A', band: '#EFEFEF', cloud: '#FFFFFF', warm: '#EFEFEF', sun: '#000000', seg: '#BDBDBD', outer: '#E4E4E4', card: '#FFFFFF', dark: false };
+  }
+  var SUN = '#e2b540', bg, ink, band, line, m, k;
+  if (dark) {
+    bg = mix(t.acc, '#0B0D10', 0.74); ink = mix(W, t.acc, 0.07); band = mix(bg, W, 0.06); line = mix(bg, W, 0.17);
+    var a2; k = 0.5;
+    for (;;) { a2 = mix(t.acc, W, k); if (contrast(a2, band) >= 5.2 || k >= 0.9) break; k += 0.04; }
+    k = 0.36;
+    for (;;) { m = mix(ink, bg, k); if (contrast(m, band) >= 4.8 || k <= 0) break; k -= 0.03; }
+    return { acc: a2, on: bg, bg: bg, ink: ink, muted: m, line: line, band: band, cloud: mix(bg, W, 0.32), warm: mix(SUN, bg, 0.82), sun: mix(SUN, bg, 0.25), seg: mix(SUN, bg, 0.62), outer: mix(bg, K, 0.3), card: mix(bg, W, 0.05), dark: true };
+  }
+  bg = mix(t.bgsrc, W, t.bgt); ink = mix(t.acc, K, 0.6); band = mix(bg, t.acc, 0.07); line = mix(bg, t.acc, 0.2); k = 0.3; m = mix(ink, W, k);
+  while (contrast(m, band) < 4.6 && k > 0) { k -= 0.02; m = mix(ink, W, k); }
+  return { acc: t.acc.toUpperCase(), on: '#FFFFFF', bg: bg, ink: ink, muted: m, line: line, band: band, cloud: '#FFFFFF', warm: mix(SUN, W, 0.82), sun: SUN, seg: mix(SUN, W, 0.45), outer: mix(bg, t.acc, 0.12), card: '#FFFFFF', dark: false };
+}
+
+/* ───── cerul zilei ───── */
+var HILL = ['M0 86C40 70 80 62 120 72C160 82 200 58 250 60C300 62 340 78 390 66V130H0Z', 'M0 100C50 84 100 92 150 88C210 82 250 98 300 92C340 88 370 96 390 92V130H0Z', 'M0 114C60 104 120 112 180 108C240 104 300 116 390 106V130H0Z'];
+var TIMES = ['dimineata', 'zi', 'seara', 'noapte'], TIME_LBL = { dimineata: 'dimineață', zi: 'zi', seara: 'seară', noapte: 'noapte' };
+var SKY_LBL = { normal: 'senin', mentii: 'nori subțiri', usor: 'ceață', pauza: 'liniște' };
+function scene(t, tk, time, md, vb) {
+  var sky = t.sky, hor = t.horizon, sun = t.sun, h = t.hills.slice(), s = '';
+  if (time === 'seara') sky = mix(sky, t.acc, 0.22);
+  if (time === 'noapte') { sky = mix(t.acc, K, 0.35); h = [mix(t.acc, K, 0.2), mix(t.acc, K, 0.45), mix(t.acc, K, 0.62)]; if (t.key === 'Contrast') { sky = '#111111'; h = ['#444444', '#2A2A2A', '#000000']; } }
+  if (tk.dark) { sky = mix(sky, tk.bg, 0.62); hor = mix(hor, tk.bg, 0.5); sun = mix(sun, tk.bg, 0.22); h = [mix(h[0], tk.bg, 0.55), mix(h[1], tk.bg, 0.6), mix(h[2], tk.bg, 0.7)]; }
+  s += '<rect width="390" height="130" fill="' + sky + '"/>';
+  if (time === 'dimineata' || time === 'seara') s += '<rect y="62" width="390" height="44" fill="' + hor + '" opacity=".8"/>';
+  if (time === 'noapte') {
+    [[40, 22, 2], [96, 50, 1], [150, 16, 2], [204, 40, 1], [240, 24, 1], [352, 58, 2], [22, 66, 1], [128, 70, 1], [268, 66, 1], [372, 20, 1]].forEach(function (p) { s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + p[2] + '" fill="#C9D2DF"/>'; });
+    s += '<circle cx="304" cy="38" r="17" fill="#F3E7C4"/><circle cx="312" cy="33" r="15" fill="' + sky + '"/>';
+  } else {
+    var p = { dimineata: [84, 74, 20], zi: [300, 36, 22], seara: [310, 78, 22] }[time];
+    s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + p[2] + '" fill="' + sun + '"' + (t.key === 'Contrast' ? ' stroke="' + tk.ink + '" stroke-width="2"' : '') + '/>';
+  }
+  s += '<path d="' + HILL[0] + '" fill="' + h[0] + '"/><path d="' + HILL[1] + '" fill="' + h[1] + '"/><path d="' + HILL[2] + '" fill="' + h[2] + '"/>';
+  var op = time === 'noapte' ? '.3' : '.9', c = tk.cloud;
+  if (md === 'mentii') s += '<g opacity="' + op + '"><rect x="140" y="30" width="150" height="8" rx="4" fill="' + c + '"/><rect x="198" y="44" width="110" height="6" rx="3" fill="' + c + '"/><rect x="34" y="38" width="90" height="6" rx="3" fill="' + c + '"/></g>';
+  if (md === 'usor') s += '<g opacity="' + (time === 'noapte' ? '.3' : '1') + '"><rect width="390" height="130" fill="' + c + '" opacity=".4"/><rect x="-20" y="70" width="270" height="12" rx="6" fill="' + c + '" opacity=".8"/><rect x="170" y="88" width="260" height="10" rx="5" fill="' + c + '" opacity=".75"/><rect x="30" y="106" width="230" height="8" rx="4" fill="' + c + '" opacity=".7"/></g>';
+  if (md === 'normal' && time !== 'noapte') s += '<path d="M150 30l7-5l7 5M176 22l6-4l6 4" fill="none" stroke="' + h[2] + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+  return '<svg viewBox="' + (vb || '0 0 390 130') + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + s + '</svg>';
+}
+
+/* ───── iconițe ───── */
+function ic(d, w, sw) { return '<svg width="' + w + '" height="' + w + '" viewBox="0 0 ' + w + ' ' + w + '" fill="none" stroke="currentColor" stroke-width="' + (sw || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
+var EQ = {
+  gantere: ic('<path d="M9 14h10M5 10v8M8 8v12M20 8v12M23 10v8"/>', 28),
+  bara: ic('<path d="M2 14h24M6 9v10M9 7v14M19 7v14M22 9v10"/>', 28),
+  tractiuni: ic('<path d="M4 6h20M6 6v18M22 6v18"/>', 28),
+  saltea: ic('<rect x="3" y="16" width="22" height="6" rx="3"/><path d="M6 12h16"/>', 28),
+  corp: ic('<circle cx="14" cy="7" r="3"/><path d="M7 24c0-7 3-10 7-10s7 3 7 10"/>', 28)
+};
+var I_CHEV = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>';
+var I_BACK = '<svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>';
+var I_CHECK = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l3 3 7-7"/></svg>';
+var I_SET = ic('<path d="M3 7h16M3 15h16"/><circle cx="8" cy="7" r="2" fill="var(--bg)"/><circle cx="14" cy="15" r="2" fill="var(--bg)"/>', 22, 1.6);
+var I_MOON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/></svg>';
+var I_BOLT = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L5 14h6l-1 8 9-13h-6z"/></svg>';
+var I_SUN = '<svg width="44" height="34" viewBox="0 0 44 34" fill="none" aria-hidden="true"><path d="M10 26a12 12 0 0 1 24 0z" fill="var(--sun)"/><path d="M2 26h40M22 4v5M7 11l4 4M37 11l-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+var I_DB = '<svg width="44" height="34" viewBox="0 0 44 34" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M13 17h18M6 12v10M12 8v18M32 8v18M38 12v10"/></svg>';
+var I_MEDAL = ic('<circle cx="11" cy="14" r="5"/><path d="M8 3l3 6 3-6"/>', 22, 1.8);
+var I_UP = ic('<path d="M8 13V3M4 7l4-4 4 4"/>', 16, 1.8), I_EQ = ic('<path d="M3 6h10M3 10h10"/>', 16, 1.8), I_DOWN = ic('<path d="M8 3v10M4 9l4 4 4-4"/>', 16, 1.8);
+var I_SETS = ic('<circle cx="11" cy="11" r="8"/><path d="M7 11l3 3 5-6"/>', 22, 1.6), I_CLOCK = ic('<circle cx="11" cy="11" r="8"/><path d="M11 6v5l3 2"/>', 22, 1.6), I_KG = ic('<path d="M6 9h10l2 10H4z"/><circle cx="11" cy="6" r="2"/>', 22, 1.6);
+var NAV = [['azi', 'Azi', ic('<path d="M5 11h12M3 8v6M6 6v10M16 6v10M19 8v6"/>', 22, 1.6)], ['plan', 'Plan', ic('<rect x="4" y="5" width="14" height="13" rx="2"/><path d="M4 9h14M8 3v4M14 3v4"/>', 22, 1.6)], ['progres', 'Progres', ic('<path d="M3 17l5-6 4 3 7-9"/>', 22, 1.6)], ['nutritie', 'Nutriție', ic('<circle cx="11" cy="13" r="6"/><path d="M11 7c0-2 1-3 3-4"/>', 22, 1.6)]];
+
+/* ───── date de exemplu ───── */
+var EX = [
+  { n: 'Împins înclinat', eq: 'gantere', sub: 'două gantere · bancă la 30°', kg: 20, reps: 10, sets: 4, base: true, range: '6–10', rest: 150, yt: 'incline dumbbell press 30 degrees form', how: ['Banca la 30°, ganterele deasupra pieptului.', 'Cobori încet, până lângă piept.', 'Împingi în sus, fără să blochezi coatele.'], easy: 'Ia gantere mai ușoare și fă mișcarea mai scurtă.', hist: [['11 nov', 16, 10], ['18 nov', 18, 8], ['25 nov', 18, 10], ['2 dec', 20, 9], ['9 dec', 20, 10]], cue: 'Cobori încet, în două secunde. Sus nu blochezi coatele.' },
+  { n: 'Împins deasupra capului', eq: 'gantere', sub: 'două gantere · bancă dreaptă', kg: 13, reps: 9, sets: 3, base: true, range: '8–12', rest: 150, yt: 'seated dumbbell overhead press form', how: ['Șezi drept, ganterele la nivelul urechilor.', 'Împingi în sus până aproape întinzi brațele.', 'Cobori încet, sub control.'], easy: 'Împinge pe rând, cu câte un braț.', hist: [['11 nov', 11, 10], ['18 nov', 12, 8], ['25 nov', 12, 10], ['2 dec', 13, 8], ['9 dec', 13, 9]], cue: 'Ții abdomenul strâns și nu arcuiești spatele.' },
+  { n: 'Ridicări laterale', eq: 'gantere', sub: 'două gantere mici', kg: 5, reps: 14, sets: 3, base: false, range: '12–15', rest: 90, yt: 'dumbbell lateral raise form', how: ['Stai drept, ganterele pe lângă corp.', 'Ridici brațele în lateral, până la umeri.', 'Cobori încet. Nu te balansa.'], easy: 'Îndoaie puțin coatele.', hist: [['11 nov', 4.5, 13], ['18 nov', 4.5, 15], ['25 nov', 5, 12], ['2 dec', 5, 13], ['9 dec', 5, 14]], cue: 'Ridici până la umeri, nu mai sus. Fără balans.' },
+  { n: 'Extensii triceps', eq: 'gantere', sub: 'o ganteră, cu ambele mâini', kg: 10, reps: 12, sets: 3, base: false, range: '10–15', rest: 90, yt: 'overhead dumbbell triceps extension form', how: ['Ții gantera deasupra capului, cu ambele mâini.', 'Cobori gantera în spatele capului.', 'Întinzi brațele la loc. Coatele stau pe loc.'], easy: 'Fă exercițiul șezând.', hist: [['11 nov', 8, 12], ['18 nov', 9, 10], ['25 nov', 9, 12], ['2 dec', 10, 11], ['9 dec', 10, 12]], cue: 'Coatele rămân pe loc, lângă cap.' }
+];
+var BW = [
+  { n: 'Flotări', eq: 'corp', sub: 'doar corpul', kg: 0, reps: 12, sets: 3, base: true, range: '8–15', rest: 120, yt: 'push up form', how: ['Palmele sub umeri, corpul drept.', 'Cobori pieptul până aproape de podea.', 'Împingi la loc, fără să lași șoldul să cadă.'], easy: 'Pune genunchii pe podea.', hist: [['11 nov', 0, 8], ['18 nov', 0, 9], ['25 nov', 0, 10], ['2 dec', 0, 11], ['9 dec', 0, 12]], cue: 'Corpul rămâne drept, ca o scândură.' },
+  { n: 'Flotări cu picioarele sus', eq: 'corp', sub: 'un scaun', kg: 0, reps: 8, sets: 3, base: true, range: '6–12', rest: 120, yt: 'decline push up form', how: ['Vârfurile picioarelor pe un scaun.', 'Cobori încet, cu corpul drept.', 'Împingi la loc.'], easy: 'Fă flotări obișnuite.', hist: [['11 nov', 0, 4], ['18 nov', 0, 5], ['25 nov', 0, 6], ['2 dec', 0, 7], ['9 dec', 0, 8]], cue: 'Cobori încet și nu lași șoldul să cadă.' },
+  { n: 'Dips la scaun', eq: 'corp', sub: 'un scaun stabil', kg: 0, reps: 12, sets: 3, base: false, range: '10–15', rest: 90, yt: 'bench dips form', how: ['Palmele pe marginea scaunului, în spatele tău.', 'Cobori îndoind coatele.', 'Împingi la loc.'], easy: 'Ține tălpile mai aproape de scaun.', hist: [['11 nov', 0, 8], ['18 nov', 0, 9], ['25 nov', 0, 10], ['2 dec', 0, 11], ['9 dec', 0, 12]], cue: 'Cobori doar cât îți permit umerii.' }
+];
+// ce poți adăuga azi, pe lângă program
+var POOL = [
+  { n: 'Fluturări cu gantere', eq: 'gantere', sub: 'două gantere · bancă la 30°', kg: 8, reps: 12, sets: 3, base: false, range: '10–15', rest: 90, yt: 'incline dumbbell fly form', how: ['Banca la 30°, brațele deasupra pieptului.', 'Deschizi brațele în lateral, cu coatele ușor îndoite.', 'Aduci ganterele la loc, ca și cum ai îmbrățișa un copac.'], easy: 'Ia gantere mai ușoare.', cue: 'Coatele rămân ușor îndoite tot timpul.' },
+  { n: 'Ridicări frontale', eq: 'gantere', sub: 'două gantere mici', kg: 5, reps: 12, sets: 3, base: false, range: '10–15', rest: 90, yt: 'dumbbell front raise form', how: ['Stai drept, ganterele în fața coapselor.', 'Ridici brațele în față, până la umeri.', 'Cobori încet.'], easy: 'Ridică pe rând, câte un braț.', cue: 'Nu te lăsa pe spate când ridici.' },
+  { n: 'Flotări', eq: 'corp', sub: 'doar corpul', kg: 0, reps: 12, sets: 3, base: false, range: '8–15', rest: 90, yt: 'push up form', how: ['Palmele sub umeri, corpul drept.', 'Cobori pieptul până aproape de podea.', 'Împingi la loc, fără să lași șoldul să cadă.'], easy: 'Pune genunchii pe podea.', cue: 'Corpul rămâne drept, ca o scândură.' },
+  { n: 'Dips la scaun', eq: 'corp', sub: 'un scaun stabil', kg: 0, reps: 12, sets: 3, base: false, range: '10–15', rest: 90, yt: 'bench dips form', how: ['Palmele pe marginea scaunului, în spatele tău.', 'Cobori îndoind coatele.', 'Împingi la loc.'], easy: 'Ține tălpile mai aproape de scaun.', cue: 'Cobori doar cât îți permit umerii.' }
+];
+var MORN = [
+  { n: 'Cat-cow', eq: 'saltea', d: '10 repetări', sub: '10 repetări · pe saltea', yt: 'cat cow stretch', how: ['Stai în patru labe, palmele sub umeri.', 'Arcuiești spatele în sus, apoi îl lași ușor în jos.', 'Te miști încet, odată cu respirația.'], easy: 'Fă mișcarea mai mică.' },
+  { n: 'Glute bridge', eq: 'saltea', d: '12 repetări', sub: '12 repetări · pe saltea', yt: 'glute bridge form', how: ['Întins pe spate, cu tălpile pe podea.', 'Ridici bazinul până faci o linie dreaptă.', 'Ții o secundă sus, cobori încet.'], easy: 'Ridică doar până unde e comod.' },
+  { n: 'Dead hang', eq: 'tractiuni', d: '20 de secunde', sub: '20 de secunde · bară de tracțiuni', yt: 'dead hang pull up bar how to', how: ['Apuci bara, cu brațele întinse.', 'Lași corpul moale și umerii jos.', 'Respiri rar. Cobori când îți alunecă mâna.'], easy: 'Ține vârfurile picioarelor pe un scaun.' },
+  { n: 'Genuflexiuni fără greutate', eq: 'corp', d: '10 repetări', sub: '10 repetări · doar corpul', yt: 'bodyweight squat form', how: ['Tălpile la lățimea umerilor.', 'Cobori ca pe un scaun, cu spatele drept.', 'Urci împingând în călcâie.'], easy: 'Coboară doar până la un scaun.' }
+];
+var DAYS = [['L', 'done'], ['M', 'done'], ['M', 'plan'], ['J', 'rest'], ['V', 'plan'], ['S', 'plan'], ['D', 'rest']];
+var DNAME = ['Luni', 'Marți', 'Miercuri', 'Joi', 'Vineri', 'Sâmbătă', 'Duminică'];
+// cele cinci antrenamente ale săptămânii, în ordine; primele două sunt făcute, al treilea e cel de azi
+var WORK = [
+  { n: 'Picioare', done: true, list: [['gantere', 'Goblet squat', '18 kg × 10'], ['gantere', 'Îndreptări românești', '22 kg × 9'], ['gantere', 'Fandări înapoi', '8 kg × 8'], ['gantere', 'Ridicări pe vârfuri', '10 kg × 20']] },
+  { n: 'Tras', done: true, list: [['bara', 'Ramat cu bara', '42,5 kg × 10'], ['tractiuni', 'Tracțiuni asistate', '8 repetări'], ['gantere', 'Flexii biceps', '10 kg × 12']] },
+  { n: 'Împins', done: false, today: true, list: [] },
+  { n: 'Sus', done: false, list: [['gantere', 'Împins orizontal', '18 kg × 10'], ['gantere', 'Ramat cu un braț', '16 kg × 10'], ['gantere', 'Fluturări cu gantere', '8 kg × 12'], ['gantere', 'Flexii biceps', '10 kg × 12']] },
+  { n: 'Jos', done: false, list: [['bara', 'Hip thrust cu bara', '40 kg × 10'], ['gantere', 'Sumo squat', '15 kg × 11'], ['gantere', 'Fandări înapoi', '8 kg × 8'], ['saltea', 'Plank', '40 de secunde']] }
+];
+var BWALT = { 'Goblet squat': ['Genuflexiuni', '15 repetări'], 'Îndreptări românești': ['Glute bridge pe un picior', '12 repetări'], 'Fandări înapoi': ['Fandări înapoi', '12 repetări'], 'Ridicări pe vârfuri': ['Ridicări pe vârfuri, un picior', '15 repetări'],
+  'Ramat cu bara': ['Ramat sub masă', '8 repetări'], 'Tracțiuni asistate': ['Superman', '12 repetări'], 'Flexii biceps': ['Flexii cu rucsacul', '12 repetări'],
+  'Împins orizontal': ['Flotări', '12 repetări'], 'Ramat cu un braț': ['Ramat sub masă', '8 repetări'], 'Fluturări cu gantere': ['Flotări late', '10 repetări'],
+  'Hip thrust cu bara': ['Glute bridge pe un picior', '12 repetări'], 'Sumo squat': ['Genuflexiuni sumo', '15 repetări'], 'Împins înclinat': ['Flotări', '12 repetări'] };
+var FULL = { n: 'Tot corpul', full: true, list: [['gantere', 'Goblet squat', '18 kg × 10'], ['gantere', 'Împins înclinat', '20 kg × 10'], ['gantere', 'Ramat cu un braț', '16 kg × 10'], ['gantere', 'Îndreptări românești', '22 kg × 9']] };
+var BWPREF = ['Împins', 'Picioare', 'Jos', 'Sus', 'Tot corpul', 'Tras'];
+BWALT['Împins deasupra capului'] = ['Flotări în V', '8 repetări']; BWALT['Extensii triceps'] = ['Dips la scaun', '12 repetări']; BWALT['Ridicări laterale'] = ['Plank cu atingerea umerilor', '10 repetări'];
+var FULLN = { n: 'Tot corpul', list: FULL.list.concat([['gantere', 'Împins deasupra capului', '12 kg × 10'], ['saltea', 'Plank', '40 de secunde']]) };
+var GEARALT = { 'Ramat cu bara': ['gantere', 'Ramat cu gantere', '16 kg × 10'], 'Hip thrust cu bara': ['gantere', 'Hip thrust cu gantera', '22 kg × 10'], 'Tracțiuni asistate': ['gantere', 'Ramat cu un braț', '16 kg × 10'] };
+var GEARN = [['gantere', 'Gantere', 'gantere'], ['bara', 'Bară cu discuri', 'bară'], ['tractiuni', 'Bară de tracțiuni', 'bară de tracțiuni']];
+var ALTS = { 'Goblet squat': ['Genuflexiuni cu gantere', 'Bulgarian split squat', 'Genuflexiuni la scaun'], 'Îndreptări românești': ['Îndreptări pe un picior', 'Hip thrust cu gantera', 'Good morning'], 'Fandări înapoi': ['Fandări în față', 'Urcări pe scaun', 'Split squat'],
+  'Ridicări pe vârfuri': ['Ridicări pe vârfuri șezând', 'Ridicări pe vârfuri, un picior'], 'Ramat cu bara': ['Ramat cu gantere', 'Ramat cu un braț', 'Ramat sub masă'], 'Tracțiuni asistate': ['Tracțiuni negative', 'Dead hang', 'Ramat cu un braț'],
+  'Flexii biceps': ['Flexii ciocan', 'Flexii alternative', 'Flexii concentrate'], 'Împins orizontal': ['Flotări', 'Împins înclinat', 'Împins de la podea'], 'Ramat cu un braț': ['Ramat cu gantere', 'Ramat sub masă'],
+  'Fluturări cu gantere': ['Flotări late', 'Fluturări înclinat'], 'Hip thrust cu bara': ['Hip thrust cu gantera', 'Glute bridge pe un picior'], 'Sumo squat': ['Goblet squat', 'Genuflexiuni late'], 'Plank': ['Plank lateral', 'Dead bug'],
+  'Împins înclinat': ['Împins orizontal', 'Flotări cu picioarele sus'], 'Împins deasupra capului': ['Împins Arnold', 'Flotări în V'], 'Ridicări laterale': ['Ridicări laterale aplecat', 'Ridicări frontale'], 'Extensii triceps': ['Dips la scaun', 'Flotări cu mâinile apropiate'] };
+var GOALS = [['Masă musculară', 'mai mult mușchi, treptat'], ['Forță', 'greutăți mai mari, repetări mai puține'], ['Slăbit', 'păstrezi mușchiul cât dai jos'], ['Sănătate și mișcare', 'să te simți bine, fără presiune']];
+var PTIMES = [[30, 'doar exercițiile de bază'], [45, 'programul întreg'], [60, 'programul întreg, fără grabă']];
+var DURS = ['Doar azi', 'Câteva zile', 'O săptămână', 'Nu știu'];
+function askWhen(d) { return { 'Doar azi': 'mâine', 'Câteva zile': 'sâmbătă', 'O săptămână': 'miercurea viitoare' }[d] || 'înainte de fiecare antrenament'; }
+var STN = ['pauză', 'antrenament', 'fără echipament'];
+var PHASES = [[1, 1, 'Revenire', 'greutățile de dinainte de deload'], [2, 4, 'Adaugi repetări', 'aceeași greutate, câte una în plus'], [5, 6, 'Adaugi kilograme', 'puțin mai greu, mai puține repetări'], [7, 7, 'Un set în plus', 'la exercițiile de bază'], [8, 8, 'Deload', 'mai ușor, ca să te refaci']];
+var WEEK_NOW = 2;
+var SAY = [
+  ['doare', 'Mă doare ceva', 'scot sau înlocuiesc exercițiile care încarcă zona'],
+  ['lovit', 'M-am lovit sau am o entorsă', 'la fel, și te întreb zilnic până trece'],
+  ['febra', 'Am febră musculară', 'încălzire mai lungă, aceleași greutăți'],
+  ['racit', 'Sunt răcit sau bolnav', 'zi ușoară sau pauză, fără vină'],
+  ['obosit', 'Sunt foarte obosit', 'păstrăm greutățile sau zi ușoară'],
+  ['timp', 'Am puțin timp', 'doar exercițiile de bază, în 20 de minute'],
+  ['echip', 'Nu am echipamentul', 'variante cu ce ai la îndemână'],
+  ['altceva', 'Altceva', 'scrii tu, în câteva cuvinte']
+];
+
+/* ───── starea ───── */
+function fresh() {
+  return { view: 'azi', sleep: 2, energy: 3, pick: null, why: false, choose: false, timeOv: null,
+    morn: [false, false, false, false], how: null,
+    removed: [], short: false, noEq: false, log: {}, felt: {}, skipped: {}, extra: {}, added: [], edit: null, t0: null, recSeen: {}, ladv: 0, pweek: 2, pday: 0, pstd: [1, 1, 1, 0, 1, 1, 0], pfrom: 1, pwk: {}, pgoal: 'Masă musculară', ptime: 45, pgear: { gantere: true, bara: true, tractiuni: true }, pswap: {}, pcare: null, pex: null, pmsg: '', pdur: 'Câteva zile', pundo: null, gsnap: false, pmonth: 0, rzRead: false, wd: [0, 0, 1, 0, 0, 1, 0], setFrom: 'azi', lang: 'Română', unit: 'kg',
+    set: { sBeep: true, sVib: true, sOff: true, sAwake: true, sAsk: true, sMorn: true, sTips: true, sObj: false, adv: false }, body: null, bform: { sex: 'M', age: 34, cm: 178, kg: 78.4 }, bedit: false, prot: 0, wdone: false, wtmp: 78.4, nadv: null,
+    wlog: [['21 nov', 79.4], ['25 nov', 79.6], ['28 nov', 79.1], ['2 dec', 79], ['5 dec', 78.9], ['9 dec', 78.6], ['12 dec', 78.4]], rzmode: 'pagini', rzp: 0, cmp: 0, ob: null, px: null, prange: 'luna', ptmp: [1, 1, 1, 0, 1, 1, 0], pscope: 'sapt', cur: null, inp: { kg: 0, reps: 0 }, started: false, done: false,
+    rest: null, sheet: null, pain: { zone: null, side: 'Stânga', lvl: 3, since: 'De azi' }, kp: null,
+    mem: [['Umărul drept', '3 din 10 · luni'], ['Îndreptări', 'la limită · vineri'], ['Deload', 'încheiat · 6 dec.']] };
+}
+var S = fresh();
+var PREF = { theme: 'Bleumarin', lum: 'deschis' };
+try { var raw = localStorage.getItem('fj_proto_pref'); if (raw) { var o = JSON.parse(raw); if (o && themeOf(o.theme).key === o.theme) PREF.theme = o.theme; if (o && ['deschis', 'inchis', 'telefon'].indexOf(o.lum) >= 0) PREF.lum = o.lum; } } catch (e) {}
+function savePref() { try { localStorage.setItem('fj_proto_pref', JSON.stringify(PREF)); } catch (e) {} }
+function isDark() {
+  if (PREF.lum === 'inchis') return true;
+  if (PREF.lum === 'deschis') return false;
+  var a = document.documentElement.getAttribute('data-theme');
+  if (a === 'dark') return true; if (a === 'light') return false;
+  return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+}
+var TK = null;
+function applyTheme() {
+  TK = tokens(themeOf(PREF.theme), isDark());
+  var st = document.documentElement.style;
+  ['bg', 'ink', 'muted', 'line', 'band', 'acc', 'on', 'warm', 'sun', 'seg', 'outer', 'card'].forEach(function (k) { st.setProperty('--' + k, TK[k]); });
+  st.setProperty('--scrim', TK.dark ? 'rgba(0,0,0,.6)' : 'rgba(8,14,28,.45)');
+  st.setProperty('color-scheme', TK.dark ? 'dark' : 'light');
+}
+
+/* ───── antrenorul ───── */
+function autoMode() { var n = (S.sleep <= 2 ? 1 : 0) + (S.energy <= 2 ? 1 : 0); return n === 2 ? 'usor' : (n === 1 ? 'mentii' : 'normal'); }
+function mode() { return S.pick || autoMode(); }
+function timeNow() { if (S.timeOv !== null) return TIMES[S.timeOv % 4]; var h = new Date().getHours(); return h >= 5 && h < 11 ? 'dimineata' : (h < 17 ? 'zi' : (h < 21 ? 'seara' : 'noapte')); }
+function fk(v) { return String(Math.round(v * 100) / 100).replace('.', ','); }
+function tgt(kg, reps) { return kg > 0 ? fk(kg) + ' kg × ' + reps : reps + ' repetări'; }
+function plan() {
+  var src = (S.noEq ? BW : EX).concat(S.added), m = mode(), out = [];
+  src.forEach(function (e) {
+    if (!e.added && S.removed.indexOf(e.n) >= 0) return;
+    if (!e.added && S.short && !e.base) return;
+    var kg = e.kg, reps = e.reps, sets = e.sets, note = 'la fel';
+    if (m === 'normal') { reps = e.reps + 1; note = '+1 repetare'; }
+    if (m === 'usor') { if (e.kg > 0) kg = Math.round(e.kg * 0.9 * 2) / 2; else reps = Math.max(1, Math.round(e.reps * 0.9)); if (e.base && sets > 1) sets -= 1; note = '90%'; }
+    if (e.added) note = 'adăugat azi';
+    out.push({ e: e, kg: kg, reps: reps, sets: sets + (S.extra[e.n] || 0), note: note });
+  });
+  return out;
+}
+function setsTotal(p) { return p.reduce(function (a, x) { return a + x.sets; }, 0); }
+function setsDone() { var n = 0; for (var k in S.log) n += S.log[k].length; return n; }
+function minutes(p) { return Math.max(10, Math.round(setsTotal(p) * 3.45 / 5) * 5); }
+function sentence() {
+  var m = mode(), a = autoMode();
+  if (S.done) { var rc = recCount(); return 'Gata pe azi: ' + setsDone() + ' seturi' + (rc ? (rc === 1 ? ', un record.' : ', ' + rc + ' recorduri.') : '.'); }
+  if (m === 'pauza') return 'Azi pauză. Antrenamentul te așteaptă mâine.';
+  if (S.pick) return { normal: 'Mergem pe program: o repetare în plus.', mentii: 'Azi păstrăm greutățile de data trecută.', usor: 'Azi ușor: greutăți mai mici, un set mai puțin.' }[m];
+  if (a === 'usor') return 'Somn și energie slabe. Azi ușor, cu greutăți mai mici.';
+  if (a === 'mentii') return (S.sleep <= 2 ? 'Ai dormit puțin.' : 'Ai energie puțină.') + ' Azi păstrăm greutățile.';
+  return 'Ești în formă. Mergem pe program: o repetare în plus.';
+}
+function whyText() {
+  if (S.pick) return 'Eu propusesem „' + { normal: 'normal', mentii: 'mențin', usor: 'ușor' }[autoMode()] + '”. Ai ales tu altfel și așa rămâne notat.';
+  return 'Somnul e ' + S.sleep + ' din 5, energia ' + S.energy + ' din 5. Unul slab (1 sau 2): păstrezi greutățile. Amândouă slabe: zi ușoară. Niciunul: mergi pe program.';
+}
+function e1(kg, reps) { return kg > 0 ? kg * (1 + reps / 30) : reps; }
+function bestOf(arr) { var b = null; (arr || []).forEach(function (x) { if (!b || e1(x.kg, x.reps) > e1(b.kg, b.reps)) b = x; }); return b; }
+function histBest(e) { return e.hist ? Math.max.apply(null, e.hist.map(function (x) { return e1(x[1], x[2]); })) : null; }
+function isRecord(e) { var b = bestOf(S.log[e.n]), hb = histBest(e); if (!b || hb === null || mode() === 'usor') return false; return e1(b.kg, b.reps) > hb + 0.001; }
+function recCount() { var n = 0; plan().forEach(function (x) { if (isRecord(x.e)) n++; }); return n; }
+function rangeOf(e) { var m = /(\d+)\D+(\d+)/.exec(e.range || ''); return m ? [+m[1], +m[2]] : [8, 12]; }
+function remember(a, b) { S.mem = S.mem.filter(function (x) { return x[0] !== a; }); S.mem.unshift([a, b]); if (S.mem.length > 6) S.mem.length = 6; }
+
+/* ───── bucăți de ecran ───── */
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function nav(on) { return '<nav class="nav">' + NAV.map(function (n) { return '<button data-a="go" data-v="' + n[0] + '" class="' + (n[0] === on ? 'on' : '') + '"' + (n[0] === on ? ' aria-current="page"' : '') + '>' + n[2] + (n[0] === 'nutritie' && S.wd[2] && !S.wdone ? '<i class="navdot" title="Azi e zi de cântar"></i>' : '') + '<span>' + n[1] + '</span></button>'; }).join('') + '</nav>'; }
+function week(sel) {
+  return '<div class="week pad">' + DAYS.map(function (d, i) {
+    var cls = 'day' + (i === 2 ? ' today' : '') + (i === sel && i !== 2 ? ' sel' : '');
+    return '<button class="' + cls + '" data-a="day" data-v="' + i + '" aria-label="ziua ' + (i + 1) + '">' + d[0] + '<i class="' + (d[1] === 'rest' ? '' : d[1]) + '"></i></button>';
+  }).join('') + '</div>';
+}
+function dotsRow(icon, lbl, key, val) {
+  var h = '<div class="state">' + icon + '<span>' + lbl + '</span><span class="dots" role="group" aria-label="' + lbl + '">';
+  for (var i = 1; i <= 5; i++) h += '<button class="dot' + (i <= val ? ' on' : '') + '" data-a="dot" data-v="' + key + ':' + i + '" aria-label="' + lbl + ' ' + i + ' din 5"' + (i === val ? ' aria-pressed="true"' : '') + '><i></i></button>';
+  return h + '</span></div>';
+}
+function segs(n, done) { var h = '<span class="segs" aria-hidden="true">'; for (var i = 0; i < n; i++) h += '<i class="' + (i < done ? 'on' : '') + '"></i>'; return h + '</span>'; }
+function memBox() { return '<section class="mem pad"><h3>Țin minte</h3>' + (S.rzRead ? '' : '<button class="memlink" data-a="go" data-v="rezumat"><span>Rezumatul lunii noiembrie</span><span>gata de citit' + I_CHEV + '</span></button>') + S.mem.map(function (m) { return '<div><span>' + esc(m[0]) + '</span><span>' + esc(m[1]) + '</span></div>'; }).join('') + '</section>'; }
+
+function vAzi() {
+  var m = mode(), time = timeNow(), p = plan(), th = themeOf(PREF.theme);
+  var h = '<div class="hd pad"><span>miercuri, 16 dec.</span><button class="icon-btn" data-a="go" data-v="setari" aria-label="Setări">' + I_SET + '</button></div>' + week(2);
+  h += '<button class="sky" data-a="sky" aria-label="Cerul zilei: ' + SKY_LBL[m] + ', ' + TIME_LBL[time] + '. Atinge ca să vezi altă oră.">' + scene(th, TK, time, m) + '</button>';
+  h += '<section class="pad col" style="padding-top:14px;padding-bottom:4px">';
+  h += '<div class="cap"><span>' + (S.done ? 'Antrenamentul de azi' : (S.pick ? 'Ai ales tu' : 'Antrenorul propune')) + '</span><span>' + SKY_LBL[m] + ' · ' + TIME_LBL[time] + '</span></div>';
+  h += '<p class="say">' + sentence() + '</p>';
+  h += dotsRow(I_MOON, 'Somn', 'sleep', S.sleep) + dotsRow(I_BOLT, 'Energie', 'energy', S.energy);
+  h += '<div class="two" style="margin-top:8px"><button class="pill' + (S.why ? ' on' : '') + '" data-a="why" aria-expanded="' + S.why + '">De ce așa?</button><button class="pill' + (S.choose ? ' on' : '') + '" data-a="choose" aria-expanded="' + S.choose + '">Aleg eu</button></div>';
+  if (S.why) h += '<p class="panel">' + whyText() + '</p>';
+  if (S.choose) {
+    h += '<div class="four">' + [['normal', 'Normal'], ['mentii', 'Mențin'], ['usor', 'Ușor'], ['pauza', 'Pauză']].map(function (x) { return '<button class="pill' + (x[0] === m ? ' on' : '') + '" data-a="pick" data-v="' + x[0] + '" aria-pressed="' + (x[0] === m) + '">' + x[1] + '</button>'; }).join('') + '</div>';
+    if (S.pick) h += '<button class="textbtn" data-a="pick" data-v="auto">Las antrenorul să propună</button>';
+  }
+  h += (S.pcare ? '<button class="rowlink" style="margin-top:4px" data-a="pcare"><span>Ți-a trecut?<small>' + lc1(S.pcare.who) + ' · spune-mi când trece</small></span>' : '<button class="rowlink" style="margin-top:4px" data-a="sheet" data-v="spune"><span>Spune-i antrenorului<small>durere, răceală, puțin timp</small></span>') + I_CHEV + '</button></section>';
+  var md = S.morn.filter(Boolean).length;
+  if (S.set.sMorn) h += '<section class="block warm pad">' + I_SUN + '<span><b>Dimineața</b><small>' + (md === 4 ? 'făcută' : (md ? md + ' din 4 făcute' : '4 mișcări · 6 minute')) + '</small>' + segs(4, md) + '</span><button class="pill" data-a="go" data-v="dimineata">' + (md === 4 ? 'Văd' : (md ? 'Continui' : 'Încep')) + '</button></section>';
+  var doneEx = p.filter(function (x) { return (S.log[x.e.n] || []).length >= x.sets || S.skipped[x.e.n]; }).length;
+  var wsub = m === 'pauza' ? 'mutat pe mâine' : (S.done ? setsDone() + ' seturi' + (recCount() ? ' · ' + (recCount() === 1 ? 'un record' : recCount() + ' recorduri') : ' făcute') : (S.started ? 'exercițiul ' + Math.min(p.length, doneEx + 1) + ' din ' + p.length : 'împins · ' + p.length + ' exerciții · ' + minutes(p) + ' min'));
+  h += '<section class="block cool pad">' + I_DB + '<span><b>Antrenamentul</b><small>' + wsub + '</small>' + segs(Math.max(1, p.length), S.done ? p.length : doneEx) + '</span><button class="pill' + (S.done || m === 'pauza' ? '' : ' on') + '" data-a="go" data-v="lista">' + (S.done ? 'Văd' : (S.started ? 'Continui' : (m === 'pauza' ? 'Văd' : 'Încep'))) + '</button></section>';
+  h += memBox() + '<p class="proto pad">Prototip: cifrele sunt de exemplu și nimic nu se salvează. Atinge cerul ca să vezi altă oră.</p>';
+  return h + nav('azi');
+}
+
+function vIeri() {
+  var h = '<div class="hd pad"><span>marți, 15 dec. · ieri</span><button class="icon-btn" data-a="go" data-v="setari" aria-label="Setări">' + I_SET + '</button></div>' + week(1);
+  h += '<section class="pad col" style="padding-top:6px"><div class="cap"><span>Ieri</span></div><p class="say" style="min-height:0">Tras: 14 seturi, un record.</p>';
+  h += '<div class="lab"><span>Ce ai făcut</span><span>atinge ca să corectezi</span></div>';
+  [['bara', 'Ramat cu bara', 'record', '42,5 kg × 10'], ['tractiuni', 'Tracțiuni asistate', 'la fel', '8 repetări'], ['gantere', 'Flexii biceps', '+1 repetare', '10 kg × 12']].forEach(function (r, i) {
+    h += '<button class="ex' + (i === 0 ? ' first' : '') + (i === 2 ? ' last' : '') + '" data-a="toast" data-v="În aplicație, aici corectezi seturile de ieri.">' + EQ[r[0]] + '<span><b>' + r[1] + '</b><small>' + r[2] + '</small></span><strong>' + r[3] + '</strong></button>';
+  });
+  h += '<button class="pill" style="margin-top:12px" data-a="toast" data-v="În aplicație, aici adaugi un set uitat.">Adaug ce am uitat</button>';
+  h += '<button class="primary c" style="margin-top:16px" data-a="go" data-v="azi">Înapoi la azi</button></section>';
+  return h + nav('azi');
+}
+
+function vDimineata() {
+  var md = S.morn.filter(Boolean).length;
+  var h = '<section class="head warm pad"><button class="back" data-a="go" data-v="azi">' + I_BACK + 'Înapoi la Azi</button><div class="ttl">' + I_SUN + '<span><h1>Dimineața</h1><small>4 mișcări · 6 minute · ' + md + ' din 4</small></span></div></section>';
+  h += '<section class="pad col"><p class="lead">Te dezmorțești, nu te antrenezi.</p>';
+  MORN.forEach(function (x, i) {
+    h += '<div class="mrow' + (i === 3 ? ' last' : '') + '">' + EQ[x.eq] + '<span><b>' + x.n + '</b><small>' + x.d + '</small></span><button class="q" data-a="how" data-v="m' + i + '" aria-label="Cum se face ' + x.n + '">?</button><button class="chk' + (S.morn[i] ? ' on' : '') + '" data-a="morn" data-v="' + i + '" aria-pressed="' + S.morn[i] + '" aria-label="' + x.n + ', făcut"><i>' + (S.morn[i] ? I_CHECK : '') + '</i></button></div>';
+  });
+  h += '<p class="note">Semnul întrebării arată cum se face. Pătratul îl bifezi când ai terminat.</p>';
+  h += '<button class="primary c" style="margin-top:16px" data-a="mornDone">Am terminat</button><button class="textbtn" data-a="go" data-v="azi">Azi o sar</button></section>';
+  return h + nav('azi');
+}
+
+function vCum() {
+  var fromM = S.how.charAt(0) === 'm', x = fromM ? MORN[+S.how.slice(1)] : null;
+  if (!fromM) { S.added.concat(S.noEq ? BW : EX, EX, BW, POOL).forEach(function (e) { if (!x && e.n === S.how.slice(1)) x = e; }); }
+  var h = '<section class="pad col" style="padding-top:12px"><button class="back" data-a="go" data-v="' + (fromM ? 'dimineata' : 'set') + '">' + I_BACK + (fromM ? 'Dimineața' : 'Exercițiul') + '</button>';
+  h += '<div class="ttl sm">' + EQ[x.eq] + '<span><h1>' + x.n + '</h1><small>' + x.sub + '</small></span></div>';
+  h += '<div class="later">Loc pentru o animație scurtă a mișcării, desenată de noi. Vine mai târziu.</div><div style="height:6px"></div>';
+  x.how.forEach(function (s, i) { h += '<div class="stepline"' + (i === 0 ? ' style="border-top:0"' : '') + '><b>' + (i + 1) + '</b><span>' + s + '</span></div>'; });
+  h += '</section><section class="easier pad"><small>Prea greu?</small><span>' + x.easy + '</span></section>';
+  h += '<section class="pad col"><a class="pill" style="margin-top:14px" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=' + encodeURIComponent(x.yt) + '">Caută un video pe YouTube</a>';
+  h += '<button class="primary c" style="margin-top:10px" data-a="go" data-v="' + (fromM ? 'dimineata' : 'set') + '">Am înțeles</button></section>';
+  return h + nav('azi');
+}
+
+function vLista() {
+  var p = plan(), m = mode();
+  var h = '<section class="head cool pad"><button class="back" data-a="go" data-v="azi">' + I_BACK + 'Înapoi la Azi</button><div class="ttl">' + I_DB + '<span><h1>Antrenamentul</h1><small>împins · ' + setsTotal(p) + ' seturi · ' + minutes(p) + ' min</small></span></div></section>';
+  h += '<section class="pad col">';
+  if (m === 'pauza') {
+    h += '<p class="lead">Azi e pauză. Îl faci mâine.</p><div class="set-row" style="border-top:1px solid var(--line)"><span>Antrenamentul</span><span>te așteaptă mâine</span></div><div class="set-row"><span>Seria ta</span><span>rămâne întreagă</span></div>';
+    h += '<button class="pill" style="margin-top:16px" data-a="pick" data-v="usor">Fac totuși o zi ușoară</button></section>';
+    return h + nav('azi');
+  }
+  h += '<p class="lead">' + (S.done ? 'Ai terminat. Atinge un exercițiu ca să corectezi.' : { normal: 'Azi adaugi o repetare.', mentii: 'Azi păstrăm greutățile.', usor: 'Azi ușor: 90% din greutate.' }[m]) + '</p>';
+  p.forEach(function (x, i) {
+    var done = (S.log[x.e.n] || []).length, fin = done >= x.sets, sk = S.skipped[x.e.n];
+    var note = sk ? 'sărit azi' : (fin ? 'făcut' : (done ? done + ' din ' + x.sets + ' seturi' : x.sets + ' seturi · ' + x.note));
+    var val = done ? tgt(S.log[x.e.n][done - 1].kg, S.log[x.e.n][done - 1].reps) : tgt(x.kg, x.reps);
+    h += '<button class="ex' + (i === 0 && !S.started ? ' first' : '') + (fin || sk ? ' done' : '') + '" data-a="openEx" data-v="' + esc(x.e.n) + '">' + EQ[x.e.eq] + '<span><b>' + x.e.n + '</b><small>' + note + '</small></span><strong>' + val + '</strong></button>';
+  });
+  h += '<div style="border-bottom:1px solid var(--line)"><button class="rowlink" data-a="sheet" data-v="adauga"><span>Adaugă un exercițiu<small>doar pentru azi</small></span>' + I_CHEV + '</button></div>';
+  if (!S.done) {
+    h += '<p class="note">' + (S.noEq ? 'Ai nevoie doar de un scaun.' : 'Ai nevoie de: două gantere, o bancă.') + '</p>';
+    h += '<button class="primary" style="margin-top:14px" data-a="start"><span>' + (S.started ? 'Continuă' : 'Începe') + '</span><small>' + minutes(p) + ' min</small></button>';
+  } else h += '<button class="primary c" style="margin-top:16px" data-a="go" data-v="azi">Înapoi la Azi</button>';
+  return h + '</section>' + nav('azi');
+}
+
+function curItem() { var p = plan(), it = null; p.forEach(function (x) { if (x.e.n === S.cur) it = x; }); return it; }
+function exHead(pos) {
+  var p = plan(), h = '<div class="hd" style="padding-top:12px"><button class="back" data-a="go" data-v="lista">' + I_BACK + 'Antrenament</button><span>' + pos + '</span></div>';
+  h += '<div class="rail" style="grid-template-columns:repeat(' + p.length + ',1fr)" aria-hidden="true">' + p.map(function (x) { var d = (S.log[x.e.n] || []).length; return '<i class="' + (d >= x.sets || S.skipped[x.e.n] || x.e.n === S.cur ? 'on' : '') + '"></i>'; }).join('') + '</div>';
+  return h;
+}
+function posTxt() { var p = plan(), i = 0; p.forEach(function (x, k) { if (x.e.n === S.cur) i = k; }); return (i + 1) + ' din ' + p.length; }
+
+function histBlock(it) {
+  var e = it.e, log = S.log[e.n] || [], n = log.length, m = mode(), r = rangeOf(e), line, medal = false, lastTxt = tgt(e.kg, e.reps);
+  if (isRecord(e)) { var bb = bestOf(log); line = 'Record personal: ' + tgt(bb.kg, bb.reps) + '.'; medal = true; }
+  else if (!e.hist) line = 'Prima dată la acest exercițiu. Azi găsești greutatea potrivită.';
+  else if (!n) line = m === 'usor' ? 'Azi mai ușor decât data trecută. Faci curat și pleci.' : (m === 'normal' ? 'Data trecută: ' + lastTxt + '. Azi încerci una în plus.' : 'Ai mai făcut asta: ' + lastTxt + '. Azi la fel.');
+  else {
+    var l = log[n - 1], d = e1(l.kg, l.reps) - e1(it.kg, it.reps), left = it.sets - n;
+    line = 'Setul ' + n + ': ' + (d > 0.001 ? 'peste țintă.' : (d > -0.001 ? 'exact cât ținta.' : 'sub țintă. E în regulă, păstrezi greutatea.')) + (left > 0 ? ' Mai ai ' + left + (left === 1 ? ' set.' : ' seturi.') : '');
+  }
+  var h = '<section class="pad col focus">' + ((medal || n) ? '<p class="coachline">' + (medal ? I_MEDAL : '') + '<span>' + line + '</span></p>' : '<p class="cue" style="margin:0"><small>De ținut minte</small>' + e.cue + '</p>');
+  if (e.hist) {
+    var data = e.hist.map(function (x) { return { d: x[0], kg: x[1], reps: x[2] }; }), tb = bestOf(log);
+    if (tb && m !== 'usor') data.push({ d: 'azi', kg: tb.kg, reps: tb.reps, today: true });
+    var v = 0, last3 = data.slice(-3), d0 = data[0], dN = data[data.length - 1], inner = '';
+    var up = e1(dN.kg, dN.reps) > e1(d0.kg, d0.reps) + 0.001;
+    var full = function (x) { return x.kg > 0 ? fk(x.kg) + ' kg × ' + x.reps : x.reps + ' repetări'; };
+    var shortv = function (x) { return x.kg > 0 ? fk(x.kg) + ' × ' + x.reps : x.reps + ' rep.'; };
+    if (v === 0) {
+      var vals = data.map(function (x) { return e1(x.kg, x.reps); }), mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), nn = data.length;
+      var px = function (i) { return Math.round(14 + i * 322 / (nn - 1)); }, py = function (val) { return Math.round(48 - (mx > mn ? (val - mn) / (mx - mn) : 0.5) * 28); };
+      var pts = data.map(function (x, i) { return px(i) + ',' + py(vals[i]); }).join(' ');
+      inner = '<svg class="chart" viewBox="0 0 350 76" role="img" aria-label="De la ' + full(d0) + ' pe ' + d0.d + ' la ' + full(dN) + (dN.today ? ' azi' : ' pe ' + dN.d) + '">';
+      inner += '<path d="M' + px(0) + ',56 L' + pts.split(' ').join(' L') + ' L' + px(nn - 1) + ',56 Z" style="fill:var(--band)"/>';
+      inner += '<polyline points="' + pts + '" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--ink)"/>';
+      data.forEach(function (x, i) {
+        if (i === nn - 1) inner += x.today ? '<circle cx="' + px(i) + '" cy="' + py(vals[i]) + '" r="5" stroke-width="3" style="fill:var(--bg);stroke:var(--acc)"/>' : '<circle cx="' + px(i) + '" cy="' + py(vals[i]) + '" r="5" style="fill:var(--ink)"/>';
+        else inner += '<circle cx="' + px(i) + '" cy="' + py(vals[i]) + '" r="3" style="fill:var(--ink)"/>';
+      });
+      inner += '<text x="' + px(0) + '" y="' + (py(vals[0]) - 9) + '" text-anchor="start" style="fill:var(--muted);font-size:13px">' + full(d0) + '</text>';
+      inner += '<text x="' + (px(nn - 1) + 6) + '" y="' + (py(vals[nn - 1]) - 10) + '" text-anchor="end" style="fill:var(--ink);font-size:14px;font-weight:700">' + full(dN) + '</text>';
+      inner += '<text x="' + px(0) + '" y="72" text-anchor="start" style="fill:var(--muted);font-size:13px">' + d0.d + '</text><text x="' + (px(nn - 1) + 6) + '" y="72" text-anchor="end" style="fill:var(--muted);font-size:13px">' + dN.d + '</text></svg>';
+    } else if (v === 1) {
+      last3.slice().reverse().forEach(function (x, i) { inner += '<span class="hrow' + (i === 0 ? ' on' : '') + '"><span>' + x.d + '</span><b>' + full(x) + '</b></span>'; });
+    } else if (v === 2) {
+      inner = '<span class="htiles">' + last3.map(function (x, i) { return '<span class="ht' + (i === last3.length - 1 ? ' on' : '') + '"><small>' + x.d + '</small><b>' + (x.kg > 0 ? fk(x.kg) + ' kg' : x.reps) + '</b><small>' + (x.kg > 0 ? x.reps + ' repetări' : 'repetări') + '</small></span>'; }).join('') + '</span>';
+    } else {
+      inner = '<span class="tl">' + last3.map(function (x, i) { return '<span class="tp' + (i === last3.length - 1 ? ' on' : '') + '"><i></i><b>' + shortv(x) + '</b><small>' + x.d + '</small></span>'; }).join('') + '</span>';
+    }
+    h += '<div class="lab2"><span>' + (v === 0 ? 'Ultimele ' + data.length + ' dăți' : 'Ultimele dăți') + '</span><span>' + (up ? 'urci' : 'pe loc') + '</span></div>';
+    h += '<button class="ladwrap" data-a="toast" data-v="În aplicație, de aici vezi tot istoricul exercițiului." aria-label="Vezi tot istoricul exercițiului">' + inner + '</button>';
+  }
+  return h + '</section>';
+}
+function vSet() {
+  var it = curItem(); if (!it) return vLista();
+  var log = S.log[it.e.n] || [], n = log.length, m = mode(), full = n >= it.sets, ed = S.edit !== null;
+  var h = '<section class="pad col">' + exHead(posTxt());
+  h += '<div class="ttl sm">' + EQ[it.e.eq] + '<span><h1>' + it.e.n + '</h1><small>' + it.e.sub + '</small></span></div>';
+  h += '<p class="lead" style="margin:12px 0 0">' + (it.e.added ? 'Adăugat azi: ' : ({ normal: 'O repetare în plus: ', mentii: 'La fel ca data trecută: ', usor: 'Zi ușoară: ' }[m] || '')) + tgt(it.kg, it.reps) + '.</p>';
+  h += '<div class="two" style="margin-top:10px"><button class="pill" data-a="toast" data-v="' + esc(whySet(it)) + '">De ce așa?</button><button class="pill" data-a="how" data-v="e' + esc(it.e.n) + '">Cum se face</button></div>';
+  h += '<div class="sets" style="grid-template-columns:repeat(' + (it.sets + 1) + ',1fr)">';
+  for (var i = 0; i < it.sets; i++) {
+    if (i < n) h += '<button class="' + (ed && S.edit === i ? 'cur' : '') + '" data-a="editSet" data-v="' + i + '" aria-label="Setul ' + (i + 1) + ': ' + tgt(log[i].kg, log[i].reps) + '. Atinge ca să corectezi."><small>Set ' + (i + 1) + '</small><b>' + (ed && S.edit === i ? 'corectezi' : (log[i].kg > 0 ? fk(log[i].kg) + ' × ' + log[i].reps : log[i].reps)) + '</b></button>';
+    else h += '<div class="' + (i === n && !ed ? 'cur' : '') + '"><small>Set ' + (i + 1) + '</small><b>' + (i === n && !ed ? 'acum' : '—') + '</b></div>';
+  }
+  h += '<button class="add" data-a="addSet" aria-label="Adaugă un set, doar pentru azi"><small>încă unul</small><b>+ set</b></button></div></section>';
+  h += histBlock(it);
+  h += '<section class="inp pad col">';
+  if (!full || ed) {
+    if (it.e.kg > 0) h += '<div class="step"><span><b>Greutate</b><small>kg pe ganteră</small></span><button class="rnd" data-a="stp" data-v="kg:-1" aria-label="Mai puțin">−</button><button class="num" data-a="kp" data-v="kg" aria-label="Greutate ' + fk(S.inp.kg) + ' kilograme. Atinge ca să scrii altă cifră.">' + fk(S.inp.kg) + '</button><button class="rnd" data-a="stp" data-v="kg:1" aria-label="Mai mult">+</button></div>';
+    h += '<div class="step last"><span><b>Repetări</b><small>ținta ' + it.e.range + '</small></span><button class="rnd" data-a="stp" data-v="reps:-1" aria-label="Mai puține">−</button><button class="num" data-a="kp" data-v="reps" aria-label="' + S.inp.reps + ' repetări. Atinge ca să scrii altă cifră.">' + S.inp.reps + '</button><button class="rnd" data-a="stp" data-v="reps:1" aria-label="Mai multe">+</button></div>';
+    if (ed) {
+      h += '<p class="note" style="padding-top:8px">Corectezi setul ' + (S.edit + 1) + '. Pune ce ai făcut de fapt.</p>';
+      h += '<button class="primary" style="margin-top:12px" data-a="save"><span>Salvează din nou setul ' + (S.edit + 1) + '</span><small>corectare</small></button><button class="textbtn" data-a="editCancel">Renunț la corectare</button>';
+    } else {
+      if (!n) h += '<p class="note" style="padding-top:8px">Completat din țintă. Atinge cifra ca să scrii alta.</p>';
+      h += '<button class="primary" style="margin-top:12px" data-a="save"><span>Salvează setul ' + (n + 1) + '</span><small>' + (n + 1 < it.sets ? 'apoi pauză' : 'ultimul') + '</small></button>';
+    }
+  } else {
+    h += '<p class="lead" style="margin:14px 0 0">Toate seturile sunt făcute.</p><p class="note">Ai greșit o cifră? Atinge setul și îl corectezi. Mai ai putere? Adaugi unul cu „+ set”.</p>';
+    h += '<button class="primary c" style="margin-top:14px" data-a="nextAfter">Mai departe</button>';
+  }
+  h += '</section>';
+  h += '<div class="foot2"><button data-a="sheet" data-v="spune">Spune-i antrenorului</button><button data-a="skipEx">Sar exercițiul</button></div>';
+  return h;
+}
+function whySet(it) {
+  var m = mode(), last = tgt(it.e.kg, it.e.reps);
+  if (m === 'usor') return 'Data trecută: ' + last + '. Azi e zi ușoară: 90% din greutate' + (it.e.base ? ' și un set mai puțin.' : '.');
+  if (m === 'mentii') return 'Data trecută: ' + last + '. Azi păstrezi la fel, fiindcă somnul sau energia sunt slabe.';
+  return 'Data trecută: ' + last + '. Programul cere o repetare în plus săptămâna asta.';
+}
+
+function fmtClock(ms) { var s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60); }
+function vPauza() {
+  var it = curItem(); if (!it || !S.rest) return vSet();
+  var log = S.log[it.e.n] || [], n = log.length, left = S.rest.end - Date.now();
+  var h = '<section class="pad col grow">' + exHead(posTxt());
+  h += '<p class="note" style="font-size:15px;padding-top:16px">' + it.e.n + ' · setul ' + n + ' salvat: ' + tgt(log[n - 1].kg, log[n - 1].reps) + '</p>';
+  h += '<div class="clock"><small>Pauză</small><b id="clk" aria-live="off">' + fmtClock(left) + '</b></div>';
+  h += '<div class="bar"><i id="clkbar" style="width:' + Math.max(0, Math.min(100, 100 - left / (S.rest.total * 10))) + '%"></i></div>';
+  h += '<div class="two" style="margin-top:18px"><button class="pill" data-a="restAdj" data-v="-15">−15 s</button><button class="pill" data-a="restAdj" data-v="15">+15 s</button></div>';
+  h += '<div class="next"><span><small>Urmează</small><b>Setul ' + (n + 1) + ' din ' + it.sets + '</b></span><strong>' + tgt(S.inp.kg, S.inp.reps) + '</strong></div>';
+  h += '<p class="note">În aplicație sună când se termină. Aici doar trece mai departe.</p>';
+  h += '<div class="grow"></div><button class="primary" data-a="restGo"><span>Sunt gata</span><small>sar pauza</small></button><div style="height:14px"></div></section>';
+  return h;
+}
+
+function vGreu() {
+  var it = curItem(); if (!it) return vLista();
+  var h = '<section class="pad col grow">' + exHead(posTxt());
+  h += '<p class="note" style="font-size:15px;padding-top:16px">' + it.e.n + ' · ' + it.sets + ' seturi făcute</p>';
+  h += '<p class="say" style="margin-top:10px;min-height:0">Cât de greu a fost ultimul set?</p><div style="height:14px"></div>';
+  [['usor', 'Ușor', 'mai puteam 4 sau mai multe'], ['potrivit', 'Potrivit', 'mai puteam 2 sau 3'], ['limita', 'La limită', 'ultima abia a ieșit']].forEach(function (x) { h += '<button class="felt" data-a="felt" data-v="' + x[0] + '"><b>' + x[1] + '</b><small>' + x[2] + '</small></button>'; });
+  h += '<p class="note" style="padding-top:4px">Din răspuns iese ținta de data viitoare: ușor înseamnă mai mult, la limită înseamnă la fel.</p>';
+  h += '<div class="grow"></div><button class="textbtn" data-a="felt" data-v="">Sar întrebarea</button></section>';
+  return h;
+}
+
+function vGata() {
+  var p = plan(), th = themeOf(PREF.theme), recs = [], allOk = true, ton = 0, repsT = 0;
+  p.forEach(function (x) {
+    var lg = S.log[x.e.n] || [], bx = bestOf(lg);
+    lg.forEach(function (q) { ton += q.kg * q.reps; repsT += q.reps; });
+    if (isRecord(x.e)) recs.push(x);
+    if (!bx || e1(bx.kg, bx.reps) < e1(x.kg, x.reps) - 0.001) allOk = false;
+  });
+  var mins = S.t0 ? Math.max(1, Math.round((Date.now() - S.t0) / 60000)) : 1;
+  var msg = recs.length ? (recs.length === 1 ? 'Un record azi.' : recs.length + ' recorduri azi.') : (allOk ? 'Ai făcut tot ce ți-ai propus.' : (mode() === 'usor' ? 'Zi ușoară, făcută.' : 'Zi mai grea. Ai venit și ai făcut-o.'));
+  var h = '<div class="sky" style="display:block">' + scene(th, TK, timeNow(), 'normal') + '</div>';
+  h += '<section class="pad col" style="padding-top:14px"><div class="cap"><span>Antrenamentul de azi</span><span class="wk" role="img" aria-label="Al treilea antrenament din cinci, săptămâna asta"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></div><p class="say" style="min-height:0">Gata. ' + msg + '</p>';
+  h += '<div class="stats"><div>' + I_SETS + '<b>' + setsDone() + '</b><small>seturi</small></div><div>' + I_CLOCK + '<b>' + mins + '</b><small>' + (mins === 1 ? 'minut' : 'minute') + '</small></div><div>' + I_KG + '<b>' + (ton > 0 ? Math.round(ton).toLocaleString('ro-RO') : repsT) + '</b><small>' + (ton > 0 ? 'kg ridicate' : 'repetări') + '</small></div></div>';
+  recs.forEach(function (x) { var bx = bestOf(S.log[x.e.n]); h += '<div class="rec">' + I_MEDAL + '<span>' + x.e.n + '<b>record personal</b></span><strong>' + tgt(bx.kg, bx.reps) + '</strong></div>'; });
+  h += '<div class="lab"><span>Ce ai făcut</span><span>atinge ca să corectezi</span></div>';
+  p.forEach(function (x, i) {
+    var bx = bestOf(S.log[x.e.n]), note, val, ar = '';
+    if (!bx) { note = S.skipped[x.e.n] ? 'sărit azi' : 'nefăcut'; val = '—'; }
+    else {
+      val = tgt(bx.kg, bx.reps);
+      var last = x.e.hist ? x.e.hist[x.e.hist.length - 1] : null;
+      if (!last) note = 'prima dată';
+      else { var d = e1(bx.kg, bx.reps) - e1(last[1], last[2]); ar = d > 0.001 ? I_UP : (d > -0.001 ? I_EQ : I_DOWN); note = d > 0.001 ? 'peste data trecută' : (d > -0.001 ? 'ca data trecută' : 'sub data trecută'); }
+    }
+    h += '<button class="ex' + (i === p.length - 1 ? ' last' : '') + '" data-a="openEx" data-v="' + esc(x.e.n) + '">' + EQ[x.e.eq] + '<span><b>' + x.e.n + '</b><small>' + (ar ? '<span class="ar">' + ar + '</span>' : '') + note + '</small></span><strong>' + val + '</strong></button>';
+  });
+  h += '</section>' + memBox() + '<section class="pad col"><button class="primary c" style="margin-top:16px;margin-bottom:16px" data-a="go" data-v="azi">Înapoi la Azi</button></section>';
+  return h;
+}
+
+function vAspect() {
+  var dark = isDark(), t0 = themeOf(PREF.theme);
+  var h = '<section class="pad col" style="padding-top:12px"><button class="back" data-a="go" data-v="setari">' + I_BACK + 'Înapoi la Setări</button>';
+  h += '<p class="say" style="margin-top:16px;min-height:0">Alege culorile care te liniștesc.</p><div class="lab"><span>Culoare</span><span>' + t0.key + '</span></div><div class="tiles">';
+  THEMES.forEach(function (t) {
+    var tk = tokens(t, dark);
+    h += '<button class="tile' + (t.key === PREF.theme ? ' on' : '') + '" data-a="theme" data-v="' + t.key + '" aria-pressed="' + (t.key === PREF.theme) + '" style="background:' + tk.bg + '">' + scene(t, tk, 'dimineata', 'mentii', '0 20 390 110') + '<span style="color:' + tk.ink + '"><i style="background:' + tk.acc + '"></i>' + t.key + '</span></button>';
+  });
+  h += '</div><div class="lab" style="padding-top:20px"><span>Luminozitate</span></div><div class="three">';
+  [['deschis', 'Deschis'], ['inchis', 'Închis'], ['telefon', 'Ca telefonul']].forEach(function (x) { h += '<button class="pill' + (PREF.lum === x[0] ? ' on' : '') + '" data-a="lum" data-v="' + x[0] + '" aria-pressed="' + (PREF.lum === x[0]) + '">' + x[1] + '</button>'; });
+  h += '</div><div style="height:20px"></div>';
+  [['Acum', t0.key + ' · ' + (dark ? 'închis' : 'deschis')], ['Cerul', 'după oră și felul zilei'], ['Contrast', 'pentru cine vede mai greu']].forEach(function (r, i) { h += '<div class="set-row"' + (i === 0 ? ' style="border-top:1px solid var(--line)"' : '') + '><span>' + r[0] + '</span><span>' + r[1] + '</span></div>'; });
+  h += '<p class="note" style="padding-bottom:16px">Prototip: culoarea aleasă se ține minte doar pe telefonul ăsta.</p></section>';
+  return h + nav(S.setFrom);
+}
+function stog(k, t, sm, last) { var on = !!S.set[k]; return '<button class="tog' + (last ? ' last' : '') + '" data-a="stog" data-v="' + k + '" aria-pressed="' + on + '"><span>' + t + (sm ? '<small>' + sm + '</small>' : '') + '</span><span class="chk' + (on ? ' on' : '') + '"><i>' + (on ? I_CHECK : '') + '</i></span></button>'; }
+function vSetari() {
+  var dark = isDark(), line = '<div style="border-top:1px solid var(--line)"></div>';
+  var h = '<section class="pad col" style="padding-top:12px"><button class="back" data-a="go" data-v="' + S.setFrom + '">' + I_BACK + 'Înapoi</button>';
+  h += '<p class="say" style="margin-top:16px;min-height:0">Aplicația, cum îți place ție.</p>';
+  h += '<div class="lab"><span>Aspect</span></div>' + line + prow('go', 'aspect', 'Culori', PREF.theme + ' · ' + (PREF.lum === 'telefon' ? 'ca telefonul' : (dark ? 'închis' : 'deschis')));
+  h += '<div class="lab" style="padding-top:18px"><span>Limbă și măsuri</span></div>' + line + prow('sheet', 'slang', 'Limbă', S.lang) + prow('sheet', 'sunit', 'Greutăți', S.unit === 'kg' ? 'în kilograme' : 'în livre');
+  h += '<div class="lab" style="padding-top:18px"><span>Antrenamentul</span></div>' + stog('sBeep', 'Sunet la sfârșitul pauzei') + stog('sVib', 'Vibrație') + stog('sOff', 'Sună și cu ecranul stins') + stog('sAwake', 'Ecranul rămâne aprins', 'cât ține antrenamentul', true);
+  h += '<div class="lab" style="padding-top:18px"><span>Antrenorul</span></div>' + stog('sAsk', 'Întreabă de somn și energie', 'în fiecare dimineață') + stog('sTips', 'Propunerile antrenorului', 'pe Azi și în antrenament') + stog('sMorn', 'Dimineața', 'rutina scurtă, pe Azi') + stog('sObj', 'Obiectivele mele', 'un bloc în plus pe Azi', true);
+  h += '<div class="lab" style="padding-top:18px"><span>Pentru avansați</span></div>' + stog('adv', 'Mod avansat', 'forță maximă estimată, procent de grăsime, post, realizări', true);
+  if (S.set.adv) h += '<p class="pnote" style="margin-top:10px">Le găsești în Progres și în Nutriție, la „Cifrele mele”.</p>';
+  h += '<div class="lab" style="padding-top:18px"><span>Datele mele</span><span>stau doar pe telefonul tău</span></div>' + line;
+  h += prow('toast', 'În aplicație: o copie a tuturor datelor, într-un fișier al tău.', 'Copie de siguranță', 'ultima: azi-dimineață') + prow('toast', 'În aplicație: alegi fișierul unei copii și totul revine.', 'Aduc datele înapoi', 'dintr-o copie făcută înainte') + prow('sheet', 'sdel', 'Iau totul de la capăt', 'șterge tot ce ai notat');
+  h += '<div class="lab" style="padding-top:18px"><span>Despre</span></div>' + line + prow('toast', 'În aplicație: ce se păstrează și ce nu, pe scurt.', 'Confidențialitate', 'ce păstrăm și ce nu') + prow('toast', 'În aplicație: ne scrii o propunere sau o problemă.', 'Spune-ne părerea ta', 'o propunere sau o problemă');
+  h += '<div class="set-row"><span>Versiune</span><span>prototip</span></div>';
+  h += '<div class="lab" style="padding-top:18px"><span>Doar în prototip</span></div><button class="pill" data-a="reset">Iau prototipul de la capăt</button>';
+  h += '<button class="pill" style="margin-top:10px;margin-bottom:16px" data-a="obStart">Văd prima pornire</button></section>';
+  return h + nav(S.setFrom);
+}
+
+function phaseOf(w) { for (var i = 0; i < PHASES.length; i++) if (w >= PHASES[i][0] && w <= PHASES[i][1]) return PHASES[i]; return PHASES[0]; }
+// starea zilelor: 0 = pauză, 1 = antrenament, 2 = fără echipament; pe săptămână (pwk) sau obișnuită (pstd)
+var I_BODY = '<svg width="20" height="20" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14" cy="7" r="3"/><path d="M7 24c0-7 3-10 7-10s7 3 7 10"/></svg>';
+var I_REST = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8"/></svg>';
+var I_ST = [I_REST, I_CHECK, I_BODY];
+var STD0 = [1, 1, 1, 0, 1, 1, 0];
+function dayStates(w) { return S.pwk[w] || (w >= S.pfrom ? S.pstd : STD0); }
+function isCur(w) { return w === WEEK_NOW; }
+// antrenorul așază săptămâna: ce e făcut rămâne pe loc; dacă zilele nu ajung, ultimul devine „Tot corpul", scurt
+// programul pe care îl face antrenorul după câte zile ai de obicei
+function progFor(w) {
+  var std = w >= S.pfrom ? S.pstd : STD0, n = Math.min(5, std.filter(Boolean).length);
+  if (n >= 5) return WORK.slice();
+  if (n === 4) return [WORK[2], WORK[0], WORK[1], FULLN];
+  return [FULLN, FULLN, FULLN].slice(0, n);
+}
+function shortMin() { return S.ptime === 30 ? 20 : 25; }
+function lc1(t) { return t.charAt(0).toLowerCase() + t.slice(1); }
+// antrenorul așază săptămâna: ce e făcut rămâne pe loc; dacă zilele nu ajung, ultimul devine „Tot corpul", scurt
+function weekPlan(w, st) {
+  st = st || dayStates(w);
+  var cur = isCur(w), out = [null, null, null, null, null, null, null], start = 0, rest = progFor(w), free = [], i;
+  if (cur) { out[0] = { wk: WORK[0] }; out[1] = { wk: WORK[1] }; out[2] = { wk: WORK[2], bw: S.noEq }; start = 3; rest = rest.slice(3); }
+  for (i = start; i < 7; i++) if (st[i]) free.push(i);
+  var total = (cur ? 3 : 0) + free.length, q;
+  if (free.length >= rest.length) q = rest.slice();
+  else if (total <= 2) q = free.map(function () { return FULL; });
+  else { q = rest.slice(0, free.length - 1); q.push(FULL); }
+  free = free.slice(0, q.length);
+  // zilele fără echipament primesc întâi ce merge bine doar cu corpul
+  free.filter(function (d) { return st[d] === 2; }).forEach(function (d) {
+    var best = 0, bp = 99; q.forEach(function (x, k) { var r = BWPREF.indexOf(x.n); if (r < bp) { bp = r; best = k; } });
+    out[d] = { wk: q.splice(best, 1)[0], bw: true };
+  });
+  free.filter(function (d) { return st[d] !== 2; }).forEach(function (d) { out[d] = { wk: q.shift() }; });
+  return out;
+}
+// exercițiile unei zile: [iconiță, nume, țintă, numele din program]; ține cont de echipament, înlocuiri și timp
+function listOf(pl) {
+  var wk = pl.wk, base = wk.today ? EX.map(function (e) { return [e.eq, e.n, tgt(e.kg, e.reps)]; }) : wk.list, out;
+  if (pl.bw && wk.today) out = BW.map(function (e) { return [e.eq, e.n, tgt(e.kg, e.reps), e.n]; });
+  else out = base.map(function (x) {
+    var bwa = BWALT[x[1]];
+    if (pl.bw) return bwa ? ['corp', bwa[0], bwa[1], x[1]] : [x[0], x[1], x[2], x[1]];
+    if (S.pswap[x[1]]) return [x[0], S.pswap[x[1]], 'nou', x[1]];
+    if (S.pgear[x[0]] === false) { var g = GEARALT[x[1]]; if (g && S.pgear[g[0]] !== false) return [g[0], g[1], g[2], x[1]]; if (bwa) return ['corp', bwa[0], bwa[1], x[1]]; }
+    return [x[0], x[1], x[2], x[1]];
+  });
+  if (S.ptime === 30) out = out.slice(0, 3);
+  return out;
+}
+function minsOf(pl) { return pl.wk.full ? shortMin() : S.ptime; }
+function exCount() { var prog = progFor(Math.max(WEEK_NOW + 1, S.pfrom)), seen = [], n = 0; prog.forEach(function (wk) { if (seen.indexOf(wk) < 0) { seen.push(wk); n += listOf({ wk: wk }).length; } }); return [n, seen.length]; }
+function nAntr(n) { return n === 1 ? 'un antrenament' : n + ' antrenamente'; }
+// ce spune antrenorul despre o săptămână schimbată
+function weekSay(w, st) {
+  var pl = weekPlan(w, st), cur = isCur(w), n = 0, nb = 0, full = 0, asked = 0, i;
+  for (i = 0; i < 7; i++) { if (pl[i]) { n++; if (pl[i].wk.full) full++; if (pl[i].bw && !(cur && i < 3)) nb++; } if (st[i] && !(cur && i < 3)) asked++; }
+  var prog = progFor(w), left = Math.max(0, prog.length - (cur ? 3 : 0)), t, N;
+  if (n === 0) return 'Săptămână de pauză. Reluăm de unde ai rămas, fără să pierzi nimic.';
+  N = nAntr(n); N = N.charAt(0).toUpperCase() + N.slice(1);
+  if (full && full === n) t = (n === 1 ? 'Un antrenament scurt' : n + ' antrenamente scurte') + ', de tot corpul, cam ' + shortMin() + ' de minute. Păstrezi ce ai câștigat, iar săptămâna ' + w + ' o reiei după aceea.';
+  else if (full) t = N + '. Ultimul e scurt, de tot corpul, cam ' + shortMin() + ' de minute, ca să nu rămână nimic pe dinafară.';
+  else if (asked > left) t = 'Planul are ' + nAntr(prog.length) + ' pe săptămână. Zilele în plus rămân pauză.';
+  else t = N + ', ca de obicei.';
+  if (nb) t += ' ' + (nb === 1 ? 'Unul e' : nb + ' sunt') + ' fără echipament: primești variante doar cu corpul.';
+  return t;
+}
+function psnap() { S.pundo = JSON.stringify({ pstd: S.pstd, pfrom: S.pfrom, pwk: S.pwk, pgoal: S.pgoal, ptime: S.ptime, pgear: S.pgear, pswap: S.pswap }); }
+function prow(a, v, t, sm) { return '<div style="border-bottom:1px solid var(--line)"><button class="rowlink" style="min-height:58px" data-a="' + a + '"' + (v ? ' data-v="' + v + '"' : '') + '><span>' + t + '<small>' + sm + '</small></span>' + I_CHEV + '</button></div>'; }
+function vPlan() {
+  var w = S.pweek, cur = isCur(w), pl = weekPlan(w), ph = phaseOf(w), n = pl.filter(Boolean).length;
+  var done = WORK.filter(function (x) { return x.done || (x.today && S.done); }).length;
+  var std = S.pstd.filter(Boolean).length, ec = exCount();
+  var gear = GEARN.filter(function (g) { return S.pgear[g[0]]; }).map(function (g) { return g[2]; }).join(', ') || 'doar corpul';
+  var h = '<div class="hd pad"><span>Plan</span><button class="icon-btn" data-a="go" data-v="setari" aria-label="Setări">' + I_SET + '</button></div>';
+  // strategia: ce a luat antrenorul în calcul și tot ce poți schimba
+  h += '<section class="pad col"><div class="cap"><span>Antrenorul tău</span><span>ciclul 2</span></div>';
+  h += '<p class="say" style="min-height:0">Planul tău: ' + lc1(S.pgoal) + ', ' + (std === 1 ? 'o zi' : std + ' zile') + ' pe săptămână, cam ' + S.ptime + ' de minute.</p>';
+  h += '<div class="lab" style="padding-top:14px"><span>Stabilești cu antrenorul</span><span>schimbi orice</span></div>';
+  if (S.pmsg) h += '<div class="pnote">' + S.pmsg + (S.pundo ? '<button class="undo" data-a="pundo">M-am răzgândit</button>' : '') + '</div>';
+  h += '<div style="border-top:1px solid var(--line)"></div>';
+  h += S.pcare ? prow('pcare', '', 'Ține cont de', lc1(S.pcare.who) + ' · te întreb ' + askWhen(S.pcare.dur)) : prow('pcare', '', 'Spune-i antrenorului', 'o durere, o răceală, o zi grea');
+  h += prow('sheet', 'pgoal', 'Obiectiv', lc1(S.pgoal));
+  h += prow('go', 'zile', 'Zilele mele', S.pwk[w] && w >= WEEK_NOW ? 'schimbate de tine pentru săptămâna ' + w : std + ' pe săptămână; schimbi și doar o săptămână');
+  h += prow('sheet', 'ptime', 'Timp pe antrenament', 'cam ' + S.ptime + ' de minute');
+  h += prow('sheet', 'pgear', 'Echipament', gear);
+  h += prow('go', 'exercitii', 'Exercițiile mele', ec[0] + ' exerciții' + (ec[1] === 1 ? ', la fiecare antrenament' : ' în ' + ec[1] + ' antrenamente') + '; schimbi oricare');
+  // săptămâna, pe zile
+  h += '<div class="lab" style="padding-top:22px"><span>' + (cur ? 'Unde ești' : (w < WEEK_NOW ? 'Ce a fost' : 'Ce urmează')) + '</span><span>săptămâna ' + w + ' din 8</span></div>';
+  h += '<div class="wks" style="margin-top:0" role="group" aria-label="Cele opt săptămâni">';
+  for (var k = 1; k <= 8; k++) h += '<button class="wkb' + (k < WEEK_NOW ? ' past' : '') + (k === WEEK_NOW ? ' now' : '') + (k === w && k !== WEEK_NOW ? ' sel' : '') + '" data-a="pweek" data-v="' + k + '" aria-label="Săptămâna ' + k + '"' + (k === w ? ' aria-pressed="true"' : '') + '>' + k + '</button>';
+  h += '</div><div class="wkcap"><span>' + ph[2] + ': ' + ph[3] + '</span></div>';
+  h += '<div class="lab" style="padding-top:16px"><span>' + (cur ? 'Săptămâna asta' : 'Săptămâna ' + w) + '</span><span>' + (cur ? done + ' din ' + n + ' făcute' : (w < WEEK_NOW ? 'făcută' : nAntr(n))) + '</span></div>';
+  if (S.pwk[w]) h += '<p class="pnote">' + weekSay(w, S.pwk[w]) + '</p>';
+  pl.forEach(function (x, i) {
+    var today = cur && i === 2, past = w < WEEK_NOW || (cur && x && (x.wk.done || (x.wk.today && S.done)));
+    var cls = 'drow' + (today ? ' today' : '') + (x ? '' : ' rest') + (i === 6 ? ' last' : ''), st = '';
+    if (x && past) st = '<em>' + I_CHECK + 'făcut</em>'; else if (today) st = '<em>azi</em>'; else if (x) st = I_CHEV;
+    var sub = x && x.wk.full ? 'scurt · ' + shortMin() + ' min' + (x.bw ? ' · fără echipament' : '') : (x && x.bw ? 'fără echipament' : '');
+    h += '<button class="' + cls + '" data-a="pday" data-v="' + i + '"><span>' + DNAME[i] + '</span><b>' + (x ? x.wk.n : 'pauză') + (sub ? '<small>' + sub + '</small>' : '') + '</b>' + st + '</button>';
+  });
+  h += '<div style="height:16px"></div></section>';
+  return h + nav('plan');
+}
+function vPlanZi() {
+  var w = S.pweek, cur = isCur(w), i = S.pday, pl = weekPlan(w)[i], wk = pl.wk, past = w < WEEK_NOW || (cur && wk.done), list = listOf(pl);
+  var h = '<section class="head cool pad"><button class="back" data-a="go" data-v="plan">' + I_BACK + 'Înapoi la Plan</button><div class="ttl">' + I_DB + '<span><h1>' + wk.n + '</h1><small>' + DNAME[i].toLowerCase() + (cur ? '' : ', săptămâna ' + w) + ' · ' + list.length + ' exerciții' + (past ? '' : ' · cam ' + minsOf(pl) + ' min') + '</small></span></div></section>';
+  var lead = past ? 'Făcut. Uite ce ai lucrat.' : (wk.full ? 'Scurt: doar exercițiile de bază, ca să păstrezi ce ai.' : (pl.bw ? 'Variante doar cu corpul, cât nu ai echipamentul.' : 'Ce te așteaptă ' + DNAME[i].toLowerCase() + '.'));
+  h += '<section class="pad col"><p class="lead">' + lead + '</p>';
+  if (!past && S.pcare) h += '<p class="pnote">Ține cont de ' + lc1(S.pcare.who) + ': ' + (S.pcare.kind === 'racit' ? 'dacă nu ți-a trecut, ziua devine ușoară sau de pauză.' : 'ce încarcă zona e scos sau înlocuit, până spui că a trecut.') + '</p>';
+  list.forEach(function (x, k) { h += '<button class="ex' + (k === list.length - 1 ? ' last' : '') + '" data-a="' + (past ? 'toast' : 'pex') + '" data-v="' + (past ? 'În aplicație: seturile din ziua aceea.' : esc(x[3])) + '">' + EQ[x[0]] + '<span><b>' + x[1] + '</b><small>' + (past ? 'făcut' : (x[2] === 'nou' ? 'ținta o afli la primul set' : (cur ? 'ținta de acum' : 'ținta se stabilește atunci'))) + '</small></span><strong>' + x[2] + '</strong></button>'; });
+  if (past) h += '<button class="pill" style="margin-top:16px" data-a="toast" data-v="În aplicație, aici corectezi seturile din ziua aceea.">Corectez ceva</button>';
+  else {
+    if (cur) h += '<button class="primary c" style="margin-top:16px" data-a="toast" data-v="În aplicație, antrenamentul ăsta vine pe azi, iar cel de azi îi ia locul.">Îl fac azi</button>';
+    h += '<button class="textbtn"' + (cur ? '' : ' style="margin-top:8px"') + ' data-a="go" data-v="zile">Schimb zilele</button>';
+  }
+  return h + '<div style="height:16px"></div></section>' + nav('plan');
+}
+function vZile() {
+  var w = S.pweek, cur = isCur(w), st = S.ptmp;
+  var h = '<section class="pad col" style="padding-top:12px"><button class="back" data-a="go" data-v="plan">' + I_BACK + 'Înapoi la Plan</button>';
+  h += '<p class="say" style="margin-top:16px;min-height:0">' + (cur ? 'Cum arată restul săptămânii?' : 'Cum arată săptămâna ' + w + '?') + '</p>';
+  h += '<div class="leg"><span>' + I_CHECK + 'antrenament</span><span>' + I_BODY + 'fără echipament</span><span>' + I_REST + 'pauză</span></div>';
+  DNAME.forEach(function (d, i) {
+    var last = i === 6 ? ' last' : '';
+    if (cur && i < 3) { h += '<div class="d3' + last + '"><span>' + d + '<small>' + (i === 2 ? 'azi, se schimbă din Azi' : 'făcut') + '</small></span><span></span></div>'; return; }
+    h += '<div class="d3' + last + '" role="group" aria-label="' + d + '"><span>' + d + '<small>' + STN[st[i]] + '</small></span><span class="g">';
+    [1, 2, 0].forEach(function (v) { h += '<button class="s3' + (st[i] === v ? ' on' : '') + '" data-a="pset" data-v="' + i + ':' + v + '" aria-label="' + STN[v] + '" aria-pressed="' + (st[i] === v) + '">' + I_ST[v] + '</button>'; });
+    h += '</span></div>';
+  });
+  h += '<p class="pnote" style="margin-top:14px">' + weekSay(w, st) + '</p>';
+  h += '<div class="lab" style="padding-top:4px"><span>Pentru cât timp</span></div><div class="two"><button class="pill' + (S.pscope === 'sapt' ? ' on' : '') + '" style="padding:0 8px" data-a="pscope" data-v="sapt" aria-pressed="' + (S.pscope === 'sapt') + '">' + (cur ? 'Săptămâna asta' : 'Săptămâna ' + w) + '</button><button class="pill' + (S.pscope === 'mereu' ? ' on' : '') + '" style="padding:0 8px" data-a="pscope" data-v="mereu" aria-pressed="' + (S.pscope === 'mereu') + '">De acum încolo</button></div>';
+  h += '<button class="primary c" style="margin-top:16px" data-a="psave">Păstrez</button>';
+  if (S.pwk[w]) h += '<button class="textbtn" data-a="preset">Ca de obicei</button>';
+  return h + '<div style="height:16px"></div></section>' + nav('plan');
+}
+function vCiclu() {
+  var h = '<section class="pad col" style="padding-top:12px"><button class="back" data-a="go" data-v="plan">' + I_BACK + 'Înapoi la Plan</button>';
+  h += '<p class="say" style="margin-top:16px;min-height:0">Opt săptămâni, apoi o iei de la capăt, de mai sus.</p><div style="height:12px"></div>';
+  PHASES.forEach(function (ph, i) { var now = WEEK_NOW >= ph[0] && WEEK_NOW <= ph[1]; h += '<div class="phase' + (now ? ' now' : '') + (i === PHASES.length - 1 ? ' last' : '') + '"><b>' + (ph[0] === ph[1] ? ph[0] : ph[0] + '–' + ph[1]) + '</b><span><b>' + ph[2] + '</b><small>' + ph[3] + '</small></span>' + (now ? '<em>acum</em>' : '<span></span>') + '</div>'; });
+  h += '<p class="note">După săptămâna 8 începe ciclul 3, de la greutățile pe care le ai atunci. Ce faci în deload nu se pune la socoteală.</p>';
+  h += '<button class="textbtn" style="margin-top:6px" data-a="toast" data-v="În aplicație, de aici pornești ciclul următor mai devreme.">Încep ciclul următor mai devreme</button></section>';
+  return h + nav('plan');
+}
+function vExercitii() {
+  var prog = progFor(Math.max(WEEK_NOW + 1, S.pfrom)), seen = [];
+  var h = '<section class="pad col" style="padding-top:12px"><button class="back" data-a="go" data-v="plan">' + I_BACK + 'Înapoi la Plan</button>';
+  h += '<p class="say" style="margin-top:16px;min-height:0">Exercițiile din planul tău.</p><p class="note" style="padding-top:6px">Nu-ți place unul? Atinge-l și îl schimbi de tot.</p>';
+  prog.forEach(function (wk) {
+    if (seen.indexOf(wk) >= 0) return; seen.push(wk);
+    var list = listOf({ wk: wk });
+    h += '<div class="lab"><span>' + wk.n + '</span><span>' + list.length + ' exerciții</span></div>';
+    list.forEach(function (x, k) { h += '<button class="ex' + (k === list.length - 1 ? ' last' : '') + '" data-a="pex" data-v="' + esc(x[3]) + '">' + EQ[x[0]] + '<span><b>' + x[1] + '</b>' + (S.pswap[x[3]] ? '<small>în locul: ' + x[3] + '</small>' : '') + '</span><strong>' + x[2] + '</strong></button>'; });
+  });
+  return h + '<div style="height:16px"></div></section>' + nav('plan');
+}
+
+/* ───── prima pornire: aceleași întrebări ca rândurile din Plan ───── */
+function obHead(n) { return '<div class="hd pad" style="padding-top:12px"><button class="back" data-a="obBack">' + I_BACK + 'Înapoi</button><span>' + n + ' din 4</span></div>'; }
+function obDayNote(n) {
+  if (!n) return 'Alege măcar o zi.';
+  if (n <= 2) return (n === 1 ? 'O zi' : 'Două zile') + ': tot corpul, de fiecare dată. E destul ca să începi.';
+  if (n === 3) return 'Trei zile: tot corpul, de fiecare dată. Bun pentru început.';
+  if (n === 4) return 'Patru zile: împins, picioare, tras și tot corpul.';
+  if (n === 5) return 'Cinci zile: picioare, tras, împins, sus și jos.';
+  return 'În prototip, planul are cel mult cinci antrenamente; restul zilelor rămân pauză.';
+}
+function vStart() {
+  var o = S.ob, st = o.step, h = '';
+  if (st === 0) {
+    h = '<div class="sky" style="display:block">' + scene(themeOf(PREF.theme), TK, 'dimineata', 'normal') + '</div>';
+    h += '<section class="pad col" style="padding-top:14px"><div class="cap"><span>Bun venit</span><span></span></div><p class="say" style="min-height:0">Sunt antrenorul tău. Patru întrebări scurte și îți fac planul.</p><p class="note">Durează un minut. Orice răspuns se poate schimba mai târziu, din Plan.</p>';
+    return h + '<button class="primary c" style="margin-top:20px" data-a="obNext">Începem</button><button class="textbtn" data-a="go" data-v="setari">Înapoi la prototip</button></section>';
+  }
+  if (st === 1) {
+    h = obHead(1) + '<section class="pad col"><p class="say" style="margin-top:12px;min-height:0">Pentru ce te antrenezi?</p><div style="height:10px"></div>';
+    GOALS.forEach(function (g, i) { h += '<button class="opt' + (i === GOALS.length - 1 ? ' last' : '') + '" data-a="obGoal" data-v="' + esc(g[0]) + '" aria-pressed="' + (o.goal === g[0]) + '"><span><b>' + g[0] + '</b><small>' + g[1] + '</small></span>' + (o.goal === g[0] ? I_CHECK : I_CHEV) + '</button>'; });
+    return h + '</section>';
+  }
+  if (st === 2) {
+    var n = o.days.filter(Boolean).length;
+    h = obHead(2) + '<section class="pad col"><p class="say" style="margin-top:12px;min-height:0">În ce zile poți?</p><div style="height:10px"></div>';
+    DNAME.forEach(function (d, i) { h += '<button class="tog' + (i === 6 ? ' last' : '') + '" data-a="obDay" data-v="' + i + '" aria-pressed="' + !!o.days[i] + '"><span>' + d + '</span><span class="chk' + (o.days[i] ? ' on' : '') + '"><i>' + (o.days[i] ? I_CHECK : '') + '</i></span></button>'; });
+    return h + '<p class="pnote" style="margin-top:14px">' + obDayNote(n) + '</p><button class="primary c" style="margin-top:6px;margin-bottom:16px" data-a="obNext">Mai departe</button></section>';
+  }
+  if (st === 3) {
+    h = obHead(3) + '<section class="pad col"><p class="say" style="margin-top:12px;min-height:0">Cât timp ai pentru un antrenament?</p><div style="height:10px"></div>';
+    PTIMES.forEach(function (g, i) { h += '<button class="opt' + (i === PTIMES.length - 1 ? ' last' : '') + '" data-a="obTime" data-v="' + g[0] + '" aria-pressed="' + (o.time === g[0]) + '"><span><b>Cam ' + g[0] + ' de minute</b><small>' + g[1] + '</small></span>' + (o.time === g[0] ? I_CHECK : I_CHEV) + '</button>'; });
+    return h + '<p class="note">Mai bine scurt și făcut decât lung și sărit.</p></section>';
+  }
+  if (st === 4) {
+    h = obHead(4) + '<section class="pad col"><p class="say" style="margin-top:12px;min-height:0">Ce ai la îndemână?</p><div style="height:10px"></div>';
+    GEARN.forEach(function (g, i) { h += '<button class="tog' + (i === GEARN.length - 1 ? ' last' : '') + '" data-a="obGear" data-v="' + g[0] + '" aria-pressed="' + !!o.gear[g[0]] + '"><span>' + g[1] + '</span><span class="chk' + (o.gear[g[0]] ? ' on' : '') + '"><i>' + (o.gear[g[0]] ? I_CHECK : '') + '</i></span></button>'; });
+    return h + '<p class="note">Nimic bifat înseamnă exerciții doar cu corpul. Merge și așa.</p><button class="primary c" style="margin-top:16px" data-a="obMake">Fă-mi planul</button></section>';
+  }
+  var pl = weekPlan(WEEK_NOW + 1), std = S.pstd.filter(Boolean).length, cnt = pl.filter(Boolean).length;
+  h = '<div class="sky" style="display:block">' + scene(themeOf(PREF.theme), TK, 'dimineata', 'normal') + '</div>';
+  h += '<section class="pad col" style="padding-top:14px"><div class="cap"><span>Planul tău</span><span></span></div><p class="say" style="min-height:0">Gata. ' + S.pgoal + ', ' + (std === 1 ? 'o zi' : std + ' zile') + ' pe săptămână, cam ' + S.ptime + ' de minute.</p>';
+  h += '<div class="lab"><span>O săptămână obișnuită</span><span>' + nAntr(cnt) + '</span></div>';
+  pl.forEach(function (x, i) { h += '<div class="drow' + (x ? '' : ' rest') + (i === 6 ? ' last' : '') + '"><span>' + DNAME[i] + '</span><b>' + (x ? x.wk.n : 'pauză') + '</b><span></span></div>'; });
+  h += '<p class="note">Tot ce ai ales găsești în Plan, la „Stabilești cu antrenorul”. Schimbi oricând.</p>';
+  return h + '<button class="primary c" style="margin-top:16px" data-a="obDone">Încep</button><button class="textbtn" style="margin-bottom:12px" data-a="obBack">Mai schimb ceva</button></section>';
+}
+
+/* ───── Progres: a meritat? ───── */
+var PROGX = [
+  { n: 'Goblet squat', eq: 'gantere', hist: [['16 nov', 14, 10], ['23 nov', 16, 8], ['30 nov', 16, 10], ['7 dec', 18, 9], ['14 dec', 18, 10]] },
+  { n: 'Ramat cu bara', eq: 'bara', hist: [['17 nov', 37.5, 10], ['24 nov', 40, 8], ['1 dec', 40, 10], ['8 dec', 42.5, 8], ['15 dec', 42.5, 10]] },
+  { n: 'Îndreptări românești', eq: 'gantere', hist: [['16 nov', 20, 10], ['23 nov', 22, 8], ['30 nov', 22, 9], ['7 dec', 22, 9], ['14 dec', 22, 9]] },
+  { n: 'Tracțiuni asistate', eq: 'tractiuni', hist: [['17 nov', 0, 5], ['24 nov', 0, 6], ['1 dec', 0, 6], ['8 dec', 0, 7], ['15 dec', 0, 8]] }
+];
+var TODAY = new Date(2026, 11, 16), START = new Date(2026, 9, 19);
+var WEEKS = ['x-x-x--', 'xx--xx-', 'xxx-xx-', 'xxx-x--', 'xxx-xx-', 'xxs-xx-', 'x-x-xx-', 'xxx-sx-'];
+var MONTHS = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
+// ce a fost într-o zi: '' nimic, on = antrenament, soft = zi ușoară, now = azi, fut = urmează
+function dayKind(dt) {
+  var diff = Math.round((dt - START) / 86400000); if (diff < 0) return '';
+  var w = Math.floor(diff / 7), i = diff % 7;
+  if (w < WEEKS.length) { var c = WEEKS[w].charAt(i); return c === 'x' ? 'on' : (c === 's' ? 'soft' : ''); }
+  if (w === WEEKS.length) { if (i < 2) return 'on'; if (i === 2) return S.done ? 'on' : 'now'; return dayStates(WEEK_NOW)[i] ? 'fut' : ''; }
+  return '';
+}
+function monthCount(y, m) { var n = new Date(y, m + 1, 0).getDate(), c = 0; for (var d = 1; d <= n; d++) if (dayKind(new Date(y, m, d)) === 'on') c++; return c; }
+function totalTr() { return monthCount(2026, 9) + monthCount(2026, 10) + monthCount(2026, 11); }
+function monthCal(y, m) {
+  var off = (new Date(y, m, 1).getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate(), h = '<div class="cal" role="img" aria-label="' + monthCount(y, m) + ' antrenamente în ' + MONTHS[m] + '">', d;
+  ['L', 'M', 'M', 'J', 'V', 'S', 'D'].forEach(function (x) { h += '<span>' + x + '</span>'; });
+  for (d = 0; d < off; d++) h += '<b></b>';
+  for (d = 1; d <= n; d++) h += '<i class="' + dayKind(new Date(y, m, d)) + '">' + d + '</i>';
+  return h + '</div>';
+}
+var REZ = { ex: 'Ramat cu bara', data: [{ d: '3 nov', kg: 35, reps: 10 }, { d: '10 nov', kg: 37.5, reps: 8 }, { d: '17 nov', kg: 37.5, reps: 10 }, { d: '24 nov', kg: 40, reps: 8 }],
+  recs: [['Goblet squat', '16 kg × 10', '30 nov'], ['Împins înclinat', '18 kg × 10', '25 nov'], ['Ramat cu bara', '40 kg × 8', '24 nov']] };
+function progList() { return [EX[0], PROGX[0], PROGX[1], EX[1], PROGX[2], PROGX[3]]; }
+function pfull(x) { return x.kg > 0 ? fk(x.kg) + ' kg × ' + x.reps : x.reps + ' repetări'; }
+function progData(e, all) {
+  var d = e.hist.map(function (x) { return { d: x[0], kg: x[1], reps: x[2] }; }), f = e.hist[0], pre = [];
+  if (all) ['14 oct', '21 oct', '28 oct', '4 nov'].forEach(function (dt, k) { pre.push(f[1] > 0 ? { d: dt, kg: Math.max(1, Math.round(f[1] * (0.8 + 0.05 * k) * 2) / 2), reps: f[2] } : { d: dt, kg: 0, reps: Math.max(1, f[2] - (4 - k)) }); });
+  d = pre.concat(d);
+  var tb = bestOf(S.log[e.n]); if (tb) d.push({ d: 'azi', kg: tb.kg, reps: tb.reps, today: true });
+  return d;
+}
+function trendOf(e) { var d = progData(e), a = d[Math.max(0, d.length - 3)], b = d[d.length - 1]; return e1(b.kg, b.reps) > e1(a.kg, a.reps) + 0.001; }
+function bigChart(d) {
+  var vals = d.map(function (x) { return e1(x.kg, x.reps); }), mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), nn = d.length;
+  var px = function (i) { return Math.round(16 + i * 318 / Math.max(1, nn - 1)); }, py = function (v) { return Math.round(112 - (mx > mn ? (v - mn) / (mx - mn) : 0.5) * 80); };
+  var pts = d.map(function (x, i) { return px(i) + ',' + py(vals[i]); }), d0 = d[0], dN = d[nn - 1];
+  var h = '<svg class="bigchart" viewBox="0 0 350 150" role="img" aria-label="De la ' + pfull(d0) + ' pe ' + d0.d + ' la ' + pfull(dN) + (dN.today ? ' azi' : ' pe ' + dN.d) + '">';
+  h += '<path d="M' + px(0) + ',124 L' + pts.join(' L') + ' L' + px(nn - 1) + ',124 Z" style="fill:var(--band)"/><path d="M16 124H334" style="stroke:var(--line)" stroke-width="1"/>';
+  h += '<polyline points="' + pts.join(' ') + '" fill="none" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--ink)"/>';
+  d.forEach(function (x, i) { h += i === nn - 1 ? (x.today ? '<circle cx="' + px(i) + '" cy="' + py(vals[i]) + '" r="6" stroke-width="3" style="fill:var(--bg);stroke:var(--acc)"/>' : '<circle cx="' + px(i) + '" cy="' + py(vals[i]) + '" r="6" style="fill:var(--ink)"/>') : '<circle cx="' + px(i) + '" cy="' + py(vals[i]) + '" r="3.5" style="fill:var(--ink)"/>'; });
+  h += '<text x="' + (px(nn - 1) + 8) + '" y="' + (py(vals[nn - 1]) - 14) + '" text-anchor="end" style="fill:var(--ink);font-size:15px;font-weight:700">' + pfull(dN) + '</text>';
+  h += '<text x="' + px(0) + '" y="144" text-anchor="start" style="fill:var(--muted);font-size:13px">' + d0.d + '</text><text x="' + (px(nn - 1) + 8) + '" y="144" text-anchor="end" style="fill:var(--muted);font-size:13px">' + dN.d + '</text></svg>';
+  return h;
+}
+function vProgres() {
+  var list = progList(), ups = list.filter(trendOf).length, mi = 11 + S.pmonth, mc = monthCount(2026, mi);
+  var h = '<div class="hd pad"><span>Progres</span><button class="icon-btn" data-a="go" data-v="setari" aria-label="Setări">' + I_SET + '</button></div>';
+  h += '<section class="pad col"><div class="cap"><span>De când ai început</span><span>9 săptămâni</span></div>';
+  h += '<p class="say" style="min-height:0">' + (ups === list.length ? 'Urci la toate exercițiile de bază.' : 'Urci la ' + ups + ' din ' + list.length + ' exerciții de bază.') + '</p>';
+  h += '<div class="stats"><div>' + I_SETS + '<b>' + totalTr() + '</b><small>antrenamente</small></div><div>' + I_MEDAL + '<b>' + (6 + recCount()) + '</b><small>recorduri</small></div><div>' + I_KG + '<b>+4</b><small>kg, în medie</small></div></div>';
+  if (!S.rzRead) h += '<button class="rzcard" data-a="go" data-v="rezumat"><span>Rezumatul lunii noiembrie<small>gata de citit</small></span>' + I_CHEV + '</button>';
+  h += '<div class="lab" style="padding-top:18px"><span>Exercițiile tale</span><span>atinge pentru drum</span></div>';
+  list.forEach(function (e, i) {
+    var d = progData(e), up = trendOf(e);
+    h += '<button class="ex' + (i === list.length - 1 ? ' last' : '') + '" data-a="progex" data-v="' + esc(e.n) + '">' + EQ[e.eq] + '<span><b>' + e.n + '</b><small><span class="ar">' + (up ? I_UP : I_EQ) + '</span>' + (up ? 'urci' : 'pe loc, e normal o vreme') + '</small></span><strong>' + pfull(d[d.length - 1]) + '</strong></button>';
+  });
+  h += '<button class="textbtn" data-a="toast" data-v="În aplicație: toate exercițiile din plan, fiecare cu drumul lui.">Toate exercițiile</button>';
+  h += '<div class="lab" style="padding-top:10px"><span>Zilele tale</span><span>' + nAntr(mc) + '</span></div>';
+  h += '<div class="calnav"><button data-a="pmonth" data-v="-1" aria-label="Luna dinainte"' + (S.pmonth <= -2 ? ' disabled' : '') + '>' + I_BACK + '</button><b>' + MONTHS[mi] + ' 2026</b><button data-a="pmonth" data-v="1" aria-label="Luna următoare"' + (S.pmonth >= 0 ? ' disabled' : '') + '>' + I_CHEV + '</button></div>';
+  h += monthCal(2026, mi);
+  h += '<div class="calleg"><span><i class="on"></i>antrenament</span><span><i class="soft"></i>zi ușoară</span>' + (S.pmonth === 0 ? '<span><i style="border:2.5px solid var(--acc)"></i>azi</span>' : '') + '</div>';
+  h += '<div class="lab" style="padding-top:18px"><span>Corpul</span><span>se notează la Nutriție</span></div><div style="border-top:1px solid var(--line)"></div>';
+  h += prow('toast', 'Cântarul stă la Nutriție. Aici vezi doar drumul greutății.', 'Greutate', '78,4 kg · cu 1,2 kg mai puțin într-o lună');
+  h += prow('toast', 'În aplicație: talie, piept, brațe, coapse, o dată pe lună.', 'Măsurători', 'talie 86 cm · acum o lună 88');
+  h += prow('toast', 'În aplicație: pozele tale, una lângă alta. Rămân doar pe telefon.', 'Poze', '3 poze · ultima pe 1 decembrie');
+  if (S.set.adv) h += prow('toast', 'În aplicație: procentul de grăsime, estimat din talie, gât și înălțime.', 'Procent de grăsime', 'estimat din măsurători: 18%') + prow('toast', 'În aplicație: harta ultimelor 20 de săptămâni și toate realizările.', 'Hartă și realizări', '20 de săptămâni · 4 din 15 realizări');
+  h += '<div class="lab" style="padding-top:18px"><span>Repere</span><span>4 atinse</span></div><div style="border-top:1px solid var(--line)"></div>';
+  h += prow('toast', 'În aplicație: toate reperele, cu data la care le-ai atins.', 'Ultimul: 25 de antrenamente', 'atins pe 18 noiembrie · următorul la 50');
+  h += '<div class="lab" style="padding-top:18px"><span>Rezumate</span><span>vin singure, la termen</span></div>';
+  h += '<div style="border-top:1px solid var(--line)"></div>' + prow('go', 'rezumat', 'Noiembrie', 'rezumatul lunii · ' + (S.rzRead ? 'citit' : 'gata de citit'));
+  [['Primele trei luni', 'vine pe 19 ianuarie'], ['Șase luni', 'vine pe 19 aprilie'], ['Un an', 'vine pe 19 octombrie']].forEach(function (r, i) { h += '<div class="prw' + (i === 2 ? ' last' : '') + '" style="border-top:0;border-bottom:1px solid var(--line);min-height:50px"><span>' + r[0] + '</span><span>' + r[1] + '</span></div>'; });
+  return h + '<div style="height:16px"></div></section>' + nav('progres');
+}
+/* ───── comparații pentru totalul ridicat: se schimbă la atingere ───── */
+var COMPS = [
+  { k: 'el', one: 'un elefant', many: 'elefanți', kg: 6000 },
+  { k: 'car', one: 'o mașină mică', many: 'mașini mici', kg: 1200 },
+  { k: 'bus', one: 'un autobuz', many: 'autobuze', kg: 12000 },
+  { k: 'plane', one: 'un avion de pasageri', many: 'avioane de pasageri', kg: 41000 }
+];
+var CMPI = {
+  el: '<ellipse cx="16" cy="11" rx="12" ry="7.5"/><circle cx="29.5" cy="9" r="6"/><path d="M33.5 10c3 2 3.5 8 2 12.5h-2.6c1-4 .4-7-2.4-9.500zM7 14h5.500v9.500H7zM19 14h5.500v9.500H19z"/>',
+  car: '<path d="M3 17v-4.500l4.500-1 3-5.500h13.500l5 5.500 7 1.500V17h-3.500a3.500 3.500 0 0 0-7 0H13.500a3.500 3.500 0 0 0-7 0z"/><circle cx="10" cy="17.500" r="2.600"/><circle cx="29" cy="17.500" r="2.600"/>',
+  bus: '<path fill-rule="evenodd" d="M2 5a2 2 0 0 1 2-2h30a3 3 0 0 1 3 3v12h-4a3 3 0 0 0-6 0H13a3 3 0 0 0-6 0H2zM5 6v5h6V6zM13 6v5h6V6zM21 6v5h6V6zM29 6v5h5V6z"/><circle cx="10" cy="18.500" r="2.500"/><circle cx="30" cy="18.500" r="2.500"/>',
+  plane: '<path d="M2 13c0-2 3-3 7-3h20c5 0 9 1.500 9 3s-4 3-9 3H9c-4 0-7-1-7-3zM5.500 11L3 3h4l6 8zM18 14l-6 9h4l10-9z"/>'
+};
+function cmpIcon(k, w) { return '<svg width="' + w + '" height="' + Math.round(w * 0.6) + '" viewBox="0 0 40 24" fill="currentColor" aria-hidden="true">' + CMPI[k].replace(/\.(\d)00/g, '.$1') + '</svg>'; }
+function cmpN(kg, c) { return Math.max(1, Math.round(kg / c.kg)); }
+function cmpText(kg, c) { var n = cmpN(kg, c); return 'cam cât ' + (n === 1 ? c.one : n + (n % 100 >= 20 || n % 100 === 0 ? ' de ' : ' ') + c.many); }
+function cmpRow(kg, c) { var n = cmpN(kg, c), w = n <= 3 ? 92 : (n <= 8 ? 46 : 30), h = '<span class="cmprow" role="img" aria-label="' + cmpText(kg, c) + '">'; for (var i = 0; i < n; i++) h += cmpIcon(c.k, w); return h + '</span>'; }
+var REZ_KG = 38400;
+/* ───── rezumatul lunii, varianta pe pagini ───── */
+function vRezPag() {
+  var y = 2026, m = 10, n = monthCount(y, m), d = REZ.data, pg = S.rzp, N = 7, c = COMPS[S.cmp % COMPS.length], body = '', bg = 'var(--bg)', top = '', i;
+  if (pg === 0) { top = '<div class="sky" style="display:block">' + scene(themeOf(PREF.theme), TK, 'seara', 'normal') + '</div>'; body = '<div class="rz-cap">Rezumatul lunii · 2026</div><h1 class="rz-x">Noiembrie</h1><p class="rz-s">O lună în care ai venit, ai ridicat și ai urcat.</p><p class="note" style="padding-top:0">Șapte pagini scurte. Mergi mai departe cu butonul de jos.</p>'; }
+  else if (pg === 1) body = '<div class="rz-cap">Ai venit de</div><b class="rz-num">' + n + '</b><p class="rz-s">ori, adică ' + Math.round(n * 45 / 60) + ' ore de mișcare.</p>' + monthCal(y, m) + '<p class="note" style="padding-top:0">Cel mai des: lunea și marțea.</p>';
+  else if (pg === 2) body = '<div class="rz-cap">Cel mai mare salt</div><h2 class="rz-t">' + REZ.ex + '</h2><p class="rz-s">De la ' + pfull(d[0]) + ' la ' + pfull(d[d.length - 1]) + '.</p>' + bigChart(d);
+  else if (pg === 3) { body = '<div class="rz-cap">Recorduri personale</div><b class="rz-num">5</b>'; REZ.recs.forEach(function (r, k) { body += '<div class="rec"' + (k === 0 ? ' style="border-top:1px solid var(--line)"' : '') + '>' + I_MEDAL + '<span>' + r[0] + '<b>' + r[2] + '</b></span><strong>' + r[1] + '</strong></div>'; }); body += '<p class="note">Și încă două, la exercițiile mai mici.</p>'; }
+  else if (pg === 4) { bg = 'var(--warm)'; body = '<div class="rz-cap">Ai ridicat în total</div><b class="rz-num sm">' + REZ_KG.toLocaleString('ro-RO') + ' kg</b><p class="rz-s">' + cmpText(REZ_KG, c).replace('cam', 'Cam') + '.</p>' + cmpRow(REZ_KG, c) + '<button class="pill" style="margin-top:22px;align-self:flex-start" data-a="rzcmp">Altă comparație</button>'; }
+  else if (pg === 5) body = '<div class="rz-cap">Corpul</div><b class="rz-num sm">−1,2 kg</b><p class="rz-s">De la 79,6 la 78,4 kg, de la începutul lunii.</p><div class="prw"><span>Talie</span><b>de la 88 la 86 cm</b></div><div class="prw last"><span>Poze</span><b>una nouă, pe 1 decembrie</b></div>';
+  else { bg = 'var(--band)'; body = '<div class="rz-cap">Antrenorul</div><p class="rz-q">Luna asta ai învățat mișcările. În decembrie adaugi kilograme, fără grabă.</p><button class="pill" style="align-self:flex-start" data-a="toast" data-v="În aplicație: păstrezi rezumatul ca imagine, pentru tine sau de trimis cuiva.">Păstrez ca imagine</button><button class="textbtn" style="justify-content:flex-start;margin-top:6px" data-a="rzmode" data-v="lung">Văd totul pe o singură pagină</button>'; }
+  var h = '<div class="rzp" style="background:' + bg + '"><div class="rzseg pad" role="img" aria-label="Pagina ' + (pg + 1) + ' din ' + N + '">';
+  for (i = 0; i < N; i++) h += '<i' + (i <= pg ? ' class="on"' : '') + '></i>';
+  h += '<button class="rzx" data-a="go" data-v="progres">Închid</button></div>' + top + '<section class="pad rzbody">' + body + '</section>';
+  h += '<div class="rzbar pad' + (pg > 0 ? '' : ' one') + '">' + (pg > 0 ? '<button class="rzback" data-a="rzpg" data-v="-1" aria-label="Pagina dinainte">' + I_BACK + '</button>' : '') + '<button class="primary c" data-a="' + (pg === N - 1 ? 'go' : 'rzpg') + '" data-v="' + (pg === N - 1 ? 'progres' : '1') + '">' + (pg === N - 1 ? 'Gata' : 'Mai departe') + '</button></div></div>';
+  return h;
+}
+/* ───── rezumatul lunii: pagina amplă ───── */
+function vRezumat() {
+  if (S.rzmode === 'pagini') return vRezPag();
+  var y = 2026, m = 10, n = monthCount(y, m), d = REZ.data;
+  var h = '<div class="sky" style="display:block">' + scene(themeOf(PREF.theme), TK, 'seara', 'normal') + '</div>';
+  h += '<section class="pad col" style="padding-top:14px"><div class="cap"><span>Rezumatul lunii</span><span>2026</span></div><h1 class="rz-h">Noiembrie</h1>';
+  h += '<p class="say" style="min-height:0">Ai venit de ' + n + ' ori și ai urcat la cinci exerciții din șase.</p>';
+  h += '<div class="stats"><div>' + I_SETS + '<b>' + n + '</b><small>antrenamente</small></div><div>' + I_MEDAL + '<b>5</b><small>recorduri</small></div><div>' + I_CLOCK + '<b>' + Math.round(n * 45 / 60) + '</b><small>ore de mișcare</small></div></div>';
+  h += '<div class="lab" style="padding-top:20px"><span>Cel mai mare salt</span><span>' + REZ.ex + '</span></div><p class="lead" style="margin:0">De la ' + pfull(d[0]) + ' la ' + pfull(d[d.length - 1]) + '.</p>' + bigChart(d);
+  h += '<div class="lab" style="padding-top:14px"><span>Recorduri</span><span>5 în total</span></div>';
+  REZ.recs.forEach(function (r, i) { h += '<div class="rec"' + (i === 0 ? ' style="border-top:1px solid var(--line)"' : '') + '>' + I_MEDAL + '<span>' + r[0] + '<b>' + r[2] + '</b></span><strong>' + r[1] + '</strong></div>'; });
+  var cc = COMPS[S.cmp % COMPS.length];
+  h += '<button class="rz-big" data-a="rzcmp"><b>' + REZ_KG.toLocaleString('ro-RO') + ' kg</b><small>ridicate în toată luna, ' + cmpText(REZ_KG, cc) + '</small>' + cmpRow(REZ_KG, cc) + '<em>atinge pentru altă comparație</em></button>';
+  h += '<div class="lab" style="padding-top:18px"><span>Zilele lunii</span><span>cel mai des: lunea și marțea</span></div>' + monthCal(y, m);
+  h += '<div class="lab" style="padding-top:12px"><span>Corpul</span><span>de la începutul lunii</span></div><div class="prw"><span>Greutate</span><b>de la 79,6 la 78,4 kg</b></div><div class="prw last"><span>Talie</span><b>de la 88 la 86 cm</b></div>';
+  h += '</section><div class="answer pad" style="margin-top:18px;padding-bottom:14px"><small>Antrenorul</small><p>Luna asta ai învățat mișcările. În decembrie adaugi kilograme, fără grabă.</p></div>';
+  h += '<section class="pad col"><button class="primary c" style="margin-top:16px" data-a="go" data-v="progres">Înapoi la Progres</button><button class="textbtn" style="margin-bottom:12px" data-a="toast" data-v="În aplicație: păstrezi rezumatul ca imagine, pentru tine sau de trimis cuiva.">Păstrez ca imagine</button><button class="textbtn" style="margin-top:-12px;margin-bottom:12px" data-a="rzmode" data-v="pagini">Văd varianta pe pagini</button></section>';
+  return h;
+}
+function vProgEx() {
+  var e = progList().filter(function (x) { return x.n === S.px; })[0] || progList()[0], all = S.prange === 'tot', d = progData(e, all), d0 = d[0], dN = d[d.length - 1], up = trendOf(e), best = d[0];
+  d.forEach(function (x) { if (e1(x.kg, x.reps) > e1(best.kg, best.reps) + 0.001) best = x; });
+  var gain = dN.kg - d0.kg > 0 ? '+' + fk(dN.kg - d0.kg) + ' kg' : (dN.reps - d0.reps > 0 ? '+' + (dN.reps - d0.reps) + ' repetări' : 'la fel');
+  var h = '<section class="head cool pad"><button class="back" data-a="go" data-v="progres">' + I_BACK + 'Înapoi la Progres</button><div class="ttl">' + I_DB + '<span><h1>' + e.n + '</h1><small>' + (up ? 'urci' : 'pe loc, e normal o vreme') + ' · ' + d.length + ' antrenamente</small></span></div></section>';
+  h += '<section class="pad col"><p class="lead">De la ' + pfull(d0) + ' la ' + pfull(dN) + '.</p>';
+  h += '<div class="two"><button class="pill' + (all ? '' : ' on') + '" data-a="prange" data-v="luna" aria-pressed="' + !all + '">O lună</button><button class="pill' + (all ? ' on' : '') + '" data-a="prange" data-v="tot" aria-pressed="' + all + '">De la început</button></div>';
+  h += bigChart(d);
+  h += '<div class="prw" style="margin-top:10px"><span>Record</span><b>' + I_MEDAL + pfull(best) + '</b></div><div class="prw last"><span>' + (all ? 'De la început' : 'Într-o lună') + '</span><b>' + gain + '</b></div>';
+  if (S.set.adv && best.kg > 0) h += '<div class="prw last" style="border-top:0"><span>O repetare maximă, estimat</span><b>' + fk(Math.round(e1(best.kg, best.reps) * 2) / 2) + ' kg</b></div>';
+  if (!up) h += '<div class="pnote" style="margin-top:14px">Stă pe loc de trei antrenamente. E normal o vreme. Dacă vrei, îl schimb cu altul.<button class="undo" data-a="pex" data-v="' + esc(e.n) + '">Îl schimb</button></div>';
+  h += '<div class="lab" style="padding-top:18px"><span>Toate dățile</span><span>cel mai bun set din zi</span></div>';
+  d.slice().reverse().forEach(function (x, i) { h += '<div class="prw' + (i === d.length - 1 ? ' last' : '') + '"><span>' + x.d + '</span><b>' + (x === best ? I_MEDAL : '') + pfull(x) + '</b></div>'; });
+  return h + '<div style="height:16px"></div></section>' + nav('progres');
+}
+
+/* ───── Nutriție: repere, nu numărat ───── */
+var I_EGG = ic('<path d="M14 4c5 0 8 6 8 11s-3 9-8 9-8-4-8-9 3-11 8-11z"/>', 28);
+var I_GLASS = ic('<path d="M8 4h12l-2 20h-8zM9 12h10"/>', 28);
+var I_SCALE = '<svg width="44" height="34" viewBox="0 0 44 34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="4" width="30" height="26" rx="6"/><path d="M15 13a8 8 0 0 1 14 0M22 13l3-3"/></svg>';
+var I_PLATE = '<svg width="84" height="84" viewBox="0 0 84 84" role="img" aria-label="Farfuria: jumătate legume, un sfert proteină, un sfert garnitură"><path d="M42 4A38 38 0 0 0 42 80Z" style="fill:var(--ink)"/><path d="M42 42V4A38 38 0 0 1 80 42Z" style="fill:var(--sun)"/><path d="M42 42H80A38 38 0 0 1 42 80Z" style="fill:var(--line)"/><path d="M42 4V80M42 42H80" style="stroke:var(--bg)" stroke-width="3"/><circle cx="42" cy="42" r="38" fill="none" style="stroke:var(--ink)" stroke-width="1.5"/></svg>';
+function fk1(v) { return (Math.round(v * 10) / 10).toFixed(1).replace('.', ','); }
+function nutri() {
+  var b = S.body, days = Math.min(5, S.pstd.filter(Boolean).length), g = S.pgoal;
+  var bmr = 10 * b.kg + 6.25 * b.cm - 5 * b.age + (b.sex === 'F' ? -161 : (b.sex === 'N' ? -78 : 5)), tdee = bmr * (1.3 + 0.05 * days);
+  var adj = g === 'Masă musculară' ? 250 : (g === 'Slăbit' ? -400 : (g === 'Forță' ? 100 : 0)), gkg = g === 'Slăbit' ? 1.8 : (g === 'Sănătate și mișcare' ? 1.2 : 1.6);
+  var prot = Math.round(b.kg * gkg / 5) * 5, kcal = Math.round((tdee + adj) / 50) * 50, fat = Math.round(b.kg * 0.9 / 5) * 5;
+  return { kcal: kcal, prot: prot, fat: fat, carb: Math.max(0, Math.round((kcal - prot * 4 - fat * 9) / 4 / 5) * 5), por: Math.max(2, Math.round(prot / 30)), gkg: gkg };
+}
+function wNext() { for (var k = 1; k <= 7; k++) if (S.wd[(2 + k) % 7]) return DNAME[(2 + k) % 7].toLowerCase(); return 'sâmbătă'; }
+function wNames() { var a = DNAME.filter(function (d, i) { return S.wd[i]; }).map(function (d) { return d.toLowerCase(); }); return a.length > 1 ? a.slice(0, -1).join(', ') + ' și ' + a[a.length - 1] : a[0]; }
+function wFreq() { var n = S.wd.filter(Boolean).length; return n === 1 ? 'o dată pe săptămână' : (n === 2 ? 'de două ori pe săptămână' : 'de ' + n + ' ori pe săptămână'); }
+function wTrend() { var w = S.wlog, n = w.length, per = (w[n - 1][1] - w[0][1]) / ((n - 1) / 2); return { per: per, dir: per < -0.1 ? -1 : (per > 0.1 ? 1 : 0) }; }
+function wChart() {
+  var w = S.wlog, vals = w.map(function (x) { return x[1]; }), mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), nn = w.length;
+  var px = function (i) { return Math.round(16 + i * 318 / (nn - 1)); }, py = function (v) { return Math.round(96 - (mx > mn ? (v - mn) / (mx - mn) : 0.5) * 60); };
+  var pts = w.map(function (x, i) { return px(i) + ',' + py(vals[i]); });
+  var h = '<svg class="bigchart" viewBox="0 0 350 152" role="img" aria-label="Greutatea: de la ' + fk1(vals[0]) + ' kg pe ' + w[0][0] + ' la ' + fk1(vals[nn - 1]) + ' kg ' + (w[nn - 1][0] === 'azi' ? 'azi' : 'pe ' + w[nn - 1][0]) + '">';
+  h += '<path d="M16 128H334" style="stroke:var(--line)" stroke-width="1"/><polyline points="' + pts.join(' ') + '" fill="none" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--ink)"/>';
+  w.forEach(function (x, i) { h += '<circle cx="' + px(i) + '" cy="' + py(vals[i]) + '" r="' + (i === nn - 1 ? 6 : 3.5) + '" style="fill:var(--ink)"/>'; });
+  h += '<text x="' + px(0) + '" y="' + (py(vals[0]) + (vals[1] > vals[0] ? 22 : -12)) + '" text-anchor="start" style="fill:var(--muted);font-size:14px">' + fk1(vals[0]) + ' kg</text>';
+  h += '<text x="' + (px(nn - 1) + 8) + '" y="' + (py(vals[nn - 1]) + (vals[nn - 1] < vals[nn - 2] ? 26 : -14)) + '" text-anchor="end" style="fill:var(--ink);font-size:15px;font-weight:700">' + fk1(vals[nn - 1]) + ' kg</text>';
+  h += '<text x="' + px(0) + '" y="146" text-anchor="start" style="fill:var(--muted);font-size:13px">' + w[0][0] + '</text><text x="' + (px(nn - 1) + 8) + '" y="146" text-anchor="end" style="fill:var(--muted);font-size:13px">' + w[nn - 1][0] + '</text></svg>';
+  return h;
+}
+function wVerdict() {
+  var t = wTrend(), g = S.pgoal, a = Math.abs(t.per), how = t.dir < 0 ? 'scade ușor' : (t.dir > 0 ? 'urcă ușor' : 'stă pe loc'), per = 'cam ' + fk1(a) + ' kg pe săptămână';
+  if (g === 'Masă musculară') return t.dir > 0 ? { t: 'Urci ' + per + ', cum trebuie pentru masă musculară.' } : { t: 'Greutatea ' + how + '. Pentru masă musculară ar trebui să urce puțin: adaugă o gustare pe zi.', ask: 'o gustare în plus pe zi' };
+  if (g === 'Slăbit') return t.dir < 0 ? { t: 'Scazi ' + per + '. E ritmul bun, nu schimbăm nimic.' } : { t: 'Greutatea ' + how + '. Scoate o gustare pe zi și mai vedem două săptămâni.', ask: 'o gustare mai puțin pe zi' };
+  return { t: 'Greutatea ' + how + '. Pentru ce ți-ai propus, e în regulă.' };
+}
+function vBody() {
+  var f = S.bform, ed = S.bedit;
+  var h = '<div class="hd pad"><span>Nutriție</span><button class="icon-btn" data-a="go" data-v="setari" aria-label="Setări">' + I_SET + '</button></div>';
+  h += '<section class="pad col"><div class="cap"><span>Antrenorul tău</span><span></span></div><p class="say" style="min-height:0">' + (ed ? 'Datele tale.' : 'Patru lucruri despre tine și îți fac reperele.') + '</p>';
+  h += '<div class="lab"><span>Sex biologic</span><span>doar pentru calculul energiei</span></div><div class="three">' + [['M', 'Bărbat'], ['F', 'Femeie'], ['N', 'Nu spun']].map(function (x) { return '<button class="pill' + (f.sex === x[0] ? ' on' : '') + '" data-a="bsex" data-v="' + x[0] + '" aria-pressed="' + (f.sex === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div><div style="height:12px"></div>';
+  [['age', 'Vârstă', 'ani', String(f.age)], ['cm', 'Înălțime', 'centimetri', String(f.cm)], ['kg', 'Greutate', 'kilograme', fk1(f.kg)]].forEach(function (r, i) {
+    h += '<div class="step' + (i === 2 ? ' last' : '') + '"><span><b>' + r[1] + '</b><small>' + r[2] + '</small></span><button class="rnd" data-a="bnum" data-v="' + r[0] + ':-1" aria-label="Mai puțin">−</button><b class="nval">' + r[3] + '</b><button class="rnd" data-a="bnum" data-v="' + r[0] + ':1" aria-label="Mai mult">+</button></div>';
+  });
+  h += '<p class="note">Rămân doar pe telefonul tău. Le schimbi oricând.</p><button class="primary c" style="margin-top:16px" data-a="bsave">' + (ed ? 'Păstrez' : 'Fă-mi reperele') + '</button></section>';
+  return h + nav('nutritie');
+}
+function vNutritie() {
+  if (!S.body || S.bedit) return vBody();
+  var n = nutri(), b = S.body, v = wVerdict(), last = S.wlog[S.wlog.length - 1], i, adv = S.nadv && S.nadv.g === S.pgoal ? S.nadv : null;
+  var h = '<div class="hd pad"><span>Nutriție</span><button class="icon-btn" data-a="go" data-v="setari" aria-label="Setări">' + I_SET + '</button></div>';
+  h += '<section class="pad col"><div class="cap"><span>Antrenorul propune</span><span>pentru ' + lc1(S.pgoal) + '</span></div><p class="say" style="min-height:0">Trei repere pe zi. Restul, ca de obicei.</p>';
+  h += '<div class="lab" style="padding-top:16px"><span>Reperele de azi</span><span>nimic de numărat</span></div>';
+  h += '<div class="nrow">' + I_EGG + '<span><b>Proteină</b><small>o porție cât palma, la fiecare masă</small></span><strong>' + n.por + ' porții</strong></div><div class="pdots" role="group" aria-label="Porții de proteină mâncate azi">';
+  for (i = 0; i < n.por; i++) h += '<button class="' + (i < S.prot ? 'on' : '') + '" data-a="nprot" data-v="' + i + '" aria-label="Porția ' + (i + 1) + '" aria-pressed="' + (i < S.prot) + '"></button>';
+  h += '<span>' + (S.prot ? S.prot + ' din ' + n.por + ' azi' : 'atinge, dacă vrei să ții socoteala') + '</span></div>';
+  h += '<div class="plate">' + I_PLATE + '<div><b>Farfuria</b><span><i style="background:var(--ink)"></i>jumătate legume</span><span><i style="background:var(--sun)"></i>un sfert proteină</span><span><i style="background:var(--line)"></i>un sfert garnitură</span></div></div>';
+  h += '<div class="nrow" style="border-bottom:1px solid var(--line)">' + I_GLASS + '<span><b>Apă</b><small>mai multă în zilele de antrenament</small></span><strong>8 pahare</strong></div>';
+  h += '<div class="two" style="margin-top:14px"><button class="pill" data-a="sheet" data-v="nwhy">De ce așa?</button><button class="pill" data-a="sheet" data-v="ncifre">Cifrele mele</button></div></section>';
+  h += '<section class="scale pad col"><div class="ttl">' + I_SCALE + '<span><b style="font-size:18px;color:var(--ink)">Cântarul</b><small style="display:block">' + (S.wdone ? fk1(last[1]) + ' kg azi · următoarea: ' + wNext() : (S.wd[2] ? 'azi e zi de cântar · dimineața, înainte de masă' : 'următoarea cântărire: ' + wNext())) + '</small></span></div>';
+  if (!S.wdone) h += S.wd[2] ? '<button class="primary c" style="margin-top:14px" data-a="wopen">Mă cântăresc</button>' : '<button class="pill" style="margin-top:14px;align-self:flex-start" data-a="wopen">Mă cântăresc azi</button>';
+  h += '</section><section class="pad col"><div class="lab" style="padding-top:18px"><span>Drumul greutății</span><span>' + wFreq() + '</span></div>' + wChart() + '</section>';
+  h += '<div class="answer pad" style="margin-top:8px;padding-bottom:14px"><small>Antrenorul</small><p>' + (adv && adv.a === 'da' ? 'Țin minte: ' + adv.t + '. Mă uit din nou peste două săptămâni.' : (adv ? 'Rămâne cum e. Nu mai întreb două săptămâni.' : v.t)) + '</p>';
+  if (v.ask && !adv) h += '<div class="two" style="margin-top:12px"><button class="pill" data-a="nadv" data-v="da">Așa fac</button><button class="pill" data-a="nadv" data-v="nu">Rămân cum sunt</button></div>';
+  h += '</div><section class="pad col"><div style="height:8px"></div><div style="border-top:1px solid var(--line)"></div>' + prow('bedit', '', 'Datele mele', (b.sex === 'F' ? 'femeie, ' : (b.sex === 'M' ? 'bărbat, ' : '')) + b.age + ' de ani, ' + b.cm + ' cm') + prow('sheet', 'wdays', 'Zilele de cântar', wNames()) + '<div style="height:16px"></div></section>';
+  return h + nav('nutritie');
+}
+
+function vLater(tab) {
+  var name = { plan: 'Plan', progres: 'Progres', nutritie: 'Nutriție' }[tab];
+  var h = '<div class="hd pad"><span>' + name + '</span><span></span></div><section class="pad col"><p class="say" style="min-height:0">' + name + ' urmează.</p>';
+  h += '<p class="panel">Regândim ferestrele pe rând. Deocamdată merg Azi, Dimineața, Antrenamentul, Planul, Progresul și Setările.</p>';
+  h += '<button class="primary c" style="margin-top:16px" data-a="go" data-v="azi">Înapoi la Azi</button></section>';
+  return h + nav(tab);
+}
+
+/* ───── foile de jos ───── */
+function sheetWrap(inner) { return '<div class="sheet-bg" data-a="close" data-bg="1"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>' + inner + '</div></div>'; }
+function chips(items, sel, act, cols) { return '<div class="chips" style="grid-template-columns:repeat(' + cols + ',1fr)">' + items.map(function (t) { return '<button class="pill' + (String(t) === String(sel) ? ' on' : '') + '" data-a="' + act + '" data-v="' + t + '" aria-pressed="' + (String(t) === String(sel)) + '">' + t + '</button>'; }).join('') + '</div>'; }
+function painAnswer() {
+  var z = S.pain.zone, l = S.pain.lvl, side = (['Spate', 'Gât'].indexOf(z) >= 0) ? '' : ' ' + (z === 'Gleznă' || z === 'Încheietură' ? (S.pain.side === 'Stânga' ? 'stângă' : 'dreaptă') : (S.pain.side === 'Stânga' ? 'stâng' : 'drept'));
+  var who = (z || '') + side, cut = [];
+  if (l >= 3 && z === 'Umăr') cut = ['Împins deasupra capului', 'Ridicări laterale'];
+  if (l >= 3 && z === 'Cot') cut = ['Extensii triceps'];
+  if (!z) return { text: 'Alege zona și cât de tare doare.', cut: [], ok: false };
+  if (l <= 2) return { text: who + ', ușor: continui normal. Dacă se înrăutățește, te oprești.', cut: [], ok: true, who: who };
+  if (cut.length) return { text: who + ': azi scot ' + cut.map(function (c) { return c.charAt(0).toLowerCase() + c.slice(1); }).join(' și ') + '. Restul rămâne.', cut: cut, ok: true, who: who };
+  if (z === 'Încheietură') return { text: who + ': azi faci zi ușoară, cu greutăți mai mici la împins.', cut: [], ok: true, who: who, mode: 'usor' };
+  return { text: who + ': antrenamentul de azi nu încarcă zona, deci rămâne. Țin minte.', cut: [], ok: true, who: who };
+}
+function sheetHtml() {
+  var s = S.sheet, h = '';
+  if (s === 'spune') {
+    h = '<div class="pad"><h2>Ce e diferit azi?</h2>' + SAY.map(function (x, i) { return '<button class="opt' + (i === SAY.length - 1 ? ' last' : '') + '" data-a="say" data-v="' + x[0] + '"><span><b>' + x[1] + '</b><small>' + x[2] + '</small></span>' + I_CHEV + '</button>'; }).join('') + '<p class="note">Antrenorul propune, tu hotărăști. Ce spui aici apare la „Țin minte”.</p></div>';
+  } else if (s === 'doare' || s === 'lovit') {
+    var a = painAnswer();
+    h = '<div class="pad"><h2>' + (s === 'doare' ? 'Unde te doare?' : 'Unde te-ai lovit?') + '</h2><div class="lab" style="padding-top:0"><span>Zona</span></div>' + chips(['Gleznă', 'Genunchi', 'Șold', 'Spate', 'Umăr', 'Cot', 'Încheietură', 'Gât'], S.pain.zone, 'zone', 4);
+    h += '<div class="two" style="margin-top:8px">' + ['Stânga', 'Dreapta'].map(function (t) { return '<button class="pill' + (S.pain.side === t ? ' on' : '') + '" data-a="side" data-v="' + t + '" aria-pressed="' + (S.pain.side === t) + '">' + t + '</button>'; }).join('') + '</div>';
+    h += '<div class="lab"><span>Cât de tare</span></div>' + chips([1, 2, 3, 4, 5], S.pain.lvl, 'lvl', 5) + '<div class="scale"><span>abia simt</span><span>nu pot folosi zona</span></div>';
+    h += '<div class="lab"><span>De când</span></div>' + chips(['De azi', 'De câteva zile', 'De mai mult'], S.pain.since, 'since', 3) + '<div class="lab"><span>Cât crezi că ține</span></div>' + chips(DURS, S.pdur, 'pdur', 2) + '</div>';
+    h += '<div class="answer pad"><small>Antrenorul</small><p>' + a.text + '</p>' + (a.ok ? '<p class="note" style="padding-top:6px">Te întreb din nou ' + askWhen(S.pdur) + '. Nu pun nimic la loc fără să te întreb.</p>' : '') + '</div>';
+    h += '<div class="pad col">' + (a.ok ? '<button class="primary c" style="margin-top:14px" data-a="sayok" data-v="pain">Așa fac</button>' : '') + '<button class="textbtn" data-a="sheet" data-v="spune">Înapoi</button></div>';
+  } else if (s === 'wdays') {
+    h = '<div class="pad col"><h2>În ce zile te cântărești?</h2>' + DNAME.map(function (d, i) { return '<button class="tog' + (i === 6 ? ' last' : '') + '" data-a="wday" data-v="' + i + '" aria-pressed="' + !!S.wd[i] + '"><span>' + d + '</span><span class="chk' + (S.wd[i] ? ' on' : '') + '"><i>' + (S.wd[i] ? I_CHECK : '') + '</i></span></button>'; }).join('') + '<p class="note">Două zile ajung. Aceleași zile, dimineața, înainte de masă.</p><button class="primary c" style="margin-top:14px" data-a="pclose">Gata</button></div>';
+  } else if (s === 'slang') {
+    h = '<div class="pad"><h2>Limbă</h2>' + ['Română', 'English'].map(function (l, i) { return '<button class="opt' + (i === 1 ? ' last' : '') + '" data-a="slang" data-v="' + l + '" aria-pressed="' + (S.lang === l) + '"><span><b>' + l + '</b></span>' + (S.lang === l ? I_CHECK : I_CHEV) + '</button>'; }).join('') + '<p class="note">Mai târziu: español, Deutsch, français, 中文. În prototip, textele rămân în română.</p></div>';
+  } else if (s === 'sunit') {
+    h = '<div class="pad"><h2>În ce măsori greutățile?</h2>' + [['kg', 'Kilograme'], ['lb', 'Livre (lb)']].map(function (u, i) { return '<button class="opt' + (i === 1 ? ' last' : '') + '" data-a="sunit" data-v="' + u[0] + '" aria-pressed="' + (S.unit === u[0]) + '"><span><b>' + u[1] + '</b></span>' + (S.unit === u[0] ? I_CHECK : I_CHEV) + '</button>'; }).join('') + '<p class="note">În prototip, cifrele rămân afișate în kilograme.</p></div>';
+  } else if (s === 'sdel') {
+    h = '<div class="pad"><h2>Iei totul de la capăt?</h2></div><div class="answer pad" style="margin-top:0"><small>Antrenorul</small><p>Se șterg antrenamentele, greutatea și planul.</p><p class="note" style="padding-top:6px">Fără o copie de siguranță, nu se mai pot aduce înapoi.</p></div><div class="pad col"><button class="primary c" style="margin-top:14px" data-a="pclose">Renunț</button><button class="pill" style="margin-top:10px" data-a="toast" data-v="În aplicație: se face întâi copia, apoi întreabă din nou.">Fac întâi o copie</button><button class="textbtn" data-a="reset">Șterg tot</button></div>';
+  } else if (s === 'nwhy') {
+    var nw = nutri();
+    h = '<div class="pad"><h2>De ce aceste repere?</h2></div><div class="answer pad" style="margin-top:0"><small>Antrenorul</small><p>Pentru ' + lc1(S.pgoal) + ', proteina contează cel mai mult: cam ' + String(nw.gkg).replace('.', ',') + ' g pe kilogram de corp, adică ' + nw.prot + ' g pe zi.</p><p class="note" style="padding-top:6px">' + nw.por + ' porții cât palma ajung. Farfuria ține restul în echilibru, fără numărat. Cântarul îmi spune dacă mănânci destul; dacă nu, schimb eu reperele.</p></div><div class="pad col"><p class="note">Cifrele vin din studii publicate: Morton 2018 pentru proteină, formula Mifflin-St Jeor pentru energie.</p><button class="primary c" style="margin-top:14px" data-a="pclose">Am înțeles</button></div>';
+  } else if (s === 'ncifre') {
+    var nc = nutri();
+    h = '<div class="pad col"><h2>Cifrele mele</h2><div class="prw"><span>Energie</span><b>cam ' + nc.kcal.toLocaleString('ro-RO') + ' kcal pe zi</b></div><div class="prw"><span>Proteină</span><b>' + nc.prot + ' g</b></div><div class="prw"><span>Grăsimi</span><b>' + nc.fat + ' g</b></div><div class="prw' + (S.set.adv ? '' : ' last') + '"><span>Carbohidrați</span><b>' + nc.carb + ' g</b></div>' + (S.set.adv ? '<div class="prw last"><span>Post</span><b>fără · schimbi de aici</b></div>' : '') + '<p class="note">Pentru cine vrea să numere. Nu e nevoie: reperele și cântarul ajung.</p><button class="primary c" style="margin-top:14px" data-a="pclose">Gata</button><button class="textbtn" data-a="toast" data-v="În aplicație, în modul avansat: post (16:8, o masă pe zi) și ținte puse de tine.">Am un regim al meu</button></div>';
+  } else if (s === 'cantar') {
+    h = '<div class="pad col"><h2>Cât arată cântarul?</h2><div class="wbig"><button class="rnd" data-a="wnum" data-v="-0.1" aria-label="Cu o sută de grame mai puțin">−</button><b>' + fk1(S.wtmp) + '</b><button class="rnd" data-a="wnum" data-v="0.1" aria-label="Cu o sută de grame mai mult">+</button></div><div class="two" style="margin-top:14px"><button class="pill" data-a="wnum" data-v="-1">−1 kg</button><button class="pill" data-a="wnum" data-v="1">+1 kg</button></div><p class="note">O zi mai sus sau mai jos nu înseamnă nimic. Contează drumul.</p><button class="primary c" style="margin-top:14px" data-a="wsave">Păstrez</button></div>';
+  } else if (s === 'pgoal') {
+    h = '<div class="pad"><h2>Pentru ce te antrenezi?</h2>' + GOALS.map(function (g, i) { return '<button class="opt' + (i === GOALS.length - 1 ? ' last' : '') + '" data-a="pgoal" data-v="' + esc(g[0]) + '" aria-pressed="' + (S.pgoal === g[0]) + '"><span><b>' + g[0] + '</b><small>' + g[1] + '</small></span>' + (S.pgoal === g[0] ? I_CHECK : I_CHEV) + '</button>'; }).join('') + '<p class="note">Antrenorul reface planul după ce alegi. Ce ai făcut până acum rămâne.</p></div>';
+  } else if (s === 'ptime') {
+    h = '<div class="pad"><h2>Cât timp ai pentru un antrenament?</h2>' + PTIMES.map(function (g, i) { return '<button class="opt' + (i === PTIMES.length - 1 ? ' last' : '') + '" data-a="ptime" data-v="' + g[0] + '" aria-pressed="' + (S.ptime === g[0]) + '"><span><b>Cam ' + g[0] + ' de minute</b><small>' + g[1] + '</small></span>' + (S.ptime === g[0] ? I_CHECK : I_CHEV) + '</button>'; }).join('') + '<p class="note">Mai bine scurt și făcut decât lung și sărit.</p></div>';
+  } else if (s === 'pgear') {
+    h = '<div class="pad col"><h2>Ce ai la îndemână?</h2>' + GEARN.map(function (g, i) { return '<button class="tog' + (i === GEARN.length - 1 ? ' last' : '') + '" data-a="pgear" data-v="' + g[0] + '" aria-pressed="' + !!S.pgear[g[0]] + '"><span>' + g[1] + '</span><span class="chk' + (S.pgear[g[0]] ? ' on' : '') + '"><i>' + (S.pgear[g[0]] ? I_CHECK : '') + '</i></span></button>'; }).join('') + '<p class="note">Antrenorul alege doar exerciții pe care le poți face cu ce ai.</p><button class="primary c" style="margin-top:14px" data-a="pclose">Gata</button></div>';
+  } else if (s === 'pcare') {
+    var pc = S.pcare, wn = askWhen(pc.dur);
+    h = '<div class="pad"><h2>' + pc.who + '</h2></div><div class="answer pad" style="margin-top:0"><small>Antrenorul</small><p>' + (pc.kind === 'racit' ? 'Până te faci bine, zilele sunt ușoare sau de pauză. Antrenamentele nu se pierd.' : 'Scot sau înlocuiesc ce încarcă zona, la fiecare antrenament.') + ' Te întreb din nou ' + wn + '.</p><p class="note" style="padding-top:6px">Nu pun nimic la loc fără să te întreb. Poți spune oricând că a trecut.' + (pc.kind === 'racit' ? '' : ' Dacă ține mai mult de două săptămâni, merită văzut de un medic.') + '</p></div><div class="pad col"><button class="primary c" style="margin-top:14px" data-a="pcareOff">A trecut</button><button class="textbtn" data-a="pclose">Încă nu</button><button class="textbtn" style="min-height:40px;font-weight:400" data-a="sheet" data-v="spune">Mai am ceva de spus</button></div>';
+  } else if (s === 'pex') {
+    var on = S.pex, now = S.pswap[on], alts = (ALTS[on] || []).filter(function (x) { return x !== now; });
+    h = '<div class="pad"><h2>' + (now || on) + '</h2><button class="opt" data-a="toast" data-v="În aplicație: pașii exercițiului, pe scurt."><span><b>Cum se face</b><small>pașii, pe scurt</small></span>' + I_CHEV + '</button>';
+    h += '<div class="lab"><span>Îl înlocuiesc cu</span><span>în tot planul</span></div>';
+    alts.forEach(function (x) { h += '<button class="opt" data-a="pswap" data-v="' + esc(x) + '"><span><b>' + x + '</b><small>lucrează aceeași zonă</small></span>' + I_CHEV + '</button>'; });
+    if (now) h += '<button class="opt" data-a="pswap" data-v="-"><span><b>Înapoi la ' + on + '</b><small>cum era în plan</small></span>' + I_CHEV + '</button>';
+    h += '<button class="opt last" data-a="toast" data-v="În aplicație alegi din toată lista de exerciții."><span><b>Alt exercițiu</b><small>din toată lista</small></span>' + I_CHEV + '</button><p class="note">Se schimbă de la antrenamentul următor. Antrenorul pornește de la o greutate potrivită.</p></div>';
+  } else if (s === 'adauga') {
+    var have = plan().map(function (x) { return x.e.n; }), opts = POOL.filter(function (e) { return have.indexOf(e.n) < 0; });
+    h = '<div class="pad"><h2>Ce adaugi azi?</h2>' + opts.map(function (e) { return '<button class="opt" data-a="addEx" data-v="' + esc(e.n) + '"><span><b>' + e.n + '</b><small>' + e.sets + ' seturi · ' + tgt(e.kg, e.reps) + '</small></span>' + I_CHEV + '</button>'; }).join('');
+    h += '<button class="opt last" data-a="toast" data-v="În aplicație alegi din toată lista de exerciții."><span><b>Alt exercițiu</b><small>din toată lista</small></span>' + I_CHEV + '</button><p class="note">Rămâne doar pentru azi. Programul tău nu se schimbă.</p></div>';
+  } else if (s === 'altceva') {
+    h = '<div class="pad col"><h2>Spune-mi în câteva cuvinte.</h2><label class="note" for="alt" style="padding:0 0 6px">Ce ar trebui să știe antrenorul</label><textarea id="alt" placeholder="De exemplu: plec la drum trei zile"></textarea><button class="primary c" style="margin-top:14px" data-a="sayok" data-v="altceva">Țin minte</button><button class="textbtn" data-a="sheet" data-v="spune">Înapoi</button></div>';
+  } else if (s) {
+    var T = {
+      febra: ['Încălzire mai lungă azi, cu aceleași greutăți. Febra trece mișcându-te.', 'Febră musculară', 'încălzire mai lungă azi'],
+      racit: ['Azi pauză. Te întorci când te simți bine, antrenamentul nu fuge.', 'Răcit', 'pauză azi'],
+      obosit: ['Azi zi ușoară: 90% din greutate și un set mai puțin la exercițiile de bază.', 'Foarte obosit', 'zi ușoară azi'],
+      timp: ['Azi faci doar exercițiile de bază. Ajung 20 de minute.', 'Puțin timp', 'doar exercițiile de bază'],
+      echip: ['Azi fără gantere: flotări, flotări cu picioarele sus și dips la scaun.', 'Fără echipament', 'variante cu greutatea corpului']
+    }[s];
+    h = '<div class="pad"><h2>' + SAY.filter(function (x) { return x[0] === s; })[0][1] + '</h2></div><div class="answer pad" style="margin-top:0"><small>Antrenorul</small><p>' + T[0] + '</p><p class="note" style="padding-top:6px">Nu e pe placul tău? Te întorci și alegi tu.</p></div><div class="pad col">' + (s === 'racit' || s === 'echip' ? '<div class="lab" style="padding-top:12px"><span>Pentru cât timp</span>' + (s === 'racit' ? '<span>te întreb ' + askWhen(S.pdur) + '</span>' : '') + '</div>' + chips(DURS, S.pdur, 'pdur', 2) : '') + '<button class="primary c" style="margin-top:14px" data-a="sayok" data-v="' + s + '">Așa fac</button><button class="textbtn" data-a="sheet" data-v="spune">Înapoi</button></div>';
+  }
+  return sheetWrap(h);
+}
+function keypadHtml() {
+  var isKg = S.kp.f === 'kg', it = curItem();
+  var h = '<div class="pad"><p class="note" style="padding-top:12px">' + (isKg ? 'Greutate, pe ganteră' : 'Repetări') + '</p><div class="kval"><b>' + (S.kp.v === '' ? '0' : S.kp.v) + '</b><span>' + (isKg ? 'kg' : 'repetări') + '</span><em>data trecută ' + (isKg ? fk(it.e.kg) : it.e.reps) + '</em></div>';
+  h += '<div class="four" style="margin-top:0">' + (isKg ? ['-2.5', '-1', '1', '2.5'] : ['-2', '-1', '1', '2']).map(function (d) { return '<button class="pill" data-a="kq" data-v="' + d + '">' + (d.charAt(0) === '-' ? '−' + d.slice(1).replace('.', ',') : '+' + d.replace('.', ',')) + '</button>'; }).join('') + '</div>';
+  h += '<div class="keys">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', isKg ? ',' : '', '0', 'x'].map(function (k) { return k === '' ? '<span></span>' : '<button data-a="key" data-v="' + k + '"' + (k === 'x' ? ' aria-label="Șterge"' : '') + '>' + (k === 'x' ? '⌫' : k) + '</button>'; }).join('') + '</div>';
+  h += '<button class="primary c" style="margin-top:14px" data-a="kpok">Gata</button></div>';
+  return sheetWrap(h);
+}
+
+/* ───── desenare ───── */
+var app = document.getElementById('app'), layer = document.getElementById('layer'), toastT = null;
+function render() {
+  var v = S.view, html;
+  if (v === 'azi') html = vAzi(); else if (v === 'ieri') html = vIeri(); else if (v === 'dimineata') html = vDimineata(); else if (v === 'cum') html = vCum();
+  else if (v === 'lista') html = vLista(); else if (v === 'set') html = vSet(); else if (v === 'pauza') html = vPauza(); else if (v === 'greu') html = vGreu();
+  else if (v === 'gata') html = vGata(); else if (v === 'setari') html = vSetari(); else if (v === 'plan') html = vPlan(); else if (v === 'planzi') html = vPlanZi();
+  else if (v === 'zile') html = vZile(); else if (v === 'ciclu') html = vCiclu(); else if (v === 'exercitii') html = vExercitii(); else if (v === 'start') html = vStart(); else if (v === 'progres') html = vProgres(); else if (v === 'progex') html = vProgEx(); else if (v === 'rezumat') html = vRezumat(); else if (v === 'nutritie') html = vNutritie(); else if (v === 'aspect') html = vAspect(); else html = vLater(v);
+  app.innerHTML = html;
+  var keep = layer.querySelector('.toast');
+  layer.innerHTML = S.kp ? keypadHtml() : (S.sheet ? sheetHtml() : '');
+  if (keep) layer.appendChild(keep);
+}
+function toast(t) {
+  var old = layer.querySelector('.toast'); if (old) old.remove();
+  var d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; layer.appendChild(d);
+  clearTimeout(toastT); toastT = setTimeout(function () { d.remove(); }, 3600);
+}
+function go(v) { S.view = v; S.sheet = null; S.kp = null; render(); window.scrollTo(0, 0); }
+
+/* ───── antrenamentul ───── */
+function enterEx(name) {
+  S.cur = name; var it = curItem(); if (!it) { go('lista'); return; }
+  var log = S.log[name] || [];
+  S.edit = null;
+  if (log.length < it.sets) S.done = false;
+  S.inp = log.length ? { kg: log[log.length - 1].kg, reps: log[log.length - 1].reps } : { kg: it.kg, reps: it.reps };
+  if (!S.t0) S.t0 = Date.now();
+  S.started = true; S.rest = null; go('set');
+}
+function nextEx() {
+  var p = plan(), nx = null;
+  p.forEach(function (x) { if (!nx && !S.skipped[x.e.n] && (S.log[x.e.n] || []).length < x.sets) nx = x; });
+  if (nx) enterEx(nx.e.n); else { S.done = true; S.rest = null; go('gata'); }
+}
+function saveSet() {
+  var it = curItem(); if (!it) return;
+  if (!(S.inp.reps > 0)) { toast('Pune câte repetări ai făcut.'); return; }
+  if (S.edit !== null) {
+    var k = S.edit; S.log[it.e.n][k] = { kg: S.inp.kg, reps: S.inp.reps }; S.edit = null;
+    var lg = S.log[it.e.n]; if (lg.length < it.sets) S.inp = { kg: lg[lg.length - 1].kg, reps: lg[lg.length - 1].reps };
+    render(); toast('Setul ' + (k + 1) + ' a fost corectat.'); return;
+  }
+  (S.log[it.e.n] = S.log[it.e.n] || []).push({ kg: S.inp.kg, reps: S.inp.reps });
+  var recNow = isRecord(it.e) && !S.recSeen[it.e.n], recTxt = tgt(S.inp.kg, S.inp.reps), recName = it.e.n;
+  if (recNow) S.recSeen[recName] = 1;
+  if (S.log[it.e.n].length < it.sets) { S.rest = { end: Date.now() + it.e.rest * 1000, total: it.e.rest }; go('pauza'); }
+  else if (mode() === 'usor') { remember(it.e.n, 'zi ușoară · nu se pune la socoteală'); nextEx(); }
+  else if (S.felt[it.e.n]) nextEx();
+  else go('greu');
+  if (recNow) { remember(recName, 'record · ' + recTxt); toast('Record personal: ' + recTxt + '.'); }
+}
+setInterval(function () {
+  if (S.view !== 'pauza' || !S.rest) return;
+  var left = S.rest.end - Date.now(), c = document.getElementById('clk'), b = document.getElementById('clkbar');
+  if (left <= 0) { S.rest = null; go('set'); toast('Pauza s-a terminat.'); return; }
+  if (c) c.textContent = fmtClock(left);
+  if (b) b.style.width = Math.max(0, Math.min(100, 100 - left / (S.rest.total * 10))) + '%';
+}, 250);
+
+/* ───── atingeri ───── */
+function act(a, v, el, ev) {
+  if (a === 'close') { if (ev.target !== el) return; S.sheet = null; S.kp = null; render(); return; }
+  if (a === 'go') {
+    if (v === 'set' && !curItem()) v = 'lista';
+    if (v === 'setari' && ['azi', 'plan', 'progres', 'nutritie'].indexOf(S.view) >= 0) S.setFrom = S.view;
+    if (v === 'rezumat') { S.rzRead = true; S.rzp = 0; S.rzmode = 'pagini'; }
+    if (v === 'zile') { if (S.pweek < WEEK_NOW) S.pweek = WEEK_NOW; S.ptmp = dayStates(S.pweek).slice(); S.pscope = 'sapt'; }
+    if (v === 'plan' && ['planzi', 'zile', 'exercitii'].indexOf(S.view) < 0) S.pweek = WEEK_NOW;
+    go(v);
+    return;
+  }
+  if (a === 'toast') { toast(v); return; }
+  if (a === 'day') { v = +v; if (v === 1) go('ieri'); else if (v === 2) go('azi'); else toast('În prototip merg doar azi și ieri.'); return; }
+  if (a === 'sky') { S.timeOv = (S.timeOv === null ? TIMES.indexOf(timeNow()) : S.timeOv) + 1; render(); return; }
+  if (a === 'dot') { var kv = v.split(':'); S[kv[0]] = +kv[1]; if (!S.started) S.pick = null; render(); return; }
+  if (a === 'why') { S.why = !S.why; if (S.why) S.choose = false; render(); return; }
+  if (a === 'choose') { S.choose = !S.choose; if (S.choose) S.why = false; render(); return; }
+  if (a === 'pick') {
+    if (S.done) { toast('Antrenamentul de azi e deja făcut.'); return; }
+    S.pick = (v === 'auto' || v === autoMode()) ? null : v;
+    if (S.pick) remember('Azi', 'ai ales tu: ' + { normal: 'normal', mentii: 'mențin', usor: 'ușor', pauza: 'pauză' }[S.pick]); else S.mem = S.mem.filter(function (x) { return x[0] !== 'Azi'; });
+    render(); return;
+  }
+  if (a === 'sheet') { S.sheet = v; S.kp = null; S.gsnap = false; render(); return; }
+  if (a === 'pdur') { S.pdur = v; render(); return; }
+  if (a === 'say') { S.pdur = v === 'echip' ? 'Doar azi' : 'Câteva zile'; if (v === 'doare' || v === 'lovit') S.pain = { zone: null, side: 'Stânga', lvl: 3, since: 'De azi' }; S.sheet = v; render(); return; }
+  if (a === 'zone') { S.pain.zone = v; render(); return; }
+  if (a === 'side') { S.pain.side = v; render(); return; }
+  if (a === 'lvl') { S.pain.lvl = +v; render(); return; }
+  if (a === 'since') { S.pain.since = v; render(); return; }
+  if (a === 'sayok') {
+    S.pundo = null;
+    if (v === 'pain') { var an = painAnswer(); an.cut.forEach(function (c) { if (S.removed.indexOf(c) < 0) S.removed.push(c); }); if (an.mode) S.pick = an.mode; remember(an.who, S.pain.lvl + ' din 5 · ' + S.pain.since.toLowerCase()); S.pcare = { who: an.who, kind: 'pain', dur: S.pdur }; }
+    else if (v === 'altceva') { var ta = document.getElementById('alt'), tx = ta ? ta.value.trim() : ''; if (!tx) { toast('Scrie măcar un cuvânt.'); return; } remember('Ai spus', tx.slice(0, 40)); }
+    else if (v === 'febra') remember('Febră musculară', 'încălzire mai lungă azi');
+    else if (v === 'racit') { S.pick = 'pauza'; remember('Răcit', 'pauză azi'); S.pcare = { who: 'Răceala', kind: 'racit', dur: S.pdur }; }
+    else if (v === 'obosit') { S.pick = 'usor'; remember('Foarte obosit', 'zi ușoară azi'); }
+    else if (v === 'timp') { S.short = true; remember('Puțin timp', 'doar exercițiile de bază'); }
+    else if (v === 'echip') {
+      S.noEq = true; S.removed = [];
+      if (S.pdur === 'Doar azi') remember('Fără echipament', 'variante cu greutatea corpului');
+      else { var ws = dayStates(WEEK_NOW).slice(), lim = S.pdur === 'Câteva zile' ? 5 : 6; for (var di = 3; di <= lim; di++) if (ws[di] === 1) ws[di] = 2; S.pwk[WEEK_NOW] = ws; remember('Fără echipament', lc1(S.pdur) + ' · vezi în Plan'); }
+    }
+    S.sheet = null;
+    if (S.view === 'set' || S.view === 'pauza' || S.view === 'greu') { if (!curItem() || mode() === 'pauza') { S.view = 'lista'; } else { var it2 = curItem(), lg = S.log[it2.e.n] || []; if (!lg.length) S.inp = { kg: it2.kg, reps: it2.reps }; } }
+    render(); toast('Am ținut minte.'); return;
+  }
+  if (a === 'morn') { S.morn[+v] = !S.morn[+v]; render(); return; }
+  if (a === 'mornDone') { S.morn = [true, true, true, true]; go('azi'); toast('Dimineața e făcută.'); return; }
+  if (a === 'how') { S.how = v; go('cum'); return; }
+  if (a === 'start') { nextEx(); return; }
+  if (a === 'openEx') { if (mode() === 'pauza') return; delete S.skipped[v]; enterEx(v); return; }
+  if (a === 'editSet') { var ite = curItem(), le = ite ? (S.log[ite.e.n] || []) : []; if (!le[+v]) return; if (S.edit === +v) { S.edit = null; if (le.length < ite.sets) S.inp = { kg: le[le.length - 1].kg, reps: le[le.length - 1].reps }; } else { S.edit = +v; S.inp = { kg: le[+v].kg, reps: le[+v].reps }; } render(); return; }
+  if (a === 'editCancel') { var itc = curItem(), lc = itc ? (S.log[itc.e.n] || []) : []; S.edit = null; if (itc && lc.length && lc.length < itc.sets) S.inp = { kg: lc[lc.length - 1].kg, reps: lc[lc.length - 1].reps }; render(); return; }
+  if (a === 'addSet') { var ita = curItem(); if (!ita) return; if ((S.extra[ita.e.n] || 0) >= 2) { toast('Două seturi în plus ajung pentru azi.'); return; } S.extra[ita.e.n] = (S.extra[ita.e.n] || 0) + 1; S.done = false; S.edit = null; var la = S.log[ita.e.n] || []; S.inp = la.length ? { kg: la[la.length - 1].kg, reps: la[la.length - 1].reps } : { kg: ita.kg, reps: ita.reps }; render(); toast('Un set în plus, doar pentru azi.'); return; }
+  if (a === 'nextAfter') { S.edit = null; nextEx(); return; }
+  if (a === 'pweek') { S.pweek = +v; render(); return; }
+  if (a === 'obStart') { S.ob = { step: 0, goal: null, days: [1, 0, 1, 0, 1, 0, 0], time: null, gear: { gantere: true, bara: false, tractiuni: false } }; go('start'); return; }
+  if (a === 'obNext') { if (S.ob.step === 2 && !S.ob.days.filter(Boolean).length) { toast('Alege măcar o zi.'); return; } S.ob.step++; go('start'); return; }
+  if (a === 'obBack') { if (S.ob.step <= 0) { go('setari'); return; } S.ob.step--; go('start'); return; }
+  if (a === 'obGoal') { S.ob.goal = v; S.ob.step = 2; go('start'); return; }
+  if (a === 'obDay') { S.ob.days[+v] = S.ob.days[+v] ? 0 : 1; render(); return; }
+  if (a === 'obTime') { S.ob.time = +v; S.ob.step = 4; go('start'); return; }
+  if (a === 'obGear') { S.ob.gear[v] = !S.ob.gear[v]; render(); return; }
+  if (a === 'obMake') { var ob = S.ob; S.pgoal = ob.goal || 'Masă musculară'; S.pstd = ob.days.slice(); S.pfrom = WEEK_NOW; S.pwk = {}; S.ptime = ob.time || 45; S.pgear = { gantere: !!ob.gear.gantere, bara: !!ob.gear.bara, tractiuni: !!ob.gear.tractiuni }; S.pswap = {}; ob.step = 5; go('start'); return; }
+  if (a === 'obDone') { S.ob = null; S.pundo = null; S.pmsg = 'Plan făcut din ce ai spus la început. Îl schimbi de aici, oricând.'; S.pweek = WEEK_NOW; go('plan'); return; }
+  if (a === 'progex') { S.px = v; S.prange = 'luna'; go('progex'); return; }
+  if (a === 'stog') { S.set[v] = !S.set[v]; render(); return; }
+  if (a === 'slang') { S.lang = v; S.sheet = null; render(); return; }
+  if (a === 'sunit') { S.unit = v; S.sheet = null; render(); return; }
+  if (a === 'wday') { S.wd[+v] = S.wd[+v] ? 0 : 1; if (!S.wd.filter(Boolean).length) { S.wd[+v] = 1; toast('Rămâne măcar o zi.'); } render(); return; }
+  if (a === 'bsex') { S.bform.sex = v; render(); return; }
+  if (a === 'bnum') { var bp = v.split(':'), bk = bp[0], bd = +bp[1]; if (bk === 'kg') S.bform.kg = Math.max(35, Math.min(200, Math.round((S.bform.kg + bd * 0.5) * 10) / 10)); else if (bk === 'cm') S.bform.cm = Math.max(130, Math.min(220, S.bform.cm + bd)); else S.bform.age = Math.max(14, Math.min(90, S.bform.age + bd)); render(); return; }
+  if (a === 'bsave') { var was = S.bedit; S.body = { sex: S.bform.sex, age: S.bform.age, cm: S.bform.cm, kg: S.bform.kg }; S.bedit = false; go('nutritie'); toast(was ? 'Am refăcut reperele.' : 'Reperele sunt gata.'); return; }
+  if (a === 'bedit') { S.bform = { sex: S.body.sex, age: S.body.age, cm: S.body.cm, kg: S.body.kg }; S.bedit = true; go('nutritie'); return; }
+  if (a === 'nprot') { S.prot = S.prot === +v + 1 ? +v : +v + 1; render(); return; }
+  if (a === 'wopen') { S.wtmp = S.wlog[S.wlog.length - 1][1]; S.sheet = 'cantar'; render(); return; }
+  if (a === 'wnum') { S.wtmp = Math.max(35, Math.min(200, Math.round((S.wtmp + (+v)) * 10) / 10)); render(); return; }
+  if (a === 'wsave') { S.wlog.push(['azi', S.wtmp]); S.wdone = true; S.body.kg = S.wtmp; S.nadv = null; S.sheet = null; render(); toast('Am notat. Următoarea cântărire: ' + wNext() + '.'); return; }
+  if (a === 'nadv') { S.nadv = { a: v, t: wVerdict().ask, g: S.pgoal }; render(); return; }
+  if (a === 'rzpg') { S.rzp = Math.max(0, Math.min(6, S.rzp + (+v))); render(); window.scrollTo(0, 0); return; }
+  if (a === 'rzcmp') { S.cmp++; render(); return; }
+  if (a === 'rzmode') { S.rzmode = v; S.rzp = 0; render(); window.scrollTo(0, 0); return; }
+  if (a === 'pmonth') { S.pmonth = Math.max(-2, Math.min(0, S.pmonth + (+v))); render(); return; }
+  if (a === 'prange') { S.prange = v; render(); return; }
+  if (a === 'pclose') { S.sheet = null; render(); return; }
+  if (a === 'pundo') { var pu = JSON.parse(S.pundo); S.pstd = pu.pstd; S.pfrom = pu.pfrom; S.pwk = pu.pwk; S.pgoal = pu.pgoal; S.ptime = pu.ptime; S.pgear = pu.pgear; S.pswap = pu.pswap; S.pundo = null; S.pmsg = 'Am pus înapoi cum era.'; render(); return; }
+  if (a === 'pgoal') { psnap(); S.pgoal = v; S.sheet = null; S.pmsg = 'Plan refăcut pentru: ' + lc1(v) + '. Se aplică de săptămâna viitoare; ce ai făcut rămâne.'; render(); toast('Antrenorul a refăcut planul.'); return; }
+  if (a === 'ptime') { psnap(); S.ptime = +v; S.sheet = null; S.pmsg = +v === 30 ? 'Antrenamente de cam 30 de minute: rămân exercițiile de bază.' : 'Antrenamente de cam ' + v + ' de minute, cu programul întreg.'; render(); toast('Antrenorul a refăcut planul.'); return; }
+  if (a === 'pgear') { if (!S.gsnap) { psnap(); S.gsnap = true; } S.pgear[v] = !S.pgear[v]; var off = GEARN.filter(function (g) { return !S.pgear[g[0]]; }).map(function (g) { return g[2]; }); S.pmsg = off.length ? 'Fără ' + off.join(', fără ') + ': exercițiile acelea au fost înlocuite cu ce ai.' : 'Ai tot echipamentul: planul e cel întreg.'; render(); return; }
+  if (a === 'pcare') { S.sheet = S.pcare ? 'pcare' : 'spune'; render(); return; }
+  if (a === 'pcareOff') { var pw = S.pcare.who; S.pcare = null; S.removed = []; if (S.pick === 'pauza') S.pick = null; remember(pw, 'a trecut'); S.sheet = null; render(); toast('Mă bucur. Exercițiile revin treptat.'); return; }
+  if (a === 'pex') { S.pex = v; S.sheet = 'pex'; render(); return; }
+  if (a === 'pswap') { psnap(); if (v === '-') { delete S.pswap[S.pex]; S.pmsg = S.pex + ' e din nou în plan.'; } else { S.pswap[S.pex] = v; S.pmsg = S.pex + ' a devenit ' + v + ', în tot planul.'; } S.sheet = null; render(); toast('Schimbat de la antrenamentul următor.'); return; }
+  if (a === 'pday') { var ppl = weekPlan(S.pweek)[+v]; if (!ppl) { toast(DNAME[+v] + ' e zi de pauză.'); return; } if (isCur(S.pweek) && +v === 2) { go('lista'); return; } S.pday = +v; go('planzi'); return; }
+  if (a === 'pset') { var pp = v.split(':'); S.ptmp[+pp[0]] = +pp[1]; render(); return; }
+  if (a === 'pscope') { S.pscope = v; render(); return; }
+  if (a === 'psave') {
+    psnap();
+    if (S.pscope === 'mereu') { S.pstd = S.ptmp.slice(); S.pfrom = S.pweek; for (var pk in S.pwk) if (+pk >= S.pweek) delete S.pwk[pk]; var pn = Math.min(WORK.length, S.pstd.filter(Boolean).length); S.pmsg = pn >= 5 ? 'Plan pe 5 zile: Picioare, Tras, Împins, Sus, Jos.' : (pn === 4 ? 'Plan refăcut pe 4 zile: Împins, Picioare, Tras și Tot corpul.' : (pn === 3 ? 'Plan refăcut pe 3 zile: tot corpul, de fiecare dată.' : (pn ? 'Plan refăcut pe ' + (pn === 1 ? 'o zi' : pn + ' zile') + ': tot corpul. E destul ca să păstrezi ce ai.' : 'Fără zile de antrenament deocamdată. Planul te așteaptă.'))); go('plan'); toast('De acum încolo: ' + nAntr(pn) + ' pe săptămână.'); return; }
+    delete S.pwk[S.pweek]; if (S.ptmp.join() !== dayStates(S.pweek).join()) S.pwk[S.pweek] = S.ptmp.slice();
+    S.pmsg = 'Săptămâna ' + S.pweek + ' e schimbată. O vezi mai jos, pe zile.'; go('plan'); toast('Schimbat doar pentru săptămâna ' + S.pweek + '.'); return;
+  }
+  if (a === 'preset') { psnap(); delete S.pwk[S.pweek]; S.pmsg = 'Săptămâna ' + S.pweek + ' e din nou ca de obicei.'; go('plan'); toast('Săptămâna e din nou ca de obicei.'); return; }
+  if (a === 'addEx') { var pe = null; POOL.forEach(function (e) { if (e.n === v) pe = e; }); if (!pe) return; var cp = {}; for (var kk in pe) cp[kk] = pe[kk]; cp.added = true; S.added.push(cp); S.done = false; S.sheet = null; render(); toast(v + ': adăugat pentru azi.'); return; }
+  if (a === 'stp') { var sp = v.split(':'), f = sp[0], d = +sp[1]; if (f === 'kg') S.inp.kg = Math.max(0, Math.round((S.inp.kg + d) * 2) / 2); else S.inp.reps = Math.max(0, S.inp.reps + d); render(); return; }
+  if (a === 'kp') { S.kp = { f: v, v: fk(S.inp[v]) }; render(); return; }
+  if (a === 'key') {
+    if (v === 'x') S.kp.v = S.kp.v.slice(0, -1);
+    else if (v === ',') { if (S.kp.v.indexOf(',') < 0) S.kp.v = (S.kp.v === '' ? '0' : S.kp.v) + ','; }
+    else { if (S.kp.fresh !== false) { S.kp.v = ''; } if (S.kp.v.replace(',', '').length < 5) S.kp.v += v; }
+    S.kp.fresh = false; render(); return;
+  }
+  if (a === 'kq') { var cur = parseFloat((S.kp.v || '0').replace(',', '.')) || 0, nv = Math.max(0, Math.round((cur + parseFloat(v)) * 2) / 2); S.kp.v = fk(nv); S.kp.fresh = false; render(); return; }
+  if (a === 'kpok') { var val = parseFloat((S.kp.v || '0').replace(',', '.')) || 0; if (S.kp.f === 'kg') S.inp.kg = Math.round(val * 2) / 2; else S.inp.reps = Math.round(val); S.kp = null; render(); return; }
+  if (a === 'save') { saveSet(); return; }
+  if (a === 'restAdj') { if (S.rest) { S.rest.end = Math.max(Date.now() + 1000, S.rest.end + (+v) * 1000); S.rest.total = Math.max(15, S.rest.total + (+v)); render(); } return; }
+  if (a === 'restGo') { S.rest = null; go('set'); return; }
+  if (a === 'felt') { var itf = curItem(); if (itf && v) { S.felt[itf.e.n] = v; remember(itf.e.n, { usor: 'ușor · data viitoare mai mult', potrivit: 'potrivit · data viitoare +1 repetare', limita: 'la limită · data viitoare la fel' }[v]); } nextEx(); return; }
+  if (a === 'skipEx') { var its = curItem(); if (its) { S.skipped[its.e.n] = true; remember(its.e.n, 'sărit azi'); } nextEx(); return; }
+  if (a === 'theme') { PREF.theme = v; savePref(); applyTheme(); render(); return; }
+  if (a === 'lum') { PREF.lum = v; savePref(); applyTheme(); render(); return; }
+  if (a === 'reset') { S = fresh(); go('azi'); toast('Am luat-o de la capăt.'); return; }
+}
+document.addEventListener('click', function (ev) {
+  var el = ev.target.closest ? ev.target.closest('[data-a]') : null; if (!el) return;
+  act(el.getAttribute('data-a'), el.getAttribute('data-v'), el, ev);
+});
+document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && (S.sheet || S.kp)) { S.sheet = null; S.kp = null; render(); } });
+if (window.matchMedia) { var mq = window.matchMedia('(prefers-color-scheme: dark)'); var onMq = function () { if (PREF.lum === 'telefon') { applyTheme(); render(); } }; if (mq.addEventListener) mq.addEventListener('change', onMq); else if (mq.addListener) mq.addListener(onMq); }
+if (window.MutationObserver) new MutationObserver(function () { if (PREF.lum === 'telefon') { applyTheme(); render(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+applyTheme();
+render();
+})();
+</script>
