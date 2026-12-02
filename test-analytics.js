@@ -767,5 +767,128 @@ console.log('▸ Săptămâna din ciclu, când unele săptămâni se reiau');
   eq(A.monthDays([],2026,5).offset,0,'1 iunie 2026 e luni');
 })();
 
+// ═══ v148 — Rezumate: ce vine și când, cifrele perioadei, vorba antrenorului, comparațiile ═══
+(function(){
+  console.log('\n── Rezumate: ce e gata și ce urmează ──');
+  var iso=function(d){return d?d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'):null;};
+  var keys=function(l){return l.map(function(x){return x.key;}).join(',');};
+  var str=function(n){return n!=='Pași';};
+  eq(iso(A.addMonths(A.parseRo('19.10.2026'),3)),'2027-01-19','trei luni de la 19 octombrie');
+  eq(iso(A.addMonths(A.parseRo('30.11.2026'),3)),'2027-02-28','sfârșit de lună: 30 noiembrie + 3 luni = 28 februarie');
+  eq(iso(A.addMonths(A.parseRo('31.01.2028'),1)),'2028-02-29','an bisect');
+  eq(iso(A.addMonths(A.parseRo('19.10.2026'),12)),'2027-10-19','un an');
+  var rows=[set('19.10.2026','Ramat',20,10),set('21.10.2026','Ramat',20,10),set('03.11.2026','Ramat',22,10),set('24.11.2026','Ramat',22,10),
+    set('01.12.2026','Ramat',24,8),set('05.11.2026','Pași',0,8000),{type:'rating',date:'10.09.2026',exercise:'energy',note:'7'},set('xx','Ramat',1,1)];
+  var L=A.summaryList(rows,A.parseRo('02.12.2026'),str);
+  eq(iso(L.first),'2026-10-19','primul antrenament de forță');
+  eq(keys(L.ready),'2026-11,2026-10','gata: noiembrie și octombrie, cea nouă prima');
+  eq(L.ready[0].kind,'month','e rezumat de lună');eq(iso(L.ready[0].from),'2026-11-01','de la întâi');eq(iso(L.ready[0].to),'2026-12-01','până la întâi ale lunii următoare');
+  eq(iso(L.ready[0].due),'2026-12-01','vine pe întâi decembrie');
+  eq(keys(L.next),'2026-12,p3,p6,p12','urmează: decembrie, apoi trei luni, șase luni, un an');
+  eq(iso(L.next[0].due),'2027-01-01','decembrie vine pe 1 ianuarie');eq(iso(L.next[1].due),'2027-01-19','trei luni: 19 ianuarie');
+  eq(iso(L.next[2].due),'2027-04-19','șase luni: 19 aprilie');eq(iso(L.next[3].due),'2027-10-19','un an: 19 octombrie');
+  eq(L.next[1].months,3,'perioada își știe lunile');eq(iso(L.next[1].from),'2026-10-19','și începe la primul antrenament');
+  L=A.summaryList(rows,A.parseRo('30.11.2026'),str);
+  eq(keys(L.ready),'2026-10','pe 30 noiembrie, noiembrie încă nu e gata');eq(L.next[0].key,'2026-11','ci urmează');
+  L=A.summaryList(rows,A.parseRo('01.12.2026'),str);eq(L.ready[0].key,'2026-11','pe întâi e gata');
+  L=A.summaryList(rows.filter(function(r){return r.date!=='01.12.2026';}),A.parseRo('02.12.2026'),str);
+  eq(keys(L.next),'p3,p6,p12','luna în care încă n-ai venit nu promite rezumat');
+  L=A.summaryList([set('19.10.2026','Ramat',20,10),set('05.01.2027','Ramat',20,10)],A.parseRo('20.01.2027'),str);
+  eq(keys(L.ready),'p3,2026-10','luna fără niciun antrenament nu are rezumat; trei luni au venit pe 19 ianuarie');
+  eq(keys(L.next),'2027-01,p6,p12','ianuarie urmează');
+  L=A.summaryList([set('01.10.2026','Ramat',20,10),set('05.12.2026','Ramat',20,10)],A.parseRo('01.01.2027'),str);
+  eq(keys(L.ready),'p3,2026-12,2026-10','în aceeași zi: perioada înaintea lunii');
+  L=A.summaryList([set('19.10.2024','Ramat',20,10)],A.parseRo('02.12.2026'),str);
+  eq(keys(L.ready),'p24,p12,p6,p3,2024-10','după doi ani: toate perioadele trecute');eq(keys(L.next),'p36','și doar anul următor');
+  L=A.summaryList([set('05.11.2026','Pași',0,8000)],A.parseRo('02.12.2026'),str);
+  eq(L.first,null,'doar pași: nimic');eq(L.ready.length+L.next.length,0,'niciun rezumat');
+  eq(A.summaryList(null,A.parseRo('02.12.2026')).ready.length,0,'fără rânduri');
+  eq(A.summaryList([set('05.12.2026','Ramat',20,10)],A.parseRo('02.12.2026'),str).first,null,'rândurile din viitor nu se numără');
+
+  console.log('\n── Rezumate: anunțul ──');
+  L=A.summaryList(rows,A.parseRo('02.12.2026'),str);
+  eq(A.summaryFresh(L,{},A.parseRo('02.12.2026')).key,'2026-11','necitit și venit ieri: se anunță');
+  eq(A.summaryFresh(L,{'2026-11':'2026-12-02'},A.parseRo('02.12.2026')),null,'citit: nu se mai anunță; octombrie e prea vechi');
+  eq(A.summaryFresh(L,{},A.parseRo('14.12.2026')).key,'2026-11','în a paisprezecea zi încă se anunță');
+  L=A.summaryList(rows,A.parseRo('15.12.2026'),str);
+  eq(A.summaryFresh(L,{},A.parseRo('15.12.2026')),null,'după 14 zile anunțul dispare singur');
+  eq(A.summaryFresh(L,{},A.parseRo('15.12.2026'),60).key,'2026-11','termenul se poate schimba');
+  L=A.summaryList([set('01.10.2026','Ramat',20,10),set('05.12.2026','Ramat',20,10)],A.parseRo('03.01.2027'),str);
+  eq(A.summaryFresh(L,{},A.parseRo('03.01.2027')).key,'p3','două venite odată: întâi perioada');
+  eq(A.summaryFresh(L,{p3:1},A.parseRo('03.01.2027')).key,'2026-12','apoi luna');
+  eq(A.summaryFresh(null,null,A.parseRo('03.01.2027')),null,'fără listă');
+
+  console.log('\n── Rezumate: cifrele unei luni ──');
+  var T=function(d,h,mi){var p=A.parseRo(d);return new Date(p.getFullYear(),p.getMonth(),p.getDate(),h,mi).getTime();};
+  var W=function(d,ex,kg,reps,n,extra){var r=set(d,ex,kg,reps,n);for(var k in (extra||{}))r[k]=extra[k];return r;};
+  var nov=[
+    W('02.11.2026','Ramat',20,10,1,{sts:T('02.11.2026',18,0)}),W('02.11.2026','Ramat',20,10,2,{sts:T('02.11.2026',18,5)}),W('02.11.2026','Genuflexiuni',0,12,1,{sts:T('02.11.2026',18,40)}),
+    W('03.11.2026','Ramat',20,11,1,{ts:T('03.11.2026',7,0)}),W('03.11.2026','Ramat',20,11,2,{ts:T('05.11.2026',22,0)}),
+    W('09.11.2026','Ramat',22,10,1,{note:'PR:weight',sts:T('09.11.2026',18,0)}),W('09.11.2026','Ramat',22,9,2,{note:'PR:weight',sts:T('09.11.2026',18,3)}),
+    W('16.11.2026','Ramat',24,8,1,{note:'PR:weight'}),W('16.11.2026','Genuflexiuni',0,15,1,{note:'PR:reps'}),
+    W('17.11.2026','Împins',30,8,1),W('23.11.2026','Împins',30,8,1,{dl:1}),W('23.11.2026','Pași',0,9000,1),
+    W('30.11.2026','Ramat',24,9,1),W('31.10.2026','Ramat',99,99,1,{note:'PR:weight'}),W('01.12.2026','Ramat',99,99,1)
+  ];
+  var sess={Ramat:[{t:A.parseRo('31.10.2026'),kg:10,reps:10},{t:A.parseRo('02.11.2026'),kg:20,reps:10},{t:A.parseRo('09.11.2026'),kg:22,reps:10},{t:A.parseRo('30.11.2026'),kg:24,reps:9},{t:A.parseRo('01.12.2026'),kg:40,reps:10}],
+    Genuflexiuni:[{t:A.parseRo('16.11.2026'),kg:0,reps:15},{t:A.parseRo('02.11.2026'),kg:0,reps:12}],
+    'Împins':[{t:A.parseRo('17.11.2026'),kg:30,reps:8},{t:A.parseRo('24.11.2026'),kg:30,reps:8}],
+    Izolat:[{t:A.parseRo('17.11.2026'),kg:8,reps:12}],'Pași':[{t:A.parseRo('02.11.2026'),kg:0,reps:5000},{t:A.parseRo('23.11.2026'),kg:0,reps:9000}]};
+  var meas=[{date:'20.10.2026',weight:80,waist:89},{date:'03.11.2026',weight:79.6,waist:88},{date:'17.11.2026',weight:79},{date:'28.11.2026',weight:78.4,waist:86},{date:'02.12.2026',weight:70,waist:70}];
+  var s=A.periodSummary(nov,A.parseRo('01.11.2026'),A.parseRo('01.12.2026'),{isStrength:str,defMin:50,sessions:sess,meas:meas,first:A.parseRo('31.10.2026')});
+  eq(s.days,7,'șapte zile cu antrenament de forță (cea doar cu pași nu se numără, nici octombrie, nici decembrie)');
+  eq(s.sets,12,'douăsprezece seturi');eq(s.reps,121,'repetările, toate');
+  eq(s.kg,20*10*2+20*11*2+22*10+22*9+24*8+30*8+30*8+24*9,'totalul ridicat: kilograme × repetări');
+  eq(s.minutes,45+50+50+50+50+50+50,'minutele: 40 + 5 în ziua cu ore bune, altfel cele din plan (un set corectat a doua zi nu lungește antrenamentul; trei minute nu sunt un antrenament)');
+  eq(s.wd.join(','),'5,2,0,0,0,0,0','pe zilele săptămânii');eq(s.byMonth.length,1,'o singură lună');eq(s.byMonth[0].m+':'+s.byMonth[0].days,'10:7','noiembrie, șapte zile');
+  var q=A.periodSummary(nov,A.parseRo('31.10.2026'),A.parseRo('02.12.2026'),{isStrength:str});eq(q.byMonth.map(function(x){return x.y+'-'+x.m+':'+x.days;}).join(','),'2026-9:1,2026-10:7,2026-11:1','pe luni, în ordine, doar zilele din perioadă');
+eq(s.top.join(','),'0','cel mai des: lunea');
+  eq(s.records.count,3,'trei recorduri (două seturi din aceeași zi = unul)');eq(s.records.list.length,2,'la două exerciții');
+  eq(s.records.list[0].name,'Ramat','cele mai noi primele; la aceeași zi, cel mai greu');eq(s.records.list[0].kg,24,'ultimul record la ramat');
+  eq(s.records.list[1].reps,15,'recordul de repetări');
+  eq(s.jump.name,'Genuflexiuni','cel mai mare salt, în procente: de la 12 la 15 repetări');eq(s.jump.a.reps,12,'de la');eq(s.jump.z.reps,15,'la');
+  near(s.jump.pct,0.25,0.001,'un sfert în plus');eq(s.jump.pts.length,2,'punctele graficului, în ordine');
+  eq(s.tracked,3,'trei exerciții cu măcar două antrenamente în lună');eq(s.ups,2,'două urcă');
+  eq(s.weight.a.v,79.6,'greutatea: prima din lună');eq(s.weight.z.v,78.4,'ultima din lună');eq(s.weight.d,-1.2,'diferența');
+  eq(s.waist.a.v,88,'talia la fel');eq(s.waist.d,-2,'doi centimetri');
+  eq(s.first,false,'nu e prima lună: ai început în octombrie');
+  eq(A.summaryVerdict(s,{kind:'month'}),'up','urci la cele mai multe: „ai urcat”');
+  var s2=A.periodSummary(nov,A.parseRo('01.11.2026'),A.parseRo('01.12.2026'),{isStrength:str,sessions:{Ramat:sess.Ramat.slice(1,4)},meas:[{date:'20.10.2026',weight:80},{date:'17.11.2026',weight:79}],first:A.parseRo('02.11.2026')});
+  eq(s2.jump.name,'Ramat','un singur exercițiu urmărit');eq(s2.weight.a.v,80,'o singură cântărire în lună: pornim de la cea dinainte, dacă e aproape');eq(s2.weight.d,-1,'un kilogram');
+  eq(s2.waist,null,'fără talie');eq(s2.first,true,'prima lună');eq(A.summaryVerdict(s2,{kind:'month'}),'first','prima lună: „ai învățat mișcările”');
+  eq(s2.minutes,45+45*6,'fără minute în plan: 45');
+  s2=A.periodSummary(nov,A.parseRo('01.11.2026'),A.parseRo('01.12.2026'),{meas:[{date:'01.08.2026',weight:85},{date:'17.11.2026',weight:79}]});
+  eq(s2.weight.a,null,'cântărirea de acum trei luni nu e început de lună');eq(s2.weight.d,null,'deci nicio diferență');eq(s2.weight.z.v,79,'doar cifra de acum');
+  eq(s2.sets,13,'fără regulă pentru forță, și pașii se numără');eq(s2.jump,null,'fără antrenamente pe exerciții: niciun salt');
+  s2=A.periodSummary(nov,A.parseRo('01.11.2026'),A.parseRo('01.12.2026'),{meas:[{date:'17.11.2026',weight:79},{date:'17.11.2026',weight:78.8}]});
+  eq(s2.weight.a,null,'două cântăriri în aceeași zi nu sunt un drum');
+  var e=A.periodSummary([],A.parseRo('01.11.2026'),A.parseRo('01.12.2026'),{});
+  eq(e.days,0,'lună goală');eq(e.kg,0,'nimic ridicat');eq(e.top.length,0,'nicio zi preferată');eq(e.records.count,0,'niciun record');eq(e.weight,null,'nicio cântărire');
+  eq(A.periodSummary(null,A.parseRo('01.11.2026'),A.parseRo('01.12.2026')).minutes,0,'fără rânduri');
+  var tie=A.periodSummary([set('02.11.2026','a',1,1),set('09.11.2026','a',1,1),set('03.11.2026','a',1,1),set('10.11.2026','a',1,1)],A.parseRo('01.11.2026'),A.parseRo('01.12.2026'),{});
+  eq(tie.top.join(','),'0,1','două zile la egalitate: lunea și marțea');
+  tie=A.periodSummary([set('02.11.2026','a',1,1),set('03.11.2026','a',1,1),set('04.11.2026','a',1,1)],A.parseRo('01.11.2026'),A.parseRo('01.12.2026'),{});
+  eq(tie.top.length,0,'câte o dată în fiecare zi: nicio zi preferată');
+
+  console.log('\n── Rezumate: vorba antrenorului ──');
+  eq(A.summaryVerdict({days:3,jump:{},ups:2,tracked:2},{kind:'month'}),'quiet','sub patru antrenamente: lună liniștită');
+  eq(A.summaryVerdict({days:8,jump:null,ups:0,tracked:3},{kind:'month'}),'flat','nimic nu urcă: „ai ținut ce ai câștigat”');
+  eq(A.summaryVerdict({days:8,jump:{},ups:1,tracked:4},{kind:'month'}),'ok','urci doar la unul din patru: lună bună, fără laude mari');
+  eq(A.summaryVerdict({days:8,jump:null,ups:0,tracked:0},{kind:'month'}),'ok','nimic de comparat');
+  eq(A.summaryVerdict({days:2,first:true},{kind:'month'}),'start','prima lună, cu puține antrenamente: „ai pornit”');eq(A.summaryVerdict({days:4,first:true,jump:{},ups:1,tracked:1},{kind:'month'}),'first','prima lună bate restul');
+  eq(A.summaryVerdict({},{kind:'period',months:3}),'p3','trei luni');eq(A.summaryVerdict({},{kind:'period',months:6}),'p6','șase luni');
+  eq(A.summaryVerdict({},{kind:'period',months:12}),'p12','un an');eq(A.summaryVerdict({},{kind:'period',months:36}),'py','anii următori');
+  eq(A.summaryVerdict(null,null),'ok','fără date');
+
+  console.log('\n── Rezumate: cu ce se compară totalul ridicat ──');
+  var c=A.liftComparisons(38400),ck=function(l){return l.map(function(x){return x.k+':'+x.n;}).join(',');};
+  eq(ck(c),'el:6,bus:3,plane:1,car:32','38.400 kg: șase elefanți, trei autobuze, un avion, 32 de mașini mici (nu opt)');
+  eq(ck(A.liftComparisons(240000)),'plane:6,shuttle:3,whale:2,bus:20,el:40','240 de tone: avioane, navete, balene');
+  eq(ck(A.liftComparisons(420000)),'shuttle:5,whale:3,plane:10,iss:1,bus:35','420 de tone: și Stația Spațială');
+  eq(ck(A.liftComparisons(500)),'moto:3','500 kg: motociclete');eq(ck(A.liftComparisons(1000)),'moto:5,car:1','o tonă: aproape o mașină mică');
+  eq(A.liftComparisons(90).length,0,'sub 160 kg: nicio comparație');eq(A.liftComparisons(0).length,0,'zero');eq(A.liftComparisons(null).length,0,'nimic');
+  eq(A.liftComparisons(50000000).length,0,'peste orice comparație: rămâne cifra');
+  A.LIFT_COMPS.forEach(function(x){assert(x.kg>0&&typeof x.k==='string','comparația '+x.k+' are greutate');});
+})();
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);

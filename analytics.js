@@ -871,6 +871,134 @@ function monthDays(rows,year,month,isStrength){
 }
 
 
+// ═══ v148 — REZUMATE: luna încheiată și perioadele mari (3 luni, 6 luni, un an, apoi în fiecare an) ═══
+// Un rezumat „vine" singur la termen: al lunii pe întâi ale lunii următoare (dacă luna a avut măcar un antrenament),
+// al perioadei la N luni de la primul antrenament. Anunțul stă 14 zile; rezumatul rămâne în listă.
+var SUM_MILESTONES=[3,6,12,24,36,48,60,72,84,96,108,120];
+var SUM_FRESH_DAYS=14;
+function addMonths(d,n){
+  var y=d.getFullYear(),m=d.getMonth()+n,last=new Date(y,m+1,0).getDate();
+  return new Date(y,m,Math.min(d.getDate(),last));
+}
+function sumKey(y,m){return y+'-'+String(m+1).padStart(2,'0');}
+// → {first:Date|null, ready:[cele mai noi primele], next:[cele mai apropiate primele]}
+// element: {key, kind:'month'|'period', y, m, months, from, to (exclusiv), due}
+function summaryList(rows,ref,isStrength){
+  var rn=dayNum(ref||new Date()),months={},firstN=null,out={first:null,ready:[],next:[]};
+  (rows||[]).forEach(function(r){
+    if(!r||r.type!=='antrenament'||(isStrength&&!isStrength(r.exercise)))return;
+    var d=parseRo(r.date),n=dayNum(d);if(n==null||n>rn)return;
+    months[sumKey(d.getFullYear(),d.getMonth())]=1;if(firstN===null||n<firstN)firstN=n;
+  });
+  if(firstN===null)return out;
+  var first=fromDayNum(firstN),rd=fromDayNum(rn),y=first.getFullYear(),m=first.getMonth();
+  out.first=first;
+  while(y<rd.getFullYear()||(y===rd.getFullYear()&&m<=rd.getMonth())){
+    var k=sumKey(y,m);
+    if(months[k]){
+      var it={key:k,kind:'month',y:y,m:m,from:new Date(y,m,1),to:new Date(y,m+1,1),due:new Date(y,m+1,1)};
+      (dayNum(it.due)<=rn?out.ready:out.next).push(it);
+    }
+    m++;if(m>11){m=0;y++;}
+  }
+  var pend=0;
+  SUM_MILESTONES.forEach(function(n){
+    var due=addMonths(first,n),it={key:'p'+n,kind:'period',months:n,from:first,to:due,due:due};
+    if(dayNum(due)<=rn)out.ready.push(it);
+    else if(n<=12||!pend){out.next.push(it);pend++;}
+  });
+  out.ready.sort(function(a,b){return (dayNum(b.due)-dayNum(a.due))||((b.kind==='period')-(a.kind==='period'));});
+  out.next.sort(function(a,b){return (dayNum(a.due)-dayNum(b.due))||((a.kind==='period')-(b.kind==='period'));});
+  return out;
+}
+// Rezumatul de anunțat: cel mai nou necitit, venit în ultimele 14 zile
+function summaryFresh(list,read,ref,days){
+  var rn=dayNum(ref||new Date()),lim=days==null?SUM_FRESH_DAYS:days,ready=(list&&list.ready)||[];
+  read=read||{};
+  for(var i=0;i<ready.length;i++){
+    if(read[ready[i].key])continue;
+    if(rn-dayNum(ready[i].due)<lim)return ready[i];
+  }
+  return null;
+}
+// Cifrele unei perioade [from, to). opts: {isStrength, defMin (minutele unui antrenament din plan),
+// sessions:{nume:[{t,kg,reps}]} (cel mai bun set pe zi, fără deload), meas:[{date,weight,waist}], first:Date}
+function periodSummary(rows,from,to,opts){
+  opts=opts||{};
+  var a=dayNum(from),z=dayNum(to),isS=opts.isStrength,defMin=opts.defMin>0?opts.defMin:45;
+  var days={},wd=[0,0,0,0,0,0,0],sets=0,reps=0,kg=0,prSeen={},prBy={},prCount=0,mo={};
+  (rows||[]).forEach(function(r){
+    if(!r||r.type!=='antrenament'||(isS&&!isS(r.exercise)))return;
+    var d=parseRo(r.date),n=dayNum(d);if(n==null||n<a||n>=z)return;
+    var rp=parseFloat(r.reps)||0,k=parseFloat(r.kg)||0;
+    var dd=days[n];if(!dd){dd=days[n]={lo:null,hi:null,nt:0};wd[weekdayOf(n)]++;var mk=sumKey(d.getFullYear(),d.getMonth());mo[mk]=(mo[mk]||0)+1;}
+    sets++;reps+=rp;kg+=k*rp;
+    var ts=+(r.sts||r.ts);
+    if(ts>0&&dayNum(new Date(ts))===n){dd.nt++;if(dd.lo===null||ts<dd.lo)dd.lo=ts;if(dd.hi===null||ts>dd.hi)dd.hi=ts;}
+    if(r.note&&String(r.note).indexOf('PR:')===0){
+      var pk=n+'|'+r.exercise;if(!prSeen[pk]){prSeen[pk]=1;prCount++;}
+      var cur=prBy[r.exercise],cand={name:r.exercise,kg:k,reps:rp,t:d,n:n};
+      if(!cur||n>cur.n||(n===cur.n&&exScore(cand)>exScore(cur)))prBy[r.exercise]=cand;
+    }
+  });
+  var dk=Object.keys(days),minutes=0;
+  dk.forEach(function(n){
+    var dd=days[n],span=dd.nt>=2?(dd.hi-dd.lo)/60000:0;
+    minutes+=(span>=10&&span<=240)?span+5:defMin;
+  });
+  var mx=Math.max.apply(null,wd),top=[];
+  if(mx>=2){wd.forEach(function(c,i){if(c===mx)top.push(i);});if(top.length>2)top=[];}
+  var recs=Object.keys(prBy).map(function(n){return prBy[n];});
+  recs.sort(function(x,y){return (y.n-x.n)||(exScore(y)-exScore(x));});
+  // cel mai mare salt: de la primul la ultimul antrenament din perioadă, în procente
+  var jump=null,tracked=0,ups=0,sess=opts.sessions||{};
+  Object.keys(sess).forEach(function(name){
+    if(isS&&!isS(name))return;
+    var s=(sess[name]||[]).filter(function(x){var n=dayNum(x.t);return n!=null&&n>=a&&n<z&&exScore(x)>0;});
+    if(s.length<2)return;
+    s.sort(function(x,y){return dayNum(x.t)-dayNum(y.t);});
+    tracked++;
+    var p=(exScore(s[s.length-1])-exScore(s[0]))/exScore(s[0]);
+    if(p>0.001){ups++;if(!jump||p>jump.pct+0.0001||(Math.abs(p-jump.pct)<=0.0001&&s.length>jump.pts.length))jump={name:name,a:s[0],z:s[s.length-1],pts:s,pct:p};}
+  });
+  function body(field){
+    var all=(opts.meas||[]).map(function(r){return {t:parseRo(r.date),v:parseFloat(r[field])};})
+      .filter(function(x){return x.t&&x.v>0;}).sort(function(x,y){return dayNum(x.t)-dayNum(y.t);});
+    var inP=all.filter(function(x){var n=dayNum(x.t);return n>=a&&n<z;});
+    if(!inP.length)return null;
+    var last=inP[inP.length-1],start=null;
+    if(inP.length>=2&&dayNum(inP[0].t)!==dayNum(last.t))start=inP[0];
+    else for(var i=all.length-1;i>=0;i--){var n=dayNum(all[i].t);if(n<a){if(a-n<=35)start=all[i];break;}}
+    return {a:start,z:last,d:start?Math.round((last.v-start.v)*10)/10:null};
+  }
+  var fn=opts.first?dayNum(opts.first):null;
+  var byMonth=Object.keys(mo).sort().map(function(k){return {y:+k.slice(0,4),m:+k.slice(5)-1,days:mo[k]};});
+  return {days:dk.length,minutes:Math.round(minutes),sets:sets,reps:reps,kg:Math.round(kg),wd:wd,top:top,byMonth:byMonth,
+    records:{count:prCount,list:recs},jump:jump,tracked:tracked,ups:ups,
+    weight:body('weight'),waist:body('waist'),first:fn!=null&&fn>=a&&fn<z};
+}
+// Ce spune antrenorul la sfârșit (ecranul are propoziția pentru fiecare cod)
+function summaryVerdict(s,item){
+  if(item&&item.kind==='period')return item.months===3?'p3':(item.months===6?'p6':(item.months===12?'p12':'py'));
+  if(!s)return 'ok';
+  if(s.first)return s.days<4?'start':'first';
+  if(s.days<4)return 'quiet';
+  if(s.jump&&s.ups*2>=s.tracked)return 'up';
+  if(s.tracked>0&&s.ups===0)return 'flat';
+  return 'ok';
+}
+// Cu ce se compară totalul ridicat. Întoarce comparațiile care se potrivesc, cea mai grăitoare prima.
+var LIFT_COMPS=[{k:'moto',kg:200},{k:'car',kg:1200},{k:'el',kg:6000},{k:'bus',kg:12000},{k:'plane',kg:41000},{k:'shuttle',kg:78000},{k:'whale',kg:140000},{k:'iss',kg:420000}];
+function liftComparisons(kg){
+  kg=parseFloat(kg)||0;var out=[];
+  LIFT_COMPS.forEach(function(c){
+    var n=Math.round(kg/c.kg);
+    if(kg>=0.8*c.kg&&n>=1&&n<=40)out.push({k:c.k,n:n,kg:c.kg,far:n<2?2-n:(n>12?n-12:0),mid:Math.abs(n-6)});
+  });
+  out.sort(function(x,y){return (x.far-y.far)||(x.mid-y.mid)||(y.kg-x.kg);});
+  return out.map(function(c){return {k:c.k,n:c.n,kg:c.kg};});
+}
+
 var API={
   parseRo:parseRo,dayNum:dayNum,fromDayNum:fromDayNum,weekdayOf:weekdayOf,mondayOf:mondayOf,roDate:roDate,
   adherence:adherence,
@@ -889,7 +1017,9 @@ var API={
   CARE_DURS:CARE_DURS,CARE_SINCE:CARE_SINCE,isoOfNum:isoOfNum,painLvl5:painLvl5,painFromLvl5:painFromLvl5,careIsPain:careIsPain,careId:careId,careValid:careValid,
   careClean:careClean,careNew:careNew,careEndNum:careEndNum,careGearDays:careGearDays,careGearExtend:careGearExtend,careDue:careDue,careDefer:careDefer,
   careWhen:careWhen,careSinceDays:careSinceDays,careList:careList,
-  exScore:exScore,exTrend:exTrend,progressOverview:progressOverview,monthDays:monthDays
+  exScore:exScore,exTrend:exTrend,progressOverview:progressOverview,monthDays:monthDays,
+  addMonths:addMonths,summaryList:summaryList,summaryFresh:summaryFresh,periodSummary:periodSummary,summaryVerdict:summaryVerdict,
+  liftComparisons:liftComparisons,LIFT_COMPS:LIFT_COMPS,SUM_FRESH_DAYS:SUM_FRESH_DAYS
 };
 if(typeof module!=='undefined'&&module.exports){module.exports=API;}
 else{root.Analytics=API;}
