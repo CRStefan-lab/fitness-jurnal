@@ -336,5 +336,59 @@ eq(A.missedDays([],Object.assign({since:A.parseRo('20.10.2026')},MW)).missed.len
 eq(A.missedDays([],MW).missed.length,2,'fără dată de început, calculul rămâne cel vechi');
 eq(A.missedDays(base,Object.assign({ref:A.parseRo('07.11.2026'),since:A.parseRo('01.09.2026')},MOPT)).missed.map(function(m){return m.date;}).join(','),'05.11.2026','utilizator vechi: joia ratată apare la fel');
 
+// ── v144 — Plan: „M-am răzgândit"
+console.log('▸ Plan — copia dinaintea unei schimbări și întoarcerea la ea');
+(function(){
+  var st={custom_program:'{"a":1}',user_profile:'{"goal":"recomp"}',training_days:'{"days":[0,2,4]}',exercise_swaps:null,altceva:'x'};
+  function get(k){return Object.prototype.hasOwnProperty.call(st,k)?st[k]:null;}
+  function apply(ops){ops.forEach(function(o){if(o.v===null)delete st[o.k];else st[o.k]=o.v;});}
+  var KEYS=['custom_program','user_profile','legacy_program','training_days','training_days_temp','exercise_swaps'];
+  var T0=Date.UTC(2026,11,2,10,0,0);
+  var snap=A.planSnapshot(get,KEYS,T0);
+  eq(snap.ts,T0,'copia ține minte momentul');
+  eq(Object.keys(snap.keys).length,6,'copia are toate cheile de plan, și pe cele care lipsesc');
+  eq(snap.keys.legacy_program,null,'o cheie care lipsește e ținută ca „lipsă”');
+  eq(snap.keys.altceva,undefined,'ce nu ține de plan nu intră în copie');
+  eq(A.planRestoreOps(snap,get).length,0,'nimic schimbat: nimic de pus înapoi');
+  // schimbarea: alt obiectiv, program refăcut, o înlocuire, zile temporare, programul standard scos
+  st.user_profile='{"goal":"masa"}';st.custom_program='{"a":2}';st.exercise_swaps='{"luni|X":"y"}';st.training_days_temp='{"days":[1],"until":"2026-12-09"}';st.altceva='y';
+  var ops=A.planRestoreOps(snap,get);
+  eq(ops.map(function(o){return o.k;}).sort().join(','),'custom_program,exercise_swaps,training_days_temp,user_profile','se pun înapoi doar cheile schimbate');
+  eq(ops.filter(function(o){return o.v===null;}).map(function(o){return o.k;}).sort().join(','),'exercise_swaps,training_days_temp','ce nu exista înainte se șterge');
+  apply(ops);
+  eq(st.user_profile,'{"goal":"recomp"}','obiectivul e cel dinainte');eq(st.custom_program,'{"a":1}','programul e cel dinainte');
+  eq(get('exercise_swaps'),null,'înlocuirea a dispărut');eq(get('training_days_temp'),null,'zilele temporare au dispărut');
+  eq(st.altceva,'y','restul datelor nu sunt atinse');
+  eq(A.planRestoreOps(snap,get).length,0,'după întoarcere nu mai e nimic de făcut');
+  // de la programul generat înapoi la cel standard
+  var st2={legacy_program:'1'};function get2(k){return Object.prototype.hasOwnProperty.call(st2,k)?st2[k]:undefined;}
+  var s2=A.planSnapshot(get2,KEYS,T0);
+  delete st2.legacy_program;st2.custom_program='{"x":1}';st2.user_profile='{"goal":"masa"}';
+  var o2=A.planRestoreOps(s2,get2);
+  eq(o2.length,3,'trei chei de întors');
+  o2.forEach(function(o){if(o.v===null)delete st2[o.k];else st2[o.k]=o.v;});
+  eq(JSON.stringify(st2),'{"legacy_program":"1"}','programul standard revine exact cum era');
+  // cât timp se poate
+  assert(A.planUndoValid(snap,T0),'se poate imediat');
+  assert(A.planUndoValid(snap,T0+47*3600000),'se poate și după 47 de ore');
+  assert(!A.planUndoValid(snap,T0+49*3600000),'după 49 de ore nu se mai poate');
+  assert(A.planUndoValid(snap,T0-60000),'ceasul potrivit cu un minut înapoi nu strică nimic');
+  assert(!A.planUndoValid(snap,T0-2*3600000),'o copie cu două ore „din viitor” (ceas dat înapoi) nu se folosește');
+  assert(!A.planUndoValid(null,T0)&&!A.planUndoValid({ts:T0},T0)&&!A.planUndoValid({keys:{}},T0),'copie lipsă sau stricată: nu');
+  assert(A.planUndoValid(snap,T0+3*3600000,4)&&!A.planUndoValid(snap,T0+5*3600000,4),'durata se poate da din afară');
+  eq(A.planRestoreOps(null,get).length,0,'fără copie nu se scrie nimic');
+})();
+console.log('▸ Plan — „cam N de minute” și săptămâna din jurnal');
+eq(A.planMinutes(['~62 min','~53 min','~62 min','~44 min']),55,'media duratelor, rotunjită la 5');
+eq(A.planMinutes(['45–60 min','45–60 min']),55,'interval: mijlocul lui');
+eq(A.planMinutes(['Ușor','']),null,'fără cifre: nimic');
+eq(A.planMinutes(['~8 min']),10,'rotunjire la 5');
+eq(A.planMinutes([]),null,'listă goală');
+var wl=A.weekLog([set('02.11.2026','A',10,10),set('02.11.2026','A',10,10,2),set('02.11.2026','B',10,10),set('05.11.2026','C',10,10),set('09.11.2026','C',10,10),{date:'03.11.2026',type:'rir',exercise:'A',note:'ok'}],A.parseRo('02.11.2026'));
+eq(wl.length,7,'șapte zile');
+eq(wl[0].date+' '+wl[0].sets+' '+wl[0].exercises,'02.11.2026 3 2','luni: 3 seturi la 2 exerciții');
+eq(wl[1].sets,0,'marți: doar o notă, niciun set');
+eq(wl[3].sets,1,'joi: un set');eq(wl[6].date,'08.11.2026','duminica e ultima zi; lunea următoare nu intră');
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);

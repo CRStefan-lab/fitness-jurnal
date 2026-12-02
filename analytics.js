@@ -478,6 +478,54 @@ function pullPush(entries,classify){
   return {pull:pull,push:push,ratio:ratio,low:ratio!==null&&ratio<1};
 }
 
+// ── v144 — Plan: „M-am răzgândit" (ultima schimbare din Plan se poate anula) ──
+// Înaintea unei schimbări se păstrează copia cheilor de plan; get(k) întoarce șirul salvat sau null/undefined.
+var PLAN_UNDO_HOURS=48;
+function planSnapshot(get,keys,nowMs){
+  var o={ts:nowMs,keys:{}};
+  (keys||[]).forEach(function(k){var v=get(k);o.keys[k]=(v===undefined||v===null)?null:String(v);});
+  return o;
+}
+function planUndoValid(snap,nowMs,hours){
+  if(!snap||!snap.keys||typeof snap.ts!=='number'||isNaN(snap.ts))return false;
+  var d=nowMs-snap.ts;
+  // ceasul telefonului se mai potrivește singur cu câteva secunde înapoi: până la o oră „din viitor" e tot bună
+  return d>=-3600000&&d<=(hours||PLAN_UNDO_HOURS)*3600000;
+}
+// Ce trebuie scris ca totul să fie ca înainte: [{k,v}], v = null → cheia se șterge. Doar cheile care s-au schimbat.
+function planRestoreOps(snap,get){
+  var ops=[];
+  if(!snap||!snap.keys)return ops;
+  Object.keys(snap.keys).forEach(function(k){
+    var was=snap.keys[k],cur=get(k);cur=(cur===undefined||cur===null)?null:String(cur);
+    if(was!==cur)ops.push({k:k,v:was});
+  });
+  return ops;
+}
+// „cam N de minute": media duratelor scrise în program („~62 min", „45–60 min"), rotunjită la 5; null dacă nu au cifre
+function planMinutes(durations){
+  var sum=0,n=0;
+  (durations||[]).forEach(function(d){
+    var m=String(d==null?'':d).match(/\d+/g);if(!m)return;
+    var a=0;m.slice(0,2).forEach(function(x){a+=parseInt(x,10);});
+    sum+=a/Math.min(2,m.length);n++;
+  });
+  return n?Math.max(5,Math.round(sum/n/5)*5):null;
+}
+// O săptămână din jurnal, luni–duminică: câte seturi și câte exerciții are fiecare zi
+function weekLog(rows,monday){
+  var m=dayNum(monday),out=[],by={};
+  if(m==null)return out;
+  for(var i=0;i<7;i++){out.push({date:roDate(m+i),sets:0,exercises:0});by[out[i].date]={i:i,ex:{}};}
+  (rows||[]).forEach(function(r){
+    if(!r||r.type!=='antrenament')return;
+    var b=by[r.date];if(!b)return;
+    out[b.i].sets++;
+    if(!b.ex[r.exercise]){b.ex[r.exercise]=1;out[b.i].exercises++;}
+  });
+  return out;
+}
+
 var API={
   parseRo:parseRo,dayNum:dayNum,fromDayNum:fromDayNum,weekdayOf:weekdayOf,mondayOf:mondayOf,roDate:roDate,
   adherence:adherence,
@@ -489,7 +537,8 @@ var API={
   ratingAvg:ratingAvg,stagnationCauses:stagnationCauses,measurementDue:measurementDue,energyVsTraining:energyVsTraining,weeklyVerdict:weeklyVerdict,
   deloadEnd:deloadEnd,isoOf:isoOf,extendOverride:extendOverride,lowEnergy:lowEnergy,dayModeAuto:dayModeAuto,easyDays:easyDays,kcalAdvice:kcalAdvice,KCAL_ZONES:KCAL_ZONES,
   navyBF:navyBF,bodyCompTable:bodyCompTable,
-  weightTrend:weightTrend,pullPush:pullPush
+  weightTrend:weightTrend,pullPush:pullPush,
+  PLAN_UNDO_HOURS:PLAN_UNDO_HOURS,planSnapshot:planSnapshot,planUndoValid:planUndoValid,planRestoreOps:planRestoreOps,planMinutes:planMinutes,weekLog:weekLog
 };
 if(typeof module!=='undefined'&&module.exports){module.exports=API;}
 else{root.Analytics=API;}
