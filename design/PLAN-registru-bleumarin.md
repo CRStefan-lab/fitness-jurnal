@@ -51,7 +51,9 @@ Scris pe 3 decembrie 2026. Stare: **APROBAT de owner pe 3 decembrie 2026.** Ritm
 
 ## Jurnalul loturilor
 
-**Lotul 1, v141 (`fitness-v141-registru-haina`), 2 dec 2026 — construit și verificat; așteaptă „da"-ul ownerului pentru publicare.**
+**Schimbare de ritm (2 dec 2026): ownerul a hotărât „publicăm când terminăm tot".** Loturile se construiesc și se verifică pe rând, fiecare cu commit-ul lui pe ramura de lucru, fără push; publicarea (push pe `main`) se cere o singură dată, la sfârșit.
+
+**Lotul 1, v141 (`fitness-v141-registru-haina`), 2 dec 2026 — construit și verificat.**
 
 - Etichetă git `inainte-de-registru` pe v140 (commit 7291525).
 - Stratul CSS „REGISTRU BLEUMARIN, lotul 1" e ULTIMUL în `<style>`; de aici încolo se modifică acolo. Tokenii vechi (`--bg/--s1/--s2/--s3/--bd/--text/--muted/--acc…`) sunt redefiniți pe fiecare culoare × luminozitate, cu formula din prototip (`tokens()`), plus cei noi: `--band`, `--line`, `--ink`, `--warm`, `--sun`, `--seg`, `--outer`.
@@ -62,3 +64,14 @@ Scris pe 3 decembrie 2026. Stare: **APROBAT de owner pe 3 decembrie 2026.** Ritm
 - Engleza: +72 de intrări (variantele fără emoji ale cheilor + textele noi).
 - Verificat: 950 + 188 teste, parcurgere în browser la 375 și 320 px (Azi, antrenament, Plan, Progres, Nutriție, Setări), deschis / închis, Vișină, Contrast închis, engleză; fără derulare pe orizontală, fără erori.
 - Nefăcut în lotul 1 (vine în loturile lor): cerul zilei, textele noi de pe Azi (inclusiv cardul „Ai ratat…"), ecranul nou de Setări.
+
+**Lotul 2, v142 (`fitness-v142-registru-azi`), 2 dec 2026 — construit și verificat.**
+
+- Azi are locuri fixe (`renderToday`): data + rotița (antetul vechi e ascuns pe Azi prin `body.on-azi`), banda săptămânii (`aziWeekHtml`, litere + punct; săgețile apar doar când ai răsfoit altă săptămână), cerul zilei (`SKY.scene`, după oră și felul zilei; deload = lac liniștit), „Antrenorul propune" / „Ai ales tu" cu o singură frază (`aziSentence`), somn și energie ca 5 buline (`aziRate`: bulina i = nota 2i din 10, formatul datelor e același), „De ce așa?" / „Aleg eu" (panouri pe loc, `aziToggle`), „Spune-i antrenorului" (`openTellCoach`: durere → foaia de durere, febră musculară → mențin, răceală → pauză, oboseală → ușor, puțin timp → accesoriile se sar cu motivul „Fără timp", altceva → nota zilei), un singur card de antrenor (`aziCardHtml`), blocurile Dimineața (cald) și Antrenamentul (rece), opțional „Obiectivele mele" (`show_goals`, oprit implicit, comutator în Setări), „Țin minte" (`aziMemItems`: dureri active, felul ales, nota, săptămâna ușoară, intervale temporare, recorduri și „la limită" din ultimele 7 zile, măsurători, copie de siguranță, sincronizare, instalare; trei la vedere + „Tot (N)") și „Altă zi" jos.
+- Partea de calcul a vechiului `renderToday` e `aziCtx()` (neschimbată). Exercițiile nu mai stau pe Azi: ecranul „Antrenamentul" = `#tab-lista` (`renderLista`, rândurile vechi `ag-row` până la lotul 3), rutina = `#tab-dimineata` (`renderDimineata`, `mornToggle`). Ecranele în care intri ascund antetul (`body.sub-screen`); din ședință te întorci la listă (`closeSession` → `lista`).
+- Bannerele de sus nu mai apar pe Azi: conținutul lor e în „Țin minte" (Azi se redesenează când apar).
+- Fără „ratat": cardul spune „A rămas nefăcut antrenamentul de …"; butoanele din cardul antrenorului sunt pastile cu contur (singurul buton plin de pe Azi e „Încep" de la Antrenamentul).
+- Clase CSS noi cu prefixul `rb-`, în stratul „REGISTRU BLEUMARIN, lotul 2" (ultimul în `<style>`); `--gut` = marginea laterală (20 px, 16 px sub 370 px), `.rb-bleed` = bandă cât ecranul.
+- Engleza: +365 de intrări (frazele antrenorului pe fiecare combinație, cerul × ora, etichetele zilelor).
+- Verificat: 950 + 188 teste; parcurgere în browser (zi de antrenament, zi de recuperare, pauză, ușor, deload, zi terminată, altă zi, altă săptămână, program generat de la zero, 320 px, închis, Vișină, Pădure, engleză), fără derulare pe orizontală, fără erori, fără text românesc rămas pe ecranele noi în engleză.
+- Rămas pentru loturile lor: rândurile listei și ecranul unui set (lotul 3); cântarul nu mai e pe Azi (rămâne în Progres și Nutriție până la lotul 9); „zilele ratate" din Progres → Energie și somn (lotul 7).

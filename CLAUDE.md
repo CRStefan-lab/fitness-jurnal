@@ -13,9 +13,9 @@ Ownerul a aprobat pe 3 dec 2026 mutarea noului design în aplicație. Tot ce tre
 - `design/DECIZII-design.md` — toate deciziile luate cu ownerul, în ordinea în care s-au luat (cele de la sfârșit le înlocuiesc pe cele dinainte).
 - `design/prototip-registru-bleumarin.html` — prototipul funcțional = **modelul de urmat** pentru aspect, texte și comportament (un fragment HTML fără `<html>`; ca să-l vezi local, învelește-l cu doctype + meta charset + viewport). Publicat și la https://claude.ai/artifact/UPbYT3zDnqay7iZth4SA1N (privat, al ownerului).
 
-**Stare: lotul 1 (haina nouă, v141) e făcut** — stratul CSS „REGISTRU BLEUMARIN, lotul 1" e ultimul în `<style>` (modifică-l pe el), fontul e Atkinson Hyperlegible Next, 9 culori × light/dark/auto, fără emoji în interfață; detaliile sunt în jurnalul loturilor din plan. Urmează lotul 2 (Azi).
+**Stare: loturile 1–2 sunt făcute (v142), local, nepublicate.** Lotul 1 = haina (stratul CSS „REGISTRU BLEUMARIN, lotul 1", fontul Atkinson Hyperlegible Next, 9 culori × light/dark/auto, fără emoji în interfață). Lotul 2 = Azi (clase `rb-*`, `aziCtx()` + `renderToday` / `renderLista` / `renderDimineata`, taburile `lista` și `dimineata`). Detaliile sunt în jurnalul loturilor din plan. Urmează lotul 3 (Antrenamentul).
 
-Ritmul hotărât: **un lot pe rând**; după fiecare lot se urcă versiunea live și se așteaptă ca ownerul să o încerce pe telefon înainte de lotul următor. Niciun lot nu schimbă formatul datelor. Cronometrul de pauză (sunetul cu ecranul stins, v119–v120) nu se atinge ca logică.
+Ritmul (schimbat de owner pe 2 dec 2026: „publicăm când terminăm tot"): loturile se fac pe rând, fiecare cu commit-ul lui pe ramura de lucru, **fără push**; publicarea pe `main` se cere ownerului o singură dată, la sfârșit. Niciun lot nu schimbă formatul datelor. Cronometrul de pauză (sunetul cu ecranul stins, v119–v120) nu se atinge ca logică.
 
 ## Cum se lucrează cu ownerul
 
