@@ -2166,6 +2166,7 @@ body.ss-full #sesiune-content>.rb-pnote+.rb-primary,body.ss-full #sesiune-conten
         <button class="btn btn-ghost" onclick="document.getElementById('fileImport').click()">Importă</button>
       </div>
       <input type="file" id="fileImport" accept="application/json" style="display:none" onchange="importJSON(event)">
+      <p class="help">Backup-ul conține jurnalul, programul, setările și pozele de progres.</p>
 
       <div id="fsaWrapper" style="display:none">
         <div class="stitle">Sincronizare fișier (desktop)</div>
@@ -8071,9 +8072,70 @@ function buildBackup(){
   var s=loadStore(),set={};
   BACKUP_KEYS.forEach(function(k){var v=localStorage.getItem(k);if(v!==null)set[k]=v;});
   s.settings=set;
+  if(_photoBackup&&_photoBackup.length)s.photos=_photoBackup;
   return s;
 }
+// POZELE ÎN BACKUP: fișierul duce și pozele de progres (câmpul `photos`: dateISO, dateRo, data = imaginea ca text
+// base64), ca să ajungă pe telefonul nou. buildBackup e sincron (share-ul cere gestul utilizatorului), așa că pozele
+// se pregătesc din timp în `_photoBackup`: la pornire și după fiecare poză adăugată sau ștearsă. null = încă nepregătite.
+var _photoBackup=null,_photoBackupP=null,_photoBackupSeq=0;
+function blobToDataUrl(blob){
+  return new Promise(function(resolve){
+    try{var fr=new FileReader();fr.onload=function(){resolve(String(fr.result||''));};fr.onerror=function(){resolve('');};fr.readAsDataURL(blob);}catch(e){resolve('');}
+  });
+}
+function photoBackupRefresh(){
+  var seq=++_photoBackupSeq;
+  _photoBackupP=getAllPhotos().catch(function(){return [];}).then(function(photos){
+    photos.sort(function(a,b){return a.dateISO<b.dateISO?-1:(a.dateISO>b.dateISO?1:0);});
+    return Promise.all(photos.map(function(p){return blobToDataUrl(p.blob).then(function(u){return {dateISO:p.dateISO,dateRo:p.dateRo,data:u};});}));
+  }).catch(function(){return [];}).then(function(list){
+    if(seq===_photoBackupSeq)_photoBackup=list.filter(function(x){return PHOTO_DATA_RX.test(x.data);});
+  });
+  return _photoBackupP;
+}
+// Backup cerut înainte ca pozele să fie pregătite (primele secunde după pornire): așteaptă, apoi reia. → true = am amânat
+function photoBackupWait(again){
+  if(_photoBackup!==null)return false;
+  (_photoBackupP||photoBackupRefresh()).then(again);
+  return true;
+}
+var PHOTO_DATA_RX=/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+\/]+=*)$/;
+function sanitizePhotos(list){
+  return (Array.isArray(list)?list:[]).filter(function(p){
+    return p&&typeof p==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(String(p.dateISO))&&RO_DATE_RX.test(String(p.dateRo))&&typeof p.data==='string'&&PHOTO_DATA_RX.test(p.data);
+  }).slice(0,1000);
+}
+function dataUrlToBlob(u){
+  var m=PHOTO_DATA_RX.exec(u);if(!m)return null;
+  try{var bin=atob(m[2]),n=bin.length,a=new Uint8Array(n);for(var i=0;i<n;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:'image/'+m[1]});}catch(e){return null;}
+}
+// Pozele din backup se ADAUGĂ la cele de pe telefon (importul nu șterge nicio poză); cele pe care telefonul le are deja
+// (aceeași zi, aceeași mărime) se sar. → {added, failed}
+function restorePhotos(list){
+  list=sanitizePhotos(list);
+  if(!list.length)return Promise.resolve({added:0,failed:false});
+  return getAllPhotos().then(function(have){
+    var seen={},add=[];
+    have.forEach(function(p){seen[p.dateISO+'|'+(p.blob?p.blob.size:0)]=1;});
+    list.forEach(function(p){
+      var b=dataUrlToBlob(p.data);if(!b)return;
+      var k=String(p.dateISO)+'|'+b.size;if(seen[k])return;
+      seen[k]=1;add.push({dateISO:String(p.dateISO),dateRo:String(p.dateRo),blob:b});
+    });
+    if(!add.length)return {added:0,failed:false};
+    return photoDb().then(function(db){
+      return new Promise(function(resolve){
+        var tx=db.transaction('photos','readwrite'),st=tx.objectStore('photos');
+        add.forEach(function(x){st.add(x);});
+        tx.oncomplete=function(){resolve({added:add.length,failed:false});};
+        tx.onerror=tx.onabort=function(){resolve({added:0,failed:true});};
+      });
+    });
+  }).catch(function(){return {added:0,failed:true};});
+}
 function downloadJSON(){
+  if(photoBackupWait(downloadJSON))return;
   var s=buildBackup();
   var blob=new Blob([JSON.stringify(s,null,2)],{type:'application/json'});
   var url=URL.createObjectURL(blob);
@@ -8097,7 +8159,8 @@ function importJSON(ev){
       obj.rows=sanitizeRows(obj.rows);
       if(!obj.version)obj.version=1;
       var settings=(obj.settings&&typeof obj.settings==='object')?obj.settings:null;delete obj.settings;
-      if(!confirm('Suprascrie datele curente cu '+obj.rows.length+' înregistrări din backup'+(settings?', plus programul, zilele și setările':'')+'?'))return;
+      var photos=sanitizePhotos(obj.photos);delete obj.photos; // pozele merg în IndexedDB, nu în jurnal
+      if(!confirm('Suprascrie datele curente cu '+obj.rows.length+' înregistrări din backup'+(settings?', plus programul, zilele și setările':'')+'?'+(photos.length?'\n\nPozele de progres din backup ('+photos.length+') se adaugă la cele de pe telefon; nu se șterge nicio poză.':'')))return;
       saveStore(obj);
       if(settings){
         BACKUP_KEYS.forEach(function(k){if(typeof settings[k]==='string')localStorage.setItem(k,settings[k]);});
@@ -8105,7 +8168,10 @@ function importJSON(ev){
         localStorage.setItem('onboarding_done','1');
       }
       showToast('Import reușit: '+obj.rows.length+' rânduri');
-      fsaAfterReplace().then(function(){location.reload();});
+      restorePhotos(photos).then(function(r){
+        if(r.failed)alert('Jurnalul a fost importat, dar pozele din backup nu au putut fi salvate (spațiu plin?).');
+        return fsaAfterReplace();
+      }).then(function(){location.reload();});
     }catch(err){showToast('Eroare import: '+err.message,'var(--red)');}
   };
   reader.readAsText(f);
@@ -8687,6 +8753,7 @@ function updateFsaUI(needReconnect){
 // Pe Chrome PWA Android file share = blocat. Fallback direct la download.
 // ═══════════════════════════════════════════════════════════════
 function shareBackup(){
+  if(photoBackupWait(shareBackup))return;
   var s=buildBackup();
   var json=JSON.stringify(s,null,2);
   var filename='fitness-data '+todayDateForFile()+'.json';
@@ -10996,6 +11063,7 @@ function addProgressPhoto(ev){
         tx.oncomplete=function(){
           showToast('Poză salvată (doar pe telefonul tău)');
           renderPhotos();
+          photoBackupRefresh();
         };
         tx.onerror=function(){showToast('Nu am putut salva poza (spațiu plin?)','var(--red)');};
       }).catch(function(){showToast('Stocarea pozelor nu e disponibilă (mod privat?)','var(--red)');});
@@ -11020,7 +11088,7 @@ function deletePhoto(id){
   photoDb().then(function(db){
     var tx=db.transaction('photos','readwrite');
     tx.objectStore('photos').delete(id);
-    tx.oncomplete=function(){showToast('Poză ștearsă');renderPhotos();};
+    tx.oncomplete=function(){showToast('Poză ștearsă');renderPhotos();photoBackupRefresh();};
   });
 }
 
@@ -11622,6 +11690,7 @@ function requestPersistentStorage(force){
 window.addEventListener('appinstalled',function(){requestPersistentStorage(true);});
 window.addEventListener('load',function(){
   safeRun(requestPersistentStorage);
+  setTimeout(function(){safeRun(photoBackupRefresh);},2000); // pozele, pregătite pentru backup
   safeRun(function(){applyMode(localStorage.getItem('app_mode')||'');}); // sincronizează meta theme-color cu aspectul salvat
   safeRun(applyMorningSwaps); // înlocuirile de dimineață, peste rutina activă
   safeRun(function(){if(checkTempPlanExpired())applyDayPlan();}); // excepția de zile a expirat cât app-ul era închis
