@@ -6403,10 +6403,19 @@ function stagDismiss(nameEnc){
 // v131: ZIUA RATATĂ. Analytics.missedDays (săptămâna curentă, zi activă fără seturi și fără „sar azi",
 // antrenamentul ei nefăcut în altă zi). „Sar peste" / „Am înțeles" = missed_dismiss {dd.mm.yyyy: 1}.
 function missedDismissMap(){try{return JSON.parse(localStorage.getItem('missed_dismiss')||'{}');}catch(e){return {};}}
+// De când există programul de acum: data la care a fost generat; altfel (programul standard, programe vechi fără dată)
+// prima zi din jurnal; jurnal gol = azi. Zilele de dinainte nu pot fi „ratate" (utilizator nou care începe miercuri).
+function programSince(rows){
+  if(isCustomProgram&&customMeta&&customMeta.generatedAt){var g=new Date(customMeta.generatedAt);if(!isNaN(g.getTime()))return g;}
+  var first=null;
+  (rows||[]).forEach(function(r){var d=r&&r.date?String(r.date):'';if(d.length!==10)return;var k=d.slice(6)+'-'+d.slice(3,5)+'-'+d.slice(0,2);if(first===null||k<first)first=k;});
+  return (first&&parseRoDate(first))||new Date();
+}
 function missedCandidate(){
   if(currentWorkoutDate||currentWorkoutDay!==null)return null;
   var lists={};Object.keys(exercises).forEach(function(dk){lists[dk]=(exercises[dk].list||[]).map(function(e){return e.name;});});
-  var md=Analytics.missedDays(loadStore().rows.filter(function(r){return r.type!=='antrenament'||isRIRRelevant(r.exercise);}),{active:activeWeekdays(),exDayOf:schedule.map(function(x){return x.exDay;}),lists:lists,ref:new Date()});
+  var allRows=loadStore().rows;
+  var md=Analytics.missedDays(allRows.filter(function(r){return r.type!=='antrenament'||isRIRRelevant(r.exercise);}),{active:activeWeekdays(),exDayOf:schedule.map(function(x){return x.exDay;}),lists:lists,ref:new Date(),since:programSince(allRows)});
   if(md.todayTrained)return null;
   var dis=missedDismissMap(),m=md.missed.filter(function(x){return !dis[x.date];});
   if(!m.length)return null;
@@ -8758,7 +8767,8 @@ function showShareDiag(){
   var d=localStorage.getItem('share_diagnostic')||'{}';
   var lb=localStorage.getItem('last_backup_ts');
   var lbStr=lb?new Date(parseInt(lb)).toLocaleString('ro-RO'):'niciodată';
-  alert('DIAGNOSTIC\n\nShare:\n'+d+'\n\nUltimul backup: '+lbStr+'\n\nNotă: pe Android Chrome PWA, file share = blocat (NotAllowedError). Folosește download → upload manual la Drive.');
+  var keepStr=_storagePersisted===true?'Date protejate de ștergerea automată a browserului: da':(_storagePersisted===false?'Date protejate de ștergerea automată a browserului: încă nu (instalează aplicația pe ecranul principal)':'Date protejate de ștergerea automată a browserului: necunoscut');
+  alert('DIAGNOSTIC\n\nShare:\n'+d+'\n\nUltimul backup: '+lbStr+'\n'+keepStr+'\n\nNotă: pe Android Chrome PWA, file share = blocat (NotAllowedError). Folosește download → upload manual la Drive.');
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -11592,7 +11602,26 @@ function manualUpdateCheck(){
 // INIT
 // ═══════════════════════════════════════════════════════════════
 function safeRun(fn){try{fn();}catch(e){console.error('Pornire: '+(fn.name||'pas'),e);}}
+// PĂSTRAREA DATELOR: cerem browserului să nu golească singur datele aplicației când telefonul rămâne fără spațiu
+// (navigator.storage.persist). Chrome hotărăște singur, fără nicio întrebare (aplicație instalată, folosită des sau cu
+// notificări permise), de aceea reîncercăm: cel mult o dată pe zi la pornire și imediat după instalare.
+var _storagePersisted=null; // true / false / null = necunoscut (browser fără suport)
+function requestPersistentStorage(force){
+  try{
+    if(!navigator.storage||!navigator.storage.persist||!navigator.storage.persisted)return;
+    navigator.storage.persisted().then(function(p){
+      _storagePersisted=!!p;
+      if(p)return;
+      if(!force&&localStorage.getItem('persist_try')===todayISO())return;
+      if(!localStorage.getItem('onboarding_done')&&!loadStore().rows.length)return; // încă nimic de păstrat
+      localStorage.setItem('persist_try',todayISO());
+      return navigator.storage.persist().then(function(ok){_storagePersisted=!!ok;});
+    }).catch(function(){});
+  }catch(e){}
+}
+window.addEventListener('appinstalled',function(){requestPersistentStorage(true);});
 window.addEventListener('load',function(){
+  safeRun(requestPersistentStorage);
   safeRun(function(){applyMode(localStorage.getItem('app_mode')||'');}); // sincronizează meta theme-color cu aspectul salvat
   safeRun(applyMorningSwaps); // înlocuirile de dimineață, peste rutina activă
   safeRun(function(){if(checkTempPlanExpired())applyDayPlan();}); // excepția de zile a expirat cât app-ul era închis

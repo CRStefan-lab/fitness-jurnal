@@ -268,8 +268,11 @@ function stagnationAdvice(stagnantStars,target){
 // opts: {active:[7 × bool], exDayOf:[7 × exDay], lists:{exDay:[nume]}, ref}
 // Ratată = zi activă din săptămâna curentă, înainte de azi, fără niciun set și fără „sar azi", al cărei antrenament
 // nu a fost făcut în altă zi a săptămânii. Ziua făcută se recunoaște după exercițiile salvate.
+// opts.since = ziua în care a apărut programul (sau prima zi din jurnal): zilele de până la ea, inclusiv ea, nu pot fi
+// ratate, fiindcă programul nu exista (cine începe miercuri nu a „ratat" lunea). Fără since, calculul e cel vechi.
 function missedDays(rows,opts){
   var refN=dayNum(opts.ref||new Date()),mon=mondayOf(refN),active=opts.active||[],exDayOf=opts.exDayOf||[],lists=opts.lists||{};
+  var sinceN=opts.since!=null?dayNum(opts.since):null;
   var names={},skipped={},paused={};
   (rows||[]).forEach(function(r){
     if(!r)return;var n=dayNum(r.date);if(n==null||n<mon||n>mon+6)return;
@@ -288,6 +291,7 @@ function missedDays(rows,opts){
   for(var n=mon;n<refN;n++){
     var wd=weekdayOf(n);
     if(!active[wd]||names[n]||skipped[n])continue;
+    if(sinceN!=null&&n<=sinceN)continue;
     var dk=exDayOf[wd],rec=(doneBy[dk]||[]).length>0; // același antrenament făcut în altă zi a săptămânii = recuperat
     if(!rec)missed.push({date:roDate(n),n:n,weekday:wd,exDay:dk,paused:!!paused[n]});
   }

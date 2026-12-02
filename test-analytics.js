@@ -325,5 +325,16 @@ var mdP=A.missedDays(base.concat([dm('05.11.2026','pauza')]),Object.assign({ref:
 eq(mdP.missed.length,1,'joia cu pauză rămâne de recuperat');eq(mdP.missed[0].paused,true,'… și e marcată ca pauză, nu ca zi uitată');
 eq(md.missed[0].paused,false,'fără pauză notată: zi ratată obișnuită');
 
+// ── dec 2026 — ziua ratată: nimic înainte ca programul să existe
+console.log('▸ ziua ratată — utilizator nou, început în mijlocul săptămânii');
+var MW=Object.assign({ref:A.parseRo('04.11.2026')},MOPT); // miercuri; luni și marți sunt zile active
+eq(A.missedDays([],Object.assign({since:A.parseRo('04.11.2026')},MW)).missed.length,0,'program făcut azi (miercuri), jurnal gol: luni și marți nu sunt ratate');
+eq(A.missedDays([],Object.assign({since:A.parseRo('03.11.2026')},MW)).missed.length,0,'program făcut marți: nici ziua în care l-ai făcut nu e ratată');
+eq(A.missedDays([],Object.assign({since:A.parseRo('02.11.2026')},MW)).missed.map(function(m){return m.date;}).join(','),'03.11.2026','program făcut luni: marțea neantrenată e ratată, lunea nu');
+eq(A.missedDays([],Object.assign({since:new Date(2026,10,2,23,30)},MW)).missed.length,1,'data programului poate fi și un moment din zi (ora nu contează)');
+eq(A.missedDays([],Object.assign({since:A.parseRo('20.10.2026')},MW)).missed.length,2,'program vechi: luni și marți neantrenate sunt ratate, ca înainte');
+eq(A.missedDays([],MW).missed.length,2,'fără dată de început, calculul rămâne cel vechi');
+eq(A.missedDays(base,Object.assign({ref:A.parseRo('07.11.2026'),since:A.parseRo('01.09.2026')},MOPT)).missed.map(function(m){return m.date;}).join(','),'05.11.2026','utilizator vechi: joia ratată apare la fel');
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);
