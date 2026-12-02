@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0b0d10">
+<meta name="theme-color" content="#EEF1F6">
 <meta name="description" content="Jurnal de antrenament cu antrenor inteligent: program personalizat, progresie săptămânală, nutriție și progres — totul pe telefonul tău.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,22 +12,10 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-<link rel="preload" href="./fonts/barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="./fonts/barlowc-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/atkinson-next-latin.woff2" as="font" type="font/woff2" crossorigin>
 <title>Fitness Jurnal</title>
-<script>window.APP_LANG='ro';try{var _t=localStorage.getItem('app_theme');if(_t)document.documentElement.setAttribute('data-theme',_t);var _m=localStorage.getItem('app_mode');if(_m)document.documentElement.setAttribute('data-mode',_m);if(_m==='light'){var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribute('content','#f4f5f7');}var _l=localStorage.getItem('app_lang');if(_l!=='ro'&&_l!=='en'){var _h=localStorage.getItem('fitness_jurnal_v1')||localStorage.getItem('custom_program')||localStorage.getItem('legacy_program')||localStorage.getItem('onboarding_done');_l=_h?'ro':(/^ro/i.test(navigator.language||'')?'ro':'en');localStorage.setItem('app_lang',_l);}window.APP_LANG=_l;document.documentElement.lang=_l;}catch(e){}</script>
+<script>window.APP_LANG='ro';try{var _t=localStorage.getItem('app_theme'),_mg={teal:'mare',ocean:'mare',verde:'padure',mov:'liliac',roz:'visina',foc:'pamant'};if(_t&&_mg[_t]){_t=_mg[_t];localStorage.setItem('app_theme',_t);}if(_t)document.documentElement.setAttribute('data-theme',_t);var _m=localStorage.getItem('app_mode');if(_m!=='dark'&&_m!=='auto'){_m='light';localStorage.setItem('app_mode',_m);}var _dk=_m==='dark'||(_m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-mode',_dk?'dark':'light');if(_dk){var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribute('content','#0F1B2F');}var _l=localStorage.getItem('app_lang');if(_l!=='ro'&&_l!=='en'){var _h=localStorage.getItem('fitness_jurnal_v1')||localStorage.getItem('custom_program')||localStorage.getItem('legacy_program')||localStorage.getItem('onboarding_done');_l=_h?'ro':(/^ro/i.test(navigator.language||'')?'ro':'en');localStorage.setItem('app_lang',_l);}window.APP_LANG=_l;document.documentElement.lang=_l;}catch(e){}</script>
 <style>
-/* Barlow + Barlow Condensed — self-hostate (offline PWA); latin-ext = ă ș ț */
-@font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:swap;src:url('./fonts/barlow-400-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF}
-@font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:swap;src:url('./fonts/barlow-400-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:'Barlow';font-style:normal;font-weight:600;font-display:swap;src:url('./fonts/barlow-600-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF}
-@font-face{font-family:'Barlow';font-style:normal;font-weight:600;font-display:swap;src:url('./fonts/barlow-600-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:'Barlow';font-style:normal;font-weight:700;font-display:swap;src:url('./fonts/barlow-700-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF}
-@font-face{font-family:'Barlow';font-style:normal;font-weight:700;font-display:swap;src:url('./fonts/barlow-700-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url('./fonts/barlowc-600-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF}
-@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url('./fonts/barlowc-600-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url('./fonts/barlowc-700-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF}
-@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url('./fonts/barlowc-700-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 /* ═══════════════════════════════════════════════════════════════
    CAIET DE SALĂ — sistemul vizual (v106). Un singur strat, de la zero.
    Cărbune cald + cretă + un accent cobalt pentru „ce urmează".
@@ -687,7 +675,7 @@ html[data-mode="light"] .toast,html[data-mode="light"] .undo-toast,html[data-mod
 .coach.warn{border-left-color:var(--amber);background:rgba(232,184,74,.1)}
 .coach.warn .coach-k{color:var(--amber)}
 .trend{font-weight:700;margin-left:4px}
-.rir-hist{margin-left:6px;letter-spacing:1px}
+.rir-hist{margin-left:6px;font-size:12.5px;color:var(--muted);font-weight:400}
 .hint{margin:10px 0 0;font-size:13.5px;color:var(--muted);line-height:1.5;padding-left:12px;border-left:2px solid var(--bd)}
 .hint b{color:var(--text);font-weight:600}
 .hint.warm{border-left-color:var(--amber)}
@@ -1182,6 +1170,163 @@ html{touch-action:pan-x pan-y}
 .onboarding-card{text-align:left;max-height:88vh;overflow-y:auto;position:relative}
 #editModal .modal-inputs span{color:var(--muted);font-weight:600}
 #digestModal .modal-content,#dayPlanModal .modal-content{max-height:88vh;overflow-y:auto}
+/* ═══════════════════════════════════════════════════════════════
+   REGISTRU BLEUMARIN, lotul 1 (v141): haina nouă.
+   Fond deschis rece, cerneală bleumarin, linii fine, o singură culoare
+   de accent (doar pe ce se apasă), litera Atkinson Hyperlegible Next.
+   Fără umbre, gradienți, carduri plutitoare sau emoji.
+   9 culori (Setări → Culori) × Deschis / Închis / Ca telefonul.
+   Tokenii sunt calculați cu formula din prototip (design/), nu de mână.
+   Snippet-ul din <head> pune mereu data-mode="light" sau "dark" (rezolvat).
+   ═══════════════════════════════════════════════════════════════ */
+@font-face{font-family:'Atkinson Hyperlegible Next';font-style:normal;font-weight:200 800;font-display:swap;src:url('./fonts/atkinson-next-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Atkinson Hyperlegible Next';font-style:normal;font-weight:200 800;font-display:swap;src:url('./fonts/atkinson-next-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+:root{--fb:'Atkinson Hyperlegible Next',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--fd:var(--fb);--r:10px;--r-sm:8px;--shadow:none;--hi:transparent;--lo:transparent;--scrim:rgba(8,14,28,.45)}
+/* O singură culoare de accent: culorile vechi „cu sens" (verde = făcut, portocaliu / albastru / mov = grupe, roșu = atenție)
+   devin accentul sau cerneala. Rămâne o singură notă caldă (--amber / --sun), pentru „ia aminte", fără roșu. */
+html[data-mode="light"]{color-scheme:light;--green:var(--acc);--green-rgb:var(--acc-rgb);--purple:var(--acc);--blue:var(--acc);--orange:var(--acc);--red:var(--text);--amber:#7A5B0E}
+html[data-mode="dark"]{--scrim:rgba(0,0,0,.6);color-scheme:dark;--green:var(--acc);--green-rgb:var(--acc-rgb);--purple:var(--acc);--blue:var(--acc);--orange:var(--acc);--red:var(--text);--amber:#D9BC6A}
+html[data-theme="contrast"][data-mode="light"]{--amber:#000000}
+html[data-theme="contrast"][data-mode="dark"]{--amber:#FFFFFF}
+html:not([data-theme]),html:not([data-theme])[data-mode="light"]{--bg:#EEF1F6;--s1:#FFFFFF;--s2:#DFE5EE;--s3:#CFD8E6;--bd:#C4CEE0;--bd2:#A3AEC1;--text:#0B1A36;--muted:#545F72;--muted2:#7B8493;--acc:#1C4286;--acc-rgb:28,66,134;--acc2:#1C4286;--acc2-rgb:28,66,134;--acc-dim:#1C4286;--acc-solid:#1C4286;--acc-fg:#FFFFFF;--band:#DFE5EE;--line:#C4CEE0;--ink:#0B1A36;--warm:#FAF2DD;--sun:#e2b540;--seg:#EFD696;--outer:#D5DCE9;--acc-soft:rgba(28,66,134,.09)}
+html:not([data-theme])[data-mode="dark"]{--bg:#0F1B2F;--s1:#1B2639;--s2:#1D293B;--s3:#2B374B;--bd:#384252;--bd2:#596270;--text:#EFF2F7;--muted:#9EA5AF;--muted2:#7A838F;--acc:#8EA1C3;--acc-rgb:142,161,195;--acc2:#8EA1C3;--acc2-rgb:142,161,195;--acc-dim:#8EA1C3;--acc-solid:#8EA1C3;--acc-fg:#0F1B2F;--band:#1D293B;--line:#384252;--ink:#EFF2F7;--warm:#353732;--sun:#AD8F3C;--seg:#5F5635;--outer:#0B1321;--acc-soft:rgba(142,161,195,.16)}
+html[data-theme="mare"],html[data-theme="mare"][data-mode="light"]{--bg:#ECF6F9;--s1:#FFFFFF;--s2:#DCEAEF;--s3:#CBDEE5;--bd:#BED5DD;--bd2:#9CB4BD;--text:#02202C;--muted:#4E636B;--muted2:#76888F;--acc:#064F6E;--acc-rgb:6,79,110;--acc2:#064F6E;--acc2-rgb:6,79,110;--acc-dim:#064F6E;--acc-solid:#064F6E;--acc-fg:#FFFFFF;--band:#DCEAEF;--line:#BED5DD;--ink:#02202C;--warm:#FAF2DD;--sun:#e2b540;--seg:#EFD696;--outer:#D0E2E8;--acc-soft:rgba(6,79,110,.09)}
+html[data-theme="mare"][data-mode="dark"]{--bg:#0A1E28;--s1:#162933;--s2:#192C35;--s3:#263B45;--bd:#34444D;--bd2:#55646B;--text:#EEF3F5;--muted:#9CA6AB;--muted2:#78848A;--acc:#83A7B7;--acc-rgb:131,167,183;--acc2:#83A7B7;--acc2-rgb:131,167,183;--acc-dim:#83A7B7;--acc-solid:#83A7B7;--acc-fg:#0A1E28;--band:#192C35;--line:#34444D;--ink:#EEF3F5;--warm:#31392C;--sun:#AC8F3A;--seg:#5C5731;--outer:#07151C;--acc-soft:rgba(131,167,183,.16)}
+html[data-theme="padure"],html[data-theme="padure"][data-mode="light"]{--bg:#ECF1EC;--s1:#FFFFFF;--s2:#DBE6E0;--s3:#C9DAD4;--bd:#BDD1CB;--bd2:#9BB1AC;--text:#00201C;--muted:#4D6360;--muted2:#758783;--acc:#004F46;--acc-rgb:0,79,70;--acc2:#004F46;--acc2-rgb:0,79,70;--acc-dim:#004F46;--acc-solid:#004F46;--acc-fg:#FFFFFF;--band:#DBE6E0;--line:#BDD1CB;--ink:#00201C;--warm:#FAF2DD;--sun:#e2b540;--seg:#EFD696;--outer:#D0DED8;--acc-soft:rgba(0,79,70,.09)}
+html[data-theme="padure"][data-mode="dark"]{--bg:#081E1E;--s1:#142929;--s2:#172C2C;--s3:#243B3A;--bd:#324444;--bd2:#546463;--text:#EDF3F2;--muted:#9BA6A6;--muted2:#768484;--acc:#80A7A3;--acc-rgb:128,167,163;--acc2:#80A7A3;--acc2-rgb:128,167,163;--acc-dim:#80A7A3;--acc-solid:#80A7A3;--acc-fg:#081E1E;--band:#172C2C;--line:#324444;--ink:#EDF3F2;--warm:#2F3924;--sun:#AC8F38;--seg:#5B572B;--outer:#061515;--acc-soft:rgba(128,167,163,.16)}
+html[data-theme="maslin"],html[data-theme="maslin"][data-mode="light"]{--bg:#FFF9E0;--s1:#FFFFFF;--s2:#F3EED4;--s3:#E6E2C7;--bd:#DDD9BD;--bd2:#BBB89F;--text:#222314;--muted:#64655B;--muted2:#8B8A7C;--acc:#555832;--acc-rgb:85,88,50;--acc2:#555832;--acc2-rgb:85,88,50;--acc-dim:#555832;--acc-solid:#555832;--acc-fg:#FFFFFF;--band:#F3EED4;--line:#DDD9BD;--ink:#222314;--warm:#FAF2DD;--sun:#e2b540;--seg:#EFD696;--outer:#EBE6CB;--acc-soft:rgba(85,88,50,.09)}
+html[data-theme="maslin"][data-mode="dark"]{--bg:#1E2119;--s1:#292C25;--s2:#2C2E27;--s3:#3B3D35;--bd:#444740;--bd2:#646660;--text:#F3F3F1;--muted:#A6A7A3;--muted2:#848681;--acc:#AAAC99;--acc-rgb:170,172,153;--acc2:#AAAC99;--acc2-rgb:170,172,153;--acc-dim:#AAAC99;--acc-solid:#AAAC99;--acc-fg:#1E2119;--band:#2C2E27;--line:#444740;--ink:#F3F3F1;--warm:#413C20;--sun:#B19036;--seg:#685928;--outer:#151712;--acc-soft:rgba(170,172,153,.16)}
+html[data-theme="pamant"],html[data-theme="pamant"][data-mode="light"]{--bg:#F3EFE9;--s1:#FFFFFF;--s2:#EAE2DB;--s3:#E1D4CD;--bd:#DBC9C2;--bd2:#BCA8A2;--text:#301410;--muted:#6E5B58;--muted2:#8F807C;--acc:#793327;--acc-rgb:121,51,39;--acc2:#793327;--acc2-rgb:121,51,39;--acc-dim:#793327;--acc-solid:#793327;--acc-fg:#FFFFFF;--band:#EAE2DB;--line:#DBC9C2;--ink:#301410;--warm:#FAF2DD;--sun:#e2b540;--seg:#EFD696;--outer:#E4D8D2;--acc-soft:rgba(121,51,39,.09)}
+html[data-theme="pamant"][data-mode="dark"]{--bg:#281716;--s1:#332322;--s2:#352524;--s3:#453331;--bd:#4D3E3E;--bd2:#6B5E5E;--text:#F6F1F0;--muted:#ACA3A2;--muted2:#8B807F;--acc:#BC9993;--acc-rgb:188,153,147;--acc2:#BC9993;--acc2-rgb:188,153,147;--acc-dim:#BC9993;--acc-solid:#BC9993;--acc-fg:#281716;--band:#352524;--line:#4D3E3E;--ink:#F6F1F0;--warm:#49331E;--sun:#B48E36;--seg:#6F5326;--outer:#1C100F;--acc-soft:rgba(188,153,147,.16)}
+html[data-theme="visina"],html[data-theme="visina"][data-mode="light"]{--bg:#FEF0F3;--s1:#FFFFFF;--s2:#F5E1E6;--s3:#EBD1D8;--bd:#E4C4CE;--bd2:#C4A2AD;--text:#320817;--muted:#70525D;--muted2:#947A83;--acc:#7D133A;--acc-rgb:125,19,58;--acc2:#7D133A;--acc2-rgb:125,19,58;--acc-dim:#7D133A;--acc-solid:#7D133A;--acc-fg:#FFFFFF;--band:#F5E1E6;--line:#E4C4CE;--ink:#320817;--warm:#FAF2DD;--sun:#e2b540;--seg:#EFD696;--outer:#EFD5DD;--acc-soft:rgba(125,19,58,.09)}
+html[data-theme="visina"][data-mode="dark"]{--bg:#290F1B;--s1:#341B26;--s2:#361D29;--s3:#462A37;--bd:#4D3842;--bd2:#6B5962;--text:#F6EEF1;--muted:#AC9EA4;--muted2:#8B7A82;--acc:#BE899D;--acc-rgb:190,137,157;--acc2:#BE899D;--acc2-rgb:190,137,157;--acc-dim:#BE899D;--acc-solid:#BE899D;--acc-fg:#290F1B;--band:#361D29;--line:#4D3842;--ink:#F6EEF1;--warm:#4A2D22;--sun:#B48C37;--seg:#6F4E29;--outer:#1D0B13;--acc-soft:rgba(190,137,157,.16)}
+html[data-theme="liliac"],html[data-theme="liliac"][data-mode="light"]{--bg:#EFEEF4;--s1:#FFFFFF;--s2:#E4E2EC;--s3:#D8D5E4;--bd:#CFCBDE;--bd2:#B0ABC0;--text:#201A36;--muted:#635F72;--muted2:#868393;--acc:#4F4086;--acc-rgb:79,64,134;--acc2:#4F4086;--acc2-rgb:79,64,134;--acc-dim:#4F4086;--acc-solid:#4F4086;--acc-fg:#FFFFFF;--band:#E4E2EC;--line:#CFCBDE;--ink:#201A36;--warm:#FAF2DD;--sun:#e2b540;--seg:#EFD696;--outer:#DCD9E7;--acc-soft:rgba(79,64,134,.09)}
+html[data-theme="liliac"][data-mode="dark"]{--bg:#1D1A2F;--s1:#282539;--s2:#2B283B;--s3:#3A364B;--bd:#434152;--bd2:#636170;--text:#F3F2F7;--muted:#A6A4AF;--muted2:#84828F;--acc:#A7A0C3;--acc-rgb:167,160,195;--acc2:#A7A0C3;--acc2-rgb:167,160,195;--acc-dim:#A7A0C3;--acc-solid:#A7A0C3;--acc-fg:#1D1A2F;--band:#2B283B;--line:#434152;--ink:#F3F2F7;--warm:#403632;--sun:#B18E3C;--seg:#685535;--outer:#141221;--acc-soft:rgba(167,160,195,.16)}
+html[data-theme="ardezie"],html[data-theme="ardezie"][data-mode="light"]{--bg:#F1F2F2;--s1:#FFFFFF;--s2:#E4E6E6;--s3:#D6D9DA;--bd:#CBCFD1;--bd2:#AAAFB1;--text:#151C1E;--muted:#5B6062;--muted2:#818586;--acc:#34454C;--acc-rgb:52,69,76;--acc2:#34454C;--acc2-rgb:52,69,76;--acc-dim:#34454C;--acc-solid:#34454C;--acc-fg:#FFFFFF;--band:#E4E6E6;--line:#CBCFD1;--ink:#151C1E;--warm:#FAF2DD;--sun:#e2b540;--seg:#EFD696;--outer:#DADDDE;--acc-soft:rgba(52,69,76,.09)}
+html[data-theme="ardezie"][data-mode="dark"]{--bg:#161C20;--s1:#22272B;--s2:#242A2D;--s3:#32383C;--bd:#3E4346;--bd2:#5E6365;--text:#F1F2F2;--muted:#A2A5A6;--muted2:#7F8385;--acc:#9AA2A6;--acc-rgb:154,162,166;--acc2:#9AA2A6;--acc2-rgb:154,162,166;--acc-dim:#9AA2A6;--acc-solid:#9AA2A6;--acc-fg:#161C20;--band:#242A2D;--line:#3E4346;--ink:#F1F2F2;--warm:#3B3826;--sun:#AF8F38;--seg:#64562C;--outer:#0F1416;--acc-soft:rgba(154,162,166,.16)}
+html[data-theme="contrast"],html[data-theme="contrast"][data-mode="light"]{--bg:#FFFFFF;--s1:#FFFFFF;--s2:#EFEFEF;--s3:#DCDCDC;--bd:#8A8A8A;--bd2:#717171;--text:#000000;--muted:#3A3A3A;--muted2:#6B6B6B;--acc:#000000;--acc-rgb:0,0,0;--acc2:#000000;--acc2-rgb:0,0,0;--acc-dim:#000000;--acc-solid:#000000;--acc-fg:#FFFFFF;--band:#EFEFEF;--line:#8A8A8A;--ink:#000000;--warm:#EFEFEF;--sun:#000000;--seg:#BDBDBD;--outer:#E4E4E4;--acc-soft:rgba(0,0,0,.09)}
+html[data-theme="contrast"][data-mode="dark"]{--bg:#000000;--s1:#161616;--s2:#161616;--s3:#323232;--bd:#7A7A7A;--bd2:#929292;--text:#FFFFFF;--muted:#D6D6D6;--muted2:#A1A1A1;--acc:#FFFFFF;--acc-rgb:255,255,255;--acc2:#FFFFFF;--acc2-rgb:255,255,255;--acc-dim:#FFFFFF;--acc-solid:#FFFFFF;--acc-fg:#000000;--band:#161616;--line:#7A7A7A;--ink:#FFFFFF;--warm:#161616;--sun:#FFFFFF;--seg:#5A5A5A;--outer:#000000;--acc-soft:rgba(255,255,255,.16)}
+/* Bază */
+html{background:var(--bg)}
+body{font-size:16px;line-height:1.4;font-variant-numeric:tabular-nums}
+@media (min-width:600px){html,body{background:var(--outer)}#app{background:var(--bg);border-color:var(--line)}}
+a{color:var(--acc)}
+.hdr-title,.ss-ttl,.modal-ttl,.ag-big{letter-spacing:-.01em}
+.hdr-title{font-size:30px}
+.help,.notif-sub,.card-sub,.dh-sub{color:var(--muted)}
+/* Antet */
+.settings-gear{background:none;color:var(--acc);border-radius:50%}
+.settings-gear svg{width:24px;height:24px;stroke-width:1.9}
+.settings-gear:active{background:var(--band)}
+.hdr-streak{color:var(--muted);font-weight:600}
+/* Bara de jos: iconiță + nume, culoarea doar pe fila activă */
+.bnav{border-top:1px solid var(--line);background:var(--bg)}
+.nb{font-size:12.5px;font-weight:500}
+.nb .ico,.nb.act .ico{background:none;width:auto}
+.nb.act{color:var(--acc);font-weight:700}
+/* Titluri de secțiune */
+.stitle{font-weight:700;color:var(--text);border-bottom-color:var(--line)}
+/* Butoane: unul plin (rază 8), restul pastile cu contur */
+.btn{border-radius:8px;min-height:54px;padding:14px 18px;font-size:17px;font-weight:700;transition:none}
+.btn:active{transform:none;filter:none;opacity:.85}
+.btn-acc{background:var(--acc);color:var(--acc-fg)}
+.btn-ghost{background:none;color:var(--acc);border:1.5px solid var(--acc);border-radius:999px;min-height:46px;padding:10px 18px;font-size:16px;font-weight:600}
+.btn-ghost:active{background:var(--acc-soft)}
+.btn-danger{background:none;border:1.5px solid currentColor;border-radius:999px;min-height:46px;padding:10px 18px;font-size:16px;font-weight:600}
+.note-btns .btn{min-height:46px}
+.seg,.subnav{background:none;padding:0;gap:6px;border-radius:0}
+.seg-btn,.subnav button{border:1.5px solid var(--acc);color:var(--acc);border-radius:999px;min-height:40px;padding:8px 12px;font-size:14.5px;font-weight:600;box-shadow:none}
+.seg-btn.act,.subnav button.act,html[data-mode="light"] .seg-btn.act,html[data-mode="light"] .subnav button.act{background:var(--acc);color:var(--acc-fg);box-shadow:none}
+.mode-btn{background:none;border:1.5px solid var(--acc);color:var(--acc);border-radius:999px;min-height:46px;padding:10px;font-size:15px}
+.mode-btn.sel{background:var(--acc);color:var(--acc-fg);border-color:var(--acc)}
+.skip-pill,.date-quick-btn{background:none;border:1.5px solid var(--acc);color:var(--acc);border-radius:999px}
+.date-quick-btn.act{background:var(--acc);color:var(--acc-fg)}
+.repeat-btn{background:none;border:1.5px solid var(--acc);color:var(--acc);border-radius:999px}
+.guide-btn{background:none;border:1.5px solid var(--acc);color:var(--acc);border-radius:50%}
+.empty-state-action{color:var(--acc)}
+/* Rânduri, carduri, căsuțe: linii fine, fără umbre */
+.card{border-color:var(--line);border-radius:10px;box-shadow:none}
+.card-ico,.gl-ico,.sgroup-ico{background:var(--band);color:var(--acc)}
+.chk-box,.morning-item .chk-box{border:2px solid var(--acc);border-radius:8px}
+.chk-item.done .chk-box,.morning-item.done .chk-box{background:var(--acc);border-color:var(--acc);color:var(--acc-fg)}
+.chk-item.done .chk-lbl,.morning-item.done .morning-name{text-decoration:none}
+input,select,textarea{font-family:var(--fb)}
+.set-in,.meas-in,.time-input,.set-note-input,.rate-note-input,.modal-inputs input,.wiz-input-box input,#setariSearch{background:var(--s1);border-color:var(--line)}
+.qr-card,.pg-tile,.ss-step,.ag-hero.recovery{box-shadow:none}
+.pl-dy.done i,.pl-dy.sel,.ag-wd.today b,.ss-rail .cur i,.ss-rail .ok.cur i{box-shadow:none}
+.ss-rail .cur i{background:var(--acc)}
+.ss-menu,.ag-wk-btn{box-shadow:none;background:none;border:1.5px solid var(--acc);color:var(--acc)}
+.ss-save,.ss-save.edit,.ss-save.done{box-shadow:none;border-radius:8px}
+.ss-save{background:var(--acc);color:var(--acc-fg)}
+.ss-step{border-radius:12px;border-color:var(--line)}
+.ss-step .bt button{border-radius:50%;width:48px;height:48px;background:none;border:1.5px solid var(--acc);color:var(--acc)}
+.ss-sp{border-radius:8px}
+.glist-cards>.card.card-hero,.glist-cards>.card.card-hero.open{box-shadow:inset 3px 0 0 var(--acc)}
+/* Tila zilei: plină, fără gradient și fără bule */
+.ag-hero{background:var(--acc);color:var(--acc-fg);border-radius:12px;box-shadow:none}
+.ag-hero::after{display:none}
+.ag-hero .ag-tag{color:var(--acc-fg);background:transparent;border:1.5px solid currentColor;padding:3px 10px}
+.ag-hero .ag-tag::before{background:currentColor}
+.ag-ring .dh-track{stroke:var(--acc-fg);opacity:.3}
+.ag-ring .dh-prog{stroke:var(--acc-fg)}
+.ag-ring .dh-pct{color:var(--acc-fg)}
+.ag-cta{background:var(--acc-fg);color:var(--acc);border-radius:8px;box-shadow:none;height:54px;font-size:17px}
+.ag-hero.recovery{background:var(--band);color:var(--text);border-color:var(--line)}
+.ag-hero.recovery .ag-ring .dh-track{stroke:var(--line);opacity:1}
+.ag-hero.recovery .ag-ring .dh-prog{stroke:var(--acc)}
+.ag-hero.recovery .ag-ring .dh-pct{color:var(--text)}
+.ag-hero.recovery .ag-tag{color:var(--muted)}
+.ag-hero.recovery .ag-cta{background:var(--acc);color:var(--acc-fg);box-shadow:none}
+.ag-chip{background:none;border:1.5px solid var(--line)}
+.ag-wd.today b{border:2px solid var(--acc);color:var(--acc)}
+.ag-wd.today{color:var(--acc)}
+.hero-badge{background:var(--acc);color:var(--acc-fg)}
+/* Ferestre și foi */
+.modal{background:var(--scrim)}
+.modal-content{background:var(--bg);border-color:var(--line)}
+@media (max-width:599px){.modal-content{border-radius:16px 16px 0 0}}
+.wiz-x{background:none;border:1.5px solid var(--acc);color:var(--acc)}
+.wiz-box{border:2px solid var(--acc)}
+.wiz-box.on{background:var(--acc);border-color:var(--acc)}
+.wiz-steps i{background:var(--line)}
+.wiz-steps i.d,.wiz-steps i.c{background:var(--acc)}
+/* Plutitoare: liniștite, cu o linie în loc de umbră grea */
+.rest-timer,html[data-mode="light"] .rest-timer,.toast,html[data-mode="light"] .toast,.undo-toast,html[data-mode="light"] .undo-toast{background:var(--s1);border:1px solid var(--line);box-shadow:0 6px 18px -8px rgba(8,14,28,.35)}
+.rest-timer{border-color:var(--acc)}
+.rest-timer-btn{background:none;border:1.5px solid var(--acc);color:var(--acc);border-radius:999px}
+.rest-timer-icon{color:var(--acc)}
+.upd-pill{box-shadow:none;background:var(--acc);color:var(--acc-fg);border-radius:8px}
+.upd-pill b{background:var(--acc-fg);color:var(--acc);border-radius:999px}
+/* Bannerele de sus: bandă de fond, fără ramă colorată */
+.install-hint,.install-hint.acc,.install-hint.info{background:var(--band);border-color:transparent;color:var(--text)}
+/* Stări: făcut = accent, „ia aminte" = bandă caldă; nimic roșu, nimic verde strident */
+.set-box.saved{background:var(--acc-soft);border-color:var(--acc)}
+.set-box.saved .set-btn,.ss-save.done,.ss-save.edit{background:var(--acc);border-color:var(--acc);color:var(--acc-fg)}
+.set-box.dirty{border-color:var(--sun)}
+.set-box.half:not(.saved){border-color:var(--text)}
+.set-box.half:not(.saved)::after{background:var(--text);color:var(--bg)}
+.progress-badge.partial,.progress-badge.complete,.progress-badge.skipb{background:var(--band);color:var(--text);border:0}
+.toast .t-ico,.toast.t-err .t-ico,.toast.t-warn .t-ico,.toast.t-info .t-ico{background:var(--band);color:var(--acc)}
+.install-hint.warn,.install-hint.err,.override-banner,.temp-banner,.date-toggle.date-toggle-act{background:var(--warm);border-color:transparent;color:var(--text)}
+.override-banner strong,.override-banner button,.temp-banner button{color:var(--text)}
+.temp-banner button{background:none;border:1.5px solid var(--acc);color:var(--acc);border-radius:999px}
+.sb-err{background:var(--warm);color:var(--text)}
+.btn-danger{color:var(--text)}
+.slider{background:var(--line)}
+.slider:before{background:var(--bg)}
+input:checked + .slider{background:var(--acc)}
+input:checked + .slider:before{background:var(--acc-fg)}
+/* Culori (Setări): plăcuțe cu fondul și accentul fiecărei culori */
+.thm-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 6px}
+.thm-tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;min-height:76px;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:14.5px;font-weight:600;text-align:left}
+.thm-tile i{display:block;width:100%;height:10px;border-radius:5px}
+.thm-tile.sel{border:2.5px solid var(--acc);padding:8.5px}
+.thm-lum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
+.thm-lum .mode-btn{padding:8px 4px;font-size:14.5px}
+/* Iconițe mici în locul emoji-urilor */
+.ri{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.25em}
+.ach-ico svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
 </style>
 </head>
 <body>
@@ -1419,7 +1564,7 @@ html{touch-action:pan-x pan-y}
 
       <div class="stitle">Recomp: greutate vs masă slabă</div>
       <p class="help">
-        🟠 greutate · 🟢 masă slabă. Ideal: greutatea scade, masa slabă rămâne stabilă/crește = pierzi grăsime, nu mușchi.
+        Linia portocalie = greutate, linia verde = masă slabă. Ideal: greutatea scade, masa slabă rămâne stabilă/crește = pierzi grăsime, nu mușchi.
       </p>
       <div class="chart-wrap">
         <div id="recompChart"></div>
@@ -1484,13 +1629,13 @@ html{touch-action:pan-x pan-y}
 </div>
 
 <div id="tab-setari" class="sec">
-  <input class="meas-in" type="search" id="setariSearch" aria-label="Caută în setări" placeholder="Caută în setări (timer, temă, backup...)" autocomplete="off" oninput="filterSetari(this.value)" style="font-size:14px;padding:10px 12px;margin-bottom:10px;border-radius:10px">
+  <input class="meas-in" type="search" id="setariSearch" aria-label="Caută în setări" placeholder="Caută în setări (timer, culori, backup...)" autocomplete="off" oninput="filterSetari(this.value)" style="font-size:14px;padding:10px 12px;margin-bottom:10px;border-radius:10px">
   <div id="setariNoResults" class="help c" style="display:none">Nimic găsit — încearcă alt cuvânt (ex: notificări, sunet, nume, șterge)</div>
 
   <div class="sgroup open" id="sgProfil">
     <div class="sgroup-hd" onclick="this.parentElement.classList.toggle('open')">
       <div class="sgroup-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>
-      <div style="flex:1;min-width:0"><div class="sgroup-ttl">Profil & personalizare</div><div class="sgroup-sub">Nume, corp, temă de culoare</div></div>
+      <div style="flex:1;min-width:0"><div class="sgroup-ttl">Profil & personalizare</div><div class="sgroup-sub">Nume, corp, culori</div></div>
       <div class="sgroup-chev" aria-hidden="true"></div>
     </div>
     <div class="sgroup-bd">
@@ -1521,13 +1666,13 @@ html{touch-action:pan-x pan-y}
       </div>
       <p class="help">Folosite pentru calcul BF% (Navy) și estimare TDEE.</p>
 
-      <div class="stitle">Temă de culoare</div>
-      <div class="theme-row" id="themeRow"></div>
-      <p class="help">Schimbă culoarea de accent a întregii aplicații — instant, pe acest device.</p>
+      <div class="stitle">Culori <span id="themeCur"></span></div>
+      <div class="thm-tiles" id="themeRow"></div>
+      <p class="help">Alege culorile care te liniștesc. Contrast = alb și negru, pentru cine vede mai greu.</p>
 
-      <div class="stitle">Aspect</div>
-      <div class="mode-row" id="modeRow"></div>
-      <p class="help">Deschis = mai lizibil ziua · Întunecat = ideal seara la sală. Se salvează pe acest device.</p>
+      <div class="stitle">Luminozitate</div>
+      <div class="thm-lum" id="modeRow"></div>
+      <p class="help">Ca telefonul = deschis ziua, închis când telefonul trece pe închis. Se păstrează pe acest telefon.</p>
 
       <div class="stitle">Limba</div>
       <div class="mode-row" data-noi18n>
@@ -1681,7 +1826,7 @@ html{touch-action:pan-x pan-y}
         </div>
       </div>
       <p class="help">
-        ⚠️ Notificările merg când app-ul e deschis sau instalat ca PWA. Pe iOS trebuie neapărat instalat pe Home Screen.
+        Notificările merg când app-ul e deschis sau instalat ca PWA. Pe iOS trebuie neapărat instalat pe Home Screen.
       </p>
 
       <div class="notif-row" style="margin-top:12px">
@@ -1737,7 +1882,7 @@ html{touch-action:pan-x pan-y}
         <button class="btn btn-ghost" style="font-size:12px;padding:8px" onclick="showShareDiag()">Diagnostic</button>
       </div>
       <p style="font-size:11px;color:var(--acc2);margin:6px 0 0;line-height:1.5;text-align:center;display:none" id="shareHint">
-        💡 <strong>Pe mobile = sincronizarea ta.</strong> Apasă Share o dată pe săptămână → salvează în Drive.
+        <strong>Pe mobile = sincronizarea ta.</strong> Apasă Share o dată pe săptămână → salvează în Drive.
       </p>
 
       <div class="stitle">Backup local (fișier)</div>
@@ -1769,7 +1914,7 @@ html{touch-action:pan-x pan-y}
               <li>La fiecare 30 sec app-ul verifică schimbări externe → merge automat</li>
             </ol>
             <p style="margin-top:8px;color:var(--muted);font-size:11px">
-              🔒 Fără token, fără cont. Funcționează pe Chrome/Edge desktop.
+              Fără token, fără cont. Funcționează pe Chrome/Edge desktop.
             </p>
           </div>
         </div>
@@ -1911,9 +2056,9 @@ html{touch-action:pan-x pan-y}
     <div class="rest-timer-lbl">1 tap → ținta săpt. viitoare se ajustează la tine</div>
   </div>
   <div class="rir-btns">
-    <button class="rest-timer-btn" onclick="saveRIR('easy')">🥱 Ușor</button>
-    <button class="rest-timer-btn" onclick="saveRIR('ok')">💪 OK</button>
-    <button class="rest-timer-btn" onclick="saveRIR('hard')">😮‍💨 Limită</button>
+    <button class="rest-timer-btn" onclick="saveRIR('easy')">Ușor</button>
+    <button class="rest-timer-btn" onclick="saveRIR('ok')">Potrivit</button>
+    <button class="rest-timer-btn" onclick="saveRIR('hard')">La limită</button>
     <button class="rest-timer-btn rir-x" onclick="dismissRIR()" title="Sar peste" aria-label="Sar peste">✕</button>
   </div>
 </div>
@@ -1921,7 +2066,7 @@ html{touch-action:pan-x pan-y}
 <div class="rest-timer" id="restTimer">
   <div id="restTimerBar"></div>
   <span class="rt-ring" aria-hidden="true"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" class="rt-track"/><circle cx="22" cy="22" r="18" class="rt-prog" id="restTimerRing" stroke-dasharray="113.1" stroke-dashoffset="0"/></svg></span>
-  <span class="rest-timer-icon" id="restTimerIcon">⏱️</span>
+  <span class="rest-timer-icon" id="restTimerIcon"></span>
   <div class="rest-timer-info">
     <div class="rest-timer-time" id="restTimerTime">1:30</div>
     <div class="rest-timer-lbl" id="restTimerLbl">Pauză recomandată</div>
@@ -2077,33 +2222,33 @@ var schedule=[
 ];
 
 var exercises={
-  luni:{label:'Piept / Umeri / Triceps',icon:'🏋️',duration:'~50 min',list:[
+  luni:{label:'Piept / Umeri / Triceps',icon:'',duration:'~50 min',list:[
     {star:true,name:'Împins gantere bancă înclinată 30–45°',sets:4,target:'6–10'},
     {star:true,name:'Împins gantere deasupra capului (bancă 80–90°)',sets:3,target:'8–12'},
     {star:false,name:'Ridicări laterale cu gantere',sets:3,target:'12–15'},
     {star:false,name:'Fluturări gantere bancă înclinată',sets:3,target:'10–15'},
     {star:false,name:'Extensii triceps cu ganteră',sets:3,target:'10–15'}]},
-  marti:{label:'Picioare',icon:'🦵',duration:'~45 min',list:[
+  marti:{label:'Picioare',icon:'',duration:'~45 min',list:[
     {star:true,name:'Goblet squat',sets:4,target:'8–12'},
     {star:false,name:'Sumo squat cu ganteră',sets:3,target:'10–12'},
     {star:true,name:'Îndreptări românești cu gantere',sets:4,target:'8–12'},
     {star:false,name:'Step-back lunges',sets:3,target:'8/pic'},
     {star:false,name:'Ridicări pe vârfuri',sets:3,target:'15–20'}]},
-  miercuri:{label:'Recovery — Pași + Core',icon:'🚶',duration:'Ușor',list:[
+  miercuri:{label:'Recovery — Pași + Core',icon:'',duration:'Ușor',list:[
     {star:false,name:'Pași parcurși (țintă 6.000–8.000)',sets:1,target:'—'},
     {star:false,name:'Plank + Ridicări picioare',sets:2,target:'30–45 sec + 10–15 rep'}]},
-  joi:{label:'Spate / Biceps',icon:'💪',duration:'~45 min',list:[
+  joi:{label:'Spate / Biceps',icon:'',duration:'~45 min',list:[
     {star:true,name:'Bent-over row cu bara',sets:4,target:'8–12'},
     {star:false,name:'Pullover cu ganteră pe bancă plată',sets:3,target:'10–15'},
     {star:false,name:'Reverse fly cu gantere',sets:3,target:'12–15'},
     {star:false,name:'Flexii biceps alternante',sets:3,target:'10–15'}]},
-  vineri:{label:'Full Body',icon:'⚡',duration:'~55 min',list:[
+  vineri:{label:'Full Body',icon:'',duration:'~55 min',list:[
     {star:true,name:'Hip thrust cu bara pe bancă plată',sets:4,target:'8–12'},
     {star:true,name:'Împins gantere bancă orizontală 0°',sets:3,target:'8–12'},
     {star:false,name:'Ramat un braț sprijinit pe bancă',sets:3,target:'10/p'},
     {star:false,name:'Deadlift cu bara (când ești pregătit)',sets:3,target:'5–8'},
     {star:false,name:'Abdomene cu greutate',sets:3,target:'12–20'}]},
-  sambata:{label:'Recovery + Mobilitate',icon:'🧘',duration:'Recuperare',list:[
+  sambata:{label:'Recovery + Mobilitate',icon:'',duration:'Recuperare',list:[
     {star:false,name:'Stretching full body',sets:1,target:'12–15 min'},
     {star:false,name:'Mobilitate umeri/șolduri',sets:1,target:'—'}]}
 };
@@ -2111,20 +2256,20 @@ var exercises={
 var nutPlans={
   exercise:{subtitle:'19:6 · Fereastra 12:00–19:30',kcal:1769,protein:191,carbs:140,fat:44,cls:'a-pui',color:'#4ade80',tag:'PUI',tagCls:'t-pui',
     meals:[
-      {time:'12:00',name:'Masa 1 — Prânz',emoji:'🍳',kcal:693,protein:84,items:[{name:'Albuș lichid',amount:'300ml',kcal:124},{name:'Ouă întregi',amount:'2 buc',kcal:140},{name:'Cottage cheese 3%',amount:'200g',kcal:160},{name:'Fulgi de ovăz',amount:'60g',kcal:225}]},
-      {time:'15:00',name:'Masa 2 — Pre-antrenament',emoji:'🥤',kcal:299,protein:35,items:[{name:'Shake proteic izolat',amount:'40g',kcal:160},{name:'Lapte de soia',amount:'250ml',kcal:70},{name:'Banană',amount:'1 medie',kcal:89}]},
-      {time:'19:00–19:30',name:'Masa 3 — Post-antrenament',emoji:'🍗',kcal:777,protein:72,items:[{name:'Piept de pui (raw)',amount:'350g',kcal:385},{name:'Cartofi fierți',amount:'300g',kcal:255},{name:'Ulei de măsline',amount:'1 lingură',kcal:120},{name:'Legume',amount:'liber',kcal:37}]}],
+      {time:'12:00',name:'Masa 1 — Prânz',emoji:'',kcal:693,protein:84,items:[{name:'Albuș lichid',amount:'300ml',kcal:124},{name:'Ouă întregi',amount:'2 buc',kcal:140},{name:'Cottage cheese 3%',amount:'200g',kcal:160},{name:'Fulgi de ovăz',amount:'60g',kcal:225}]},
+      {time:'15:00',name:'Masa 2 — Pre-antrenament',emoji:'',kcal:299,protein:35,items:[{name:'Shake proteic izolat',amount:'40g',kcal:160},{name:'Lapte de soia',amount:'250ml',kcal:70},{name:'Banană',amount:'1 medie',kcal:89}]},
+      {time:'19:00–19:30',name:'Masa 3 — Post-antrenament',emoji:'',kcal:777,protein:72,items:[{name:'Piept de pui (raw)',amount:'350g',kcal:385},{name:'Cartofi fierți',amount:'300g',kcal:255},{name:'Ulei de măsline',amount:'1 lingură',kcal:120},{name:'Legume',amount:'liber',kcal:37}]}],
     note:'Shake-ul trebuie să fie IZOLAT proteic (nu concentrat) — lactoză minimă.'},
   tuna:{subtitle:'19:6 · Fereastra 12:00–19:30',kcal:1717,protein:183,carbs:138,fat:38,cls:'a-ton',color:'#38bdf8',tag:'TON',tagCls:'t-ton',
     meals:[
-      {time:'12:00',name:'Masa 1 — Prânz',emoji:'🍳',kcal:693,protein:84,items:[{name:'Albuș lichid',amount:'300ml',kcal:124},{name:'Ouă întregi',amount:'2 buc',kcal:140},{name:'Cottage cheese 3%',amount:'200g',kcal:160},{name:'Fulgi de ovăz',amount:'60g',kcal:225}]},
-      {time:'15:00',name:'Masa 2 — Pre-antrenament',emoji:'🥤',kcal:299,protein:35,items:[{name:'Shake proteic izolat',amount:'40g',kcal:160},{name:'Lapte de soia',amount:'250ml',kcal:70},{name:'Banană',amount:'1 medie',kcal:89}]},
-      {time:'19:00–19:30',name:'Masa 3 — Post-antrenament (TON)',emoji:'🐟',kcal:725,protein:64,items:[{name:'Ton în saramură (drained)',amount:'240g',kcal:200},{name:'Cartofi fierți',amount:'300g',kcal:255},{name:'Ulei de măsline',amount:'1 lingură',kcal:120},{name:'Legume',amount:'liber',kcal:35}]}],
+      {time:'12:00',name:'Masa 1 — Prânz',emoji:'',kcal:693,protein:84,items:[{name:'Albuș lichid',amount:'300ml',kcal:124},{name:'Ouă întregi',amount:'2 buc',kcal:140},{name:'Cottage cheese 3%',amount:'200g',kcal:160},{name:'Fulgi de ovăz',amount:'60g',kcal:225}]},
+      {time:'15:00',name:'Masa 2 — Pre-antrenament',emoji:'',kcal:299,protein:35,items:[{name:'Shake proteic izolat',amount:'40g',kcal:160},{name:'Lapte de soia',amount:'250ml',kcal:70},{name:'Banană',amount:'1 medie',kcal:89}]},
+      {time:'19:00–19:30',name:'Masa 3 — Post-antrenament (TON)',emoji:'',kcal:725,protein:64,items:[{name:'Ton în saramură (drained)',amount:'240g',kcal:200},{name:'Cartofi fierți',amount:'300g',kcal:255},{name:'Ulei de măsline',amount:'1 lingură',kcal:120},{name:'Legume',amount:'liber',kcal:35}]}],
     note:'Ton 240g drained = ~3 conserve mici. Shake izolat proteic — lactoză minimă.'},
   omad:{subtitle:'OMAD · 1 masă la prânz · Zi fără exerciții',kcal:1007,protein:148,carbs:34,fat:28,cls:'a-omad',color:'#f97316',tag:'OMAD',tagCls:'t-omad',
     meals:[
-      {time:'12:00–13:00',name:'Singura masă a zilei',emoji:'🥗',kcal:857,protein:118,items:[{name:'Albuș lichid',amount:'300ml',kcal:124},{name:'Ouă întregi',amount:'2 buc',kcal:140},{name:'Cottage cheese 3%',amount:'200g',kcal:160},{name:'Piept de pui (raw)',amount:'250g',kcal:275},{name:'Legume la aburi',amount:'200g',kcal:60},{name:'Banană',amount:'1 medie',kcal:89}]},
-      {time:'19:00–20:00',name:'Shake proteic seară (boost)',emoji:'🥤',kcal:150,protein:30,items:[{name:'Izolat proteic (whey/vegan)',amount:'30g',kcal:120},{name:'Apă sau lapte de soia',amount:'250ml',kcal:30}]}
+      {time:'12:00–13:00',name:'Singura masă a zilei',emoji:'',kcal:857,protein:118,items:[{name:'Albuș lichid',amount:'300ml',kcal:124},{name:'Ouă întregi',amount:'2 buc',kcal:140},{name:'Cottage cheese 3%',amount:'200g',kcal:160},{name:'Piept de pui (raw)',amount:'250g',kcal:275},{name:'Legume la aburi',amount:'200g',kcal:60},{name:'Banană',amount:'1 medie',kcal:89}]},
+      {time:'19:00–20:00',name:'Shake proteic seară (boost)',emoji:'',kcal:150,protein:30,items:[{name:'Izolat proteic (whey/vegan)',amount:'30g',kcal:120},{name:'Apă sau lapte de soia',amount:'250ml',kcal:30}]}
     ],
     note:'Shake-ul seara: recomandat pentru ~30g proteine în plus (target 150g/zi). Nu rupe OMAD-ul — e lichid izolat, insulina minimă.'}
 };
@@ -2154,12 +2299,12 @@ var ghidEx=[
 ];
 
 var checkItems=[
-  {id:'proteine',lbl:'🥩 180g proteine'},
-  {id:'apa',lbl:'💧 Apă 3L'},
-  {id:'pasi',lbl:'🚶 6.000+ pași'},
-  {id:'antrenament',lbl:'🏋️ Antrenament seară'},
-  {id:'progres',lbl:'⭐ Progres la 1 exercițiu ⭐'},
-  {id:'somn',lbl:'😴 Somn 7+ ore'}
+  {id:'proteine',lbl:'180g proteine'},
+  {id:'apa',lbl:'Apă 3L'},
+  {id:'pasi',lbl:'6.000+ pași'},
+  {id:'antrenament',lbl:'Antrenament seară'},
+  {id:'progres',lbl:'Progres la 1 exercițiu'},
+  {id:'somn',lbl:'Somn 7+ ore'}
 ];
 
 // Rutina de dimineață — pattern învățare (10 min), pregătește antrenamentul de seară
@@ -2203,7 +2348,7 @@ var morningRoutines={
 };
 
 var MEAS_FIELDS=[
-  {id:'weight',el:'mWeight',label:'Greutate',unit:'kg',icon:'⚖️'},
+  {id:'weight',el:'mWeight',label:'Greutate',unit:'kg',icon:''},
   {id:'waist',el:'mWaist',label:'Talie',unit:'cm'},
   {id:'chest',el:'mChest',label:'Piept',unit:'cm'},
   {id:'biceps',el:'mBiceps',label:'Braț',unit:'cm'},
@@ -2549,7 +2694,7 @@ function saveDayPlan(){
     localStorage.setItem('training_days',JSON.stringify({days:sel,ts:Date.now()}));
     localStorage.removeItem('training_days_temp');
     localStorage.removeItem('legacy_program');
-    showToast('🔄 Program nou pe '+dayPlanState.count+' zile — reîncarc…','var(--green)');
+    showToast('Program nou pe '+dayPlanState.count+' zile — reîncarc…','var(--green)');
     setTimeout(function(){location.reload();},900);
     return;
   }
@@ -2558,11 +2703,11 @@ function saveDayPlan(){
     if(!until){showToast('Alege data până la care ține excepția','var(--acc2)');return;}
     if(until<todayISO()){showToast('Data de final e în trecut — alege una de azi încolo','var(--acc2)');return;}
     localStorage.setItem('training_days_temp',JSON.stringify({days:sel,until:until,ts:Date.now()}));
-    showToast('⏳ Program temporar activ până '+dpUntilLabel(until));
+    showToast('Program temporar activ până '+dpUntilLabel(until));
   }else{
     localStorage.setItem('training_days',JSON.stringify({days:sel,ts:Date.now()}));
     localStorage.removeItem('training_days_temp');
-    showToast('📌 Zile salvate: '+sel.map(function(d){return DP_LONG[d];}).join(' · '),'var(--green)');
+    showToast('Zile salvate: '+sel.map(function(d){return DP_LONG[d];}).join(' · '),'var(--green)');
   }
   closeDayPlan();
   refreshAfterDayPlan();
@@ -2596,7 +2741,7 @@ function renderMyDaysRow(){
   var el=document.getElementById('myDaysInfo');
   if(!el)return;
   var t=getTempPlan();
-  el.innerHTML='🗓️ <strong style="color:var(--text)">'+dayPlanCount()+' zile</strong> · '+dayPlanSummaryText()+
+  el.innerHTML='<strong style="color:var(--text)">'+dayPlanCount()+' zile</strong> · '+dayPlanSummaryText()+
     (t?' · <span style="color:var(--amber)">temporar, până '+dpUntilLabel(t.until)+'</span>':'');
 }
 
@@ -2839,7 +2984,7 @@ function checkDayChanged(){
       currentWorkoutDate=yd.getFullYear()+'-'+String(yd.getMonth()+1).padStart(2,'0')+'-'+String(yd.getDate()).padStart(2,'0');
       if(currentWorkoutDay===null)currentWorkoutDay=lastDetectedDay;
       workoutDateAuto=true;
-      showToast('🌙 A trecut miezul nopții — sesiunea continuă pe ieri');
+      showToast('A trecut miezul nopții — sesiunea continuă pe ieri');
     }
   }
   if(!midSession && lastDetectedDay!==null && lastDetectedDay!==now && currentWorkoutDate!==null && !workoutDateAuto){
@@ -2855,7 +3000,7 @@ function checkDayChanged(){
     initHeader();
     renderToday();
     initNutritie();
-    showToast('Zi nouă: '+schedule[now].day+' 🌅');
+    showToast('Zi nouă: '+schedule[now].day+'');
   }
   // Excepția temporară expiră singură → revenim la programul obișnuit
   if(checkTempPlanExpired()){
@@ -2877,6 +3022,8 @@ var TOAST_ICONS={
   warn:'<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4M12 17v.5"/>',
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.5"/>'
 };
+// v141: fără emoji în interfață. Etichetele venite din programe salvate mai demult (obiectivele zilnice) se curăță la afișare.
+var EMO_ALL_RE=/[\u200D\uFE0F\p{Extended_Pictographic}]+\s?/gu;
 var EMO_EDGE_RE=/^[\s\u200D\uFE0F\p{Extended_Pictographic}]+|[\s\u200D\uFE0F\p{Extended_Pictographic}]+$/gu;
 function toastKind(color){
   var c=String(color||'');
@@ -2993,7 +3140,7 @@ function initHeader(){
   if(lblT)lblT.textContent=days[now.getDay()]+', '+now.toLocaleDateString('ro-RO',{day:'numeric',month:'long'});
   var streak=getActivityStreak();
   var hd=document.getElementById('hdrDate');
-  hd.innerHTML=streak>=2?'<span class="hdr-streak">🔥 '+streak+' zile la rând</span>':'';
+  hd.innerHTML=streak>=2?'<span class="hdr-streak">'+streak+' zile la rând</span>':'';
   hd.style.display=streak>=2?'':'none';
   // Sub-titlul reflectă programul REAL al userului
   var sub=document.querySelector('.hdr-sub');
@@ -4165,13 +4312,13 @@ function saveSet(keyEnc,setNum,ei,isEdit){
   var hasReps=!!(d.reps&&parseFloat(d.reps)>0);
   var hasKg=!!(d.kg&&parseFloat(d.kg)>0);
   if(!hasReps){
-    showToast('⚠️ Lipsesc repetările la S'+setNum+' — completează-le înainte de salvare','var(--red)');
+    showToast('Lipsesc repetările la S'+setNum+' — completează-le înainte de salvare','var(--red)');
     if(navigator.vibrate)navigator.vibrate([60,40,60]);
     return;
   }
   // kg gol e legitim la exercițiile cu greutatea corpului și la activitățile de recuperare (pași, stretching, mobilitate)
   if(!hasKg&&!isBodyweightEx(key)&&isRIRRelevant(key)){
-    if(!confirm('⚠️ Ai completat '+d.reps+' repetări, dar nu și kg la S'+setNum+'.\n\nSalvezi setul fără greutate (0 kg)?\n\nOK = salvez așa · Anulează = completez kg'))return;
+    if(!confirm('Ai completat '+d.reps+' repetări, dar nu și kg la S'+setNum+'.\n\nSalvezi setul fără greutate (0 kg)?\n\nOK = salvez așa · Anulează = completez kg'))return;
   }
   var idx=getEffectiveDayIdx();
   var kg=parseFloat(d.kg)||0;
@@ -4196,7 +4343,7 @@ function saveSet(keyEnc,setNum,ei,isEdit){
   undoCtx={key:key,setNum:setNum,ei:ei,date:dateRo,prevRow:prevRow};
   var valStr=kg>0?reps+'×'+kg+'kg':reps+' rep';
   if(pr){
-    showUndoToast('🏆 PR NOU: '+pr.label+' · '+valStr,true);
+    showUndoToast('PR NOU: '+pr.label+' · '+valStr,true);
     if(navigator.vibrate)navigator.vibrate([100,50,100,50,200]);
   }else{
     showUndoToast('S'+setNum+' ✓ · '+valStr,false);
@@ -4234,12 +4381,21 @@ function isLatestSavedSet(prevRow,dateRo){
 }
 // MINI-ISTORIC RIR — ultimele 3 sesiuni ca emoji pe cardul exercițiului
 // ═══════════════════════════════════════════════════════════════
+// v141: iconițe desenate pentru realizări (în locul emoji-urilor)
+var ACH_I=(function(){function v(d){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>';}return {
+  w:v('<path d="M8 12h8M4 9v6M7 7v10M17 7v10M20 9v6"/>'),
+  s:v('<path d="M5 19V11M12 19V5M19 19v-6"/>'),
+  k:v('<path d="M6 8h12l2 12H4z"/><path d="M9 8a3 3 0 0 1 6 0"/>'),
+  r:v('<circle cx="12" cy="14" r="5"/><path d="M9 3l3 6 3-6"/>'),
+  d:v('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'),
+  c:v('<path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v5h-5"/>')
+};})();
 function rirHistoryBadge(name){
   var rows=loadStore().rows.filter(function(r){return r.type==='rir'&&r.exercise===name;})
     .sort(function(a,b){return (parseRoDate(a.date)||0)-(parseRoDate(b.date)||0);});
   if(!rows.length)return '';
-  var em={easy:'🥱',ok:'💪',hard:'😮‍💨'};
-  var last=rows.slice(-3).map(function(r){return em[r.note]||'';}).join('');
+  var em={easy:'ușor',ok:'potrivit',hard:'la limită'};
+  var last=rows.slice(-3).map(function(r){return em[r.note]||'';}).filter(Boolean).join(' · ');
   if(!last)return '';
   return ' <span class="rir-hist" title="Cât de greu a fost în ultimele sesiuni (de la vechi la recent)">'+last+'</span>';
 }
@@ -4284,7 +4440,7 @@ function renderPlateCalc(ei){
   var chak='font-family:var(--fd);font-weight:700';
   var line='<strong style="'+chak+';color:var(--acc2)">'+achieved+' kg</strong> <span style="color:var(--muted)">=</span> bară '+bw+(parts.length?' <span style="color:var(--muted)">+</span> '+parts.join(' <span style="color:var(--muted)">+</span> '):' (goală)');
   if(rem>0.001){
-    line+='<br><span style="font-size:10.5px;color:var(--amber)">⚠️ '+kg+' kg nu iese exact cu discuri standard — cel mai apropiat: '+achieved+' kg.</span>';
+    line+='<br><span style="font-size:10.5px;color:var(--amber)">'+kg+' kg nu iese exact cu discuri standard — cel mai apropiat: '+achieved+' kg.</span>';
   }
   out.innerHTML=line;
 }
@@ -4322,7 +4478,7 @@ function unskipExercise(keyEnc){
   if(saveStore(s))scheduleDriveSync();
   delete skipData[key];
   renderToday();
-  showToast('↩ Reluat — hai că poți! 💪');
+  showToast('↩ Reluat — hai că poți!');
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -4744,7 +4900,7 @@ function startRestTimer(isStar,forceSecs){
   var el=document.getElementById('restTimer');
   el.classList.remove('done');
   el.classList.add('show');
-  document.getElementById('restTimerIcon').textContent='⏱️';
+  document.getElementById('restTimerIcon').textContent='';
   document.getElementById('restTimerLbl').textContent='Pauză recomandată';
   tickRestTimer();
   clearInterval(restTimerState.interval);
@@ -4779,7 +4935,7 @@ function updateRestTimerDisplay(remaining){
 function restTimerDone(){
   var el=document.getElementById('restTimer');
   el.classList.add('done');
-  document.getElementById('restTimerIcon').textContent='✅';
+  document.getElementById('restTimerIcon').textContent='';
   document.getElementById('restTimerTime').textContent='Gata!';
   document.getElementById('restTimerLbl').textContent='Următorul set';
   // Melodia programată sună singură; cu ecranul stins cântă pista de fundal. playBeep = doar fallback
@@ -4792,7 +4948,7 @@ function restTimerDone(){
   // Dacă app-ul e minimizat → notificare (necesită permisiunea de notificări activată)
   if(document.hidden&&'Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker){
     navigator.serviceWorker.getRegistration().then(function(reg){
-      if(reg)reg.showNotification('⏱️ Pauza s-a terminat',{body:'Următorul set — hai! 💪',tag:'rest-timer',vibrate:[200,100,200],icon:'./icons/icon-192.png'});
+      if(reg)reg.showNotification('Pauza s-a terminat',{body:'Următorul set — hai!',tag:'rest-timer',vibrate:[200,100,200],icon:'./icons/icon-192.png'});
     });
   }
   restTimerState.deadline=null;
@@ -4839,7 +4995,7 @@ function initRestTimerUI(){
   var ksRow=document.getElementById('keepScreenRow');if(ksRow)ksRow.style.display=('wakeLock' in navigator)?'':'none';
   var tb=document.getElementById('restTestBtn');if(tb)tb.style.display=cfg.sound?'':'none';
   renderRestDiag();
-  document.getElementById('restTimerStatus').textContent=cfg.enabled?('Activ · '+(cfg.auto?'auto 90s/150s la cele de bază':cfg.seconds+'s')+(cfg.sound?' · 🔊':'')):'Dezactivat';
+  document.getElementById('restTimerStatus').textContent=cfg.enabled?('Activ · '+(cfg.auto?'auto 90s/150s la cele de bază':cfg.seconds+'s')+(cfg.sound?' · cu sunet':'')):'Dezactivat';
 }
 
 function toggleRestTimerSound(){
@@ -4890,7 +5046,7 @@ function saveRIR(val){
   el.classList.remove('show');
   clearTimeout(el._t);
   rirPromptEx=null;
-  showToast(val==='easy'?'Notat 🥱 — data viitoare escaladăm ⚡':val==='hard'?'Notat 😮‍💨 — data viitoare consolidăm (repeți exact)':'Notat 💪 — progresia continuă normal');
+  showToast(val==='easy'?'Notat — data viitoare escaladăm':val==='hard'?'Notat — data viitoare consolidăm (repeți exact)':'Notat — progresia continuă normal');
 }
 
 function showWorkoutComplete(){
@@ -4913,7 +5069,7 @@ function showWorkoutComplete(){
   // Verifică PRs azi
   var todayRows=getRowsForDate(getEffectiveDateRo());
   var prCount=todayRows.filter(function(r){return r.note&&r.note.indexOf('PR:')===0;}).length;
-  showToast('🎉 Antrenament complet! '+totalSets+' seturi · '+totalTonnage.toFixed(0)+' kg total'+(prCount?' · 🏆 '+prCount+' PR':''),'var(--green)');
+  showToast('Antrenament complet! '+totalSets+' seturi · '+totalTonnage.toFixed(0)+' kg total'+(prCount?' · '+prCount+' PR':''),'var(--green)');
   if(navigator.vibrate)navigator.vibrate([200,100,200,100,200]);
   if(sessionOpen){stopRestTimer();renderSession(sessionExIdx);return;}
   // Re-randează ca să apară cardul persistent "Rezumatul zilei" + scroll la el
@@ -4931,7 +5087,7 @@ function renderChecklist(){
     var done=checkData[item.id]===true;
     html+='<div class="chk-item'+(done?' done':'')+'" onclick="toggleCheck(\''+item.id+'\',this)">';
     html+='<div class="chk-box">'+(done?'✓':'')+'</div>';
-    html+='<div class="chk-lbl">'+item.lbl+'</div></div>';
+    html+='<div class="chk-lbl">'+String(item.lbl||'').replace(EMO_ALL_RE,'').trim()+'</div></div>';
   });
   list.innerHTML=html;
   updateChkCount();
@@ -5109,7 +5265,7 @@ function kgConventionFor(e){
 var UNILATERAL_RX=/biceps|curl|triceps|lateral|fandăr|lunge|step-?back|step-?up|bulgar|split squat|un braț|o mână|concentr|kickback/i;
 function unilateralHintRow(name){
   if(!UNILATERAL_RX.test(name))return '';
-  return '<div class="g-row"><div class="g-lbl" style="color:var(--acc2)">⚖️</div><div style="color:var(--acc2)"><strong>Partea slabă conduce:</strong> începe cu partea mai slabă, iar cea puternică face exact aceleași rep × kg — niciodată mai mult. Decalajul se închide singur.</div></div>';
+  return '<div class="g-row"><div class="g-lbl" style="color:var(--acc2)">↔</div><div style="color:var(--acc2)"><strong>Partea slabă conduce:</strong> începe cu partea mai slabă, iar cea puternică face exact aceleași rep × kg — niciodată mai mult. Decalajul se închide singur.</div></div>';
 }
 function kgConventionRow(name){
   var msg=kgConventionFor({name:name});
@@ -5185,7 +5341,7 @@ function toggleLib(){
     Object.keys(byMuscle).sort().forEach(function(m){
       h+='<div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--acc2);text-transform:uppercase;margin:10px 0 4px">'+m+' ('+byMuscle[m].length+')</div>';
       byMuscle[m].forEach(function(x){
-        h+='<div style="padding:6px 0;border-bottom:1px solid var(--bd);font-size:13px;cursor:pointer;display:flex;align-items:center;gap:9px" onclick="openGuideByName(\''+encKey(x.name)+'\')"><span class="ex-thumb" style="width:28px;height:30px;border-radius:8px">'+muscleThumb(volumeGroupFor(x.muscle),20)+'</span><span style="flex:1;min-width:0">'+x.name+'</span><span style="color:var(--muted);font-size:11px;flex-shrink:0">📖</span></div>';
+        h+='<div style="padding:6px 0;border-bottom:1px solid var(--bd);font-size:13px;cursor:pointer;display:flex;align-items:center;gap:9px" onclick="openGuideByName(\''+encKey(x.name)+'\')"><span class="ex-thumb" style="width:28px;height:30px;border-radius:8px">'+muscleThumb(volumeGroupFor(x.muscle),20)+'</span><span style="flex:1;min-width:0">'+x.name+'</span><span style="color:var(--muted);font-size:11px;flex-shrink:0"></span></div>';
       });
     });
     cont.innerHTML=h;
@@ -5256,8 +5412,8 @@ function openGuideByName(nameEnc,exDay){
     body.innerHTML=
       '<div class="g-row"><div class="g-lbl">Start</div><div>'+g.start+'</div></div>'+
       '<div class="g-row"><div class="g-lbl">Mișcare</div><div>'+g.move+'</div></div>'+
-      '<div class="g-row"><div class="g-lbl" style="color:var(--red)">❌</div><div style="color:var(--red)">'+g.err+'</div></div>'+
-      '<div class="g-row"><div class="g-lbl" style="color:var(--green)">✅</div><div style="color:var(--green);font-style:italic">'+g.tip+'</div></div>'+
+      '<div class="g-row"><div class="g-lbl" style="color:var(--red)">✕</div><div style="color:var(--red)">'+g.err+'</div></div>'+
+      '<div class="g-row"><div class="g-lbl" style="color:var(--green)">✓</div><div style="color:var(--green);font-style:italic">'+g.tip+'</div></div>'+
       kgConventionRow(name)+unilateralHintRow(name)+swapAlternativesHtml(name);
   }else{
     tag.textContent='';
@@ -5273,12 +5429,12 @@ function openMorningGuide(id){
   var tag=document.getElementById('guideTag');
   var body=document.getElementById('guideBody');
   if(g){
-    title.innerHTML='<span style="display:flex;align-items:center;gap:9px"><span class="ex-thumb" style="width:40px;height:42px">'+thumbForExercise(g.name)+'</span><span style="flex:1;min-width:0">☀️ '+g.name+'</span></span>';
+    title.innerHTML='<span style="display:flex;align-items:center;gap:9px"><span class="ex-thumb" style="width:40px;height:42px">'+thumbForExercise(g.name)+'</span><span style="flex:1;min-width:0">'+g.name+'</span></span>';
     tag.textContent='Rutina de dimineață · pattern, nu efort maxim';
     body.innerHTML=
       '<div class="g-row"><div class="g-lbl">Cum</div><div>'+g.how+'</div></div>'+
-      '<div class="g-row"><div class="g-lbl" style="color:var(--green)">✅</div><div style="color:var(--green);font-style:italic">'+g.tip+'</div></div>'+
-      (g.easier?'<div class="g-row"><div class="g-lbl" style="color:var(--acc2)">🪜</div><div style="color:var(--acc2)"><strong>Prea greu?</strong> '+g.easier+'</div></div>':'')+
+      '<div class="g-row"><div class="g-lbl" style="color:var(--green)">✓</div><div style="color:var(--green);font-style:italic">'+g.tip+'</div></div>'+
+      (g.easier?'<div class="g-row"><div class="g-lbl" style="color:var(--acc2)">↘</div><div style="color:var(--acc2)"><strong>Prea greu?</strong> '+g.easier+'</div></div>':'')+
       morningSwapHtml(id);
     setGuideVideo(g.yt||g.name+' exercise form');
   }else{
@@ -5794,8 +5950,8 @@ function refreshNutritionFromWeight(){
   n.basedOn={weight:w,date:latest.date};
   customNutrition=n;
   (checkItems||[]).forEach(function(c){
-    if(c.id==='proteine'&&!localStorage.getItem('nutrition_targets'))c.lbl='🥩 '+n.protein+'g proteine';
-    if(c.id==='apa')c.lbl='💧 Apă '+n.waterL+'L';
+    if(c.id==='proteine'&&!localStorage.getItem('nutrition_targets'))c.lbl=''+n.protein+'g proteine';
+    if(c.id==='apa')c.lbl='Apă '+n.waterL+'L';
   });
 }
 
@@ -5814,7 +5970,7 @@ function nutTargetsText(t){
 }
 function applyNutTargetsToChecklist(){
   var t=getNutTargets();if(!t||(isCustomProgram&&!localStorage.getItem('nutrition_targets')))return;
-  (checkItems||[]).forEach(function(c){if(c.id==='proteine')c.lbl='🥩 '+t.protMin+'–'+t.protMax+'g proteine';});
+  (checkItems||[]).forEach(function(c){if(c.id==='proteine')c.lbl=''+t.protMin+'–'+t.protMax+'g proteine';});
 }
 function nutTargetsCardHtml(t,fromUser){
   var perMeal=Math.round(t.protMin/t.meals)+'–'+Math.round(t.protMax/t.meals);
@@ -5862,8 +6018,8 @@ function saveNutTargets(){
 }
 function resetNutTargets(){
   localStorage.removeItem('nutrition_targets');
-  if(!isCustomProgram)checkItems.forEach(function(c){if(c.id==='proteine')c.lbl='🥩 '+NUT_LEGACY_DEFAULT.protMin+'–'+NUT_LEGACY_DEFAULT.protMax+'g proteine';});
-  else if(customNutrition)checkItems.forEach(function(c){if(c.id==='proteine')c.lbl='🥩 '+customNutrition.protein+'g proteine';});
+  if(!isCustomProgram)checkItems.forEach(function(c){if(c.id==='proteine')c.lbl=''+NUT_LEGACY_DEFAULT.protMin+'–'+NUT_LEGACY_DEFAULT.protMax+'g proteine';});
+  else if(customNutrition)checkItems.forEach(function(c){if(c.id==='proteine')c.lbl=''+customNutrition.protein+'g proteine';});
   initNutTargetsUI();
   showToast(isCustomProgram?'Revenit la planul calculat':'Revenit la valorile implicite');
 }
@@ -6275,7 +6431,7 @@ function renderMeasurements(){
           else bfDelta='<span class="delta-down"> +'+bfDiff.toFixed(1)+'</span>';
         }
       }
-      html+='<span class="meas-v" style="border:1px solid var(--acc);background:rgba(var(--acc-rgb),.1)"><strong style="color:var(--acc2)">🎯 BF% est.:</strong> '+bf+'%'+bfDelta+'</span>';
+      html+='<span class="meas-v" style="border:1px solid var(--acc);background:rgba(var(--acc-rgb),.1)"><strong style="color:var(--acc2)">BF% est.:</strong> '+bf+'%'+bfDelta+'</span>';
       // Masă slabă
       if(r.weight){
         var leanMass=r.weight*(1-bf/100);
@@ -7158,7 +7314,7 @@ function copyExport(){
   var text=document.getElementById('exportBox').textContent;
   if(!text||document.getElementById('exportBox').style.display==='none'){text=buildWeekSummary();document.getElementById('exportBox').textContent=text;}
   if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(function(){showToast('Copiat! Lipește lui Claude 📋');}).catch(function(){fallbackCopy(text);});
+    navigator.clipboard.writeText(text).then(function(){showToast('Copiat! Lipește lui Claude');}).catch(function(){fallbackCopy(text);});
   }else{fallbackCopy(text);}
 }
 
@@ -7166,7 +7322,7 @@ function fallbackCopy(text){
   var ta=document.createElement('textarea');
   ta.value=text;ta.style.position='fixed';ta.style.left='-9999px';
   document.body.appendChild(ta);ta.select();
-  try{document.execCommand('copy');showToast('Copiat! Lipește lui Claude 📋');}catch(e){showToast('Nu s-a putut copia','var(--red)');}
+  try{document.execCommand('copy');showToast('Copiat! Lipește lui Claude');}catch(e){showToast('Nu s-a putut copia','var(--red)');}
   document.body.removeChild(ta);
 }
 
@@ -7268,52 +7424,66 @@ function saveProfile(){
   if(document.getElementById('tab-progres').classList.contains('act'))renderMeasurements();
 }
 
-// ─── Teme de accent (personalizare) ───
+// ─── Culori (Registru bleumarin, v141): 9 culori × Deschis / Închis / Ca telefonul ───
+// Tokenii CSS sunt în stratul „REGISTRU BLEUMARIN, lotul 1"; aici doar plăcuțele din Setări
+// și culoarea barei telefonului. Cheia app_theme = id ('' = Bleumarin), app_mode = light|dark|auto.
 var THEMES=[
-  {id:'',lbl:'Cobalt',color:'#4d7cfe'},
-  {id:'teal',lbl:'Turcoaz',color:'#2fb8a4'},
-  {id:'ocean',lbl:'Ocean',color:'#3aa6e4'},
-  {id:'mov',lbl:'Mov',color:'#8b72f0'},
-  {id:'roz',lbl:'Roz',color:'#e86a98'},
-  {id:'foc',lbl:'Chihlimbar',color:'#e8a622'},
-  {id:'verde',lbl:'Verde',color:'#62b873'}
+  {id:'',lbl:'Bleumarin',acc:'#1C4286',bg:'#EEF1F6',ink:'#0B1A36',dacc:'#8EA1C3',dbg:'#0F1B2F',dink:'#EFF2F7'},
+  {id:'mare',lbl:'Mare',acc:'#064F6E',bg:'#ECF6F9',ink:'#02202C',dacc:'#83A7B7',dbg:'#0A1E28',dink:'#EEF3F5'},
+  {id:'padure',lbl:'Pădure',acc:'#004F46',bg:'#ECF1EC',ink:'#00201C',dacc:'#80A7A3',dbg:'#081E1E',dink:'#EDF3F2'},
+  {id:'maslin',lbl:'Măslin',acc:'#555832',bg:'#FFF9E0',ink:'#222314',dacc:'#AAAC99',dbg:'#1E2119',dink:'#F3F3F1'},
+  {id:'pamant',lbl:'Pământ',acc:'#793327',bg:'#F3EFE9',ink:'#301410',dacc:'#BC9993',dbg:'#281716',dink:'#F6F1F0'},
+  {id:'visina',lbl:'Vișină',acc:'#7D133A',bg:'#FEF0F3',ink:'#320817',dacc:'#BE899D',dbg:'#290F1B',dink:'#F6EEF1'},
+  {id:'liliac',lbl:'Liliac',acc:'#4F4086',bg:'#EFEEF4',ink:'#201A36',dacc:'#A7A0C3',dbg:'#1D1A2F',dink:'#F3F2F7'},
+  {id:'ardezie',lbl:'Ardezie',acc:'#34454C',bg:'#F1F2F2',ink:'#151C1E',dacc:'#9AA2A6',dbg:'#161C20',dink:'#F1F2F2'},
+  {id:'contrast',lbl:'Contrast',acc:'#000000',bg:'#FFFFFF',ink:'#000000',dacc:'#FFFFFF',dbg:'#000000',dink:'#FFFFFF'}
 ];
+function themeById(id){for(var i=0;i<THEMES.length;i++)if(THEMES[i].id===id)return THEMES[i];return THEMES[0];}
 function applyTheme(t){
   if(t)document.documentElement.setAttribute('data-theme',t);
   else document.documentElement.removeAttribute('data-theme');
+  applyMode(localStorage.getItem('app_mode')||'light');
 }
 function setTheme(t){
   if(t)localStorage.setItem('app_theme',t);else localStorage.removeItem('app_theme');
   applyTheme(t);
   renderThemeRow();
-  showToast('Temă aplicată 🎨');
+  showToast('Culoare: '+themeById(t).lbl,null,true);
 }
 function renderThemeRow(){
   var row=document.getElementById('themeRow');if(!row)return;
-  var cur=localStorage.getItem('app_theme')||'';
+  var cur=localStorage.getItem('app_theme')||'',dk=document.documentElement.getAttribute('data-mode')==='dark';
   row.innerHTML=THEMES.map(function(t){
-    return '<button class="theme-swatch'+(t.id===cur?' sel':'')+'" style="background:'+t.color+'" title="'+t.lbl+'" aria-label="Temă '+t.lbl+'" onclick="setTheme(\''+t.id+'\')"></button>';
+    var bg=dk?t.dbg:t.bg,ac=dk?t.dacc:t.acc,ink=dk?t.dink:t.ink;
+    return '<button class="thm-tile'+(t.id===cur?' sel':'')+'" style="background:'+bg+';color:'+ink+'" aria-pressed="'+(t.id===cur)+'" onclick="setTheme(\''+t.id+'\')"><span>'+t.lbl+'</span><i style="background:'+ac+'"></i></button>';
   }).join('');
+  var lbl=document.getElementById('themeCur');if(lbl)lbl.textContent=themeById(cur).lbl;
 }
-// ─── Aspect: întunecat (implicit) / deschis ───
+// ─── Luminozitate: Deschis (implicit) / Închis / Ca telefonul ───
+var _modeMq=null;
+function modeIsDark(m){return m==='dark'||(m==='auto'&&!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches));}
 function applyMode(m){
-  if(m)document.documentElement.setAttribute('data-mode',m);
-  else document.documentElement.removeAttribute('data-mode');
+  if(m!=='dark'&&m!=='auto')m='light';
+  document.documentElement.setAttribute('data-mode',modeIsDark(m)?'dark':'light');
   var tc=document.querySelector('meta[name="theme-color"]');
-  if(tc)tc.setAttribute('content',m==='light'?'#f4f5f7':'#0b0d10');
+  if(tc){var bg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();if(bg)tc.setAttribute('content',bg);}
+  if(!_modeMq&&window.matchMedia){
+    _modeMq=matchMedia('(prefers-color-scheme: dark)');
+    var on=function(){if((localStorage.getItem('app_mode')||'')==='auto'){applyMode('auto');renderThemeRow();}};
+    if(_modeMq.addEventListener)_modeMq.addEventListener('change',on);else if(_modeMq.addListener)_modeMq.addListener(on);
+  }
 }
 function setMode(m){
-  if(m)localStorage.setItem('app_mode',m);else localStorage.removeItem('app_mode');
+  localStorage.setItem('app_mode',m);
   applyMode(m);
-  renderModeRow();
-  showToast(m==='light'?'Aspect deschis ☀️':'Aspect întunecat 🌙',null,true);
+  renderModeRow();renderThemeRow();
 }
 function renderModeRow(){
   var row=document.getElementById('modeRow');if(!row)return;
-  var cur=localStorage.getItem('app_mode')||'';
-  row.innerHTML=
-    '<button class="mode-btn'+(cur===''?' sel':'')+'" onclick="setMode(\'\')">Întunecat</button>'+
-    '<button class="mode-btn'+(cur==='light'?' sel':'')+'" onclick="setMode(\'light\')">Deschis</button>';
+  var cur=localStorage.getItem('app_mode')||'light';
+  row.innerHTML=[['light','Deschis'],['dark','Închis'],['auto','Ca telefonul']].map(function(x){
+    return '<button class="mode-btn'+(cur===x[0]?' sel':'')+'" aria-pressed="'+(cur===x[0])+'" onclick="setMode(\''+x[0]+'\')">'+x[1]+'</button>';
+  }).join('');
 }
 
 // Culorile temei curente, pentru grafice SVG și canvas (unde var() nu merge)
@@ -7754,7 +7924,7 @@ function updateFsaUI(needReconnect){
   if(shareHint)shareHint.style.display='none';
 
   if(!fsaState.handle){
-    status.innerHTML='⚪ Deconectat';
+    status.innerHTML='Deconectat';
     sub.innerHTML='Alege un fișier JSON (dacă există) sau creează unul nou — ideal într-un folder Drive pentru sync între device-uri.';
     actions.innerHTML=
       '<div class="btn-row"><button class="btn btn-acc" onclick="fsaPick()">Alege fișier</button>'+
@@ -7763,13 +7933,13 @@ function updateFsaUI(needReconnect){
   }
 
   if(needReconnect){
-    status.innerHTML='⏸️ '+fsaState.fileName+' · pauză';
+    status.innerHTML=''+fsaState.fileName+' · pauză';
     sub.innerHTML='Permisiunea a expirat (normal după închidere browser). Apasă pentru a reactiva.';
     actions.innerHTML='<button class="btn btn-acc" onclick="fsaReconnect()">Reconectează</button><button class="btn btn-danger" onclick="fsaDisconnect()">Uită fișierul</button>';
     return;
   }
 
-  status.innerHTML=(fsaState.syncing?'🔵':'🟢')+' '+fsaState.fileName+(fsaState.syncing?' · <em>sincronizez...</em>':'');
+  status.innerHTML=(fsaState.syncing?'':'')+' '+fsaState.fileName+(fsaState.syncing?' · <em>sincronizez...</em>':'');
   var lastTxt='—';
   if(fsaState.lastSync){
     var diff=(Date.now()-fsaState.lastSync)/1000;
@@ -7863,7 +8033,7 @@ function dismissMeasBanner(){
 function showDriveUploadHint(){
   if(localStorage.getItem('drive_hint_shown'))return;
   localStorage.setItem('drive_hint_shown','1');
-  alert('💡 SETUP DRIVE:\n\n1. Files → Downloads → tap pe fitness-data dd.mm.yyyy.json\n2. Share / Open with → Drive\n3. Alege folder (ex: "Fitness")\n4. Upload\n\n📌 Fiecare fișier are data în nume → vezi când ai făcut backup-ul.\n\n💡 Periodic, șterge versiunile vechi din Downloads sau Drive (fișiere mici dar se acumulează).');
+  alert('SETUP DRIVE:\n\n1. Files → Downloads → tap pe fitness-data dd.mm.yyyy.json\n2. Share / Open with → Drive\n3. Alege folder (ex: "Fitness")\n4. Upload\n\n Fiecare fișier are data în nume → vezi când ai făcut backup-ul.\n\n Periodic, șterge versiunile vechi din Downloads sau Drive (fișiere mici dar se acumulează).');
 }
 
 function showShareDiag(){
@@ -8021,7 +8191,7 @@ function startNewCycle(){
   localStorage.setItem('cycles_completed',String((parseInt(localStorage.getItem('cycles_completed'))||0)+1));
   if(!localStorage.getItem('first_cycle_done'))localStorage.setItem('first_cycle_done',iso);
   scheduleDriveSync&&scheduleDriveSync();
-  showToast('Ciclu nou început! Săpt. 1/8 🔄','var(--green)');
+  showToast('Ciclu nou început! Săpt. 1/8','var(--green)');
   // Re-render
   if(document.getElementById('tab-azi').classList.contains('act'))renderToday();
   if(document.getElementById('tab-program').classList.contains('act'))initProgram();
@@ -8599,21 +8769,21 @@ function buildAchievements(){
   }
   var D=function(ro){return ro?parseRoDate(ro):null;};
   var list=[
-    {icon:'🏋️',name:'Primul antrenament',cur:nT,target:1,date:D(mT[1])},
-    {icon:'💪',name:'10 antrenamente',cur:nT,target:10,date:D(mT[10])},
-    {icon:'💪',name:'25 de antrenamente',cur:nT,target:25,date:D(mT[25])},
-    {icon:'💪',name:'50 de antrenamente',cur:nT,target:50,date:D(mT[50])},
-    {icon:'💪',name:'100 de antrenamente',cur:nT,target:100,date:D(mT[100])},
-    {icon:'📊',name:'100 de seturi',cur:nS,target:100,date:D(mS[100]),unit:'SETURI'},
-    {icon:'📊',name:'1.000 de seturi',cur:nS,target:1000,date:D(mS[1000]),unit:'SETURI'},
-    {icon:'⚖️',name:'10.000 kg ridicați',cur:Math.round(kg),target:10000,date:D(mK[10000]),unit:'KG'},
-    {icon:'⚖️',name:'100.000 kg ridicați',cur:Math.round(kg),target:100000,date:D(mK[100000]),unit:'KG'},
-    {icon:'🏆',name:'Primul PR',cur:nP,target:1,date:D(mP[1])},
-    {icon:'🏆',name:'10 PR-uri',cur:nP,target:10,date:D(mP[10]),unit:'PR'},
-    {icon:'🏆',name:'50 de PR-uri',cur:nP,target:50,date:D(mP[50]),unit:'PR'},
-    {icon:'🔥',name:'7 zile de streak',cur:Math.min(best,7),target:7,date:best>=7?streakFirstReach(7):null,unit:'ZILE'},
-    {icon:'🔥',name:'4 săptămâni de streak',cur:Math.min(best,28),target:28,date:best>=28?streakFirstReach(28):null,unit:'ZILE'},
-    {icon:'🔁',name:'Primul ciclu complet (8 săpt.)',cur:cycleDone?8:(rows.length?ci.week:0),target:8,date:cycleDate,unit:'SĂPT'}
+    {icon:ACH_I.w,name:'Primul antrenament',cur:nT,target:1,date:D(mT[1])},
+    {icon:ACH_I.w,name:'10 antrenamente',cur:nT,target:10,date:D(mT[10])},
+    {icon:ACH_I.w,name:'25 de antrenamente',cur:nT,target:25,date:D(mT[25])},
+    {icon:ACH_I.w,name:'50 de antrenamente',cur:nT,target:50,date:D(mT[50])},
+    {icon:ACH_I.w,name:'100 de antrenamente',cur:nT,target:100,date:D(mT[100])},
+    {icon:ACH_I.s,name:'100 de seturi',cur:nS,target:100,date:D(mS[100]),unit:'SETURI'},
+    {icon:ACH_I.s,name:'1.000 de seturi',cur:nS,target:1000,date:D(mS[1000]),unit:'SETURI'},
+    {icon:ACH_I.k,name:'10.000 kg ridicați',cur:Math.round(kg),target:10000,date:D(mK[10000]),unit:'KG'},
+    {icon:ACH_I.k,name:'100.000 kg ridicați',cur:Math.round(kg),target:100000,date:D(mK[100000]),unit:'KG'},
+    {icon:ACH_I.r,name:'Primul PR',cur:nP,target:1,date:D(mP[1])},
+    {icon:ACH_I.r,name:'10 PR-uri',cur:nP,target:10,date:D(mP[10]),unit:'PR'},
+    {icon:ACH_I.r,name:'50 de PR-uri',cur:nP,target:50,date:D(mP[50]),unit:'PR'},
+    {icon:ACH_I.d,name:'7 zile de streak',cur:Math.min(best,7),target:7,date:best>=7?streakFirstReach(7):null,unit:'ZILE'},
+    {icon:ACH_I.d,name:'4 săptămâni de streak',cur:Math.min(best,28),target:28,date:best>=28?streakFirstReach(28):null,unit:'ZILE'},
+    {icon:ACH_I.c,name:'Primul ciclu complet (8 săpt.)',cur:cycleDone?8:(rows.length?ci.week:0),target:8,date:cycleDate,unit:'SĂPT'}
   ];
   list.forEach(function(a){a.unlocked=a.cur>=a.target;});
   return list;
@@ -8641,7 +8811,7 @@ function renderAchievements(){
     html+='<div class="ach-prog">'+a.cur.toLocaleString('ro-RO')+' / '+a.target.toLocaleString('ro-RO')+(a.unit?' '+a.unit:'')+'</div></div>';
   });
   if(!list.some(function(a){return a.cur>0;})){
-    html='<div style="font-size:12px;color:var(--muted);text-align:center;padding:14px 0">Primul antrenament salvat deblochează prima realizare. 💪</div>';
+    html='<div style="font-size:12px;color:var(--muted);text-align:center;padding:14px 0">Primul antrenament salvat deblochează prima realizare.</div>';
   }
   el.innerHTML=html;
 }
@@ -8685,14 +8855,14 @@ function bwRecommendation(name,week,plannedSets,firstStar,last,minRep,maxRep){
   if(week===1&&later)return {action:'stabilize',tag:'REVENIRE',last:last,target:reps+' rep (revenire)',tip:'Săpt. 1: revenire după deload. Faci repetările dinainte de deload. De săptămâna viitoare crești din nou.'};
   if(week<=2&&!later)return {action:'stabilize',tag:'BASELINE',last:last,target:reps+' rep (consolidează)',tip:'Săpt. '+week+': fixează tiparul — tempo 2-1-2, amplitudine completă.'};
   var rir=week<=6?getLastRIR(name):null;
-  if(rir==='hard')return {action:'stabilize',tag:'CONSOLIDARE',last:last,target:reps+' rep (repetă)',tip:'Ultima sesiune a fost la limită 😮‍💨 — repetă, tehnica întâi.'};
+  if(rir==='hard')return {action:'stabilize',tag:'CONSOLIDARE',last:last,target:reps+' rep (repetă)',tip:'Ultima sesiune a fost la limită — repetă, tehnica întâi.'};
   if(week===7){
     if(plannedSets)return {action:'add_set',tag:'+1 SET',last:last,target:'se adaugă 1 set → '+reps+' rep × '+(plannedSets+1)+' seturi',tip:'Săpt. 7: volum — aceleași repetări, un set în plus.'};
     return {action:'hold',tag:'MENȚINE',last:last,target:reps+' rep (menține)',tip:'Săpt. 7: menții repetările.'};
   }
-  if(reps>=maxRep+3)return {action:'harder',tag:'VARIANTĂ ↑',last:last,target:reps+' rep — treci la varianta mai grea (📖)',tip:'Ai depășit clar intervalul ('+minRep+'–'+maxRep+'). Deschide ghidul 📖 și alege progresia următoare.'};
+  if(reps>=maxRep+3)return {action:'harder',tag:'VARIANTĂ ↑',last:last,target:reps+' rep — treci la varianta mai grea (vezi ghidul)',tip:'Ai depășit clar intervalul ('+minRep+'–'+maxRep+'). Deschide ghidul și alege progresia următoare.'};
   var add=rir==='easy'?3:2;
-  return {action:'add_rep',tag:'+'+add+' REP'+(rir==='easy'?' ⚡':''),last:last,target:(reps+add)+' rep',tip:'Fără greutate progresezi pe repetări: +'+add+' față de ultima dată.'};
+  return {action:'add_rep',tag:'+'+add+' REP'+(rir==='easy'?'':''),last:last,target:(reps+add)+' rep',tip:'Fără greutate progresezi pe repetări: +'+add+' față de ultima dată.'};
 }
 
 function getRecommendation(exerciseName,week,plannedSets,firstStar){
@@ -8724,7 +8894,7 @@ function getRecommendation(exerciseName,week,plannedSets,firstStar){
   if(!last){
     return {
       action:'start',tag:'START',
-      target:'Începe cu greutate ușoară (💡 cum o găsești — mai jos)',
+      target:'Începe cu greutate ușoară (cum o găsești — mai jos)',
       tip:'Set 1 cu cea mai mică opțiune (gantere mici / bara goală). Mai puteai face lejer 5+ repetări? Urcă puțin la setul următor. Te oprești unde rămân doar 2-3 „în rezervor" — aia e greutatea ta de start.'
     };
   }
@@ -8749,7 +8919,7 @@ function getRecommendation(exerciseName,week,plannedSets,firstStar){
     return {
       action:'stabilize',tag:'CONSOLIDARE',last:last,
       target:last.kg+' kg × '+last.reps+' rep (repetă)',
-      tip:'Ultima sesiune a fost la limită 😮‍💨 — repetă exact, tehnica întâi. Progresul vine.'
+      tip:'Ultima sesiune a fost la limită — repetă exact, tehnica întâi. Progresul vine.'
     };
   }
 
@@ -8757,9 +8927,9 @@ function getRecommendation(exerciseName,week,plannedSets,firstStar){
     // RIR 'easy' → sari direct la +kg (progresia pe rep e prea lentă pentru tine)
     if(last.reps>=maxRep||rir==='easy'){
       return {
-        action:'add_kg',tag:'+'+inc+' KG'+(rir==='easy'?' ⚡':''),last:last,
+        action:'add_kg',tag:'+'+inc+' KG'+(rir==='easy'?'':''),last:last,
         target:(last.kg+inc)+' kg × '+minRep+' rep',
-        tip:rir==='easy'?'Ultima a fost ușoară 🥱 → escaladăm direct în greutate.':'Ai atins maximul de rep ('+maxRep+') → urci în greutate, scazi rep.'
+        tip:rir==='easy'?'Ultima a fost ușoară → escaladăm direct în greutate.':'Ai atins maximul de rep ('+maxRep+') → urci în greutate, scazi rep.'
       };
     }
     var newReps=Math.min(last.reps+2,maxRep);
@@ -8773,9 +8943,9 @@ function getRecommendation(exerciseName,week,plannedSets,firstStar){
   if(week<=6){
     var kgJump=rir==='easy'?inc*2:inc;
     return {
-      action:'add_kg',tag:'+'+kgJump+' KG'+(rir==='easy'?' ⚡':''),last:last,
+      action:'add_kg',tag:'+'+kgJump+' KG'+(rir==='easy'?'':''),last:last,
       target:(last.kg+kgJump)+' kg × '+minRep+'-'+(minRep+2)+' rep',
-      tip:rir==='easy'?'Ultima a fost ușoară 🥱 → salt dublu în greutate.':'Săpt. '+week+': urci în greutate, începi de la min rep range.'
+      tip:rir==='easy'?'Ultima a fost ușoară → salt dublu în greutate.':'Săpt. '+week+': urci în greutate, începi de la min rep range.'
     };
   }
 
@@ -8911,7 +9081,7 @@ function getAccessoryRec(exerciseName,exMeta){
       type:'hold',
       lastStr:last.reps+'×'+last.kg+'kg',
       targetStr:last.reps+' rep × '+last.kg+' kg',
-      why:'ultima a fost la limită 😮‍💨 — repetă, consolidezi',
+      why:'ultima a fost la limită — repetă, consolidezi',
       color:'var(--amber)'
     };
   }
@@ -8922,7 +9092,7 @@ function getAccessoryRec(exerciseName,exMeta){
       type:'at_max',
       lastStr:last.reps+'×'+last.kg+'kg ✓ max',
       targetStr:minRep+' rep × '+(last.kg+inc)+' kg',
-      why:'ai atins maximul → +'+inc+' kg'+(rir==='easy'?' ⚡':''),
+      why:'ai atins maximul → +'+inc+' kg'+(rir==='easy'?'':''),
       color:'var(--green)'
     };
   }
@@ -8933,7 +9103,7 @@ function getAccessoryRec(exerciseName,exMeta){
       type:'in_range',
       lastStr:last.reps+'×'+last.kg+'kg',
       targetStr:newReps+' rep × '+last.kg+' kg',
-      why:'+'+(newReps-last.reps)+' rep'+(rir==='easy'?' (a fost ușor ⚡)':' față de ultima'),
+      why:'+'+(newReps-last.reps)+' rep'+(rir==='easy'?' (a fost ușor)':' față de ultima'),
       color:'var(--acc2)'
     };
   }
@@ -9008,7 +9178,7 @@ function renderLineChart(containerId, points, opts){
   // Eticheta ultimei valori, lângă punct (nu iese din cadru)
   var lastP=sp[sp.length-1],lastV=points[points.length-1].y;
   var lblX=Math.min(lastP.x,padL+plotW-4),lblY=Math.max(11,lastP.y-9);
-  var lastLbl='<text x="'+lblX.toFixed(1)+'" y="'+lblY.toFixed(1)+'" fill="'+themeAcc2()+'" font-size="11" font-weight="700" text-anchor="end" font-family="Barlow Condensed,sans-serif">'+(lastV%1===0?lastV:lastV.toFixed(1))+'</text>';
+  var lastLbl='<text x="'+lblX.toFixed(1)+'" y="'+lblY.toFixed(1)+'" fill="'+themeAcc2()+'" font-size="11" font-weight="700" text-anchor="end" font-family="Atkinson Hyperlegible Next,sans-serif">'+(lastV%1===0?lastV:lastV.toFixed(1))+'</text>';
   function fd(d){return d.toLocaleDateString('ro-RO',{day:'numeric',month:'short'});}
   var xl='<text x="'+padL+'" y="'+(H-6)+'" fill="#7d8d9a" font-size="9">'+fd(points[0].x)+'</text>';
   xl+='<text x="'+(padL+plotW)+'" y="'+(H-6)+'" fill="#7d8d9a" font-size="9" text-anchor="end">'+fd(points[points.length-1].x)+'</text>';
@@ -9190,17 +9360,17 @@ function renderRecompChart(){
   // Greutate Δ
   var wCurr=weightPts[weightPts.length-1].y,wFirst=weightPts[0].y,wDelta=wCurr-wFirst;
   var wCls=wDelta<0?'delta-good':(wDelta>0?'delta-bad':'delta-neu');
-  html+='<div class="chart-stat"><div class="chart-stat-lbl">⚖️ Greutate</div><div class="chart-stat-val" style="color:#e8a23a">'+wCurr.toFixed(1)+'</div><div class="chart-stat-delta '+wCls+'">'+(wDelta>=0?'+':'')+wDelta.toFixed(1)+' kg</div></div>';
+  html+='<div class="chart-stat"><div class="chart-stat-lbl">Greutate</div><div class="chart-stat-val" style="color:#e8a23a">'+wCurr.toFixed(1)+'</div><div class="chart-stat-delta '+wCls+'">'+(wDelta>=0?'+':'')+wDelta.toFixed(1)+' kg</div></div>';
   // Masă slabă Δ
   if(leanPts.length>=2){
     var lCurr=leanPts[leanPts.length-1].y,lFirst=leanPts[0].y,lDelta=lCurr-lFirst;
     var lCls=lDelta>=0?'delta-good':'delta-bad'; // masă slabă: creștere/stabil = bun
-    html+='<div class="chart-stat"><div class="chart-stat-lbl">🟢 Masă slabă</div><div class="chart-stat-val" style="color:#22c55e">'+lCurr.toFixed(1)+'</div><div class="chart-stat-delta '+lCls+'">'+(lDelta>=0?'+':'')+lDelta.toFixed(1)+' kg</div></div>';
+    html+='<div class="chart-stat"><div class="chart-stat-lbl">Masă slabă</div><div class="chart-stat-val" style="color:#22c55e">'+lCurr.toFixed(1)+'</div><div class="chart-stat-delta '+lCls+'">'+(lDelta>=0?'+':'')+lDelta.toFixed(1)+' kg</div></div>';
     // Verdict recomp
     var verdict,vColor;
     if(wDelta<-0.3 && lDelta>=-0.3){verdict='✓ Recomp OK';vColor='var(--green)';}
-    else if(wDelta<-0.3 && lDelta<-0.3){verdict='⚠️ Pierzi mușchi';vColor='var(--red)';}
-    else if(wDelta>=0.3 && lDelta>0.3){verdict='💪 Bulk curat';vColor='var(--acc2)';}
+    else if(wDelta<-0.3 && lDelta<-0.3){verdict='Pierzi mușchi';vColor='var(--red)';}
+    else if(wDelta>=0.3 && lDelta>0.3){verdict='Bulk curat';vColor='var(--acc2)';}
     else{verdict='≈ Stabil';vColor='var(--muted)';}
     html+='<div class="chart-stat"><div class="chart-stat-lbl">Verdict</div><div class="chart-stat-val" style="font-size:12px;color:'+vColor+'">'+verdict+'</div></div>';
   }
@@ -9399,12 +9569,12 @@ function saveEdit(){
   var kg=parseFloat(document.getElementById('editKg').value)||0;
   if(!reps&&!kg){showToast('Introduceți rep și kg','var(--acc2)');return;}
   if(!reps){
-    showToast('⚠️ Lipsesc repetările','var(--red)');
+    showToast('Lipsesc repetările','var(--red)');
     var er=document.getElementById('editReps');er.focus();if(er.select)er.select();
     return;
   }
   if(!kg&&!isBodyweightEx(editCtx.exercise)){
-    if(!confirm('⚠️ Ai completat '+reps+' repetări, dar nu și kg.\n\nSalvezi fără greutate (0 kg)?')){
+    if(!confirm('Ai completat '+reps+' repetări, dar nu și kg.\n\nSalvezi fără greutate (0 kg)?')){
       var ek=document.getElementById('editKg');ek.focus();if(ek.select)ek.select();
       return;
     }
@@ -9547,8 +9717,8 @@ function updateNotifPreview(){
   var idx=todayIdx();var sch=schedule[idx];var ex=exercises[sch.exDay];
   var isRecovery=!isTrainingExDay(sch.exDay);
   el.textContent=isRecovery
-    ?'💪 Azi e zi recovery. Nu uita să bifezi obiectivele zilnice!'
-    :'💪 '+ex.label+' azi. Nu ai bifat antrenamentul!';
+    ?'Azi e zi recovery. Nu uita să bifezi obiectivele zilnice!'
+    :''+ex.label+' azi. Nu ai bifat antrenamentul!';
 }
 
 function nextReminderTime(cfg){
@@ -9586,7 +9756,7 @@ function fireReminder(){
   var antrenamentDone=todayRows.some(function(r){return r.type==='checklist'&&r.exercise==='antrenament'&&r.note==='DA';});
   if(antrenamentDone)return; // nu deranja dacă a bifat
   var idx=todayIdx();var sch=schedule[idx];var ex=exercises[sch.exDay];
-  var body=isTrainingExDay(sch.exDay)?'💪 '+ex.label+' azi. Deschide app-ul și bifează antrenamentul!':'🧘 Zi de recuperare — bifează obiectivele zilnice.';
+  var body=isTrainingExDay(sch.exDay)?''+ex.label+' azi. Deschide app-ul și bifează antrenamentul!':'Zi de recuperare — bifează obiectivele zilnice.';
   // via service worker pentru PWA
   if(navigator.serviceWorker){
     navigator.serviceWorker.getRegistration().then(function(reg){
@@ -9606,7 +9776,7 @@ function testNotif(){
   if(Notification.permission!=='granted'){showToast('Activează mai întâi notificările','var(--acc2)');return;}
   if(navigator.serviceWorker){
     navigator.serviceWorker.getRegistration().then(function(reg){
-      if(reg) reg.showNotification('Fitness Jurnal',{body:'🎯 Test notificare OK! Așa va arăta reminder-ul zilnic.',icon:'./icons/icon-192.png',tag:'test',vibrate:[200,100,200]});
+      if(reg) reg.showNotification('Fitness Jurnal',{body:'Test notificare OK! Așa va arăta reminder-ul zilnic.',icon:'./icons/icon-192.png',tag:'test',vibrate:[200,100,200]});
       else new Notification('Fitness Jurnal',{body:'Test OK!'});
     });
   }else{new Notification('Fitness Jurnal',{body:'Test OK!'});}
@@ -9736,7 +9906,7 @@ function fireBackupReminder(){
     if(lastDate.toDateString()===today.toDateString())return; // backup deja azi
   }
   var rows=loadStore().rows.length;
-  var body='💾 Sfârșitul zilei — backup '+rows+' înregistrări. Tap pentru a salva.';
+  var body='Sfârșitul zilei — backup '+rows+' înregistrări. Tap pentru a salva.';
   if(navigator.serviceWorker){
     navigator.serviceWorker.getRegistration().then(function(reg){
       if(reg){
@@ -9902,13 +10072,13 @@ function closeDigest(){document.getElementById('digestModal').classList.remove('
 
 function digestAsText(){
   var d=digestData;if(!d)return '';
-  var t='🏋️ SĂPTĂMÂNA MEA ('+d.period+')\n';
-  t+='💪 '+d.sessions+' antrenamente · '+d.sets+' seturi · '+d.tonnage.toLocaleString('ro-RO')+' kg ridicate\n';
-  if(d.prs)t+='🏆 '+d.prs+' recorduri personale noi\n';
-  if(d.streak>=2)t+='🔥 '+d.streak+' zile consecutive de activitate\n';
-  if(d.energyAvg||d.sleepAvg){var ea=[];if(d.energyAvg)ea.push('energie '+d.energyAvg+'/10');if(d.sleepAvg)ea.push('somn '+d.sleepAvg+'/10');t+='📊 Medii: '+ea.join(', ')+'\n';}
-  if(d.stateNotes&&d.stateNotes.length){t+='\n📝 Note:\n';d.stateNotes.forEach(function(n){var pz=[];if(n.energy)pz.push('energie: '+n.energy);if(n.sleep)pz.push('somn: '+n.sleep);if(n.pain)pz.push('durere: '+n.pain);t+='  '+(n.day||n.date)+' - '+pz.join(' · ')+'\n';});}
-  d.deltas.forEach(function(dl){t+='📏 '+dl.label+': '+(dl.v>0?'+':'')+dl.v.toFixed(1)+' '+dl.unit+'\n';});
+  var t='SĂPTĂMÂNA MEA ('+d.period+')\n';
+  t+=''+d.sessions+' antrenamente · '+d.sets+' seturi · '+d.tonnage.toLocaleString('ro-RO')+' kg ridicate\n';
+  if(d.prs)t+=''+d.prs+' recorduri personale noi\n';
+  if(d.streak>=2)t+=''+d.streak+' zile consecutive de activitate\n';
+  if(d.energyAvg||d.sleepAvg){var ea=[];if(d.energyAvg)ea.push('energie '+d.energyAvg+'/10');if(d.sleepAvg)ea.push('somn '+d.sleepAvg+'/10');t+='Medii: '+ea.join(', ')+'\n';}
+  if(d.stateNotes&&d.stateNotes.length){t+='\n Note:\n';d.stateNotes.forEach(function(n){var pz=[];if(n.energy)pz.push('energie: '+n.energy);if(n.sleep)pz.push('somn: '+n.sleep);if(n.pain)pz.push('durere: '+n.pain);t+='  '+(n.day||n.date)+' - '+pz.join(' · ')+'\n';});}
+  d.deltas.forEach(function(dl){t+=''+dl.label+': '+(dl.v>0?'+':'')+dl.v.toFixed(1)+' '+dl.unit+'\n';});
   t+='— Fitness Jurnal';
   return t;
 }
@@ -9916,7 +10086,7 @@ function digestAsText(){
 function copyDigestText(){
   var t=digestAsText();
   if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(t).then(function(){showToast('Copiat — lipește oriunde 📋');});
+    navigator.clipboard.writeText(t).then(function(){showToast('Copiat — lipește oriunde');});
   }else{fallbackCopy(t);}
 }
 
@@ -9929,7 +10099,7 @@ function downloadDigestImage(){
   var H=980+(hasBars?190:0)+(hasDeltas?110:0)+120;
   var cv=document.createElement('canvas');cv.width=W;cv.height=H;
   var ctx=cv.getContext('2d');
-  var CHAKRA='"Barlow Condensed",sans-serif';
+  var CHAKRA='"Atkinson Hyperlegible Next",sans-serif';
   // Fundal + stripe
   var grad=ctx.createLinearGradient(0,0,W*.4,H);
   grad.addColorStop(0,'#16191e');grad.addColorStop(.55,'#101317');grad.addColorStop(1,'#0b0d10');
@@ -10013,8 +10183,8 @@ function downloadDigestImage(){
       ctx.textAlign='center';
       y+=76;
     };
-    if(d.energyAvg)drawSeg('⚡ ENERGIE',d.energyAvg,themeAcc(),themeAcc2());
-    if(d.sleepAvg)drawSeg('😴 SOMN',d.sleepAvg,'#a78bfa','#c4b5fd');
+    if(d.energyAvg)drawSeg('ENERGIE',d.energyAvg,themeAcc(),themeAcc2());
+    if(d.sleepAvg)drawSeg('SOMN',d.sleepAvg,'#a78bfa','#c4b5fd');
     y+=30;
   }
   // Măsurători
@@ -10045,7 +10215,7 @@ function downloadDigestImage(){
     a.href=url;a.download='saptamana-mea.png';
     document.body.appendChild(a);a.click();document.body.removeChild(a);
     setTimeout(function(){URL.revokeObjectURL(url);},1500);
-    showToast('Imagine salvată — share pe Insta/WhatsApp 📸');
+    showToast('Imagine salvată — share pe Insta/WhatsApp');
   },'image/png');
 }
 
@@ -10096,7 +10266,7 @@ function addProgressPhoto(ev){
         var tx=db.transaction('photos','readwrite');
         tx.objectStore('photos').add({dateISO:todayISO(),dateRo:today(),blob:blob});
         tx.oncomplete=function(){
-          showToast('Poză salvată 📸 (doar pe telefonul tău)');
+          showToast('Poză salvată (doar pe telefonul tău)');
           renderPhotos();
         };
         tx.onerror=function(){showToast('Nu am putut salva poza (spațiu plin?)','var(--red)');};
@@ -10168,7 +10338,7 @@ function checkPhotoOverdue(){
     var last=new Date(photos[0].dateISO);
     var days=Math.floor((Date.now()-last.getTime())/86400000);
     if(days>=30){
-      showToast('📸 Ultima poză de progres: acum '+days+' zile — fă una nouă în Progres','var(--acc2)');
+      showToast('Ultima poză de progres: acum '+days+' zile — fă una nouă în Progres','var(--acc2)');
     }
   });
 }
@@ -10343,7 +10513,7 @@ function renderWizard(){
   else if(s===1){
     html+='<div class="wiz-title">Despre tine</div>';
     html+='<div class="wiz-label">Sex (pentru calcule calorii + BF%)</div>';
-    html+='<div class="wiz-row">'+wizChoiceBtn('sex','M','👨 Bărbat','')+wizChoiceBtn('sex','F','👩 Femeie','')+'</div>';
+    html+='<div class="wiz-row">'+wizChoiceBtn('sex','M','Bărbat','')+wizChoiceBtn('sex','F','Femeie','')+'</div>';
     html+='<div class="wiz-label">Corp</div>';
     html+='<div class="wiz-input-grid">';
     html+='<div class="wiz-input-box"><label>Vârstă</label><input type="number" id="wizAge" inputmode="numeric" placeholder="ani" value="'+(d.age||'')+'"></div>';
@@ -10355,16 +10525,16 @@ function renderWizard(){
   }
   else if(s===2){
     html+='<div class="wiz-title">Experiența ta</div>';
-    html+=wizChoiceBtn('experience','incepator','🌱 Începător','Sub 6 luni de antrenament constant cu greutăți. Primești exerciții sigure, tehnică întâi.');
-    html+=wizChoiceBtn('experience','intermediar','💪 Intermediar','6+ luni constant. Cunoști squat, împins, ramat. Primești volum complet.');
+    html+=wizChoiceBtn('experience','incepator','Începător','Sub 6 luni de antrenament constant cu greutăți. Primești exerciții sigure, tehnică întâi.');
+    html+=wizChoiceBtn('experience','intermediar','Intermediar','6+ luni constant. Cunoști squat, împins, ramat. Primești volum complet.');
     html+='<div class="wiz-err" id="wizErr"></div>';
     html+='<div class="wiz-nav"><button class="btn btn-ghost btn-back" onclick="wizBack()">←</button><button class="btn btn-acc" onclick="wizNext()">Continuă</button></div>';
   }
   else if(s===3){
     html+='<div class="wiz-title">Ce echipament ai?</div>';
-    html+=wizChoiceBtn('equipment','bodyweight','🤸 Doar corpul','Acasă, fără echipament. Flotări, genuflexiuni, ramat cu prosop — totul funcționează.');
-    html+=wizChoiceBtn('equipment','home_min','🏠 Gantere + bancă','Acasă cu gantere (ideal reglabile) și o bancă înclinabilă.');
-    html+=wizChoiceBtn('equipment','gym','🏋️ Sală completă','Acces la aparate, cabluri, bare — programul folosește tot.');
+    html+=wizChoiceBtn('equipment','bodyweight','Doar corpul','Acasă, fără echipament. Flotări, genuflexiuni, ramat cu prosop — totul funcționează.');
+    html+=wizChoiceBtn('equipment','home_min','Gantere + bancă','Acasă cu gantere (ideal reglabile) și o bancă înclinabilă.');
+    html+=wizChoiceBtn('equipment','gym','Sală completă','Acces la aparate, cabluri, bare — programul folosește tot.');
     if(d.equipment==='home_min'){
       html+='<button class="wiz-choice'+(d.hasBara?' sel':'')+'" onclick="wizSet(\'hasBara\',\''+(!d.hasBara)+'\')">';
       html+='<div class="wiz-choice-title"><span class="wiz-box'+(d.hasBara?' on':'')+'"></span>Am și bară cu discuri</div>';
@@ -10391,9 +10561,9 @@ function renderWizard(){
     }
     html+='<p class="help"><strong>Care</strong> zile alegi se stabilește după, din Setări — și poți pune oricând o excepție temporară.</p>';
     html+='<div class="wiz-label">Obiectivul principal</div>';
-    html+=wizChoiceBtn('goal','slabit','🔥 Slăbit','Vrei în primul rând să dai jos kilograme. Antrenamentul greu îți apără mușchii cât slăbești.');
-    html+=wizChoiceBtn('goal','recomp','✨ Tonifiere / Recompoziție','Vrei să fii ferm(ă) și definit(ă): mai puțină grăsime + mușchi conturat. Alegerea potrivită pentru majoritatea. Fără grijă: antrenamentul greu nu te face masiv(ă) — asta ar cere ani de surplus caloric intenționat.');
-    html+=wizChoiceBtn('goal','masa','💪 Masă musculară','Vrei să fii vizibil mai mare și mai puternic(ă). Mănânci puțin peste necesar.');
+    html+=wizChoiceBtn('goal','slabit','Slăbit','Vrei în primul rând să dai jos kilograme. Antrenamentul greu îți apără mușchii cât slăbești.');
+    html+=wizChoiceBtn('goal','recomp','Tonifiere / Recompoziție','Vrei să fii ferm(ă) și definit(ă): mai puțină grăsime + mușchi conturat. Alegerea potrivită pentru majoritatea. Fără grijă: antrenamentul greu nu te face masiv(ă) — asta ar cere ani de surplus caloric intenționat.');
+    html+=wizChoiceBtn('goal','masa','Masă musculară','Vrei să fii vizibil mai mare și mai puternic(ă). Mănânci puțin peste necesar.');
     html+='<p class="help c">Nu ești sigur(ă)? Alege Tonifiere — poți schimba oricând din Setări.</p>';
     html+='<div class="wiz-err" id="wizErr"></div>';
     html+='<div class="wiz-nav"><button class="btn btn-ghost btn-back" onclick="wizBack()">←</button><button class="btn btn-acc" onclick="wizNext()">Continuă</button></div>';
@@ -10401,8 +10571,8 @@ function renderWizard(){
   else if(s===5){
     html+='<div class="wiz-title">Ultimele preferințe</div>';
     html+='<div class="wiz-label">Accent antrenament</div>';
-    html+=wizChoiceBtn('emphasis','echilibrat','⚖️ Echilibrat','Tot corpul în proporții egale — alegerea potrivită pentru majoritatea.');
-    html+=wizChoiceBtn('emphasis','glute','🍑 Picioare & fesieri','Mai mult volum pe fesieri și picioare (hip thrust în plus), restul corpului menținut. Preferință, nu obligație — mușchii cresc la fel.');
+    html+=wizChoiceBtn('emphasis','echilibrat','Echilibrat','Tot corpul în proporții egale — alegerea potrivită pentru majoritatea.');
+    html+=wizChoiceBtn('emphasis','glute','Picioare & fesieri','Mai mult volum pe fesieri și picioare (hip thrust în plus), restul corpului menținut. Preferință, nu obligație — mușchii cresc la fel.');
     html+='<div class="wiz-label">Rutina de dimineață</div>';
     html+='<div class="wiz-sub">10 minute dimineața: înveți tiparul mișcării pe care o încarci seara + mobilitate. Diferențiatorul acestui program — recomandat.</div>';
     html+='<div class="wiz-row">';

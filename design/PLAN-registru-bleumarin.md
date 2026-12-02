@@ -51,4 +51,14 @@ Scris pe 3 decembrie 2026. Stare: **APROBAT de owner pe 3 decembrie 2026.** Ritm
 
 ## Jurnalul loturilor
 
-(se completează pe măsură ce se fac)
+**Lotul 1, v141 (`fitness-v141-registru-haina`), 2 dec 2026 — construit și verificat; așteaptă „da"-ul ownerului pentru publicare.**
+
+- Etichetă git `inainte-de-registru` pe v140 (commit 7291525).
+- Stratul CSS „REGISTRU BLEUMARIN, lotul 1" e ULTIMUL în `<style>`; de aici încolo se modifică acolo. Tokenii vechi (`--bg/--s1/--s2/--s3/--bd/--text/--muted/--acc…`) sunt redefiniți pe fiecare culoare × luminozitate, cu formula din prototip (`tokens()`), plus cei noi: `--band`, `--line`, `--ink`, `--warm`, `--sun`, `--seg`, `--outer`.
+- O singură culoare de accent: `--green/--purple/--blue/--orange` = accentul, `--red` = cerneala, `--amber` = singura notă caldă. Fără umbre și gradienți; butonul plin are raza 8, restul sunt pastile cu contur.
+- Fontul: Atkinson Hyperlegible Next (variabil, 2 fișiere în `fonts/`, licența OFL alături); Barlow scos. `--fd` = `--fb`.
+- Culori: `app_theme` = '' (Bleumarin) / mare / padure / maslin / pamant / visina / liliac / ardezie / contrast; temele vechi se mută singure pe cea mai apropiată (snippet-ul din `<head>`). Luminozitate: `app_mode` = light (implicit, și pentru cine era pe întunecat) / dark / auto; pe `<html>` stă mereu `data-mode="light|dark"` (rezolvat).
+- Emoji: scoase din interfață (butoane, notificări, obiective, realizări = iconițe desenate `ACH_I`, „cât de greu" = Ușor / Potrivit / La limită). Au rămas DOAR în textul exportului pentru AI. Etichetele din programele salvate se curăță la afișare (`EMO_ALL_RE`).
+- Engleza: +72 de intrări (variantele fără emoji ale cheilor + textele noi).
+- Verificat: 950 + 188 teste, parcurgere în browser la 375 și 320 px (Azi, antrenament, Plan, Progres, Nutriție, Setări), deschis / închis, Vișină, Contrast închis, engleză; fără derulare pe orizontală, fără erori.
+- Nefăcut în lotul 1 (vine în loturile lor): cerul zilei, textele noi de pe Azi (inclusiv cardul „Ai ratat…"), ecranul nou de Setări.

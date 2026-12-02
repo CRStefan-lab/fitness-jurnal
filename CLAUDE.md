@@ -13,6 +13,8 @@ Ownerul a aprobat pe 3 dec 2026 mutarea noului design în aplicație. Tot ce tre
 - `design/DECIZII-design.md` — toate deciziile luate cu ownerul, în ordinea în care s-au luat (cele de la sfârșit le înlocuiesc pe cele dinainte).
 - `design/prototip-registru-bleumarin.html` — prototipul funcțional = **modelul de urmat** pentru aspect, texte și comportament (un fragment HTML fără `<html>`; ca să-l vezi local, învelește-l cu doctype + meta charset + viewport). Publicat și la https://claude.ai/artifact/UPbYT3zDnqay7iZth4SA1N (privat, al ownerului).
 
+**Stare: lotul 1 (haina nouă, v141) e făcut** — stratul CSS „REGISTRU BLEUMARIN, lotul 1" e ultimul în `<style>` (modifică-l pe el), fontul e Atkinson Hyperlegible Next, 9 culori × light/dark/auto, fără emoji în interfață; detaliile sunt în jurnalul loturilor din plan. Urmează lotul 2 (Azi).
+
 Ritmul hotărât: **un lot pe rând**; după fiecare lot se urcă versiunea live și se așteaptă ca ownerul să o încerce pe telefon înainte de lotul următor. Niciun lot nu schimbă formatul datelor. Cronometrul de pauză (sunetul cu ecranul stins, v119–v120) nu se atinge ca logică.
 
 ## Cum se lucrează cu ownerul
