@@ -703,5 +703,69 @@ console.log('▸ Săptămâna din ciclu, când unele săptămâni se reiau');
   eq(A.careList(null,null,REF).length,0,'nimic păstrat, nimic activ');
 })();
 
+// ═══ v147 — Progres: „urci / pe loc → îl schimb", cifrele, calendarul lunii ═══
+(function(){
+  console.log('\n── Progres: drumul unui exercițiu ──');
+  var S=function(a){return a.map(function(x){return {kg:x[0],reps:x[1]};});};
+  var t=A.exTrend(S([[14,10],[16,8],[16,10],[18,9],[18,10]]));
+  eq(t.state,'up','crește de la o dată la alta = urci');eq(t.n,5,'cinci antrenamente');eq(t.flatN,1,'ultimul e cel mai bun');assert(!t.stuck,'nu propune nicio schimbare');
+  eq(t.best.kg,18,'recordul e ultimul');eq(t.first.kg,14,'primul');eq(t.last.reps,10,'ultimul');
+  t=A.exTrend(S([[20,10],[22,8],[22,9],[22,9],[22,9]]));
+  eq(t.state,'flat','trei dăți la fel = pe loc');eq(t.flatN,3,'de trei antrenamente');assert(t.stuck,'antrenorul poate propune schimbarea');eq(t.bestIdx,2,'recordul e primul dintre cele egale');
+  t=A.exTrend(S([[22,9],[22,9],[22,9],[22,9],[22,9],[22,9]]));
+  eq(t.flatN,6,'numără toate dățile de când nu a mai urcat');
+  t=A.exTrend(S([[10,10],[13,10],[12,10]]));
+  eq(t.state,'up','o dată mai slabă, dar peste cea de acum trei dăți = tot urci');eq(t.flatN,2,'două dăți de la record');assert(!t.stuck,'fără propunere');
+  t=A.exTrend(S([[12,10],[13,10],[12,10]]));
+  eq(t.state,'flat','înapoi de unde a plecat = pe loc');assert(!t.stuck,'dar e prea devreme pentru schimbare');
+  t=A.exTrend(S([[13,10],[12,10],[12,10]]));
+  eq(t.state,'flat','a scăzut și a rămas = pe loc');assert(t.stuck,'de trei antrenamente sub record');
+  t=A.exTrend(S([[12,10],[12,10]]));
+  eq(t.state,'new','două antrenamente: prea devreme de spus');eq(t.n,2,'două');
+  t=A.exTrend([]);eq(t.state,'new','nimic notat');eq(t.n,0,'zero');eq(t.last,null,'fără ultim');eq(t.best,null,'fără record');
+  eq(A.exTrend(null).n,0,'fără listă');
+  // fără greutate: se judecă pe repetări
+  t=A.exTrend(S([[0,5],[0,6],[0,6],[0,8]]));eq(t.state,'up','tracțiuni: mai multe repetări = urci');eq(t.best.reps,8,'recordul în repetări');
+  t=A.exTrend(S([[0,8],[0,8],[0,8]]));assert(t.stuck,'aceleași repetări de trei ori = pe loc');
+  // mai multe repetări la aceeași greutate contează
+  t=A.exTrend(S([[40,8],[40,9],[40,10]]));eq(t.state,'up','aceeași greutate, mai multe repetări = urci');
+  // seturile goale nu se numără
+  t=A.exTrend(S([[0,0],[20,8],[20,9],[20,10]]));eq(t.n,3,'un set gol nu e antrenament');eq(t.state,'up','restul se judecă normal');
+  eq(Math.round(A.exScore({kg:60,reps:10})),80,'scorul = o repetare maximă estimată');eq(A.exScore({kg:0,reps:12}),12,'fără greutate = repetările');
+
+  console.log('\n── Progres: cifrele de sus ──');
+  var o=A.progressOverview([
+    {name:'a',sessions:S([[14,10],[16,8],[16,10],[18,9],[18,10]])},
+    {name:'b',sessions:S([[37.5,10],[40,8],[40,10],[42.5,8],[42.5,10]])},
+    {name:'c',sessions:S([[20,10],[22,8],[22,9],[22,9],[22,9]])},
+    {name:'d',sessions:S([[0,5],[0,6],[0,6],[0,7],[0,8]])},
+    {name:'e',sessions:S([[30,8]])},
+    {name:'f',sessions:[]}
+  ]);
+  eq(o.total,4,'se judecă doar cele cu trei antrenamente');eq(o.up,3,'trei urcă');eq(o.flat,1,'unul stă pe loc');eq(o.fresh,2,'două abia începute');
+  eq(o.gainKg,3.5,'media creșterii: (4 + 5 + 2) / 3, la jumătate de kilogram');eq(o.gainReps,3,'la cele fără greutate, în repetări');
+  o=A.progressOverview([{name:'a',sessions:S([[20,10]])}]);
+  eq(o.total,0,'un singur antrenament: nimic de judecat');eq(o.gainKg,null,'și nicio creștere de arătat');eq(o.gainReps,null,'nici în repetări');
+  o=A.progressOverview([{name:'a',sessions:S([[20,10],[18,10]])}]);eq(o.gainKg,-2,'scăderea se vede ca atare (ecranul o ascunde)');
+  eq(A.progressOverview(null).total,0,'fără listă');
+
+  console.log('\n── Progres: calendarul lunii ──');
+  var R=function(d,ex,extra){var r={type:'antrenament',date:d,exercise:ex,set:1,reps:10,kg:20};for(var k in (extra||{}))r[k]=extra[k];return r;};
+  var rows=[R('02.11.2026','Goblet squat'),R('02.11.2026','Plank'),R('04.11.2026','Goblet squat',{lt:1}),R('04.11.2026','Ramat',{lt:1}),
+    R('05.11.2026','Mers pe jos'),R('09.11.2026','Goblet squat',{dl:1}),R('10.11.2026','Goblet squat',{lt:1}),R('10.11.2026','Ramat'),
+    R('30.11.2026','Ramat'),R('01.12.2026','Ramat'),R('31.10.2026','Ramat'),{type:'rating',date:'12.11.2026',exercise:'energy',note:'7'},R('xx','Ramat')];
+  var str=function(n){return n!=='Mers pe jos';};
+  var m=A.monthDays(rows,2026,10,str);
+  eq(m.days.length,30,'noiembrie are 30 de zile');eq(m.offset,6,'1 noiembrie 2026 e duminică');
+  eq(m.days[1].kind,'on','2 noiembrie: antrenament');eq(m.days[3].kind,'soft','4 noiembrie: zi ușoară');eq(m.days[4].kind,'soft','5 noiembrie: doar mișcare ușoară');
+  eq(m.days[8].kind,'on','deload-ul e antrenament');eq(m.days[9].kind,'on','jumătate ușor, jumătate normal = antrenament');
+  eq(m.days[11].kind,'','o notă de energie nu e antrenament');eq(m.days[0].kind,'','zi fără nimic');eq(m.days[29].kind,'on','ultima zi a lunii');
+  eq(m.count,5,'cinci antrenamente de forță: mersul pe jos nu se numără');
+  eq(A.monthDays(rows,2026,11,str).count,1,'decembrie: doar al lui');eq(A.monthDays(rows,2026,9,str).days[30].kind,'on','31 octombrie');
+  eq(A.monthDays(rows,2026,10).days[4].kind,'on','fără regulă pentru forță, orice set e antrenament');
+  eq(A.monthDays([],2027,1).days.length,28,'februarie 2027');eq(A.monthDays(null,2026,10).count,0,'fără rânduri');
+  eq(A.monthDays([],2026,5).offset,0,'1 iunie 2026 e luni');
+})();
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);

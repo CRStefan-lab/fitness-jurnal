@@ -817,6 +817,60 @@ function cycleMonday(anchor,held,absWeek,first){
   return a+(absWeek-1+hn.length)*7;
 }
 
+// ═══ v147 — PROGRES: „urci / pe loc", cifrele de sus, calendarul lunii ═══
+// Scorul unui set: o repetare maximă estimată (Epley); fără greutate = repetările.
+function exScore(s){var k=parseFloat(s&&s.kg)||0,p=parseFloat(s&&s.reps)||0;return k>0?k*(1+p/30):p;}
+// Drumul unui exercițiu. sessions = cel mai bun set din fiecare zi, în ordinea datelor: [{kg,reps,…}].
+// state: 'new' (sub trei antrenamente, prea devreme de spus), 'up' (ultimul e peste cel de acum trei dăți), 'flat'.
+// flatN = de câte antrenamente nu a mai trecut de cel mai bun al lui (cu tot cu acela); de la 3 în sus antrenorul poate propune schimbarea.
+function exTrend(sessions){
+  var s=(sessions||[]).filter(function(x){return x&&exScore(x)>0;}),n=s.length,EPS=0.001,i,bi=0;
+  var out={state:'new',n:n,flatN:0,stuck:false,first:n?s[0]:null,last:n?s[n-1]:null,best:null,bestIdx:-1};
+  if(!n)return out;
+  for(i=1;i<n;i++)if(exScore(s[i])>exScore(s[bi])+EPS)bi=i;
+  out.best=s[bi];out.bestIdx=bi;out.flatN=n-bi;
+  if(n<3)return out;
+  out.state=(out.flatN<3&&exScore(s[n-1])>exScore(s[n-3])+EPS)?'up':'flat';
+  out.stuck=out.state==='flat'&&out.flatN>=3;
+  return out;
+}
+// Cifrele de sus din Progres. list = [{name,sessions}] pentru exercițiile de bază.
+// total = câte au destule antrenamente ca să spunem ceva; gainKg / gainReps = cât a crescut în medie cel mai bun set, de la prima la ultima dată.
+function progressOverview(list){
+  var o={total:0,up:0,flat:0,fresh:0,gainKg:null,gainReps:null},kg=[],rp=[];
+  (list||[]).forEach(function(x){
+    var t=exTrend(x&&x.sessions);
+    if(t.state==='new')o.fresh++;else{o.total++;if(t.state==='up')o.up++;else o.flat++;}
+    if(t.n<2)return;
+    var a=parseFloat(t.first.kg)||0,b=parseFloat(t.last.kg)||0;
+    if(a>0&&b>0)kg.push(b-a);
+    else if(!a&&!b)rp.push((parseFloat(t.last.reps)||0)-(parseFloat(t.first.reps)||0));
+  });
+  var avg=function(v){return v.reduce(function(p,c){return p+c;},0)/v.length;};
+  if(kg.length)o.gainKg=Math.round(avg(kg)*2)/2;
+  if(rp.length)o.gainReps=Math.round(avg(rp));
+  return o;
+}
+// Zilele unei luni (month: 0–11). kind: 'on' = antrenament, 'soft' = zi ușoară (toate seturile de forță marcate lt) sau doar mișcare ușoară, '' = nimic.
+// isStrength(nume) spune ce e exercițiu de forță (implicit: toate). count = zilele cu antrenament de forță, ușoare sau nu.
+function monthDays(rows,year,month,isStrength){
+  var n=new Date(year,month+1,0).getDate(),by={},days=[],count=0,d;
+  (rows||[]).forEach(function(r){
+    if(!r||r.type!=='antrenament')return;
+    var dt=parseRo(r.date);if(!dt||dt.getFullYear()!==year||dt.getMonth()!==month)return;
+    var b=by[dt.getDate()]||(by[dt.getDate()]={st:0,lt:0,mv:0});
+    if(isStrength&&!isStrength(r.exercise)){b.mv++;return;}
+    b.st++;if(r.lt===1||r.lt===true)b.lt++;
+  });
+  for(d=1;d<=n;d++){
+    var x=by[d],kind='';
+    if(x){if(x.st>0){count++;kind=x.lt>=x.st?'soft':'on';}else kind='soft';}
+    days.push({d:d,kind:kind});
+  }
+  return {days:days,count:count,offset:(new Date(year,month,1).getDay()+6)%7};
+}
+
+
 var API={
   parseRo:parseRo,dayNum:dayNum,fromDayNum:fromDayNum,weekdayOf:weekdayOf,mondayOf:mondayOf,roDate:roDate,
   adherence:adherence,
@@ -834,7 +888,8 @@ var API={
   bodyweightList:bodyweightList,bwRankOf:bwRankOf,cyclePos:cyclePos,cycleMonday:cycleMonday,
   CARE_DURS:CARE_DURS,CARE_SINCE:CARE_SINCE,isoOfNum:isoOfNum,painLvl5:painLvl5,painFromLvl5:painFromLvl5,careIsPain:careIsPain,careId:careId,careValid:careValid,
   careClean:careClean,careNew:careNew,careEndNum:careEndNum,careGearDays:careGearDays,careGearExtend:careGearExtend,careDue:careDue,careDefer:careDefer,
-  careWhen:careWhen,careSinceDays:careSinceDays,careList:careList
+  careWhen:careWhen,careSinceDays:careSinceDays,careList:careList,
+  exScore:exScore,exTrend:exTrend,progressOverview:progressOverview,monthDays:monthDays
 };
 if(typeof module!=='undefined'&&module.exports){module.exports=API;}
 else{root.Analytics=API;}
