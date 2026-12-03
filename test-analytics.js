@@ -890,5 +890,45 @@ eq(s.top.join(','),'0','cel mai des: lunea');
   A.LIFT_COMPS.forEach(function(x){assert(x.kg>0&&typeof x.k==='string','comparația '+x.k+' are greutate');});
 })();
 
+
+// ═══ v149 — Nutriție ușoară: reperele, zilele de cântar, drumul greutății ═══
+(function(){
+  console.log('\n── Nutriție: reperele ──');
+  eq(A.protPortions(160),5,'160 g de proteină = cinci porții cât palma');eq(A.protPortions(150),5,'150 g tot cinci');eq(A.protPortions(96),3,'96 g = trei');
+  eq(A.protPortions(40),2,'niciodată sub două');eq(A.protPortions(400),8,'nici peste opt');eq(A.protPortions(0),0,'fără țintă, fără porții');eq(A.protPortions('x'),0,'text');
+  eq(A.waterGlasses(2.9),9,'2,9 litri pe zi = nouă pahare băute');eq(A.waterGlasses(2.1),7,'2,1 litri = șapte');eq(A.waterGlasses(1.5),6,'cel puțin șase');
+  eq(A.navyBF(90,38,178,'N'),null,'fără sex biologic, procentul de grăsime nu se estimează');assert(A.navyBF(90,38,178,'M')>0,'cu el, da');
+  eq(A.waterGlasses(4.5),12,'cel mult douăsprezece');eq(A.waterGlasses(null),8,'fără calcul: opt');
+
+  console.log('\n── Nutriție: zilele de cântar ──');
+  eq(A.scaleDays(undefined).join(','),'0,4','nealese încă: luni și vineri');eq(A.scaleDays(null).join(','),'0,4','la fel');
+  eq(A.scaleDays([5,2,2,'1',9,-1]).join(','),'1,2,5','curate, fără dubluri, în ordine');eq(A.scaleDays([]).length,0,'niciuna e o alegere');
+  eq(A.scaleNext([0,4],2),4,'miercuri: următoarea e vineri');eq(A.scaleNext([0,4],4),0,'vineri, după cântar: luni');eq(A.scaleNext([0,4],6),0,'duminică: luni');
+  eq(A.scaleNext([3],3),3,'o singură zi: aceeași, peste o săptămână');eq(A.scaleNext([],3),null,'nicio zi aleasă');eq(A.scaleNext(undefined,5),0,'cu zilele implicite');
+
+  console.log('\n── Nutriție: drumul greutății ──');
+  var P=function(l){return l.map(function(x){return {date:x[0],weight:x[1]};});},REFN=A.parseRo('02.12.2026');
+  var p=A.weightPath(P([['05.11.2026',79.6],['09.11.2026',79.4],['12.11.2026',79.5],['16.11.2026',79.1],['19.11.2026',79.0],['23.11.2026',78.9],['26.11.2026',78.6],['30.11.2026',78.4],['01.10.2026',85]]),REFN);
+  eq(p.n,8,'opt cântăriri în ultimele 28 de zile (cea din octombrie nu intră)');eq(p.a.v,79.6,'prima');eq(p.z.v,78.4,'ultima');eq(p.span,25,'pe 25 de zile');
+  near(p.perWeek,-0.33,0.03,'scade cam o treime de kilogram pe săptămână');eq(p.dir,-1,'în jos');eq(p.enough,true,'destule ca să spun ceva');
+  p=A.weightPath(P([['20.11.2026',80],['30.11.2026',80.05],['25.11.2026',79.95]]),REFN);eq(p.dir,0,'stă pe loc');eq(p.enough,true,'trei cântăriri pe zece zile ajung');
+  p=A.weightPath(P([['20.11.2026',80],['30.11.2026',80.6],['25.11.2026',80.3]]),REFN);eq(p.dir,1,'urcă');near(p.perWeek,0.42,0.02,'cam 0,4 kg pe săptămână');
+  p=A.weightPath(P([['28.11.2026',80],['30.11.2026',79]]),REFN);eq(p.enough,false,'două cântăriri: încă nu spun nimic');eq(p.n,2,'dar le știu');eq(p.perWeek,null,'fără ritm');
+  p=A.weightPath(P([['28.11.2026',80],['29.11.2026',79.8],['30.11.2026',79.9]]),REFN);eq(p.enough,false,'trei zile la rând nu sunt un drum');
+  p=A.weightPath(P([['30.11.2026',80],['30.11.2026',79.5],['05.12.2026',70],['xx',70],['29.11.2026',0]]),REFN);eq(p.n,1,'aceeași zi o dată, viitorul și greșelile nu intră');eq(p.z.v,79.5,'ultima din zi');
+  eq(A.weightPath([],REFN).n,0,'nimic');eq(A.weightPath(null,REFN).enough,false,'fără listă');
+  eq(A.weightPath(P([['05.11.2026',79.6],['20.11.2026',79],['30.11.2026',78.4]]),REFN,14).n,2,'fereastra se poate scurta');
+
+  console.log('\n── Nutriție: ce spune antrenorul despre greutate ──');
+  var up={n:5,enough:true,dir:1,perWeek:0.3},dn={n:5,enough:true,dir:-1,perWeek:-0.4},st={n:5,enough:true,dir:0,perWeek:0.02},V=function(pp,g,ad){var r=A.weightVerdict(pp,g,ad);return r.code+'/'+r.ask;};
+  eq(V({n:0},'masa'),'none/null','nicio cântărire');eq(V(null,'masa'),'none/null','fără drum');eq(V({n:2,enough:false},'slabit',{dir:1}),'few/null','prea puține: nu propun nimic');
+  eq(V(up,'masa',null),'masa_ok/null','masă musculară și urci: bine');eq(V(st,'masa',null),'masa_more/null','stai pe loc: ar trebui să urce');eq(V(dn,'masa',{dir:1}),'masa_more/more','scazi: o gustare în plus');
+  eq(V(up,'masa',{dir:1}),'masa_more/more','urci prea încet: tot o gustare în plus');eq(V(up,'masa',{dir:-1}),'masa_fast/less','urci prea repede: una mai puțin');eq(V(up,'masa',{dir:0}),'masa_ok/null','în zona bună');
+  eq(V(dn,'slabit',null),'slab_ok/null','slăbit și scazi: ritmul bun');eq(V(st,'slabit',{dir:-1}),'slab_less/less','stai pe loc: o gustare mai puțin');eq(V(up,'slabit',null),'slab_less/null','urci, dar fără destule date pentru o propunere');
+  eq(V(dn,'slabit',{dir:1}),'slab_fast/more','scazi prea repede: o gustare în plus');eq(V(dn,'slabit',{dir:-1}),'slab_less/less','scazi prea încet');
+  eq(V(st,'recomp',{dir:-1}),'fine/null','la recompoziție nu cer mai puțin');eq(V(dn,'recomp',{dir:1}),'fine_fast/more','dar dacă scazi prea repede, spun');eq(V(up,'recomp',null),'fine/null','altfel e în regulă');
+  eq(V(dn,undefined,{dir:0}),'fine/null','fără obiectiv: în regulă');
+})();
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);

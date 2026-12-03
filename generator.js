@@ -590,6 +590,9 @@ function calcNutrition(profile){
   var bmr;
   if(profile.sex==='F'){
     bmr=10*profile.weight+6.25*profile.height-5*profile.age-161;
+  }else if(profile.sex==='N'){
+    // „Nu spun": la mijloc între cele două formule (+5 și −161)
+    bmr=10*profile.weight+6.25*profile.height-5*profile.age-78;
   }else{
     bmr=10*profile.weight+6.25*profile.height-5*profile.age+5;
   }
@@ -599,7 +602,7 @@ function calcNutrition(profile){
   var goalAdj={slabit:-0.20,recomp:-0.12,masa:0.10}[profile.goal]||-0.12;
   var kcal=Math.round(tdee*(1+goalAdj)/10)*10;
   // podea de siguranță
-  var minKcal=profile.sex==='F'?1200:1500;
+  var minKcal=profile.sex==='F'?1200:(profile.sex==='N'?1350:1500);
   if(kcal<minKcal)kcal=minKcal;
   var kcalAtFloor=kcal===minKcal;
   var proteinPerKg={slabit:2.2,recomp:2.0,masa:1.8}[profile.goal]||2.0;
@@ -647,7 +650,7 @@ function buildChecklist(profile,nutrition){
 
 /* ───────────────────────────────────────────────────────────────
    GENERATORUL PRINCIPAL
-   profile: {sex:'M'|'F', age, height(cm), weight(kg),
+   profile: {sex:'M'|'F'|'N' (nespus), age, height(cm), weight(kg),
              experience:'incepator'|'intermediar',
              equipment:'bodyweight'|'home_min'|'gym', hasBara:bool,
              days:2..6, goal:'slabit'|'recomp'|'masa',
@@ -656,7 +659,7 @@ function buildChecklist(profile,nutrition){
 function generateProgram(profile){
   var errors=[];
   if(!profile||typeof profile!=='object')return {errors:['profil lipsă']};
-  if(['M','F'].indexOf(profile.sex)<0)errors.push('sex invalid');
+  if(['M','F','N'].indexOf(profile.sex)<0)errors.push('sex invalid');
   if(!(profile.age>=16&&profile.age<=80))errors.push('vârstă în afara intervalului 16-80');
   if(!(profile.height>=120&&profile.height<=230))errors.push('înălțime invalidă');
   if(!(profile.weight>=35&&profile.weight<=250))errors.push('greutate invalidă');

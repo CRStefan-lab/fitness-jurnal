@@ -473,7 +473,7 @@ function kcalAdvice(opts){
   var out={perWeek:Math.round(perWeek*100)/100,ratePct:Math.round(rate*100)/100,zone:zone,
     zoneKg:[Math.round(zone[0]*w)/100,Math.round(zone[1]*w)/100],dir:dir,delta:0,kcalMin:opts.kcalMin,kcalMax:opts.kcalMax};
   if(!dir)return out;
-  var floor=opts.sex==='F'?1200:1500,lo=opts.kcalMin+150*dir,hi=opts.kcalMax+150*dir;
+  var floor=opts.sex==='F'?1200:(opts.sex==='N'?1350:1500),lo=opts.kcalMin+150*dir,hi=opts.kcalMax+150*dir;
   if(lo<floor){var sh=floor-lo;lo+=sh;hi+=sh;}
   // v136: limita de jos nu are voie să inverseze propunerea (−150 devenea +100 la ținte sub limită)
   if((lo-opts.kcalMin)*dir<=0){out.dir=0;out.atFloor=true;return out;}
@@ -544,7 +544,7 @@ function weeklyVerdict(o){
 // US Navy, în cm. Bărbat: 495 / (1,0324 − 0,19077·log10(talie − gât) + 0,15456·log10(înălțime)) − 450
 function navyBF(waist,neck,height,sex,hip){
   waist=+waist||0;neck=+neck||0;height=+height||0;hip=+hip||0;
-  if(!waist||!neck||!height)return null;
+  if(!waist||!neck||!height||sex==='N')return null;
   var bf;
   if(sex==='F'){
     if(!hip||waist+hip<=neck)return null;
@@ -999,6 +999,63 @@ function liftComparisons(kg){
   return out.map(function(c){return {k:c.k,n:c.n,kg:c.kg};});
 }
 
+// ═══ v149 — NUTRIȚIE UȘOARĂ: repere în loc de numărat, cântarul în zilele alese, drumul greutății ═══
+// Câte porții cât palma (cam 30 g de proteină fiecare) și câte pahare de apă (250 ml; o parte din apă vine din mâncare)
+function protPortions(g){g=parseFloat(g)||0;return g>0?Math.max(2,Math.min(8,Math.round(g/30))):0;}
+function waterGlasses(liters){var l=parseFloat(liters)||0;return l>0?Math.max(6,Math.min(12,Math.round(l*0.8/0.25))):8;}
+// Zilele de cântar: listă de zile (0 = luni), curată și ordonată; implicit luni și vineri
+function scaleDays(v){
+  var seen={},out=[];
+  (Array.isArray(v)?v:[]).forEach(function(x){x=parseInt(x,10);if(x>=0&&x<=6&&!seen[x]){seen[x]=1;out.push(x);}});
+  out.sort(function(a,b){return a-b;});
+  return Array.isArray(v)?out:[0,4];
+}
+// Următoarea zi de cântar după azi (0–6) sau null, dacă nu e aleasă niciuna
+function scaleNext(days,todayIdx){
+  days=scaleDays(days);if(!days.length)return null;
+  for(var k=1;k<=7;k++){var d=(todayIdx+k)%7;if(days.indexOf(d)>=0)return d;}
+  return null;
+}
+// Drumul greutății: încotro merge, din cântăririle ultimelor `days` zile (implicit 28).
+// points = [{date, weight}]; → {n, a, z, span, perWeek, dir:-1|0|1, enough}
+function weightPath(points,ref,days){
+  var rn=dayNum(ref||new Date()),lim=days>0?days:28,by={};
+  (points||[]).forEach(function(p){
+    var n=dayNum(p&&p.date),w=parseFloat(p&&p.weight);
+    if(n==null||!(w>0)||n>rn||rn-n>lim)return;
+    by[n]=w; // ultima din zi
+  });
+  var ks=Object.keys(by).map(Number).sort(function(a,b){return a-b;}),n=ks.length;
+  var out={n:n,a:null,z:null,span:0,perWeek:null,dir:0,enough:false};
+  if(!n)return out;
+  out.a={t:fromDayNum(ks[0]),v:by[ks[0]]};out.z={t:fromDayNum(ks[n-1]),v:by[ks[n-1]]};out.span=ks[n-1]-ks[0];
+  if(n<3||out.span<10)return out;
+  var mx=0,my=0,sxx=0,sxy=0;
+  ks.forEach(function(k){mx+=k;my+=by[k];});mx/=n;my/=n;
+  ks.forEach(function(k){sxx+=(k-mx)*(k-mx);sxy+=(k-mx)*(by[k]-my);});
+  var slope=sxx>0?sxy/sxx:0;
+  out.perWeek=Math.round(slope*7*100)/100;out.dir=out.perWeek<=-0.1?-1:(out.perWeek>=0.1?1:0);out.enough=true;
+  return out;
+}
+// Ce spune antrenorul despre drum, după obiectiv: cod + dacă propune ceva
+// goal: 'slabit'|'recomp'|'masa'|alt ceva; advice = rezultatul kcalAdvice (sau null)
+function weightVerdict(path,goal,advice){
+  if(!path||!path.n)return {code:'none',ask:null};
+  if(!path.enough)return {code:'few',ask:null};
+  var ask=advice&&advice.dir?(advice.dir>0?'more':'less'):null,d=path.dir;
+  if(goal==='masa'){
+    if(ask==='less')return {code:'masa_fast',ask:ask};
+    if(ask==='more'||d<=0)return {code:'masa_more',ask:ask};
+    return {code:'masa_ok',ask:null};
+  }
+  if(goal==='slabit'){
+    if(ask==='more')return {code:'slab_fast',ask:ask};
+    if(ask==='less'||d>=0)return {code:'slab_less',ask:ask};
+    return {code:'slab_ok',ask:null};
+  }
+  return ask==='more'?{code:'fine_fast',ask:ask}:{code:'fine',ask:null};
+}
+
 var API={
   parseRo:parseRo,dayNum:dayNum,fromDayNum:fromDayNum,weekdayOf:weekdayOf,mondayOf:mondayOf,roDate:roDate,
   adherence:adherence,
@@ -1019,7 +1076,8 @@ var API={
   careWhen:careWhen,careSinceDays:careSinceDays,careList:careList,
   exScore:exScore,exTrend:exTrend,progressOverview:progressOverview,monthDays:monthDays,
   addMonths:addMonths,summaryList:summaryList,summaryFresh:summaryFresh,periodSummary:periodSummary,summaryVerdict:summaryVerdict,
-  liftComparisons:liftComparisons,LIFT_COMPS:LIFT_COMPS,SUM_FRESH_DAYS:SUM_FRESH_DAYS
+  liftComparisons:liftComparisons,LIFT_COMPS:LIFT_COMPS,SUM_FRESH_DAYS:SUM_FRESH_DAYS,
+  protPortions:protPortions,waterGlasses:waterGlasses,scaleDays:scaleDays,scaleNext:scaleNext,weightPath:weightPath,weightVerdict:weightVerdict
 };
 if(typeof module!=='undefined'&&module.exports){module.exports=API;}
 else{root.Analytics=API;}

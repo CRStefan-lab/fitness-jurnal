@@ -1800,6 +1800,55 @@ body.rz-on .upd-pill{bottom:calc(88px + env(safe-area-inset-bottom))}
 .rz-bar.one{grid-template-columns:1fr}
 .rz-back{width:56px;height:54px;border:1.5px solid var(--acc);border-radius:8px;background:none;color:var(--acc);display:flex;align-items:center;justify-content:center;padding:0}
 @media(max-width:370px){.rz-num{font-size:96px}.rz-num.sm{font-size:48px}.rz-x{font-size:46px}.rz-q{font-size:26px}.rz-t{font-size:28px}.rz-h{font-size:36px}.rz-big b{font-size:38px}}
+
+/* ═══════════════════════════════════════════════════════════════
+   REGISTRU BLEUMARIN, lotul 9 (v149): NUTRIȚIE UȘOARĂ
+   Trei repere (rb-nrow, rb-pdots, rb-plate), cântarul pe bandă caldă (rb-nscale), datele de corp (rb-three, rb-nval),
+   foaia cântarului (rb-wbig, rb-win), punctul galben de pe filă (.nb.dot).
+   ═══════════════════════════════════════════════════════════════ */
+body.on-nut .hdr{display:flex;align-items:center;min-height:44px;padding:calc(env(safe-area-inset-top) + 6px) 64px 2px var(--gut)}
+body.on-nut .hdr-lbl,body.on-nut .hdr-sub,body.on-nut .hdr-date{display:none!important}
+body.on-nut .hdr-title{margin:0;font-size:14px;font-weight:400;line-height:1.3;letter-spacing:0;color:var(--muted)}
+body.on-nut .settings-gear{top:calc(env(safe-area-inset-top) + 7px);right:10px}
+body.on-nut .install-hint,body.nut-sub .hdr{display:none!important}
+#nutOld[hidden],#nutTinte[hidden],#mWeightField[hidden]{display:none!important}
+#nutTinte .nt-form{border-top:0;margin-top:0}
+#nutTinte .nt-form>.notif-lbl{display:none}
+#nutTinte .btn-row .btn-acc{flex:1.7}
+.rb-nrow{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;min-height:64px;border-top:1px solid var(--line)}
+.rb-nrow.end{border-bottom:1px solid var(--line)}
+.rb-nrow>svg{color:var(--text)}
+.rb-nrow b{display:block;font-size:17px;font-weight:600}
+.rb-nrow small{font-size:14px;color:var(--muted)}
+.rb-nrow strong{font-size:20px;font-weight:700;white-space:nowrap}
+.rb-pdots{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:0 0 12px 40px}
+.rb-pdots button{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--acc);background:none;padding:0}
+.rb-pdots button.on{background:var(--acc)}
+.rb-pdots>span{flex-basis:100%;font-size:14px;color:var(--muted)}
+.rb-plate{display:grid;grid-template-columns:84px 1fr;gap:16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.rb-plate b{display:block;font-size:17px;font-weight:600;padding-bottom:4px}
+.rb-plate span{display:flex;align-items:center;gap:8px;font-size:15px;line-height:1.5}
+.rb-plate span i{width:12px;height:12px;border-radius:3px;flex:none;border:1px solid var(--text);box-sizing:border-box}
+.rb-three{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8px}
+.rb-three .rb-pill{padding:0 6px;min-width:0}
+.rb-nval,.rb-win{width:100%;min-width:0;box-sizing:border-box;border:0;border-bottom:1.5px solid var(--line);border-radius:0;background:none;color:var(--text);font-family:inherit;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;padding:2px 0}
+.rb-nval{font-size:24px}
+.rb-win{font-size:46px;line-height:1.1}
+.rb-nval:focus,.rb-win:focus{outline:2px solid var(--acc);outline-offset:3px;border-bottom-color:transparent}
+.rb-wbig{display:grid;grid-template-columns:56px 1fr 56px;gap:10px;align-items:center;margin-top:6px}
+.rb-nscale{display:flex;flex-direction:column;background:var(--warm);margin-top:14px;padding-top:14px;padding-bottom:16px}
+.rb-nscale .rb-ttl{margin-top:0}
+.rb-nscale .rb-ttl>svg{color:var(--text)}
+.rb-nscale .rb-ttl b{font-size:18px}
+.rb-nscale .rb-ttl small{display:block}
+.nb.dot .ico{position:relative}
+.nb.dot .ico::after{content:"";position:absolute;top:1px;left:calc(50% + 9px);width:9px;height:9px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 2px var(--bg)}
+@media (max-width:370px){
+  .rb-pdots{padding-left:0}
+  .rb-plate{grid-template-columns:72px 1fr;gap:12px}
+  .rb-plate>svg{width:72px;height:72px}
+  .rb-win{font-size:40px}
+}
 </style>
 </head>
 <body class="on-azi">
@@ -1851,6 +1900,9 @@ body.rz-on .upd-pill{bottom:calc(88px + env(safe-area-inset-bottom))}
 <div id="tab-dimineata" class="sec"><div id="dimineata-content"></div></div>
 
 <div id="tab-nutritie" class="sec">
+  <div id="nut-content"></div>
+  <div id="nutTinte" hidden></div>
+  <div id="nutOld" hidden>
   <div class="pl-days nt-days" id="nutDays"></div>
   <div id="nutDayHdr"></div>
   <div id="nutMacros"></div>
@@ -1893,6 +1945,7 @@ body.rz-on .upd-pill{bottom:calc(88px + env(safe-area-inset-bottom))}
     <div class="rule-row">Cafea/ceai fără zahăr în fereastra de fasting</div>
     <div class="rule-row">Cântărește mâncarea — estimările sunt greșite</div>
     <div class="rule-row">Măsoară talia săptămânal, nu greutatea zilnic</div>
+  </div>
   </div>
 </div>
 
@@ -1973,7 +2026,7 @@ body.rz-on .upd-pill{bottom:calc(88px + env(safe-area-inset-bottom))}
         <input class="meas-in" type="date" id="measDate" aria-label="Data măsurătorii">
       </div>
       <div class="meas-grid">
-        <div class="meas-field">
+        <div class="meas-field" id="mWeightField">
           <div class="meas-lbl">Greutate</div>
           <div class="meas-input-row"><input class="meas-in" type="number" step="0.1" inputmode="decimal" id="mWeight" aria-label="Greutate în kg" placeholder="kg"><span class="meas-unit">kg</span></div>
         </div>
@@ -2134,6 +2187,7 @@ body.rz-on .upd-pill{bottom:calc(88px + env(safe-area-inset-bottom))}
         <select id="profileSex" aria-label="Sex" class="time-input" style="width:auto" onchange="saveProfile()">
           <option value="M">Masculin</option>
           <option value="F">Feminin</option>
+          <option value="N">Nu spun</option>
         </select>
       </div>
       <p class="help">Folosite pentru calcul BF% (Navy) și estimare TDEE.</p>
@@ -3720,6 +3774,8 @@ function showTab(name,btn){
   if(name!=='program')document.body.classList.remove('plan-sub');
   document.body.classList.toggle('on-prog',name==='progres'||name==='istoric');
   document.body.classList.toggle('prog-sub',name==='istoric');
+  document.body.classList.toggle('on-nut',name==='nutritie');
+  if(name!=='nutritie')document.body.classList.remove('nut-sub');
   if(name!=='progres')document.body.classList.remove('rz-on');
   document.body.classList.toggle('sub-screen',subScr);
   if(name==='azi'){aziDirty=false;renderToday();}
@@ -3742,6 +3798,10 @@ function showTab(name,btn){
   if(name==='progres'){
     progSt.view='main';progSt.month=0;
     initProgres();
+  }
+  if(name==='nutritie'){
+    nutSt.view='main';nutSt.body=null;
+    initNutritie();
   }
   if(name==='setari'){
     initNutTargetsUI();
@@ -5583,7 +5643,7 @@ function closeAziSheet(noRefresh){
   var f=aziSheetOnClose;aziSheetOnClose=null;
   if(f)try{f();}catch(x){}
   if(noRefresh)return;
-  if(sessionOpen)renderSession(sessionExIdx);else if(curTabName==='program')initProgram();else if(curTabName==='progres'||curTabName==='istoric'){}else renderToday();
+  if(sessionOpen)renderSession(sessionExIdx);else if(curTabName==='program')initProgram();else if(curTabName==='progres'||curTabName==='istoric'||curTabName==='nutritie'){}else renderToday();
 }
 function shItem(icon,title,sub,onclick){
   return '<button class="sh-item" onclick="'+onclick+'"><span class="gl-ico">'+svi(icon)+'</span><span class="sh-t"><b>'+title+'</b><small>'+sub+'</small></span></button>';
@@ -7239,24 +7299,14 @@ function kcalAdviceNow(ignorePause){
   var k=nutKcalRange();if(!k)return null;
   return Analytics.kcalAdvice({points:nutWeights(),ref:new Date(),goal:nutGoal(),sex:getProfile().sex,kcalMin:k.min,kcalMax:k.max});
 }
-function fmtKg2(v){return (v>0?'+':(v<0?'−':''))+String(Math.abs(v).toFixed(2)).replace('.',',');}
-function kcalCardHtml(a){
-  if(!a||!a.dir||!coachTipsOn())return ''; // v137: cu sfaturile oprite, nici în Nutriție
-  var g=nutGoal(),gl={slabit:'slăbit',recomp:'recompoziție',masa:'masă musculară'}[g]||g;
-  var why=a.dir>0?(g==='masa'?'Nu crești în greutate cât trebuie.':'Slăbești mai repede decât e bine pentru mușchi.'):(g==='masa'?'Crești mai repede decât e nevoie: se adună și grăsime.':'Greutatea nu scade cât ar trebui.');
-  var h='<div class="note coach-card"><strong>Greutatea: '+fmtKg2(a.perWeek)+' kg/săpt.</strong> în ultimele 3 săptămâni ('+fmtKg2(a.ratePct)+' % pe săptămână). '+why+' Pentru '+gl+', zona bună e '+fmtKg2(a.zoneKg[0])+' … '+fmtKg2(a.zoneKg[1])+' kg/săpt.';
-  h+=' Propun <b>'+(a.delta>0?'+':'−')+Math.abs(a.delta)+' kcal</b>: '+a.kcalMin.toLocaleString('ro-RO')+'–'+a.kcalMax.toLocaleString('ro-RO')+' kcal/zi.';
-  h+='<div class="btn-row note-btns"><button class="btn btn-acc" onclick="kcalApply('+a.kcalMin+','+a.kcalMax+')">Aplică</button><button class="btn btn-ghost" onclick="kcalLater()">Nu acum</button></div></div>';
-  return h;
-}
 function kcalPause(){try{localStorage.setItem('kcal_advice_until',isoPlus(14));}catch(e){}}
-function kcalApply(min,max){
+function kcalApply(min,max,quiet){
   var t=getNutTargets(),own=localStorage.getItem('nutrition_targets');
   var base=(t&&(own||!isCustomProgram))?JSON.parse(JSON.stringify(t)):{meals:4,regime:'none',protMin:(customNutrition&&customNutrition.protein)||140,protMax:(customNutrition&&customNutrition.protein)||160};
   base.kcalMin=min;base.kcalMax=max;
   localStorage.setItem('nutrition_targets',JSON.stringify(base));
   applyNutTargetsToChecklist();kcalPause();
-  showToast('Ținte noi: '+min.toLocaleString('ro-RO')+'–'+max.toLocaleString('ro-RO')+' kcal/zi','var(--green)');
+  if(!quiet)showToast('Ținte noi: '+min.toLocaleString('ro-RO')+'–'+max.toLocaleString('ro-RO')+' kcal/zi','var(--green)');
   renderToday();if(document.getElementById('tab-nutritie').classList.contains('act'))initNutritie();
 }
 function kcalLater(){kcalPause();renderToday();if(document.getElementById('tab-nutritie').classList.contains('act'))initNutritie();}
@@ -7302,14 +7352,14 @@ function ppAdd(nameEnc,sets){
   renderToday();
 }
 function ppLater(){try{localStorage.setItem('pp_dismiss',today());}catch(e){}renderToday();}
-// Cardul antrenorului de pe Azi: unul singur, în ordinea durere → zi ratată → stagnare → tras/împins → calorii
+// Cardul antrenorului de pe Azi: unul singur, în ordinea durere → zi ratată → stagnare → tras/împins
+// (din v149 vorba despre greutate și calorii stă în Nutriție, la „Drumul greutății”)
 function aziCoachCardHtml(deloadShown){
   var h=careAskCardHtml();if(h)return h;
   if(!coachTipsOn())return '';
   var mc=missedCandidate();if(mc)return missedCardHtml(mc);
   if(!deloadShown&&!currentWorkoutDate&&currentWorkoutDay===null){var c=stagCandidate();if(c)return stagCardHtml(c);}
   var pf=ppFixCandidate();if(pf)return ppFixCardHtml(pf);
-  if(!currentWorkoutDate&&currentWorkoutDay===null)return kcalCardHtml(kcalAdviceNow());
   return '';
 }
 // Migrarea (o dată, apoi idempotentă): notele de energie care descriu durere → rândul „durere"; textul din rating → notă
@@ -7390,7 +7440,7 @@ function nutWeights(){
 }
 function nutWeightChip(){
   var ms=nutWeights(),l=ms[ms.length-1];
-  return '<button class="ag-chip'+(l?'':' todo')+'" onclick="goMeasure()">'+svi('scale')+(l?parseFloat(l.weight)+' kg':'Cântar')+'</button>';
+  return '<button class="ag-chip'+(l?'':' todo')+'" onclick="nutScaleOpen()">'+svi('scale')+(l?parseFloat(l.weight)+' kg':'Cântar')+'</button>';
 }
 // Plăcuța greutății: ultimele 5 măsurători ca bare + diferența pe ~30 de zile
 // ÎMBUNĂTĂȚIREA 3 (v130): cu ≥ 4 cântăriri în 14 zile, plăcuța arată media pe 7 zile și trendul pe săptămână
@@ -7398,14 +7448,14 @@ function trendTxt(t){return (t>0?'+':(t<0?'−':''))+String(Math.abs(t).toFixed(
 function nutWeightTile(){
   var ms=nutWeights();if(ms.length<2)return '';
   var wtr=Analytics.weightTrend(ms,new Date());
-  if(wtr.enough)return '<button class="pg-tile nt-tile" onclick="goMeasure()"><span>Greutatea ta, media pe 7 zile</span><b>'+String(wtr.ma7).replace('.',',')+'<small>kg</small></b><span class="nt-tr">'+trendBarsHtml(ms.slice(-5).map(function(m){return parseFloat(m.weight);}))+(wtr.trendPerWeek!=null?'<em class="'+(wtr.trendPerWeek<=0?'ag-up':'ag-dn')+'">'+trendTxt(wtr.trendPerWeek)+'</em>':'')+'</span></button>';
+  if(wtr.enough)return '<button class="pg-tile nt-tile" onclick="showTab(\'progres\');progGo(\'greutate\')"><span>Greutatea ta, media pe 7 zile</span><b>'+String(wtr.ma7).replace('.',',')+'<small>kg</small></b><span class="nt-tr">'+trendBarsHtml(ms.slice(-5).map(function(m){return parseFloat(m.weight);}))+(wtr.trendPerWeek!=null?'<em class="'+(wtr.trendPerWeek<=0?'ag-up':'ag-dn')+'">'+trendTxt(wtr.trendPerWeek)+'</em>':'')+'</span></button>';
   var last=ms[ms.length-1],ld=parseRoDate(last.date),ref=null;
   for(var i=ms.length-2;i>=0;i--){if((ld-parseRoDate(ms[i].date))/86400000>=28){ref=ms[i];break;}}
   if(!ref)ref=ms[0];
   var d=Math.round((parseFloat(last.weight)-parseFloat(ref.weight))*10)/10;
   var days=Math.max(1,Math.round((ld-parseRoDate(ref.date))/86400000));
   var vals=ms.slice(-5).map(function(m){return parseFloat(m.weight);});
-  return '<button class="pg-tile nt-tile" onclick="goMeasure()"><span>Greutatea ta</span><b>'+parseFloat(last.weight)+'<small>kg</small></b><span class="nt-tr">'+trendBarsHtml(vals)+'<em class="'+(d<=0?'ag-up':'ag-dn')+'">'+(d>0?'+':(d<0?'−':''))+Math.abs(d)+' kg</em> în '+roCount(days,'zi','zile')+'</span></button>';
+  return '<button class="pg-tile nt-tile" onclick="showTab(\'progres\');progGo(\'greutate\')"><span>Greutatea ta</span><b>'+parseFloat(last.weight)+'<small>kg</small></b><span class="nt-tr">'+trendBarsHtml(vals)+'<em class="'+(d<=0?'ag-up':'ag-dn')+'">'+(d>0?'+':(d<0?'−':''))+Math.abs(d)+' kg</em> în '+roCount(days,'zi','zile')+'</span></button>';
 }
 function renderNutritionAuto(){
   var n=customNutrition;
@@ -7481,15 +7531,15 @@ function nutTargetsCardHtml(t,fromUser){
   html+='</div><button class="btn btn-ghost nt-edit" onclick="goNutTargets()">Modifică țintele</button>';
   return html;
 }
-function goNutTargets(){showTab('setari');setTimeout(function(){var g=document.getElementById('sgProgram');if(g){g.classList.add('open');var c=document.getElementById('nutTargetsBox');if(c)c.scrollIntoView({block:'center'});}},120);}
+function goNutTargets(){if(curTabName!=='nutritie')showTab('nutritie');nutGo('tinte');}
 function renderNutTargetsOnly(t){
   document.getElementById('nutDays').style.display='none';
   var vw=document.getElementById('nutVariationWrap');if(vw)vw.style.display='none';
   document.getElementById('nutDayHdr').innerHTML='<div class="nt-head"><div class="nt-sub"><b>'+escHtml(nutTargetsText(t))+'</b></div>'+nutWeightChip()+'</div>';
   document.getElementById('nutMacros').innerHTML='';
-  var html=kcalCardHtml(kcalAdviceNow())+nutTargetsCardHtml(t,!!localStorage.getItem('nutrition_targets'));
+  var html=nutTargetsCardHtml(t,!!localStorage.getItem('nutrition_targets'));
   html+=nutWeightTile();
-  html+='<button class="btn btn-ghost nt-old" onclick="nutShowOldMeals=true;initNutritie()">Vezi mesele vechi (19:6 / OMAD, arhivă)</button>';
+  html+='<button class="btn btn-ghost nt-old" onclick="nutShowOldMeals=true;nutOldRender()">Vezi mesele vechi (19:6 / OMAD, arhivă)</button>';
   document.getElementById('nutMeals').innerHTML=html;
   document.getElementById('nutNote').innerHTML='';
 }
@@ -7513,7 +7563,7 @@ function saveNutTargets(){
   if(!(t.meals>=1&&t.meals<=8)){showToast('Numărul de mese: între 1 și 8','var(--amber)');return;}
   t.kcalMin=Math.round(t.kcalMin);t.kcalMax=Math.round(t.kcalMax);t.protMin=Math.round(t.protMin);t.protMax=Math.round(t.protMax);
   localStorage.setItem('nutrition_targets',JSON.stringify(t));
-  applyNutTargetsToChecklist();initNutTargetsUI();
+  applyNutTargetsToChecklist();initNutTargetsUI();aziDirty=true;
   showToast('Țintele de nutriție salvate','var(--green)');
 }
 function resetNutTargets(){
@@ -7523,12 +7573,11 @@ function resetNutTargets(){
   initNutTargetsUI();
   showToast(isCustomProgram?'Revenit la planul calculat':'Revenit la valorile implicite');
 }
-function initNutritie(){
+function nutOldRender(){
   if(isCustomProgram&&customNutrition){
     refreshNutritionFromWeight();renderNutritionAuto();
     var ut=localStorage.getItem('nutrition_targets')&&getNutTargets();
     if(ut){var nm=document.getElementById('nutMeals');nm.innerHTML=nutTargetsCardHtml(ut,true)+'<p class="help">Țintele de mai sus sunt ale tale; dedesubt rămâne planul calculat de aplicație, ca referință.</p>'+nm.innerHTML;}
-    var kc=kcalCardHtml(kcalAdviceNow());if(kc){var nm2=document.getElementById('nutMeals');nm2.innerHTML=kc+nm2.innerHTML;}
     return;
   }
   if(!isCustomProgram&&!nutShowOldMeals){var lt=getNutTargets();if(lt){renderNutTargetsOnly(lt);return;}}
@@ -7542,7 +7591,7 @@ function initNutritie(){
   var real=todayIdx(),h='';
   schedule.forEach(function(s,i){
     var plan=nutPlans[s.nutType];
-    h+='<button class="pl-dy nt-dy '+plan.cls+(i===currentNutDay?' sel':'')+(i===real?' today':'')+'" onclick="currentNutDay='+i+';initNutritie()" aria-label="'+DP_LONG[i]+', '+escHtml(plan.tag)+'"><b>'+DP_SHORT[i]+'</b><small>'+escHtml(plan.tag)+'</small><i></i></button>';
+    h+='<button class="pl-dy nt-dy '+plan.cls+(i===currentNutDay?' sel':'')+(i===real?' today':'')+'" onclick="currentNutDay='+i+';nutOldRender()" aria-label="'+DP_LONG[i]+', '+escHtml(plan.tag)+'"><b>'+DP_SHORT[i]+'</b><small>'+escHtml(plan.tag)+'</small><i></i></button>';
   });
   scroll.innerHTML=h;
   renderNutDay();
@@ -7560,9 +7609,304 @@ function renderNutDay(){
     html+='<div class="meal-card'+(mi===0?' open':'')+'"><div class="meal-hd" onclick="this.parentElement.classList.toggle(\'open\')"><span class="nt-time">'+escHtml(meal.time)+'</span><div class="ag-rm"><div class="meal-nm">'+escHtml(meal.name)+'</div><div class="meal-tm">~'+meal.protein+' g proteine</div></div><div class="meal-kc">'+meal.kcal+'<small>kcal</small></div><span class="meal-chev" aria-hidden="true"></span></div><div class="meal-items">'+itemsHtml+'</div></div>';
   });
   html+=nutWeightTile();
-  if(nutShowOldMeals)html+='<button class="btn btn-ghost nt-old" onclick="nutShowOldMeals=false;initNutritie()">Înapoi la țintele tale</button>';
+  if(nutShowOldMeals)html+='<button class="btn btn-ghost nt-old" onclick="nutShowOldMeals=false;nutOldRender()">Înapoi la țintele tale</button>';
   document.getElementById('nutMeals').innerHTML=html;
   document.getElementById('nutNote').innerHTML=p.note?'<div class="note-box">'+p.note+'</div>':'';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// REGISTRU BLEUMARIN, lotul 9 (v149): NUTRIȚIE UȘOARĂ. „Trei repere pe zi. Restul, ca de obicei."
+// Ecranul nou se randează în #nut-content (initNutritie după nutSt.view). Ce era înainte (inelul de macro, mesele,
+// știința, regulile) rămâne în #nutOld și se vede doar cu modul avansat, ca ecran (`vechi`, randat de nutOldRender).
+// Țintele puse de om (formularul #nutTargetsBox) s-au mutat din Setări aici (`tinte`), tot în modul avansat.
+// Regulile: Analytics.protPortions, waterGlasses, scaleDays, scaleNext, weightPath, weightVerdict; propunerea
+// („o gustare în plus / mai puțin") e tot Analytics.kcalAdvice, cu kcalApply / kcalLater.
+// Chei noi: scale_days (zilele de cântar, 0 = luni; în backup), prot_dots ({d, n}: bulinele de azi, doar pe telefon),
+// kcal_advice_last ({a:'da'|'nu', dir}: ce ai răspuns la ultima propunere), user_profile.bodySet (1 = datele de corp
+// au fost confirmate; 0 = încă de cerut), user_profile.sex poate fi și 'N' („Nu spun").
+// ═══════════════════════════════════════════════════════════════
+var nutSt={view:'main',body:null,w:null};
+var NUT_EGG=rbIc('<path d="M14 4c5 0 8 6 8 11s-3 9-8 9-8-4-8-9 3-11 8-11z"/>',28);
+var NUT_GLASS=rbIc('<path d="M8 4h12l-2 20h-8zM9 12h10"/>',28);
+var NUT_PLATE='<svg width="84" height="84" viewBox="0 0 84 84" role="img" aria-label="Farfuria: jumătate legume, un sfert proteină, un sfert garnitură"><path d="M42 4A38 38 0 0 0 42 80Z" style="fill:var(--text)"/><path d="M42 42V4A38 38 0 0 1 80 42Z" style="fill:var(--sun)"/><path d="M42 42H80A38 38 0 0 1 42 80Z" style="fill:var(--line)"/><path d="M42 4V80M42 42H80" style="stroke:var(--bg)" stroke-width="3"/><circle cx="42" cy="42" r="38" fill="none" style="stroke:var(--text)" stroke-width="1.5"/></svg>';
+var NUT_DAYS=['luni','marți','miercuri','joi','vineri','sâmbătă','duminică'];
+function nutK1(v){var s=(Math.round((parseFloat(v)||0)*10)/10).toFixed(1);return window.APP_LANG==='en'?s:s.replace('.',',');}
+function nutParse(v){var n=parseFloat(String(v==null?'':v).replace(',','.').replace(/[^0-9.]/g,''));return isNaN(n)?null:n;}
+function nutRawProfile(){try{var o=JSON.parse(localStorage.getItem('user_profile')||'null');return (o&&typeof o==='object'&&!Array.isArray(o))?o:{};}catch(e){return {};}}
+function nutLastW(){var ms=nutWeights(),l=ms[ms.length-1];return l?{w:parseFloat(l.weight),date:l.date}:null;}
+function nutWToday(){var t=today(),ms=nutWeights();for(var i=ms.length-1;i>=0;i--)if(ms[i].date===t)return parseFloat(ms[i].weight);return null;}
+// Datele de corp: programul standard are ținte fixe, deci nu le cere; un program făcut pe profil le are din întrebări.
+function nutBodyOk(){
+  var r=nutRawProfile();
+  if(r.bodySet===1)return true;
+  if(r.bodySet===0)return false;
+  if(!isCustomProgram)return true;
+  return !!(r.sex&&r.age&&r.height&&(r.weight||nutLastW()));
+}
+// Cifrele din spatele reperelor: țintele puse de om (sau cele implicite ale programului standard), altfel calculul
+function nutNums(){
+  var p=getProfile(),own=!!localStorage.getItem('nutrition_targets'),t=getNutTargets(),lw=nutLastW(),w=(lw&&lw.w)||parseFloat(p.weight)||0,g=nutGoal(),n=null;
+  if(isCustomProgram&&customNutrition){refreshNutritionFromWeight();n=customNutrition;}
+  else if(isCustomProgram&&w&&p.age&&p.height&&window.ProgramGenerator){try{n=ProgramGenerator.calcNutrition({sex:p.sex,age:parseInt(p.age,10),height:parseFloat(p.height),weight:w,days:p.days||dayPlanCount()||4,goal:g});}catch(e){n=null;}}
+  var o={goal:g,own:own,calc:false,t:null,kmin:0,kmax:0,prot:0,pmin:0,pmax:0,fat:null,carb:null,gkg:null,waterL:n?n.waterL:(w?Math.min(4.5,Math.round(w*0.035*10)/10):null)};
+  if(t&&(own||!isCustomProgram)){o.t=t;o.kmin=t.kcalMin;o.kmax=t.kcalMax;o.pmin=t.protMin;o.pmax=t.protMax;o.prot=Math.round((t.protMin+t.protMax)/2);}
+  if(o.t&&n){o.fat=n.fat;o.carb=Math.max(0,Math.round(((o.kmin+o.kmax)/2-o.prot*4-n.fat*9)/4));}
+  else if(n){o.calc=true;o.kmin=o.kmax=n.kcal;o.prot=o.pmin=o.pmax=n.protein;o.fat=n.fat;o.carb=n.carbs;o.gkg={slabit:2.2,recomp:2.0,masa:1.8}[g]||2.0;}
+  o.por=Analytics.protPortions(o.prot)||4;o.glasses=Analytics.waterGlasses(o.waterL);
+  return o;
+}
+// ── Bulinele de proteină: doar pe azi, doar pe telefon ──
+function nutDots(){try{var o=JSON.parse(localStorage.getItem('prot_dots')||'null');return (o&&o.d===today())?Math.max(0,parseInt(o.n,10)||0):0;}catch(e){return 0;}}
+function nutDotCap(d,por){return d?'<span>'+Math.min(d,por)+' din '+por+' azi</span>':'<span>atinge, dacă vrei să ții socoteala</span>';}
+function nutDot(i){
+  var n=nutDots(),v=(n===i+1)?i:i+1,box=document.getElementById('nutDots');
+  try{localStorage.setItem('prot_dots',JSON.stringify({d:today(),n:v}));}catch(e){}
+  if(!box){initNutritie();return;}
+  var bs=box.querySelectorAll('button');
+  for(var k=0;k<bs.length;k++){bs[k].classList.toggle('on',k<v);bs[k].setAttribute('aria-pressed',k<v?'true':'false');}
+  var cap=document.getElementById('nutDotCap');if(cap)cap.innerHTML=nutDotCap(v,bs.length);
+}
+// ── Zilele de cântar ──
+function nutScaleDays(){var v=null;try{v=JSON.parse(localStorage.getItem('scale_days')||'null');}catch(e){v=null;}return Analytics.scaleDays(v);}
+function nutDayNames(days){
+  if(!days.length)return '<span>nicio zi aleasă</span>';
+  if(days.length===7)return '<span>în fiecare zi</span>';
+  var a=days.map(function(d){return '<span>'+NUT_DAYS[d]+'</span>';});
+  return a.length>1?a.slice(0,-1).join(', ')+' <span>și</span> '+a[a.length-1]:a[0];
+}
+function nutFreq(days){var n=days.length;return n===0?'când vrei tu':(n===1?'o dată pe săptămână':(n===2?'de două ori pe săptămână':(n===7?'în fiecare zi':'de '+n+' ori pe săptămână')));}
+function nutDaysBody(){
+  var d=nutScaleDays(),h='';
+  DP_LONG.forEach(function(nm,i){var on=d.indexOf(i)>=0;h+='<button class="rb-tog'+(i===6?' last':'')+'" onclick="nutDayTog('+i+')" aria-pressed="'+on+'"><span>'+nm+'</span><span class="rb-chk'+(on?' on':'')+'"><i>'+(on?RB_CHECK:'')+'</i></span></button>';});
+  return h+'<p class="rb-pnote">Două zile ajung. Aceleași zile, dimineața, înainte de masă.</p><button class="rb-primary c" style="margin-top:14px" onclick="closeAziSheet(true);initNutritie()">Gata</button>';
+}
+function nutSheet(title,html,onClose){openAziSheet(title,html,onClose);document.getElementById('aziSheet').classList.add('noact');}
+function nutDaysSheet(){nutSheet('În ce zile te cântărești?',nutDaysBody(),function(){initNutritie();});}
+function nutDayTog(i){
+  var d=nutScaleDays(),k=d.indexOf(i);if(k>=0)d.splice(k,1);else d.push(i);
+  try{localStorage.setItem('scale_days',JSON.stringify(Analytics.scaleDays(d)));}catch(e){}
+  var b=document.getElementById('aziSheetBody');if(b)b.innerHTML=nutDaysBody();
+  nutDotUpdate();
+}
+// Punctul galben de pe fila Nutriție: azi e zi de cântar și încă nu te-ai cântărit
+function nutDotUpdate(){
+  var b=document.querySelectorAll('.bnav .nb')[NAV_FOR.nutritie];if(!b)return;
+  var on=false;try{on=nutBodyOk()&&nutScaleDays().indexOf(todayIdx())>=0&&nutWToday()==null;}catch(e){}
+  b.classList.toggle('dot',on);
+  if(on)b.setAttribute('aria-label','Nutriție, azi e zi de cântar');else b.removeAttribute('aria-label');
+}
+// ── Cântarul: foaia cu ± 0,1 kg ──
+function nutSaveWeight(w){
+  var t=today(),ex=getMeasurements().find(function(r){return r.date===t;});
+  var row={date:t,day:'',type:'masuratoare',note:ex?ex.note||'':''};
+  MEAS_FIELDS.forEach(function(f){row[f.id]=(ex&&ex[f.id]!=null)?ex[f.id]:null;});
+  row.weight=Math.round(w*10)/10;
+  return addRow(row);
+}
+function nutScaleOpen(){
+  var lw=nutLastW(),wt=nutWToday(),p=getProfile();
+  nutSt.w=wt||(lw&&lw.w)||parseFloat(p.weight)||70;
+  var h='<div class="rb-wbig"><button class="rb-rnd" onclick="nutWStep(-0.1)" aria-label="Cu o sută de grame mai puțin">−</button><input class="rb-win" id="nutWIn" type="text" inputmode="decimal" autocomplete="off" value="'+nutK1(nutSt.w)+'" aria-label="Greutatea, în kilograme" onchange="nutWType(this.value)"><button class="rb-rnd" onclick="nutWStep(0.1)" aria-label="Cu o sută de grame mai mult">+</button></div>';
+  h+='<div class="rb-two" style="margin-top:14px"><button class="rb-pill" onclick="nutWStep(-1)">−1 kg</button><button class="rb-pill" onclick="nutWStep(1)">+1 kg</button></div>';
+  h+='<p class="rb-pnote">O zi mai sus sau mai jos nu înseamnă nimic. Contează drumul.</p><button class="rb-primary c" style="margin-top:14px" onclick="nutWSave()">Păstrez</button>';
+  nutSheet('Cât arată cântarul?',h);
+}
+function nutWType(v){var n=nutParse(v);if(n!=null)nutSt.w=Math.round(n*10)/10;var el=document.getElementById('nutWIn');if(el)el.value=nutK1(nutSt.w);}
+function nutWStep(d){
+  var el=document.getElementById('nutWIn'),n=el?nutParse(el.value):null;if(n!=null)nutSt.w=n;
+  nutSt.w=Math.max(0,Math.round((nutSt.w+d)*10)/10);
+  if(el)el.value=nutK1(nutSt.w);
+}
+function nutWSave(){
+  var el=document.getElementById('nutWIn'),n=el?nutParse(el.value):null;if(n!=null)nutSt.w=Math.round(n*10)/10;
+  var w=nutSt.w;
+  if(!(w>=30&&w<=300)){showToast('Greutatea: între 30 și 300 kg','var(--amber)');return;}
+  if(!nutSaveWeight(w))return;
+  closeAziSheet(true);aziDirty=true;
+  showToast('Notat: '+nutK1(w)+' kg','var(--green)');
+  initNutritie();
+}
+// ── Drumul greutății și vorba antrenorului ──
+function nutAdvLast(){try{var u=localStorage.getItem('kcal_advice_until'),o=JSON.parse(localStorage.getItem('kcal_advice_last')||'null');return (u&&u>=todayISO()&&o&&o.a)?o:null;}catch(e){return null;}}
+function nutVerdict(){
+  var path=Analytics.weightPath(nutWeights(),new Date()),g=nutGoal(),last=nutAdvLast();
+  if(!path.n)return nutLastW()?{t:'N-ai mai urcat pe cântar de ceva vreme. După câteva cântăriri îți spun încotro merge.',ask:null}:null;
+  if(last)return {t:last.a==='da'?(last.dir>0?'Țin minte: o gustare în plus pe zi. Mă uit din nou peste două săptămâni.':'Țin minte: o gustare mai puțin pe zi. Mă uit din nou peste două săptămâni.'):'Rămâne cum e. Nu mai întreb două săptămâni.',ask:null};
+  var adv=coachTipsOn()?kcalAdviceNow():null,v=Analytics.weightVerdict(path,g,adv);
+  // cele două ferestre (28 și 21 de zile) pot spune lucruri diferite: atunci nu propun nimic
+  if((v.code==='masa_fast'&&path.dir<=0)||((v.code==='slab_fast'||v.code==='fine_fast')&&path.dir>=0))v={code:'fine',ask:null};
+  var how=path.dir<0?'scade ușor':(path.dir>0?'urcă ușor':'stă pe loc'),per='cam '+nutK1(Math.abs(path.perWeek||0))+' kg pe săptămână',t;
+  if(v.code==='few')t='Încă două, trei cântăriri și îți spun încotro merge.';
+  else if(v.code==='masa_ok')t='Urci '+per+', cum trebuie pentru masă musculară.';
+  else if(v.code==='masa_more')t=v.ask?(path.dir>0?'Urci, dar prea încet pentru masă musculară. Adaugă o gustare pe zi.':'Greutatea '+how+'. Pentru masă musculară ar trebui să urce puțin: adaugă o gustare pe zi.'):'Greutatea '+how+'. Pentru masă musculară ar trebui să urce puțin. Mă mai uit o săptămână, două.';
+  else if(v.code==='masa_fast')t='Urci '+per+'. E mai repede decât e nevoie: scoate o gustare pe zi.';
+  else if(v.code==='slab_ok')t='Scazi '+per+'. E ritmul bun, nu schimbăm nimic.';
+  else if(v.code==='slab_less')t=v.ask?(path.dir<0?'Scazi, dar încet. Scoate o gustare pe zi și mai vedem două săptămâni.':'Greutatea '+how+'. Scoate o gustare pe zi și mai vedem două săptămâni.'):'Greutatea '+how+'. Pentru slăbit ar trebui să scadă puțin. Mă mai uit o săptămână, două.';
+  else if(v.code==='slab_fast'||v.code==='fine_fast')t='Scazi '+per+'. E prea repede pentru mușchi: adaugă o gustare pe zi.';
+  else t='Greutatea '+how+'. Pentru ce ți-ai propus, e în regulă.';
+  return {t:t,ask:v.ask};
+}
+function nutAdv(yes){
+  var a=kcalAdviceNow();
+  if(!a||!a.dir){initNutritie();return;}
+  try{localStorage.setItem('kcal_advice_last',JSON.stringify({a:yes?'da':'nu',dir:a.dir,ts:Date.now()}));}catch(e){}
+  if(yes)kcalApply(a.kcalMin,a.kcalMax,true);else kcalLater();
+}
+function nutPathHtml(){
+  var cut=new Date();cut.setHours(0,0,0,0);cut.setDate(cut.getDate()-56);
+  var pts=nutWeights().map(function(m){return {t:parseRoDate(m.date),kg:parseFloat(m.weight)};}).filter(function(x){return x.t>=cut;});
+  var kg=function(v){return nutK1(v)+' kg';},h='<div class="rb-lab" style="padding-top:18px"><span>Drumul greutății</span><span>'+nutFreq(nutScaleDays())+'</span></div>';
+  if(pts.length>1){
+    var a=pts[0],z=pts[pts.length-1];
+    h+=progChart(pts.map(function(x){return {v:x.kg,lbl:progDate(x.t,true),txt:kg(x.kg)};}),'Greutatea: de la '+kg(a.kg)+' la '+kg(z.kg)+'.',2);
+  }else if(pts.length===1)h+='<p class="rb-pnote" style="padding-top:0">Prima cântărire: '+kg(pts[0].kg)+'. După a doua îți arăt drumul.</p>';
+  else h+='<p class="rb-pnote" style="padding-top:0">'+(nutLastW()?'Nicio cântărire în ultimele două luni.':'După primele cântăriri, aici o să vezi încotro merge greutatea.')+'</p>';
+  return h;
+}
+// ── Foile „De ce așa?" și „Cifrele mele" ──
+function nutWhySheet(){
+  var n=nutNums(),gl=planLc(planGoalLbl(n.goal));
+  var t=n.calc?'Pentru '+gl+', proteina contează cel mai mult: cam '+rbNum(n.gkg)+' g pe kilogram de corp, adică '+n.prot+' g pe zi.':'Pentru '+gl+', proteina contează cel mai mult: cam '+n.prot+' g pe zi.';
+  var h=careAnswerHtml(t,roCount(n.por,'porție','porții')+' cât palma ajung. Farfuria ține restul în echilibru, fără numărat. Cântarul îmi spune dacă mănânci destul; dacă nu, schimb eu reperele.');
+  h+='<p class="rb-pnote">'+(n.calc?'Cifrele vin din studii publicate: Morton 2018 pentru proteină, formula Mifflin-St Jeor pentru energie.':'Cifra de proteină se sprijină pe studii publicate (Morton 2018).')+'</p><button class="rb-primary c" style="margin-top:14px" onclick="closeAziSheet(true)">Am înțeles</button>';
+  nutSheet('De ce aceste repere?',h);
+}
+function nutKcalTxt(n){var f=function(v){return Number(v).toLocaleString('ro-RO');};return n.kmin===n.kmax?'cam '+f(n.kmin)+' kcal pe zi':f(n.kmin)+'–'+f(n.kmax)+' kcal pe zi';}
+function nutNumsSheet(){
+  var n=nutNums(),adv=advOn(),rows=[];
+  if(n.kmin)rows.push(['Energie',nutKcalTxt(n)]);
+  if(n.prot)rows.push(['Proteină',(n.pmin!==n.pmax?n.pmin+'–'+n.pmax:n.prot)+' g']);
+  if(n.fat!=null)rows.push(['Grăsimi',n.fat+' g']);
+  if(n.carb!=null)rows.push(['Carbohidrați',n.carb+' g']);
+  if(n.waterL)rows.push(['Apă',rbNum(n.waterL)+' litri']);
+  if(adv&&n.t){rows.push(['Mese',String(n.t.meals)]);rows.push(['Post',{none:'fără',if16:'16:8',if19:'19:6',omad:'o masă pe zi'}[n.t.regime]||'fără']);}
+  var h='';rows.forEach(function(r,i){h+='<div class="rb-prw'+(i===rows.length-1?' last':'')+'"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>';});
+  if(!rows.length)h+='<p class="rb-pnote">Încă nu am din ce să le socotesc.</p>';
+  h+='<p class="rb-pnote">Pentru cine vrea să numere. Nu e nevoie: reperele și cântarul ajung.</p><button class="rb-primary c" style="margin-top:14px" onclick="closeAziSheet(true)">Gata</button>';
+  if(adv)h+='<button class="rb-textbtn" onclick="closeAziSheet(true);nutGo(\'tinte\')">Am un regim al meu</button>';
+  nutSheet('Cifrele mele',h);
+}
+// ── Datele de corp ──
+function nutBodyStart(){
+  var p=getProfile(),r=nutRawProfile(),lw=nutLastW(),ok=nutBodyOk();
+  nutSt.body={sex:['M','F','N'].indexOf(r.sex)>=0?r.sex:(ok?(p.sex||''):''),age:parseInt(p.age,10)||30,cm:Math.round(parseFloat(p.height))||170,kg:(lw&&lw.w)||parseFloat(p.weight)||70,edit:ok};
+}
+var NUT_BODY_ROWS=[['age','Vârstă','ani',1,'numeric','Vârsta, în ani'],['cm','Înălțime','centimetri',1,'numeric','Înălțimea, în centimetri'],['kg','Greutate','kilograme',0.5,'decimal','Greutatea, în kilograme']];
+function nutBodyVal(k){var f=nutSt.body;return k==='kg'?nutK1(f.kg):String(f[k]);}
+function nutBodyHtml(){
+  if(!nutSt.body)nutBodyStart();
+  var f=nutSt.body,ed=f.edit,h='';
+  if(ed)h+='<section class="rb-head rb-head0"><button class="rb-back" onclick="nutGo(\'main\')">'+RB_BACK+'Înapoi la Nutriție</button></section>';
+  h+='<section class="rb-coach"><div class="rb-cap"><span>Antrenorul tău</span><span></span></div><p class="rb-say rb-say0">'+(ed?'Datele tale.':'Patru lucruri despre tine și îți fac reperele.')+'</p></section>';
+  h+='<div class="rb-lab"><span>Sex biologic</span><span>doar pentru calculul energiei</span></div><div class="rb-three" role="group" aria-label="Sex biologic">';
+  [['M','Bărbat'],['F','Femeie'],['N','Nu spun']].forEach(function(x){h+='<button class="rb-pill'+(f.sex===x[0]?' on':'')+'" onclick="nutBodySex(\''+x[0]+'\')" aria-pressed="'+(f.sex===x[0])+'">'+x[1]+'</button>';});
+  h+='</div><div style="height:12px"></div>';
+  NUT_BODY_ROWS.forEach(function(r,i){
+    h+='<div class="rb-step'+(i===2?' last':'')+'" style="border-top:1px solid var(--line)"><span><b>'+r[1]+'</b><small>'+r[2]+'</small></span><button class="rb-rnd" onclick="nutBodyStep(\''+r[0]+'\',-'+r[3]+')" aria-label="Mai puțin">−</button><input class="rb-nval" id="nutB_'+r[0]+'" type="text" inputmode="'+r[4]+'" autocomplete="off" value="'+nutBodyVal(r[0])+'" aria-label="'+r[5]+'" onchange="nutBodyType(\''+r[0]+'\',this.value)"><button class="rb-rnd" onclick="nutBodyStep(\''+r[0]+'\','+r[3]+')" aria-label="Mai mult">+</button></div>';
+  });
+  h+='<p class="rb-pnote">Rămân doar pe telefonul tău. Le schimbi oricând.</p><button class="rb-primary c" style="margin-top:16px" onclick="nutBodySave()">'+(ed?'Păstrez':'Fă-mi reperele')+'</button><div style="height:16px"></div>';
+  return h;
+}
+function nutBodyRead(){
+  var f=nutSt.body;if(!f)return;
+  NUT_BODY_ROWS.forEach(function(r){var el=document.getElementById('nutB_'+r[0]),n=el?nutParse(el.value):null;if(n!=null)f[r[0]]=r[0]==='kg'?Math.round(n*10)/10:Math.round(n);});
+}
+function nutBodyType(k,v){nutBodyRead();var el=document.getElementById('nutB_'+k);if(el)el.value=nutBodyVal(k);}
+function nutBodyStep(k,d){
+  nutBodyRead();var f=nutSt.body;
+  f[k]=Math.max(0,k==='kg'?Math.round((f.kg+d)*10)/10:f[k]+d);
+  var el=document.getElementById('nutB_'+k);if(el)el.value=nutBodyVal(k);
+}
+function nutBodySex(s){nutBodyRead();nutSt.body.sex=s;initNutritie();}
+function nutBodySave(){
+  nutBodyRead();var f=nutSt.body;
+  if(['M','F','N'].indexOf(f.sex)<0){showToast('Alege la „Sex biologic”. Merge și „Nu spun”.','var(--amber)');return;}
+  if(!(f.age>=16&&f.age<=80)){showToast('Vârsta: între 16 și 80 de ani','var(--amber)');return;}
+  if(!(f.cm>=120&&f.cm<=230)){showToast('Înălțimea: între 120 și 230 cm','var(--amber)');return;}
+  if(!(f.kg>=35&&f.kg<=250)){showToast('Greutatea: între 35 și 250 kg','var(--amber)');return;}
+  var p=nutRawProfile(),lw=nutLastW(),ed=f.edit;
+  p.sex=f.sex;p.age=f.age;p.height=f.cm;p.weight=f.kg;p.bodySet=1;
+  try{localStorage.setItem('user_profile',JSON.stringify(p));}catch(e){}
+  if(isCustomProgram){
+    // reperele se refac pe datele noi; exercițiile și zilele rămân
+    try{
+      var raw=JSON.parse(localStorage.getItem('custom_program')||'null');
+      if(raw){
+        var n=ProgramGenerator.calcNutrition({sex:f.sex,age:f.age,height:f.cm,weight:f.kg,days:p.days||dayPlanCount()||4,goal:nutGoal()});
+        raw.nutrition=n;
+        if(raw.profile){raw.profile.sex=f.sex;raw.profile.age=f.age;raw.profile.height=f.cm;raw.profile.weight=f.kg;}
+        (raw.checklist||[]).forEach(function(c){if(c.id==='proteine')c.lbl='🥩 '+n.protein+'g proteine';if(c.id==='apa')c.lbl='💧 Apă '+n.waterL+'L';});
+        localStorage.setItem('custom_program',JSON.stringify(raw));
+        customNutrition=n;_nutBase=null;
+        (checkItems||[]).forEach(function(c){if(c.id==='proteine'&&!localStorage.getItem('nutrition_targets'))c.lbl=''+n.protein+'g proteine';if(c.id==='apa')c.lbl='Apă '+n.waterL+'L';});
+      }
+    }catch(e){}
+  }
+  if(!lw||Math.abs(lw.w-f.kg)>=0.05)nutSaveWeight(f.kg);
+  nutSt.body=null;nutSt.view='main';aziDirty=true;
+  showToast(ed?'Am păstrat datele tale.':'Gata. Reperele tale sunt făcute.','var(--green)');
+  initNutritie();window.scrollTo(0,0);
+}
+// ── Ecranul ──
+function nutBodyLine(){
+  var p=getProfile(),r=nutRawProfile(),sx=r.sex||(isCustomProgram?'':p.sex),a=parseInt(p.age,10),c=Math.round(parseFloat(p.height));
+  if(!a||!c)return 'încă nespuse';
+  return (sx==='F'?'femeie, ':(sx==='M'?'bărbat, ':''))+roCount(a,'an','ani')+', '+c+' cm';
+}
+function nutMainHtml(){
+  var n=nutNums(),i,d=nutDots(),days=nutScaleDays(),ti=todayIdx(),wt=nutWToday(),isDay=days.indexOf(ti)>=0,nx=Analytics.scaleNext(days,ti),adv=advOn();
+  var h='<section class="rb-coach"><div class="rb-cap"><span>Antrenorul propune</span><span>pentru '+planLc(planGoalLbl(n.goal))+'</span></div><p class="rb-say rb-say0">Trei repere pe zi. Restul, ca de obicei.</p></section>';
+  h+='<div class="rb-lab" style="padding-top:16px"><span>Reperele de azi</span><span>nimic de numărat</span></div>';
+  h+='<div class="rb-nrow">'+NUT_EGG+'<span><b>Proteină</b><small>o porție cât palma, la fiecare masă</small></span><strong>'+roCount(n.por,'porție','porții')+'</strong></div>';
+  h+='<div class="rb-pdots" id="nutDots" role="group" aria-label="Porții de proteină mâncate azi">';
+  for(i=0;i<n.por;i++)h+='<button'+(i<d?' class="on"':'')+' onclick="nutDot('+i+')" aria-label="Porția '+(i+1)+'" aria-pressed="'+(i<d)+'"></button>';
+  h+='<span id="nutDotCap">'+nutDotCap(d,n.por)+'</span></div>';
+  h+='<div class="rb-plate">'+NUT_PLATE+'<div><b>Farfuria</b><span><i style="background:var(--text)"></i>jumătate legume</span><span><i style="background:var(--sun)"></i>un sfert proteină</span><span><i style="background:var(--line)"></i>un sfert garnitură</span></div></div>';
+  h+='<div class="rb-nrow end">'+NUT_GLASS+'<span><b>Apă</b><small>mai multă în zilele de antrenament</small></span><strong>'+roCount(n.glasses,'pahar','pahare')+'</strong></div>';
+  h+='<div class="rb-two" style="margin-top:14px"><button class="rb-pill" onclick="nutWhySheet()">De ce așa?</button><button class="rb-pill" onclick="nutNumsSheet()">Cifrele mele</button></div>';
+  // Cântarul
+  var sub;
+  if(wt!=null)sub='<span>'+nutK1(wt)+' kg azi</span>'+(nx!=null?' · <span>următoarea:</span> <span>'+NUT_DAYS[nx]+'</span>':'');
+  else if(isDay)sub='<span>azi e zi de cântar · dimineața, înainte de masă</span>';
+  else sub=nx!=null?'<span>următoarea cântărire:</span> <span>'+NUT_DAYS[nx]+'</span>':'<span>te cântărești când vrei tu</span>';
+  h+='<section class="rb-nscale rb-bleed"><div class="rb-ttl">'+RB_SCALE_L+'<span><b>Cântarul</b><small>'+sub+'</small></span></div>';
+  if(wt!=null)h+='<button class="rb-pill" style="margin-top:14px;align-self:flex-start" onclick="nutScaleOpen()">Schimb cifra</button>';
+  else h+=isDay?'<button class="rb-primary c" style="margin-top:14px" onclick="nutScaleOpen()">Mă cântăresc</button>':'<button class="rb-pill" style="margin-top:14px;align-self:flex-start" onclick="nutScaleOpen()">Mă cântăresc azi</button>';
+  h+='</section>'+nutPathHtml();
+  var v=nutVerdict();
+  if(v){
+    h+='<div class="rb-answer rb-bleed" style="margin-top:8px"><small>Antrenorul</small><p>'+v.t+'</p>';
+    if(v.ask)h+='<div class="rb-two" style="margin-top:12px"><button class="rb-pill" onclick="nutAdv(1)">Așa fac</button><button class="rb-pill" onclick="nutAdv(0)">Rămân cum sunt</button></div>';
+    h+='</div>';
+  }
+  h+='<div class="rb-prows" style="margin-top:16px">';
+  if(nutLastW())h+=planRow('showTab(\'progres\');progGo(\'greutate\')','Toate cântăririle','în Progres, la Greutatea');
+  h+=planRow('nutGo(\'body\')','Datele mele',nutBodyLine())+planRow('nutDaysSheet()','Zilele de cântar',nutDayNames(days));
+  if(adv)h+=planRow('nutGo(\'tinte\')','Țintele mele',n.own?'puse de tine':'calorii, proteine, mese, post')+planRow('nutGo(\'vechi\')','Cifrele pe larg','macronutrienți, mese, de unde vin cifrele');
+  return h+'</div><div style="height:16px"></div>';
+}
+function nutSubHead(title,sub){return '<section class="rb-head cool rb-bleed"><button class="rb-back" onclick="nutGo(\'main\')">'+RB_BACK+'Înapoi la Nutriție</button><div class="rb-ttl">'+RB_SCALE_L+'<span><h1>'+title+'</h1><small>'+sub+'</small></span></div></section>';}
+function nutGo(v){nutSt.view=v;nutSt.body=null;initNutritie();window.scrollTo(0,0);}
+function initNutritie(){
+  var c=document.getElementById('nut-content'),old=document.getElementById('nutOld'),tb=document.getElementById('nutTinte');if(!c||!old||!tb)return;
+  var box=document.getElementById('nutTargetsBox');if(box&&box.parentNode!==tb)tb.appendChild(box);
+  var v=nutSt.view,ok=nutBodyOk();
+  if(v!=='main'&&v!=='body'&&v!=='tinte'&&v!=='vechi')v='main';
+  if((v==='tinte'||v==='vechi')&&!advOn())v='main';
+  if(!ok)v='body';
+  if(v!=='body')nutSt.body=null;
+  nutSt.view=v;
+  document.body.classList.toggle('nut-sub',curTabName==='nutritie'&&(v==='tinte'||v==='vechi'||(v==='body'&&ok)));
+  var h;
+  if(v==='body')h=nutBodyHtml();
+  else if(v==='tinte')h=nutSubHead('Țintele mele','pentru cine vrea să numere')+'<p class="rb-pnote big">Dacă îți pui ținte aici, reperele și „Cifrele mele” le urmează pe ale tale.</p>';
+  else if(v==='vechi')h=nutSubHead('Cifrele pe larg','pentru cine vrea să numere');
+  else h=nutMainHtml();
+  c.innerHTML=h;
+  old.hidden=v!=='vechi';tb.hidden=v!=='tinte';
+  if(v==='vechi')nutOldRender();
+  if(v==='tinte')initNutTargetsUI();
+  nutDotUpdate();
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -8478,6 +8822,7 @@ function progAdvRowsHtml(){
 function progFatHtml(){
   var ms=getMeasurements(),p=getProfile(),bf=null,r=null;
   for(var i=0;i<ms.length&&bf==null;i++){bf=calcBFNavy(ms[i].waist,ms[i].neck,p.height,p.sex,ms[i].hip);if(bf!=null)r=ms[i];}
+  if(bf==null&&p.sex==='N')return '<p class="rb-lead">Nu îl pot estima.</p><p class="rb-pnote">Formula are nevoie de sexul biologic. Dacă vrei, îl spui la Nutriție, la „Datele mele”.</p><div style="height:16px"></div>';
   if(bf==null)return '<p class="rb-lead">Încă nu îl pot estima.</p><p class="rb-pnote">Am nevoie de talie, gât și înălțime'+(p.sex==='F'?', plus șolduri':'')+'. Le notezi la Măsurători.</p><div class="rb-lab" style="padding-top:18px"><span>Grafice de corp</span><span></span></div>';
   var w=null;for(var k=0;k<ms.length&&w==null;k++)if(parseFloat(ms[k].weight)>0)w=parseFloat(ms[k].weight);
   var h='<p class="rb-lead"><span>Cam '+rbNum(bf)+'%, estimat pe</span> '+progDate(parseRoDate(r.date))+'.</p>';
@@ -8496,8 +8841,10 @@ function progHead(title,sub,icon,back){
 }
 // ── Graficul mare: de la primul punct la ultimul ──
 // pts = [{v, lbl (data scurtă), txt (valoarea scrisă)}]
-function progChart(pts,aria){
+// minSpan (opțional): cât acoperă graficul pe verticală cel puțin, ca diferențele mici să nu pară mari
+function progChart(pts,aria,minSpan){
   var vals=pts.map(function(x){return x.v;}),mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals),nn=pts.length;
+  if(minSpan>0&&mx-mn<minSpan){var mid=(mx+mn)/2;mn=mid-minSpan/2;mx=mid+minSpan/2;}
   var px=function(i){return nn>1?Math.round(16+i*318/(nn-1)):175;},py=function(v){return Math.round(112-(mx>mn?(v-mn)/(mx-mn):0.5)*74);};
   var xy=pts.map(function(x,i){return px(i)+','+py(vals[i]);}),a=pts[0],z=pts[nn-1],r=nn>24?2.2:3.5;
   var h='<svg class="rb-bigchart" viewBox="0 0 350 150" role="img" aria-label="'+(aria||z.txt)+'">';
@@ -8571,7 +8918,7 @@ function progWeightHtml(){
   var lead=d.length>1?'De la '+kg(a.kg)+' la '+kg(z.kg)+'.':'Prima cântărire: '+kg(a.kg)+'.';
   h+='<p class="rb-lead">'+lead+'</p>';
   if(canRange)h+=progRangePills(useAll,'progWRange');
-  if(d.length>1)h+=progChart(d.map(function(x){return {v:x.kg,lbl:progDate(x.t,true),txt:kg(x.kg)};}),lead);
+  if(d.length>1)h+=progChart(d.map(function(x){return {v:x.kg,lbl:progDate(x.t,true),txt:kg(x.kg)};}),lead,2);
   var df=Math.round((z.kg-a.kg)*10)/10,rw='';
   if(d.length>1)rw+='<div class="rb-prw"><span>'+(useAll?'De la început':'Într-o lună')+'</span><b>'+(df===0?'la fel':(df>0?'+':'−')+kg(Math.abs(df)))+'</b></div>';
   if(advOn()){
@@ -8613,7 +8960,7 @@ function initProgres(){
     g.classList.toggle('pg-on',show);g.classList.toggle('open',show);
     if(show)pgRerender(g.id);
   });
-  if(v==='masuratori')syncMeasFormState();
+  if(v==='masuratori'){syncMeasFormState();var mwf=document.getElementById('mWeightField');if(mwf)mwf.hidden=!advOn();}
 }
 // Deschide Progres → Măsurători, cu formularul pregătit
 function goMeasure(){
@@ -9659,7 +10006,7 @@ function buildWeekSummary(){
   // === HEADER ===
   var out='🏋️ FITNESS JURNAL — EXPORT COMPLET PT. ANALIZA AI\n';
   out+='Generat: '+new Date().toLocaleDateString('ro-RO')+'\n';
-  out+='Profil: '+profile.age+' ani · '+profile.height+' cm · '+(profile.sex==='F'?'Femeie':'Bărbat')+'\n';
+  out+='Profil: '+profile.age+' ani · '+profile.height+' cm · '+(profile.sex==='F'?'Femeie':(profile.sex==='N'?'sex nespus':'Bărbat'))+'\n';
   // Program start
   var oldestDate=null;
   allTraining.forEach(function(r){
@@ -9939,7 +10286,7 @@ function todayDateForFile(){
 }
 
 // Backup complet: jurnalul + ce face programul utilizabil pe alt telefon (program, profil, zile, înlocuiri, ciclu)
-var BACKUP_KEYS=['rez_read','adv_mode','coach_care','backup_photos','week_plans','workout_time','show_goals','coach_tips','kcal_advice_until','target_overrides','stag_dismiss','nutrition_targets','custom_program','user_profile','legacy_program','training_days','training_days_temp','exercise_swaps','morning_swaps','program_cycle_start','cycles_completed','first_cycle_done','manual_deload_until','bar_weight','show_morning','app_theme','app_mode','app_lang'];
+var BACKUP_KEYS=['scale_days','kcal_advice_last','rez_read','adv_mode','coach_care','backup_photos','week_plans','workout_time','show_goals','coach_tips','kcal_advice_until','target_overrides','stag_dismiss','nutrition_targets','custom_program','user_profile','legacy_program','training_days','training_days_temp','exercise_swaps','morning_swaps','program_cycle_start','cycles_completed','first_cycle_done','manual_deload_until','bar_weight','show_morning','app_theme','app_mode','app_lang'];
 function buildBackup(){
   var s=loadStore(),set={};
   BACKUP_KEYS.forEach(function(k){var v=localStorage.getItem(k);if(v!==null)set[k]=v;});

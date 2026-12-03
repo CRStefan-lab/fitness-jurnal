@@ -268,6 +268,19 @@ assert(starGlute&&starGlute.exId==='db_hip_thrust','4 zile fesieri: ⭐ de viner
 // Bodyweight 4 zile: ziua de spate are biceps
 var bw4=G.generateProgram({sex:'M',age:25,height:180,weight:70,experience:'incepator',equipment:'bodyweight',days:4,goal:'masa',morningRoutine:true});
 assert(bw4.exercises.joi.list.some(function(e){return DBI[e.exId].pattern==='biceps';}),'bodyweight 4 zile: joi are biceps');
+// v149: „Nu spun" la sexul biologic — programul e același, energia e la mijloc între cele două formule
+(function(){
+  var base={age:30,height:170,weight:70,experience:'incepator',equipment:'home_min',hasBara:false,days:3,goal:'recomp',morningRoutine:true};
+  var pm=G.generateProgram(Object.assign({sex:'M'},base)),pf=G.generateProgram(Object.assign({sex:'F'},base)),pn=G.generateProgram(Object.assign({sex:'N'},base));
+  assert(!pn.errors,'sex nespus: programul se generează');
+  assert(JSON.stringify(pn.exercises)===JSON.stringify(pm.exercises),'sex nespus: aceleași exerciții');
+  assert(pn.nutrition.bmr===Math.round((pm.nutrition.bmr+pf.nutrition.bmr)/2),'sex nespus: metabolismul de bază la mijloc ('+pn.nutrition.bmr+')');
+  assert(pn.nutrition.kcal>pf.nutrition.kcal&&pn.nutrition.kcal<pm.nutrition.kcal,'sex nespus: energia între cele două');
+  assert(pn.nutrition.protein===pm.nutrition.protein&&pn.nutrition.waterL===pm.nutrition.waterL,'sex nespus: proteina și apa nu depind de sex');
+  var low=G.calcNutrition({sex:'N',age:70,height:150,weight:40,days:2,goal:'slabit'});
+  assert(low.kcal>=1350,'sex nespus: pragul de jos e 1.350 kcal ('+low.kcal+')');
+  assert(G.generateProgram(Object.assign({sex:'X'},base)).errors,'altă literă rămâne greșeală');
+})();
 console.log('');
 console.log('══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 process.exit(fail?1:0);
