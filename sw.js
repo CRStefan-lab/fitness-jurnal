@@ -1,7 +1,7 @@
-// Service Worker — rețea-întâi pentru HTML și pentru scripturile proprii (index.html, generator.js, analytics.js și i18n-en.js
+// Service Worker — rețea-întâi pentru HTML și pentru scripturile proprii (index.html, generator.js, analytics.js, coach.js și i18n-en.js
 // rămân mereu din aceeași versiune), cu limită de 3 s pe semnal slab; cache-first pentru fonturi și imagini.
-const CACHE = 'fitness-v158-de-baza-accesorii';
-const PRECACHE = ['./', './index.html', './manifest.json', './generator.js', './analytics.js', './privacy.html', './i18n-en.js',
+const CACHE = 'fitness-v159-antrenor-separat';
+const PRECACHE = ['./', './index.html', './manifest.json', './generator.js', './analytics.js', './coach.js', './privacy.html', './i18n-en.js',
   './fonts/atkinson-next-latin-ext.woff2',
   './fonts/atkinson-next-latin.woff2',
   './icons/icon-192.png', './icons/favicon-32.png', './icons/apple-touch-icon.png'];

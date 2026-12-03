@@ -1,0 +1,370 @@
+// ═══════════════════════════════════════════════════════════════
+// ANTRENORUL — regulile care hotărăsc ținta de azi (kg × repetări × seturi)
+// Funcții pure: primesc jurnalul (rânduri) și starea (săptămâna, ciclul, săptămâna ușoară, felul zilei) și
+// întorc recomandarea. Nu citesc localStorage, DOM sau ceasul. index.html adună starea și le cheamă prin
+// getRecommendation / getAccessoryRec / getLastPerformance & co., care și-au păstrat numele și forma.
+// UMD: browser → window.Coach; Node → module.exports (test-coach.js).
+// ═══════════════════════════════════════════════════════════════
+(function(root,factory){
+  if(typeof module==='object'&&module.exports)module.exports=factory();
+  else root.Coach=factory();
+})(this,function(){
+
+// dd.mm.yyyy sau yyyy-mm-dd → Date (local, la miezul nopții), ca parseRoDate din index.html
+function parseRo(s){
+  if(!s)return null;
+  var mIso=/^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+  if(mIso){var d=new Date(+mIso[1],+mIso[2]-1,+mIso[3]);return isNaN(d.getTime())?null:d;}
+  var parts=String(s).split('.');
+  if(parts.length!==3)return null;
+  var d2=new Date(parseInt(parts[2]),parseInt(parts[1])-1,parseInt(parts[0]));
+  return isNaN(d2.getTime())?null:d2;
+}
+
+// v139/v140: seturile din săptămâna ușoară (dl) și din ziua ușoară (lt) nu intră la ținte, stagnare și „cât de greu"
+function isDlRow(r){return r.dl===1||r.dl===true||r.lt===1||r.lt===true;}
+function normalRows(rows){var n=rows.filter(function(r){return !isDlRow(r);});return n.length?n:rows;}
+
+// Ultima ședință a exercițiului (fără ziua excludeDate și fără zilele de după ea): greutatea maximă și
+// media repetărilor la greutatea aceea. Exclude AZI, ca ținta să nu se miște în timpul antrenamentului.
+function lastPerformance(rows,exerciseName,excludeDate){
+  var exRef=excludeDate?parseRo(excludeDate):null;
+  var rs=(rows||[]).filter(function(r){
+    if(r.type!=='antrenament'||r.exercise!==exerciseName)return false;
+    if(excludeDate&&r.date===excludeDate)return false;
+    if(exRef){var rd0=parseRo(r.date);if(rd0&&rd0>exRef)return false;}
+    return true;
+  });
+  if(!rs.length)return null;
+  rs=normalRows(rs);
+  var byDate={};
+  rs.forEach(function(r){(byDate[r.date]=byDate[r.date]||[]).push(r);});
+  var datesSorted=Object.keys(byDate).sort(function(a,b){return parseRo(b)-parseRo(a);});
+  var sets=byDate[datesSorted[0]];
+  var maxKg=Math.max.apply(null,sets.map(function(s){return parseFloat(s.kg)||0;}));
+  var atMaxKg=sets.filter(function(s){return parseFloat(s.kg)===maxKg;});
+  var avgReps=atMaxKg.reduce(function(a,s){return a+(parseFloat(s.reps)||0);},0)/atMaxKg.length;
+  return {kg:maxKg,reps:Math.round(avgReps),date:datesSorted[0],setsCount:sets.length,sessions:datesSorted.length};
+}
+
+// „Cât de greu a fost" data trecută: 'easy' | 'ok' | 'hard' | null (fără azi și fără zilele ușoare)
+function lastRIR(rows,exerciseName,todayRo){
+  var all=rows||[],dlDates={};
+  all.forEach(function(r){if(r.type==='antrenament'&&r.exercise===exerciseName&&isDlRow(r))dlDates[r.date]=1;});
+  var ref1=parseRo(todayRo);
+  var rirRows=all.filter(function(r){
+    if(r.type!=='rir'||r.exercise!==exerciseName||r.date===todayRo||dlDates[r.date])return false;
+    var rd1=parseRo(r.date);return !(rd1&&ref1&&rd1>ref1);
+  }).sort(function(a,b){return (parseRo(b.date)||0)-(parseRo(a.date)||0);});
+  return rirRows.length?rirRows[0].note:null;
+}
+
+// „Cât de greu a fost" are sens doar la exerciții cu progresie (nu la pași, stretching, mobilitate, plank, dead bug)
+function isRIRRelevant(name){
+  var nm=(name||'').toLowerCase();
+  return !(nm.indexOf('pași')>=0||nm.indexOf('stretch')>=0||nm.indexOf('mobilitate')>=0||nm.indexOf('plank')===0||nm.indexOf('dead bug')>=0);
+}
+
+// Pasul de greutate la exercițiile de bază: bară 2,5 kg, gantere 1 kg (pe ganteră)
+function kgIncrement(name){
+  var lower=name.toLowerCase();
+  if(lower.indexOf('bara')>=0||lower.indexOf('hip thrust')>=0)return 2.5;
+  return 1;
+}
+
+// Pasul de greutate la accesorii
+function accessoryIncrement(name,maxRep){
+  var lower=name.toLowerCase();
+  if(lower.indexOf('bara')>=0||lower.indexOf('deadlift')>=0)return 2.5;
+  if(lower.indexOf('squat')>=0||lower.indexOf('hinge')>=0||lower.indexOf('thrust')>=0)return maxRep<12?2:1;
+  if(lower.indexOf('lunges')>=0||lower.indexOf('ramat un')>=0)return 1;
+  if(lower.indexOf('laterale')>=0||lower.indexOf('reverse')>=0||lower.indexOf('flutur')>=0)return 0.5;
+  if(lower.indexOf('biceps')>=0||lower.indexOf('triceps')>=0||lower.indexOf('flexii')>=0||lower.indexOf('extens')>=0)return 1;
+  if(lower.indexOf('pullover')>=0)return 1;
+  if(lower.indexOf('vârfuri')>=0||lower.indexOf('varfuri')>=0)return 1;
+  if(lower.indexOf('abdomene')>=0)return 2.5;
+  return maxRep<12?1.5:1;
+}
+
+function repRange(target,defMin,defMax){
+  var range=String(target||'').match(/(\d+)[-–](\d+)/);
+  return {min:range?parseInt(range[1]):defMin,max:range?parseInt(range[2]):defMax};
+}
+
+// Exerciții fără greutate (ultima ședință la 0 kg): progresie pe repetări.
+// o: {week, plannedSets, last, minRep, maxRep, later, manualDeload, rir}
+function bwRec(o){
+  var week=o.week,plannedSets=o.plannedSets,last=o.last,minRep=o.minRep,maxRep=o.maxRep,later=o.later;
+  var reps=parseInt(last.reps)||0;
+  if(o.manualDeload||week>=8){
+    var dr=Math.max(1,Math.round(reps*0.7)),ds=plannedSets?Math.max(1,Math.round(plannedSets*0.7)):null;
+    return {action:'deload',tag:'DELOAD',last:last,target:dr+' rep'+(ds?' · fă doar '+ds+' din '+plannedSets+' seturi':', -30% seturi'),tip:'Săptămâna ușoară: mișcări curate, departe de limită. După ea revii la '+reps+' repetări; antrenamentul de azi nu schimbă țintele.'};
+  }
+  if(week===1&&later)return {action:'stabilize',tag:'REVENIRE',last:last,target:reps+' rep (revenire)',tip:'Săpt. 1: revenire după săptămâna ușoară. Faci repetările de dinainte de ea. De săptămâna viitoare crești din nou.'};
+  if(week<=2&&!later)return {action:'stabilize',tag:'BASELINE',last:last,target:reps+' rep (consolidează)',tip:'Săpt. '+week+': fixează tiparul — tempo 2-1-2, amplitudine completă.'};
+  var rir=week<=6?o.rir:null;
+  if(rir==='hard')return {action:'stabilize',tag:'CONSOLIDARE',last:last,target:reps+' rep (repetă)',tip:'Ultima sesiune a fost la limită — repetă, tehnica întâi.'};
+  if(week===7){
+    if(plannedSets)return {action:'add_set',tag:'+1 SET',last:last,target:'se adaugă 1 set → '+reps+' rep × '+(plannedSets+1)+' seturi',tip:'Săpt. 7: volum — aceleași repetări, un set în plus.'};
+    return {action:'hold',tag:'MENȚINE',last:last,target:reps+' rep (menține)',tip:'Săpt. 7: menții repetările.'};
+  }
+  if(reps>=maxRep+3)return {action:'harder',tag:'VARIANTĂ ↑',last:last,target:reps+' rep — treci la varianta mai grea (vezi ghidul)',tip:'Ai depășit clar intervalul ('+minRep+'–'+maxRep+'). Deschide ghidul și alege progresia următoare.'};
+  var add=rir==='easy'?3:2;
+  return {action:'add_rep',tag:'+'+add+' REP',last:last,target:(reps+add)+' rep',tip:'Fără greutate progresezi pe repetări: +'+add+' față de ultima dată.'};
+}
+
+// Exercițiile de bază (⭐): programul de 8 săptămâni.
+// o: {rows, name, target, week, plannedSets, today (dd.mm.yyyy), later, manualDeload}
+function starRec(o){
+  var rows=o.rows||[],exerciseName=o.name,week=o.week,plannedSets=o.plannedSets,later=!!o.later;
+  var rr=repRange(o.target,8,12),minRep=rr.min,maxRep=rr.max;
+  var inc=kgIncrement(exerciseName);
+  var last=lastPerformance(rows,exerciseName,o.today);
+  if(last&&!(parseFloat(last.kg)>0)){
+    return bwRec({week:week,plannedSets:plannedSets,last:last,minRep:minRep,maxRep:maxRep,later:later,manualDeload:o.manualDeload,
+      rir:week<=6?lastRIR(rows,exerciseName,o.today):null});
+  }
+
+  // Săptămâna ușoară acceptată din propunere: are prioritate peste tot
+  if(o.manualDeload&&last){
+    var dlKg=Math.round(last.kg*0.8*2)/2;
+    var dlS=plannedSets?Math.max(1,Math.round(plannedSets*0.7)):null;
+    return {action:'deload',tag:'DELOAD',last:last,
+      target:dlKg+' kg × '+last.reps+' rep'+(dlS?' · fă doar '+dlS+' din '+plannedSets+' seturi':', -30% seturi'),
+      tip:'Săptămână ușoară: recuperare, tempo curat, fără efort maxim. După ea revii la '+last.kg+' kg × '+last.reps+'; ședințele ușoare nu se pun la socoteală.'};
+  }
+
+  // „Cât de greu a fost" contează în săpt. 3–6 (din ciclul 2, și în săpt. 2)
+  var rir=(week>=(later?2:3)&&week<=6&&last)?lastRIR(rows,exerciseName,o.today):null;
+
+  if(!last){
+    return {
+      action:'start',tag:'START',
+      target:'Începe cu greutate ușoară (cum o găsești — mai jos)',
+      tip:'Set 1 cu cea mai mică opțiune (gantere mici / bara goală). Mai puteai face lejer 5+ repetări? Urcă puțin la setul următor. Te oprești unde rămân doar 2-3 „în rezervor" — aia e greutatea ta de start.'
+    };
+  }
+
+  if(week===1&&later){
+    return {
+      action:'stabilize',tag:'REVENIRE',last:last,
+      target:last.kg+' kg × '+last.reps+' rep (revenire)',
+      tip:'Săpt. 1: revenire după săptămâna ușoară. Faci greutățile de dinainte de ea, nu pe cele mai mici din săptămâna ușoară. De săptămâna viitoare crești din nou.'
+    };
+  }
+  if(week<=2&&!later){
+    return {
+      action:'stabilize',tag:'BASELINE',last:last,
+      target:last.kg+' kg × '+last.reps+' rep (consolidează)',
+      tip:'Săpt. '+week+': fixează tiparul. Aceeași greutate, tempo 2-1-2 strict.'
+    };
+  }
+
+  if(rir==='hard'){
+    return {
+      action:'stabilize',tag:'CONSOLIDARE',last:last,
+      target:last.kg+' kg × '+last.reps+' rep (repetă)',
+      tip:'Ultima sesiune a fost la limită — repetă exact, tehnica întâi. Progresul vine.'
+    };
+  }
+
+  if(week<=4){
+    if(last.reps>=maxRep||rir==='easy'){
+      return {
+        action:'add_kg',tag:'+'+inc+' KG',last:last,
+        target:(last.kg+inc)+' kg × '+minRep+' rep',
+        tip:rir==='easy'?'Ultima a fost ușoară → escaladăm direct în greutate.':'Ai atins maximul de rep ('+maxRep+') → urci în greutate, scazi rep.'
+      };
+    }
+    var newReps=Math.min(last.reps+2,maxRep);
+    return {
+      action:'add_rep',tag:'+'+(newReps-last.reps)+' REP',last:last,
+      target:last.kg+' kg × '+newReps+' rep',
+      tip:'Săpt. '+week+': adaugă reps la aceeași greutate.'
+    };
+  }
+
+  if(week<=6){
+    var kgJump=rir==='easy'?inc*2:inc;
+    return {
+      action:'add_kg',tag:'+'+kgJump+' KG',last:last,
+      target:(last.kg+kgJump)+' kg × '+minRep+'-'+(minRep+2)+' rep',
+      tip:rir==='easy'?'Ultima a fost ușoară → salt dublu în greutate.':'Săpt. '+week+': urci în greutate, începi de la min rep range.'
+    };
+  }
+
+  if(week===7){
+    // setul în plus se face la TOATE exercițiile de bază ale zilei
+    if(plannedSets){
+      return {
+        action:'add_set',tag:'+1 SET',last:last,
+        target:'se adaugă 1 set → '+last.reps+' rep × '+last.kg+' kg × '+(plannedSets+1)+' seturi',
+        tip:'Săpt. 7: volum. Aceleași greutăți și rep-uri, dar '+(plannedSets+1)+' seturi în loc de '+plannedSets+'.'
+      };
+    }
+    return {
+      action:'hold',tag:'MENȚINE',last:last,
+      target:last.reps+' rep × '+last.kg+' kg (menține)',
+      tip:'Săpt. 7: menții greutatea și repetările.'
+    };
+  }
+
+  if(week>=8){
+    var deloadKg=Math.round(last.kg*0.8*2)/2;
+    var dl8S=plannedSets?Math.max(1,Math.round(plannedSets*0.7)):null;
+    return {
+      action:'deload',tag:'DELOAD',last:last,
+      target:deloadKg+' kg × '+last.reps+' rep'+(dl8S?' · fă doar '+dl8S+' din '+plannedSets+' seturi':', -30% seturi'),
+      tip:'Săpt. 8: recuperare activă, tempo curat, fără efort maxim. Luni revii la '+last.kg+' kg × '+last.reps+'; ședința de azi nu se pune la socoteală.'
+    };
+  }
+  return null;
+}
+
+// Accesoriile (fără ⭐): progresie dublă — întâi repetări până la maximul intervalului, apoi greutate.
+// o: {rows, name, target, sets, today, week, manualDeload}
+function accessoryRec(o){
+  var rows=o.rows||[],exerciseName=o.name;
+  var nm=exerciseName.toLowerCase();
+  if(nm.indexOf('pași')>=0||nm.indexOf('stretch')>=0||nm.indexOf('mobilitate')>=0||nm.indexOf('plank')===0)return null;
+  var range=String(o.target||'').match(/(\d+)[-–](\d+)/);
+  if(!range){
+    var single=String(o.target||'').match(/(\d+)/); // „8/picior" etc.: un singur număr = repetări fixe
+    if(!single)return null;
+    range=[null,single[1],single[1]];
+  }
+  var minRep=parseInt(range[1]),maxRep=parseInt(range[2]);
+  var last=lastPerformance(rows,exerciseName,o.today);
+  if(!last)return null;
+  if(!last.kg||last.kg<=0)return null;
+
+  if(o.week>=8||o.manualDeload){
+    var dlKgA=Math.round(last.kg*0.8*2)/2;
+    var dlSetsA=o.sets?Math.max(1,Math.round(o.sets*0.7)):null;
+    return {
+      type:'deload',
+      lastStr:last.reps+'×'+last.kg+'kg',
+      targetStr:last.reps+' rep × '+dlKgA+' kg'+(dlSetsA?' · '+dlSetsA+' din '+o.sets+' seturi':''),
+      why:'săptămâna ușoară: te refaci, nu schimbă țintele',
+      color:'var(--purple)'
+    };
+  }
+
+  var inc=accessoryIncrement(exerciseName,maxRep);
+  var rir=lastRIR(rows,exerciseName,o.today);
+  if(rir==='hard'){
+    return {
+      type:'hold',
+      lastStr:last.reps+'×'+last.kg+'kg',
+      targetStr:last.reps+' rep × '+last.kg+' kg',
+      why:'data trecută a fost la limită, așa că repeți la fel',
+      color:'var(--amber)'
+    };
+  }
+  if(last.reps>=maxRep){
+    return {
+      type:'at_max',
+      lastStr:last.reps+'×'+last.kg+'kg ✓ max',
+      targetStr:minRep+' rep × '+(last.kg+inc)+' kg',
+      why:'ai ajuns la numărul maxim de repetări, așa că pui '+inc+' kg',
+      color:'var(--green)'
+    };
+  }
+  if(last.reps>=minRep){
+    var addRep=rir==='easy'?2:1;
+    var newReps=Math.min(last.reps+addRep,maxRep);
+    return {
+      type:'in_range',
+      lastStr:last.reps+'×'+last.kg+'kg',
+      targetStr:newReps+' rep × '+last.kg+' kg',
+      why:(newReps-last.reps===1?'o repetare':(newReps-last.reps)+' repetări')+' în plus'+(rir==='easy'?', fiindcă data trecută a fost ușor':' față de data trecută'),
+      color:'var(--acc2)'
+    };
+  }
+  return {
+    type:'below_min',
+    lastStr:last.reps+'×'+last.kg+'kg',
+    targetStr:minRep+' rep × '+last.kg+' kg',
+    why:'întâi ajungi la '+minRep+' repetări',
+    color:'var(--muted)'
+  };
+}
+
+// Durerea peste recomandare: 4–6/10 (hold) sau 7–10/10 (swap) → aceeași greutate, fără progresie.
+// p = durerea care atinge exercițiul (sau null); tip = textul pentru om (îl face index.html)
+function painAdjustRec(r,p,tip){
+  if(!r||!p)return r;
+  r.pain=p;
+  if(!r.last||r.action==='deload'||r.action==='start'||p.level==='ok'||p.level==='watch')return r;
+  var kg=parseFloat(r.last.kg)>0?r.last.kg+' kg × ':'';
+  return {action:'pain_hold',tag:'MENȚINE',last:r.last,pain:p,target:kg+r.last.reps+' rep (fără progresie)',tip:tip};
+}
+function painAdjustAcc(a,p,zoneArt){
+  if(!a||!p)return a;
+  a.pain=p;
+  if(p.level!=='hold'&&p.level!=='swap'||a.type==='deload')return a;
+  var lm=String(a.lastStr||'').match(/(\d+)×([\d.]+)/);
+  if(!lm)return a;
+  return {type:'hold',lastStr:a.lastStr,targetStr:lm[1]+' rep × '+lm[2]+' kg',why:'durere la '+zoneArt+', fără progresie',pain:p};
+}
+
+// Felul zilei peste recomandare. mode: 'normal' | 'mentii' | 'usor' | 'pauza'; picked = ales de om (nu propus)
+function energyAdjustRec(r,plannedSets,mode,picked){
+  if(!r||!r.last)return r;
+  var m=mode;
+  if(m==='normal'||m==='pauza'||r.action==='deload'||r.action==='start')return r;
+  var hasKg=parseFloat(r.last.kg)>0;
+  if(m==='usor'){
+    var lk=hasKg?Math.round(r.last.kg*0.9*2)/2:0,lr=hasKg?r.last.reps:Math.max(1,Math.round((parseInt(r.last.reps)||0)*0.9));
+    var ls=plannedSets>1?' · fă doar '+(plannedSets-1)+' din '+plannedSets+' seturi':'';
+    return {action:'light',tag:'UȘOR',last:r.last,pain:r.pain,target:(hasKg?lk+' kg × ':'')+lr+' rep'+ls,
+      tip:'Zi ușoară: 90% din greutate, un set mai puțin, departe de limită. Nu se pune la socoteală: data viitoare ținta pornește tot de la '+(hasKg?r.last.kg+' kg × ':'')+r.last.reps+'.'};
+  }
+  if(['stabilize','hold','pain_hold'].indexOf(r.action)>=0)return r;
+  return {action:'energy_hold',tag:'MENȚINE',last:r.last,pain:r.pain,target:(hasKg?r.last.kg+' kg × ':'')+r.last.reps+' rep (menții: '+(picked?'ales de tine':'energie mică azi')+')',tip:picked?'Ai ales să menții azi: aceleași greutăți ca data trecută, tehnică curată. Progresul vine data viitoare.':'Energia sau somnul sunt mici azi: aceleași greutăți ca data trecută, tehnică curată. Progresul vine data viitoare.'};
+}
+function energyAdjustAcc(a,mode,picked){
+  if(!a||a.type==='deload')return a;
+  var m=mode;
+  if(m!=='usor'&&m!=='mentii')return a;
+  var lm=String(a.lastStr||'').match(/(\d+)×([\d.]+)/);if(!lm)return a;
+  if(m==='usor')return {type:'light',lastStr:a.lastStr,targetStr:lm[1]+' rep × '+(Math.round(parseFloat(lm[2])*0.9*2)/2)+' kg',why:'zi ușoară: 90% din greutate',pain:a.pain};
+  if(a.type!=='in_range'&&a.type!=='at_max')return a;
+  return {type:'hold',lastStr:a.lastStr,targetStr:lm[1]+' rep × '+lm[2]+' kg',why:picked?'ai ales să menții azi':'energie mică azi, menții',pain:a.pain};
+}
+
+// Stagnare pe termen scurt: ultimele două ședințe normale, kg ≤ și repetări ≤, într-o săptămână care cerea progres.
+// weekOf(date) → săptămâna programului la data aceea; laterOf(date) → true din ciclul 2
+function stagnation(rows,exerciseName,todayRo,weekOf,laterOf){
+  var ref2=parseRo(todayRo);
+  var rs=(rows||[]).filter(function(r){
+    if(r.type!=='antrenament'||r.exercise!==exerciseName||r.date===todayRo||isDlRow(r))return false;
+    var rd2=parseRo(r.date);return !(rd2&&ref2&&rd2>ref2);
+  });
+  if(rs.length<3)return null;
+  var byDate={};
+  rs.forEach(function(r){(byDate[r.date]=byDate[r.date]||[]).push(r);});
+  var dates=Object.keys(byDate).sort(function(a,b){return parseRo(b)-parseRo(a);});
+  if(dates.length<2)return null;
+  // în săptămânile în care programul cere să repeți (1–2, 1 după săptămâna ușoară, 7) două ședințe egale sunt planul
+  var lref=parseRo(dates[0]),lwk=weekOf(lref);
+  if(lwk>=7||lwk<(laterOf(lref)?2:3))return null;
+  var lastSets=byDate[dates[0]],prevSets=byDate[dates[1]];
+  var lastMaxKg=Math.max.apply(null,lastSets.map(function(s){return parseFloat(s.kg)||0;}));
+  var prevMaxKg=Math.max.apply(null,prevSets.map(function(s){return parseFloat(s.kg)||0;}));
+  var lastMaxReps=Math.max.apply(null,lastSets.filter(function(s){return parseFloat(s.kg)===lastMaxKg;}).map(function(s){return parseFloat(s.reps)||0;}));
+  var prevMaxReps=Math.max.apply(null,prevSets.filter(function(s){return parseFloat(s.kg)===prevMaxKg;}).map(function(s){return parseFloat(s.reps)||0;}));
+  if(lastMaxKg<=prevMaxKg&&lastMaxReps<=prevMaxReps){
+    return {weeks:2,lastKg:lastMaxKg,lastReps:lastMaxReps,prevKg:prevMaxKg,prevReps:prevMaxReps};
+  }
+  return null;
+}
+
+return {
+  parseRo:parseRo,isDlRow:isDlRow,normalRows:normalRows,lastPerformance:lastPerformance,lastRIR:lastRIR,
+  isRIRRelevant:isRIRRelevant,kgIncrement:kgIncrement,accessoryIncrement:accessoryIncrement,repRange:repRange,
+  bwRec:bwRec,starRec:starRec,accessoryRec:accessoryRec,
+  painAdjustRec:painAdjustRec,painAdjustAcc:painAdjustAcc,energyAdjustRec:energyAdjustRec,energyAdjustAcc:energyAdjustAcc,
+  stagnation:stagnation
+};
+});
