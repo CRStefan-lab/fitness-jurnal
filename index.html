@@ -1564,6 +1564,14 @@ a.rb-rowlink{box-sizing:border-box;text-decoration:none}
 .rz-p.warm .rz-dots button::before{background:var(--bd2)}
 .rz-dots button.on::before,.rz-p.warm .rz-dots button.on::before{background:var(--text)}
 .rb-day i.moved{background:currentColor;opacity:.4} /* v155: antrenamentul zilei făcut în altă zi */
+/* v158: „de bază" și „accesoriu" explicate în Plan */
+.rb-kinds{margin:14px 0 2px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px 0}
+.rb-kinds p{margin:0;padding:10px 0;font-size:14px;line-height:1.4;color:var(--muted)}
+.rb-kinds p+p{border-top:1px solid var(--line)}
+.rb-kinds b{display:block;font-size:15px;font-weight:600;color:var(--text);margin-bottom:2px}
+.rb-kinds span{display:block}
+.rb-pnote.rb-kind1{padding:0 0 12px}
+.rb-pnote.rb-kind1 b{color:var(--text);font-weight:600}
 </style>
 </head>
 <body class="on-azi">
@@ -7719,6 +7727,8 @@ function planTargetOf(e,week){
   else if(!getLastPerformance(e.name,today()))o.first=true;
   return o;
 }
+// v158: felul exercițiului, scris peste tot în Plan (de bază / accesoriu); pași, plank, stretching = fără etichetă
+function planKind(x){return isRIRRelevant(x.name)?'<span>'+(x.star?'de bază':'accesoriu')+'</span>':'';}
 function planSetsTxt(e){
   var t=String(e.target==null?'':e.target).trim();
   if(/^[\d]+([–—-][\d]+)?$/.test(t))return e.sets+' × '+t;
@@ -7753,9 +7763,9 @@ function planDayHtml(){
     }
     var sm,val;
     if(!isRIRRelevant(x.name)){sm=x.sets>1?roCount(x.sets,'set','seturi'):'';val=rbTargetTxt(x);}
-    else if(oldWeek){sm=x.star?'de bază':'';val=planSetsTxt(x);}
-    else if(isCur){var t=planTargetOf(x,w);sm=t.first?'ținta o afli la primul set':'ținta de acum';val=t.first?planSetsTxt(x):(t.val||planSetsTxt(x));}
-    else{sm='ținta se stabilește atunci';val=planSetsTxt(x);}
+    else if(oldWeek){sm=planKind(x);val=planSetsTxt(x);}
+    else if(isCur){var t=planTargetOf(x,w);sm=planKind(x)+' · <span>'+(t.first?'ținta o afli la primul set':'ținta de acum')+'</span>';val=t.first?planSetsTxt(x):(t.val||planSetsTxt(x));}
+    else{sm=planKind(x)+' · <span>ținta se stabilește atunci</span>';val=planSetsTxt(x);}
     var inner=rbEqIcon(x.name)+'<span><b>'+escHtml(x.name)+'</b>'+(sm?'<small>'+sm+'</small>':'')+'</span><strong'+(String(val).length>12?' class="sm"':'')+'>'+val+'</strong>';
     h+=oldWeek?'<div class="rb-ex'+last+'">'+inner+'</div>':'<button class="rb-ex'+last+'" onclick="planExSheet(\''+exd+'\',\''+encKey(x.name)+'\')">'+inner+'</button>';
   });
@@ -7780,17 +7790,23 @@ function planFix(iso){
 function planExHtml(){
   var h='<section class="rb-head rb-head0"><button class="rb-back" onclick="planGo(\'main\')">'+RB_BACK+'Înapoi la Plan</button></section>';
   h+='<p class="rb-say rb-say0" style="margin-top:16px">Exercițiile din planul tău.</p><p class="rb-pnote" style="padding-top:6px">Nu-ți place unul? Atinge-l și îl schimbi de tot.</p>';
+  h+=planKindsHtml();
   var box=planBoxHtml();if(box)h+='<div style="height:12px"></div>'+box;
   planWorkouts().forEach(function(dk){
     var ex=exercises[dk];
     h+='<div class="rb-lab"><span>'+escHtml(ex.label)+'</span><span>'+roCount(ex.list.length,'exercițiu','exerciții')+'</span></div>';
     ex.list.forEach(function(x,k){
-      var orig=(swapOriginalByDay[dk]||{})[x.name],sm=orig?'<span>în locul:</span> '+planQ(orig):(x.star?'<span>de bază</span>':'');
+      var orig=(swapOriginalByDay[dk]||{})[x.name],kd=planKind(x),sm=orig?(kd?kd+' · ':'')+'<span>în locul:</span> '+planQ(orig):kd;
       if(x.rangeUntil)sm=(sm?sm+' · ':'')+'<span>interval nou până '+isoToRo(x.rangeUntil).slice(0,5)+'</span>';
       h+='<button class="rb-ex'+(k===ex.list.length-1?' last':'')+'" onclick="planExSheet(\''+dk+'\',\''+encKey(x.name)+'\')">'+rbEqIcon(x.name)+'<span><b>'+escHtml(x.name)+'</b>'+(sm?'<small>'+sm+'</small>':'')+'</span><strong class="sm">'+planSetsTxt(x)+'</strong></button>';
     });
   });
   return h+'<div style="height:16px"></div>';
+}
+// v158: ce înseamnă „de bază" și „accesoriu" (cum crește fiecare)
+function planKindsHtml(){
+  return '<div class="rb-kinds"><p><b>De bază</b><span>Exercițiile principale ale antrenamentului. Cresc după programul de 8 săptămâni: repetări, apoi greutate, apoi un set în plus, apoi o săptămână ușoară.</span></p>'+
+    '<p><b>Accesorii</b><span>Exercițiile care le completează. Cresc la fiecare antrenament: o repetare în plus, iar când ajungi la capătul de sus, puțin mai greu.</span></p></div>';
 }
 // Zilele (antrenamentele) în care stă același exercițiu din program, după numele lui original
 function planSlotDays(orig){
@@ -7800,7 +7816,9 @@ function planSlotDays(orig){
 }
 function planExSheet(dk,nameEnc,more){
   var name=decodeURIComponent(nameEnc),o=swapOptions(name,dk,more?99:3);
-  var h='<div class="rb-opts">'+planOpt('closeAziSheet(true);openGuideByName(\''+nameEnc+'\',\''+dk+'\')','Cum se face','pașii, pe scurt',!o||(!o.alts.length&&!o.isSwapped));
+  var it=((exercises[dk]||{}).list||[]).filter(function(e){return e.name===name;})[0];
+  var h=(it&&isRIRRelevant(name))?'<p class="rb-pnote rb-kind1">'+(it.star?'<b>De bază.</b> <span>Crește după programul de 8 săptămâni.</span>':'<b>Accesoriu.</b> <span>Crește la fiecare antrenament: întâi o repetare, apoi puțin mai greu.</span>')+'</p>':'';
+  h+='<div class="rb-opts">'+planOpt('closeAziSheet(true);openGuideByName(\''+nameEnc+'\',\''+dk+'\')','Cum se face','pașii, pe scurt',!o||(!o.alts.length&&!o.isSwapped));
   if(o&&(o.alts.length||o.isSwapped)){
     var days=planSlotDays(o.origName),multi=days.length>1,oe=encKey(o.origName);
     h+='</div><div class="rb-lab"><span>Îl înlocuiesc cu</span><span>'+(multi?(planSt.swapAll?'în tot planul':'doar aici'):'în planul tău')+'</span></div>';
