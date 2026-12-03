@@ -1,0 +1,167 @@
+// Verificările antrenorului — rulează aplicația adevărată (index.html) într-un browser fără ecran și verifică
+// ce propune antrenorul în situații fixe: săptămânile 1–8, „cât de greu a fost", săptămâna ușoară, ciclul 2,
+// durerea, energia mică, exercițiile fără greutate și accesoriile. Codul aplicației nu se atinge.
+//   node test-antrenor.js            (are nevoie de Playwright cu Chromium)
+// Ziua „de azi" e fixată (joi, 3 decembrie 2026), deci rezultatele nu depind de data rulării.
+var fs=require('fs'),path=require('path');
+var pw;try{pw=require('playwright');}catch(e){console.log('Lipsește Playwright (npm i playwright). Verificările antrenorului nu au rulat.');process.exit(1);}
+var ROOT=__dirname,NOW='2026-12-03T10:00:00';
+var pass=0,fail=0,fails=[];
+function assert(c,msg,got){if(c){pass++;}else{fail++;fails.push(msg+(got!==undefined?'  → primit: '+JSON.stringify(got):''));console.log('  ✗ '+msg+(got!==undefined?'  → '+JSON.stringify(got):''));}}
+function section(t){console.log('\n▸ '+t);}
+
+var TYPES={js:'application/javascript',html:'text/html; charset=utf-8',json:'application/json',png:'image/png',woff2:'font/woff2'};
+// Profiluri: sală (exerciții cu gantere/bară) și fără echipament (exerciții fără greutate)
+var GYM={sex:'M',age:35,height:178,weight:82,experience:'intermediar',equipment:'gym',hasBara:true,days:4,goal:'masa',morningRoutine:true,name:'Test',emphasis:'echilibrat'};
+var BW={sex:'M',age:35,height:178,weight:82,experience:'intermediar',equipment:'bodyweight',hasBara:false,days:3,goal:'recomp',morningRoutine:true,name:'Test',emphasis:'echilibrat'};
+
+// date relative la „azi" (3.12.2026)
+function ro(daysAgo){var d=new Date(2026,11,3-daysAgo);return ('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+d.getFullYear();}
+function iso(daysAgo){var d=new Date(2026,11,3-daysAgo);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function sets(name,daysAgo,kg,reps,n,extra){var a=[];for(var s=1;s<=(n||3);s++)a.push(Object.assign({type:'antrenament',date:ro(daysAgo),day:'LUNI',exercise:name,set:s,reps:reps,kg:kg,note:''},extra||{}));return a;}
+function rir(name,daysAgo,v){return {type:'rir',date:ro(daysAgo),day:'LUNI',exercise:name,set:'',reps:'',kg:'',note:v};}
+
+(async function(){
+  var browser=await pw.chromium.launch();
+  var ctx=await browser.newContext({viewport:{width:375,height:812},locale:'ro-RO'});
+  await ctx.route('http://app.local/**',function(r){
+    var p=new URL(r.request().url()).pathname.replace(/^\//,'')||'index.html',f=path.join(ROOT,p);
+    if(!fs.existsSync(f))return r.fulfill({status:404,body:''});
+    r.fulfill({status:200,body:fs.readFileSync(f),headers:{'content-type':TYPES[p.split('.').pop()]||'application/octet-stream'}});
+  });
+  await ctx.route(/^(?!http:\/\/app\.local)/,function(r){return r.abort();});
+  var page=await ctx.newPage(),errors=[];
+  page.on('pageerror',function(e){errors.push(e.message);});
+  page.on('dialog',function(d){d.dismiss().catch(function(){});});
+  await page.clock.install({time:new Date(NOW)});
+  await page.goto('http://app.local/index.html');
+
+  // Pregătește o stare (profil + program generat + jurnal + chei) și reîncarcă aplicația
+  async function setup(o){
+    await page.evaluate(function(o){
+      localStorage.clear();
+      var prog=ProgramGenerator.generateProgram(o.profile);
+      localStorage.setItem('user_profile',JSON.stringify(o.profile));
+      localStorage.setItem('custom_program',JSON.stringify(prog));
+      localStorage.setItem('onboarding_done','1');
+      localStorage.setItem('fitness_jurnal_v1',JSON.stringify({version:1,rows:o.rows||[]}));
+      Object.keys(o.keys||{}).forEach(function(k){localStorage.setItem(k,o.keys[k]);});
+    },o);
+    await page.reload();
+    await page.waitForFunction(function(){return typeof getRecommendation==='function'&&typeof exercises==='object';});
+  }
+  // Exercițiile din program: [{name, sets, target, star}]
+  async function listEx(){
+    return page.evaluate(function(){var a=[];Object.keys(exercises).forEach(function(dk){(exercises[dk].list||[]).forEach(function(e){a.push({name:e.name,sets:e.sets,target:e.target,star:!!e.star});});});return a;});
+  }
+  async function rec(name,week,sets){
+    return page.evaluate(function(a){var r=getRecommendation(a[0],a[1],a[2],true);return r?{action:r.action,target:r.target}:null;},[name,week,sets]);
+  }
+  async function acc(name){
+    return page.evaluate(function(n){var m=null;Object.keys(exercises).forEach(function(dk){(exercises[dk].list||[]).forEach(function(e){if(e.name===n)m=e;});});var a=getAccessoryRec(n,m);return a?{type:a.type,target:a.targetStr}:null;},name);
+  }
+
+  // ── Programul de sală: exercițiul de bază și un accesoriu din aceeași zi
+  await setup({profile:GYM});
+  var all=await listEx();
+  var STAR=all.filter(function(e){return e.star&&/gantere/i.test(e.name)&&/(\d+)[–-](\d+)/.test(e.target);})[0];
+  var ACC=all.filter(function(e){return !e.star&&/Ridicări laterale cu gantere/.test(e.name);})[0];
+  assert(!!STAR,'programul de sală are un exercițiu de bază cu gantere și interval de repetări');
+  assert(!!ACC,'programul de sală are ridicări laterale cu gantere ca accesoriu');
+  var N=STAR.name,S=STAR.sets,mm=STAR.target.match(/(\d+)[–-](\d+)/),MIN=+mm[1],MAX=+mm[2];
+  console.log('Exercițiul de bază: '+N+' ('+S+' seturi × '+STAR.target+'); accesoriul: '+ACC.name+' ('+ACC.target+')');
+  var mid=MIN; // la minimul intervalului, ca +2 repetări să nu se lovească de maxim
+
+  section('Prima dată și săptămânile 1–2 (ciclul 1)');
+  var r=await rec(N,3,S);
+  assert(r&&r.action==='start','fără istoric → găsești greutatea de start',r);
+  await setup({profile:GYM,rows:sets(N,3,20,mid,S)});
+  r=await rec(N,1,S);assert(r&&r.action==='stabilize'&&r.target.indexOf('20 kg × '+mid)===0,'săpt. 1: aceeași greutate și repetări',r);
+  r=await rec(N,2,S);assert(r&&r.action==='stabilize'&&r.target.indexOf('20 kg × '+mid)===0,'săpt. 2: aceeași greutate și repetări',r);
+
+  section('Săptămânile 3–4: repetări în plus, apoi greutate');
+  r=await rec(N,3,S);assert(r&&r.action==='add_rep'&&r.target==='20 kg × '+Math.min(mid+2,MAX)+' rep','săpt. 3: +2 repetări la aceeași greutate (cel mult maximul)',r);
+  await setup({profile:GYM,rows:sets(N,3,20,MAX,S)});
+  r=await rec(N,4,S);assert(r&&r.action==='add_kg'&&r.target==='21 kg × '+MIN+' rep','săpt. 4: la maximul intervalului → +1 kg, de la minimul de repetări',r);
+  await setup({profile:GYM,rows:sets(N,3,20,mid,S).concat([rir(N,3,'easy')])});
+  r=await rec(N,3,S);assert(r&&r.action==='add_kg'&&r.target==='21 kg × '+MIN+' rep','săpt. 3, „a fost ușor" → urcă direct în greutate',r);
+  await setup({profile:GYM,rows:sets(N,3,20,mid,S).concat([rir(N,3,'hard')])});
+  r=await rec(N,4,S);assert(r&&r.action==='stabilize'&&r.target.indexOf('20 kg × '+mid)===0,'săpt. 4, „la limită" → repetă exact',r);
+
+  section('Săptămânile 5–6: greutate');
+  await setup({profile:GYM,rows:sets(N,3,20,mid,S)});
+  r=await rec(N,5,S);assert(r&&r.action==='add_kg'&&r.target==='21 kg × '+MIN+'-'+(MIN+2)+' rep','săpt. 5: +1 kg',r);
+  await setup({profile:GYM,rows:sets(N,3,20,mid,S).concat([rir(N,3,'easy')])});
+  r=await rec(N,6,S);assert(r&&r.action==='add_kg'&&r.target.indexOf('22 kg')===0,'săpt. 6, „a fost ușor" → +2 kg',r);
+  await setup({profile:GYM,rows:sets(N,3,20,mid,S).concat([rir(N,3,'hard')])});
+  r=await rec(N,6,S);assert(r&&r.action==='stabilize','săpt. 6, „la limită" → repetă',r);
+
+  section('Săptămâna 7: un set în plus; săptămâna 8: săptămâna ușoară');
+  await setup({profile:GYM,rows:sets(N,3,20,mid,S)});
+  r=await rec(N,7,S);assert(r&&r.action==='add_set'&&r.target.indexOf((S+1)+' seturi')>0,'săpt. 7: '+(S+1)+' seturi, aceleași greutăți',r);
+  r=await rec(N,8,S);
+  var dlS=Math.max(1,Math.round(S*0.7));
+  assert(r&&r.action==='deload'&&r.target.indexOf('16 kg × '+mid+' rep')===0&&r.target.indexOf('fă doar '+dlS+' din '+S)>0,'săpt. 8: 80% din greutate (16 kg), '+dlS+' din '+S+' seturi',r);
+
+  section('Săptămâna ușoară cerută și ciclul 2');
+  await setup({profile:GYM,rows:sets(N,3,20,mid,S),keys:{manual_deload_until:iso(-4)}});
+  r=await rec(N,4,S);assert(r&&r.action==='deload'&&r.target.indexOf('16 kg')===0,'săptămâna ușoară acceptată bate săptămâna din program',r);
+  // ciclul 2: ultima ședință normală 20 kg, apoi o ședință de deload la 16 kg (dl:1) — revenirea pornește de la 20
+  await setup({profile:GYM,rows:sets(N,10,20,mid,S).concat(sets(N,3,16,mid,S,{dl:1})),keys:{cycles_completed:'1'}});
+  r=await rec(N,1,S);assert(r&&r.action==='stabilize'&&r.target.indexOf('20 kg')===0,'ciclul 2, săpt. 1: revii la greutatea dinainte de deload (20 kg, nu 16)',r);
+  r=await rec(N,2,S);assert(r&&r.action==='add_rep'&&r.target.indexOf('20 kg')===0,'ciclul 2, săpt. 2: crești deja',r);
+
+  section('Ținta nu se mișcă în timpul antrenamentului');
+  await setup({profile:GYM,rows:sets(N,3,20,mid,S).concat(sets(N,0,25,MAX,S))});
+  r=await rec(N,3,S);assert(r&&r.target==='20 kg × '+Math.min(mid+2,MAX)+' rep','seturile salvate azi nu schimbă ținta de azi',r);
+
+  section('Durere și energie');
+  var aff=await page.evaluate(function(n){var z=Analytics.PAIN_ZONES||[];var ids=(Array.isArray(z)?z.map(function(x){return x.id||x;}):Object.keys(z));for(var i=0;i<ids.length;i++){if(Analytics.painAffects(ids[i],volumeInfoFor(n),n))return ids[i];}return null;},N);
+  assert(!!aff,'există o zonă de durere care atinge exercițiul de bază',aff);
+  await setup({profile:GYM,rows:sets(N,3,20,mid,S).concat([{type:'durere',date:ro(0),day:'JOI',exercise:aff,set:'',reps:5,kg:'',note:'',ex:N}])});
+  r=await rec(N,5,S);assert(r&&r.action==='pain_hold'&&r.target.indexOf('20 kg × '+mid)===0,'durere 5/10 notată azi → aceeași greutate, fără progresie',r);
+  var today=[{type:'rating',date:ro(0),day:'JOI',exercise:'sleep',set:'',reps:'',kg:'',note:'3'},{type:'rating',date:ro(0),day:'JOI',exercise:'energy',set:'',reps:'',kg:'',note:'3'}];
+  await setup({profile:GYM,rows:sets(N,3,20,mid,S).concat(today)});
+  r=await rec(N,5,S);assert(r&&r.action==='light'&&r.target.indexOf('18 kg × '+mid)===0&&r.target.indexOf('fă doar '+(S-1)+' din '+S)>0,'somn 3 și energie 3 → zi ușoară: 90% (18 kg), un set mai puțin',r);
+  await setup({profile:GYM,rows:sets(N,3,20,mid,S).concat([today[1]])});
+  r=await rec(N,5,S);assert(r&&r.action==='energy_hold'&&r.target.indexOf('20 kg × '+mid)===0,'doar energia mică → menții greutatea',r);
+  await setup({profile:GYM,rows:sets(N,3,20,mid,S).concat([{type:'daymode',date:ro(0),day:'JOI',exercise:'mode',set:'',reps:'',kg:'',note:'usor'}])});
+  r=await rec(N,5,S);assert(r&&r.action==='light','zi ușoară aleasă de tine → 90%',r);
+
+  section('Accesorii (progresie dublă)');
+  var am=ACC.target.match(/(\d+)[–-](\d+)/),AMIN=+am[1],AMAX=+am[2];
+  await setup({profile:GYM,rows:sets(ACC.name,3,6,AMIN+1,3)});
+  var a=await acc(ACC.name);assert(a&&a.type==='in_range'&&a.target===(AMIN+2)+' rep × 6 kg','în interval → +1 repetare',a);
+  await setup({profile:GYM,rows:sets(ACC.name,3,6,AMAX,3)});
+  a=await acc(ACC.name);assert(a&&a.type==='at_max'&&a.target===AMIN+' rep × 6.5 kg','la maxim → +0,5 kg (mușchi mic), de la minim',a);
+  await setup({profile:GYM,rows:sets(ACC.name,3,6,AMIN-3,3)});
+  a=await acc(ACC.name);assert(a&&a.type==='below_min'&&a.target===AMIN+' rep × 6 kg','sub minim → întâi atingi minimul',a);
+  await setup({profile:GYM,rows:sets(ACC.name,3,6,AMIN+1,3).concat([rir(ACC.name,3,'hard')])});
+  a=await acc(ACC.name);assert(a&&a.type==='hold','„la limită" → repeți',a);
+  await setup({profile:GYM,rows:sets(ACC.name,3,6,AMIN+1,3),keys:{manual_deload_until:iso(-4)}});
+  a=await acc(ACC.name);assert(a&&a.type==='deload'&&a.target.indexOf('× 5 kg')>0,'săptămâna ușoară → 80% (5 kg)',a);
+
+  section('Exerciții fără greutate');
+  await setup({profile:BW});
+  var bw=(await listEx()).filter(function(e){return e.star&&/(\d+)[–-](\d+)/.test(e.target);})[0];
+  assert(!!bw,'programul fără echipament are un exercițiu de bază cu interval');
+  var bm=bw.target.match(/(\d+)[–-](\d+)/),BMAX=+bm[2];
+  await setup({profile:BW,rows:sets(bw.name,3,0,BMAX-2,bw.sets)});
+  r=await rec(bw.name,3,bw.sets);assert(r&&r.action==='add_rep'&&r.target===BMAX+' rep','fără greutate, săpt. 3 → +2 repetări',r);
+  await setup({profile:BW,rows:sets(bw.name,3,0,BMAX+3,bw.sets)});
+  r=await rec(bw.name,4,bw.sets);assert(r&&r.action==='harder','cu 3 repetări peste interval → treci la varianta mai grea',r);
+  r=await rec(bw.name,8,bw.sets);assert(r&&r.action==='deload','săpt. 8 → săptămâna ușoară și fără greutate',r);
+
+  section('Ce vede omul pe ecran');
+  await setup({profile:GYM,rows:sets(N,3,20,mid,S),keys:{program_cycle_start:iso(17)}});
+  var w=await page.evaluate(function(){return getProgramWeek();});
+  assert(w===3,'programul început acum 17 zile (luni, 16.11) → azi e săptămâna 3',w);
+  r=await rec(N,w,S);
+  var shown=await page.evaluate(function(a){return sessTargetNums({name:a[0],star:true,sets:a[1]});},[N,S]);
+  assert(shown&&shown.kg===20&&shown.reps===Math.min(mid+2,MAX),'antrenamentul precompletează ținta: 20 kg × '+Math.min(mid+2,MAX),shown);
+
+  assert(errors.length===0,'nicio eroare în aplicație',errors);
+  await browser.close();
+  console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
+  process.exit(fail?1:0);
+})().catch(function(e){console.error(e);process.exit(1);});
