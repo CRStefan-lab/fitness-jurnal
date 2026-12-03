@@ -59,7 +59,7 @@ a{color:var(--acc2)}
 @media (min-width:600px){#app{border-left:1px solid var(--bd);border-right:1px solid var(--bd)}}
 .sec{display:none;padding:4px 20px 28px}
 .sec.act{display:block}
-.num,.hdr-title,.dh-title,.dh-pct,.set-in,.set-lbl,.hist-date-num,.hist-ton,.hud-hero,.hud-tile-val,.chart-stat-val,.vol-val,.macro-val,.meal-kc,.rating-value,.chk-count,.morning-count,.rest-timer-time,.snap-date,.ach-date,.ach-prog,.wiz-title,.modal-ttl,.onboarding-title{font-family:var(--fd);font-variant-numeric:tabular-nums}
+.num,.hdr-title,.set-in,.hist-date-num,.hist-ton,.chart-stat-val,.vol-val,.meal-kc,.rating-value,.morning-count,.rest-timer-time,.snap-date,.ach-date,.ach-prog,.modal-ttl{font-family:var(--fd);font-variant-numeric:tabular-nums}
 
 /* ── Antet ── */
 .hdr{padding:calc(env(safe-area-inset-top) + 18px) 72px 10px 20px;position:relative}
@@ -92,31 +92,16 @@ html[data-mode="light"] .subnav button.act{background:#fff}
 /* ── Titluri de secțiune: linie de caiet sub titlu ── */
 .stitle{font-size:16px;font-weight:600;color:var(--text);margin:26px 0 10px;padding-bottom:7px;border-bottom:1px solid var(--bd);display:flex;align-items:baseline;gap:8px}
 .stitle small,.stitle span{font-weight:400;color:var(--muted);font-size:13px}
-.ex-legend{font-size:13px;color:var(--muted);margin:-2px 0 12px}
 
-/* ── Primitive: rânduri cu linii ── */
-.glist{margin-bottom:6px}
-.glist>*+*{border-top:1px solid var(--bd)}
-.gl-hd,.glist .morning-hd{display:flex;align-items:center;gap:12px;padding:14px 0;cursor:pointer;user-select:none;-webkit-user-select:none}
 .gl-ico{width:34px;height:34px;border-radius:10px;background:var(--s2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .gl-ico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.gl-ttl{flex:1;min-width:0;font-weight:600;font-size:15px}
-.gl-meta,.glist .morning-count{font-size:13px;font-weight:600;color:var(--muted);flex-shrink:0;background:none;border:none;padding:0}
-.gl-bd{display:none;padding:0 0 14px}
-.gl-sec.open .gl-bd{display:block}
+
 .gl-bar{height:3px;border-radius:2px;background:var(--s2);overflow:hidden;margin:0 0 10px}
 .gl-bar>div{height:100%;width:0;background:var(--green);transition:width .4s ease}
-.glist .morning-ttl{color:var(--text);font-size:15px;font-weight:600}
-.glist .morning-sub{font-size:13px;color:var(--muted);margin-top:1px}
-.glist .morning-bd{padding:0 0 14px;border:none}
-.glist>.gl-sec,.glist>.morning-card,.glist>.rating-card{background:none;border:0;border-radius:0;padding:0;margin:0;box-shadow:none}
-.glist>*+*{border-top:1px solid var(--bd)}
-.rating-card{padding:0}
-.rating-card.gl-sec.open .card-chev{transform:rotate(-135deg);margin-bottom:-2px}
 
 /* Chevroane desenate */
 .card-chev,.sgroup-chev,.meal-chev,.morning-chev{font-size:0;width:8px;height:8px;border-right:1.6px solid var(--muted2);border-bottom:1.6px solid var(--muted2);transform:rotate(45deg);margin:0 4px 4px 6px;flex-shrink:0;transition:transform .2s}
-.card.open .card-chev,.hist-card.open .card-chev,.sgroup.open .sgroup-chev,.meal-card.open .meal-chev,.morning-card.open .morning-chev,.gl-sec.open .card-chev,.ghid-item.open .card-chev{transform:rotate(-135deg);margin-bottom:-2px}
+.card.open .card-chev,.hist-card.open .card-chev,.sgroup.open .sgroup-chev,.meal-card.open .meal-chev,.morning-card.open .morning-chev{transform:rotate(-135deg);margin-bottom:-2px}
 
 /* ── Card (doar obiecte interactive) ── */
 .card{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
@@ -128,85 +113,33 @@ html[data-mode="light"] .subnav button.act{background:#fff}
 .card-sub{font-size:13px;color:var(--muted);margin-top:2px}
 .card-bd{display:none;padding:0 16px 16px;border-top:1px solid var(--bd)}
 .card.open .card-bd{display:block}
-.card.card-hero,.card.card-hero.open{border-color:var(--acc)}
-.card.card-hero .card-ttl{font-size:16px}
-.card.card-hero[id^="ec_"] .card-hd{position:relative;padding-top:38px}
-.card.card-hero[id^="ec_"] .card-hd .hero-badge{position:absolute;top:13px;left:46px}
-.hero-badge{font-size:11px;font-weight:700;letter-spacing:.03em;color:var(--acc-fg);background:var(--acc-solid);border-radius:999px;padding:3px 9px;flex-shrink:0}
-.card.card-idle:not(.open){opacity:.72}
-.card.card-done{border-color:var(--bd)}
-.card.card-done:not(.open){opacity:.6}
-.card.card-done:not(.open) .card-hd{padding-top:9px;padding-bottom:9px}
-.card.card-done:not(.open) .card-ttl{font-size:13.5px;color:var(--muted)}
-.card.card-done:not(.open) .card-sub,.card.card-done:not(.open) .hint-wrap{display:none}
-.card.card-skip{border-style:dashed}
-.card.card-skip .card-ttl{color:var(--muted)}
-.card.card-skip .card-sub{color:var(--amber)}
-.progress-badge{font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;flex-shrink:0}
-.progress-badge.partial{background:rgba(232,184,74,.14);color:var(--amber)}
-.progress-badge.complete{background:rgba(123,201,138,.14);color:var(--green)}
-.progress-badge.skipb{background:rgba(232,184,74,.1);color:var(--amber);border:1px dashed rgba(232,184,74,.5)}
-.glist-cards>.card{border:none;border-radius:0;margin:0;background:transparent}
-.glist-cards>.card+.card{border-top:1px solid var(--bd)}
-.glist-cards>.card .card-hd{padding-left:0;padding-right:0}
-.glist-cards>.card .card-bd{padding-left:0;padding-right:0;border-top:none}
-.glist-cards>.card.card-hero,.glist-cards>.card.card-hero.open{box-shadow:inset 3px 0 0 var(--acc);padding-left:12px}
 
-/* ── Azi: eroul zilei ── */
-.date-toggle{display:flex;justify-content:flex-end;gap:10px;padding:0 0 8px;font-size:13px;color:var(--muted);cursor:pointer;margin-bottom:2px}
-.date-toggle:not(.date-toggle-act)>span:first-child{display:none}
-.date-toggle.date-toggle-act{justify-content:space-between;background:rgba(232,184,74,.1);border:1px solid rgba(232,184,74,.4);padding:10px 14px;border-radius:var(--r)}
 .date-drawer{display:none;margin-bottom:12px}
 .date-drawer.open{display:block}
-.day-hero{background:var(--s1);border:1px solid var(--bd);border-radius:18px;padding:16px;margin-bottom:14px}
-.dh-row{display:flex;align-items:center;gap:14px}
-.dh-ring{position:relative;width:70px;height:70px;flex-shrink:0}
-.dh-ring svg{width:70px;height:70px;transform:rotate(-90deg)}
-.dh-track{fill:none;stroke:var(--s3);stroke-width:6}
-.dh-prog{fill:none;stroke:var(--acc);stroke-width:6;stroke-linecap:round;transition:stroke-dasharray .5s ease}
-.dh-prog.zero{stroke:none}
-.dh-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:19px}
-.dh-info{flex:1;min-width:0}
-.dh-kicker{font-size:13px;color:var(--muted);line-height:1.35}
-.dh-title{font-weight:700;font-size:27px;line-height:1.02;margin-top:3px;letter-spacing:.005em}
-.dh-sub{font-size:13px;color:var(--muted);margin-top:5px}
-.dh-cta{margin:14px 0 0;display:flex;align-items:center;justify-content:center;gap:10px}
-.dh-done{margin-top:12px;font-size:14px;font-weight:600;color:var(--green)}
 
-/* ── Seturi ── */
-.sets-row{display:flex;flex-direction:column;gap:6px;padding-top:12px}
 .set-box{position:relative;display:flex;align-items:center;gap:6px;background:var(--s2);border:1px solid transparent;border-radius:12px;padding:7px 8px 7px 10px;transition:border-color .2s,background .2s}
-.set-box.dirty{border-color:rgba(232,184,74,.55)}
+
 .set-box.saved{background:rgba(123,201,138,.08);border-color:rgba(123,201,138,.4)}
 .set-box.extra:not(.saved){border:1px dashed var(--acc)}
-.set-box.half:not(.saved){border-color:var(--red)}
-.set-box.half:not(.saved)::after{content:'!';position:absolute;right:52px;top:-7px;width:16px;height:16px;border-radius:50%;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
 .set-box.sb-future:not(.saved){opacity:.5}
-.set-lbl{font-size:15px;font-weight:700;width:30px;flex-shrink:0;color:var(--muted)}
-.set-box.saved .set-lbl{color:var(--green)}
-.set-inputs{display:flex;align-items:center;gap:4px;flex:1;min-width:0}
+
 .set-in{width:52px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;font-size:22px;font-weight:700;text-align:center;padding:6px 2px;flex-shrink:0}
 .set-in:focus{outline:none;border-color:var(--acc)}
 .set-in::placeholder{color:var(--muted2);font-weight:600;font-size:15px;font-family:var(--fb)}
-.set-sep{color:var(--muted2);font-size:15px;flex-shrink:0}
+
 .set-unit{font-size:12px;color:var(--muted);flex-shrink:0}
-.stepper{display:flex;flex-direction:column;gap:2px;flex-shrink:0}
-.stepper-btn{width:28px;height:22px;border-radius:6px;background:var(--s3);border:none;color:var(--text);font-size:15px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
-.stepper-btn:active{background:var(--acc-solid);color:var(--acc-fg)}
+
 .set-btn{display:flex;align-items:center;justify-content:center;min-width:42px;height:42px;border-radius:11px;padding:0 8px;background:var(--s3);border:1px solid var(--bd2);color:var(--muted);flex-shrink:0;font-size:15px;font-weight:700}
 .set-btn svg{stroke:currentColor}
 .set-box.saved .set-btn{background:var(--green);border-color:var(--green);color:#0f2015}
 .set-note-input{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:10px;font-size:15px;padding:9px 12px;margin-top:8px}
 .set-note-input:focus,.rate-note-input:focus,.meas-in:focus,.time-input:focus,#setariSearch:focus{outline:none;border-color:var(--acc)}
-.hint-wrap{padding:2px 0}
-.repeat-btn{background:var(--acc-soft);border:none;border-radius:8px;color:var(--acc2);font-size:12px;font-weight:700;padding:6px 8px;flex-shrink:0}
+
 .guide-btn{width:36px;height:36px;border-radius:10px;background:var(--s2);border:none;color:var(--acc2);flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:0;font-size:14px;font-weight:700}
-.skip-link{display:block;text-align:right;font-size:13px;color:var(--muted);padding:12px 2px 0;cursor:pointer;user-select:none}
-.skip-reasons{display:none;flex-wrap:wrap;gap:6px;padding-top:10px}
-.skip-reasons.show{display:flex}
+
 .skip-pill{background:var(--s2);border:1px solid var(--bd);color:var(--text);border-radius:999px;font-size:13px;font-weight:600;padding:8px 13px}
 .skip-pill:active{background:var(--s3)}
-.add-custom-row{display:flex;gap:12px;align-items:center;border:1px dashed var(--bd2);border-radius:var(--r);padding:12px 14px;margin-top:10px;cursor:pointer}
 
 /* ── Dimineață / stare / checklist ── */
 .morning-card{margin-bottom:10px}
@@ -224,10 +157,9 @@ html[data-mode="light"] .subnav button.act{background:#fff}
 .chk-item:last-child{border-bottom:none}
 .chk-item.done .chk-lbl,.morning-item.done .morning-name{text-decoration:line-through;color:var(--muted)}
 .chk-lbl{font-size:15px;flex:1}
-.chk-count{font-size:44px;font-weight:700;text-align:center;line-height:1;padding:10px 0 4px}
-.chk-sub{font-size:13px;color:var(--muted);text-align:center;margin-bottom:12px}
+
 .rating-row{display:flex;align-items:center;gap:10px;padding:10px 0}
-.rating-emoji{font-size:18px;flex-shrink:0}
+
 .rating-label{font-size:15px;font-weight:500;flex:1}
 .rating-slider{flex:2;-webkit-appearance:none;appearance:none;height:4px;background:var(--s3);border-radius:2px;outline:none}
 .rating-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:var(--acc-solid);cursor:pointer;border:2px solid var(--bg)}
@@ -292,7 +224,7 @@ html[data-mode="light"] .seg-btn.act{background:#fff}
 #sgBackup .sgroup-ico,#pgCalendar .sgroup-ico{color:var(--green)}
 #sgInfo .sgroup-ico{color:var(--muted)}
 #pgPoze .sgroup-ico{color:var(--orange)}
-.sgroup.danger .sgroup-ico{color:var(--red)}
+
 .sgroup-ttl{font-weight:600;font-size:15px}
 .sgroup-sub{font-size:13px;color:var(--muted);margin-top:1px}
 .sgroup-bd{display:none;padding:0 0 18px}
@@ -315,15 +247,11 @@ input:checked + .slider:before{transform:translateX(20px);background:#fff}
 .days-pick{display:flex;gap:4px;margin-top:6px}
 .day-pill{flex:1;background:var(--s2);border:1px solid transparent;border-radius:8px;padding:8px;text-align:center;cursor:pointer;font-size:13px;font-weight:700;color:var(--muted)}
 .day-pill.on{background:var(--acc-soft);border-color:var(--acc);color:var(--acc2)}
-.theme-row{display:flex;gap:10px;flex-wrap:wrap;padding:6px 0 2px}
-.theme-swatch{width:38px;height:38px;border-radius:50%;cursor:pointer;border:3px solid transparent;padding:0;flex-shrink:0;position:relative;transition:transform .15s}
-.theme-swatch.sel{border-color:var(--text);transform:scale(1.08)}
-.theme-swatch.sel::after{content:'';position:absolute;inset:0;margin:auto;width:10px;height:6px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:translateY(-2px) rotate(-45deg)}
-.mode-row{display:flex;gap:8px;padding:4px 0 2px}
+
 .mode-btn{flex:1;background:var(--s2);border:1px solid transparent;border-radius:10px;padding:11px;font-weight:600;font-size:14px}
 .mode-btn.sel{border-color:var(--acc);background:var(--acc-soft);color:var(--acc2)}
 #setariSearch{width:100%;background:var(--s2);border:1px solid transparent;border-radius:12px;font-size:16px;padding:12px 14px;margin:4px 0 12px}
-.rules-box{border:1px solid var(--bd);border-radius:var(--r);padding:4px 14px;margin-bottom:10px}
+
 .rule-row{font-size:13.5px;color:var(--muted);padding:8px 0;border-bottom:1px solid var(--bd);line-height:1.45}
 .rule-row:last-child{border-bottom:none}
 .rule-row strong{color:var(--text)}
@@ -341,32 +269,19 @@ input:checked + .slider:before{transform:translateX(20px);background:#fff}
 .snap-date{font-weight:700;font-size:16px}
 .snap-meta{font-size:12px;color:var(--muted);margin-top:1px}
 .snap-btn{margin-left:auto;background:var(--s2);border:1px solid var(--bd);border-radius:8px;color:var(--acc2);font-size:13px;font-weight:700;padding:8px 12px;flex-shrink:0}
-.snap-badge{font-size:11px;font-weight:700;color:var(--green);background:rgba(123,201,138,.14);border-radius:5px;padding:2px 6px;margin-left:7px;vertical-align:1px}
+
 .export-box{background:var(--s2);border-radius:10px;padding:14px;margin-bottom:10px;font-size:12px;line-height:1.65;white-space:pre-wrap;max-height:320px;overflow-y:auto;font-family:ui-monospace,Menlo,Consolas,monospace}
 
-/* ── Nutriție ── */
-.day-scroll{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 12px}
-.day-scroll::-webkit-scrollbar{display:none}
-.day-btn{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 12px;border-radius:10px;border:1px solid var(--bd);background:transparent}
-.day-abbr{font-size:12px;font-weight:700;color:var(--muted)}
-.day-btn.a-ton{border-color:var(--blue)}.day-btn.a-pui{border-color:var(--green)}.day-btn.a-omad{border-color:var(--orange)}
-.day-btn.a-ton .day-abbr{color:var(--blue)}.day-btn.a-pui .day-abbr{color:var(--green)}.day-btn.a-omad .day-abbr{color:var(--orange)}
-.ntag{font-size:11px;font-weight:700;padding:1px 5px;border-radius:4px}
 .t-ton{color:var(--blue);background:rgba(127,181,255,.14)}.t-pui{color:var(--green);background:rgba(123,201,138,.14)}.t-omad{color:var(--orange);background:rgba(240,160,96,.14)}
-.macro-row{display:flex;gap:6px;margin-bottom:12px}
-.macro-box{flex:1;border:1px solid var(--bd);border-radius:10px;padding:10px 4px;text-align:center}
-.macro-val{font-size:24px;font-weight:700;line-height:1}
-.macro-val span{font-size:12px;font-weight:600;font-family:var(--fb);color:var(--muted)}
-.macro-lbl{font-size:12px;color:var(--muted);margin-top:4px}
-.mp{color:var(--red)}.mc{color:var(--blue)}.mf{color:var(--amber)}
-.macro-split{display:flex;height:6px;border-radius:3px;overflow:hidden;gap:2px;margin-bottom:8px}
-.macro-split>div{border-radius:3px}
+
+.mc{color:var(--blue)}
+
 .meal-card{border-bottom:1px solid var(--bd)}
 .meal-hd{padding:14px 0;display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none;gap:10px}
 .meal-nm{font-size:15px;font-weight:600}
 .meal-tm{font-size:13px;color:var(--muted);margin-top:1px}
 .meal-kc{font-size:20px;font-weight:700;white-space:nowrap}
-.meal-pr{font-size:12px;color:var(--muted);white-space:nowrap}
+
 .meal-items{display:none;padding:0 0 12px}
 .meal-card.open .meal-items{display:block}
 .item-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--bd)}
@@ -376,8 +291,8 @@ input:checked + .slider:before{transform:translateX(20px);background:#fff}
 .item-kc{font-size:13px;color:var(--muted);font-weight:600;white-space:nowrap}
 .note-box{border-left:3px solid var(--orange);padding:8px 12px;margin:12px 0;font-size:13.5px;color:var(--text);line-height:1.5}
 #hist-content:not(:empty),#nutMeals:not(:empty),#ghid-content:not(:empty){margin-bottom:10px}
-#hist-content>.hist-card,#nutMeals>.meal-card,#ghid-content>.ghid-item{border:none;border-radius:0;margin:0;background:transparent}
-#hist-content>.hist-card+.hist-card,#nutMeals>.meal-card+.meal-card,#ghid-content>.ghid-item+.ghid-item{border-top:1px solid var(--bd)}
+#hist-content>.hist-card,#nutMeals>.meal-card{border:none;border-radius:0;margin:0;background:transparent}
+#hist-content>.hist-card+.hist-card,#nutMeals>.meal-card+.meal-card{border-top:1px solid var(--bd)}
 
 /* ── Jurnal (istoric) ── */
 .week-nav{display:flex;align-items:center;gap:8px;padding:4px 0 10px}
@@ -425,25 +340,9 @@ input:checked + .slider:before{transform:translateX(20px);background:#fff}
 .vol-fill{position:absolute;top:1px;bottom:1px;left:1px;border-radius:3px;width:0;transition:width .7s cubic-bezier(.25,.9,.3,1)}
 .vol-fill.low{background:var(--amber)}.vol-fill.ok{background:var(--green)}.vol-fill.high{background:var(--red)}
 
-/* ── Rezumat & digest ── */
-.hud-hero{font-size:56px;line-height:1;font-weight:700;color:var(--text)}
-.hud-hero-lbl{font-size:13px;color:var(--muted);margin-top:4px}
-.hud-dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0}
-.hud-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(123,201,138,.12);color:var(--green);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
-.hud-chip.down{background:rgba(232,184,74,.12);color:var(--amber)}
-.hud-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd)}
-.hud-tile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border:none}
-.hud-tile+.hud-tile{border-left:1px solid var(--bd)}
-.hud-tile-val{font-size:24px;font-weight:700;line-height:1.1;color:var(--text)}
-.hud-t3 .hud-tile-val{color:var(--amber)}
-.hud-tile-lbl{font-size:11px;color:var(--muted);text-align:center}
-.hud-pr{border-left:3px solid var(--amber);padding:8px 12px}
-.hud-pr-ttl{font-size:13px;font-weight:700;color:var(--amber);margin-bottom:6px}
-.hud-pr-row{display:flex;align-items:baseline;gap:8px;padding:3px 0}
 .hud-bar{height:4px;border-radius:2px;background:var(--s2);overflow:hidden;flex:1}
 .hud-bar>div{height:100%;border-radius:2px}
-.hud-seg{flex:1;height:6px;border-radius:2px;background:var(--s2)}
-.prog-hud{border:1px solid var(--bd);border-radius:18px;padding:16px;margin:4px 0 14px}
+
 #daySummaryCard{border-color:var(--green)}
 
 /* ── Progres ── */
@@ -453,8 +352,8 @@ input:checked + .slider:before{transform:translateX(20px);background:#fff}
 .chart-stat-lbl{font-size:12px;color:var(--muted);font-weight:600}
 .chart-stat-val{font-size:26px;font-weight:700;margin-top:2px;line-height:1}
 .chart-stat-delta{font-size:13px;font-weight:600;margin-top:3px}
-.delta-good,.delta-up{color:var(--green)}
-.delta-bad,.delta-down{color:var(--red)}
+.delta-good{color:var(--green)}
+.delta-bad{color:var(--red)}
 .delta-neu{color:var(--muted)}
 .chart-empty{padding:30px 14px;text-align:center;color:var(--muted);font-size:13.5px;border:1px dashed var(--bd2);border-radius:var(--r);line-height:1.5}
 .meas-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
@@ -465,17 +364,7 @@ input:checked + .slider:before{transform:translateX(20px);background:#fff}
 .meas-in[type="text"],.meas-in[type="search"]{font-family:var(--fb);font-weight:400;font-size:15px}
 .meas-unit{font-size:12px;color:var(--muted);font-weight:600}
 .meas-date{border:1px solid var(--acc);border-radius:10px;padding:10px 12px;margin-bottom:10px}
-.meas-history{margin-top:10px}
-.meas-hist-row{padding:12px 0;border-bottom:1px solid var(--bd);display:flex;flex-direction:column;gap:6px}
-.meas-hist-row:last-child{border-bottom:none}
-.meas-hist-date{font-size:14px;font-weight:700}
-.meas-hist-vals{display:flex;flex-wrap:wrap;gap:5px;font-size:12.5px}
-.meas-v{background:var(--s2);padding:4px 8px;border-radius:7px}
-.meas-v .delta-up{color:var(--green);font-weight:700}
-.meas-v .delta-down{color:var(--red);font-weight:700}
-.meas-v .delta-neu{color:var(--muted)}
-.date-toggle#measFormToggle{justify-content:space-between;background:var(--s2);padding:11px 14px;border-radius:10px;margin:0 0 10px;color:var(--text)}
-.date-toggle#measFormToggle>span:first-child{display:inline}
+
 .ach-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd)}
 .ach-row:last-child{border-bottom:none}
 .ach-ico{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
@@ -488,96 +377,43 @@ input:checked + .slider:before{transform:translateX(20px);background:#fff}
 .ach-bar{height:3px;border-radius:2px;background:var(--s2);overflow:hidden;margin-top:6px}
 .ach-bar>div{height:100%;background:var(--acc)}
 
-/* ── Ghid ── */
-.ghid-item{padding:13px 0;cursor:pointer}
-.ghid-nm{font-weight:600;font-size:15px;display:flex;align-items:center;gap:10px}
-.gtag{font-size:11px;padding:2px 7px;border-radius:999px;font-weight:600;flex-shrink:0;background:var(--s2);color:var(--muted)}
-.ghid-body{display:none;margin-top:10px;padding:10px 0 0 46px;border-top:1px dashed var(--bd)}
-.ghid-item.open .ghid-body{display:block}
 .g-row{display:flex;gap:10px;margin-bottom:7px;font-size:14px;line-height:1.5}
 .g-lbl{font-weight:700;color:var(--muted);font-size:12px;width:56px;flex-shrink:0;padding-top:2px}
 .ex-thumb{width:36px;height:38px;border-radius:10px;background:var(--s2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .video-btn{display:block;width:100%;background:transparent;border:1px solid var(--bd2);color:var(--text);border-radius:12px;padding:12px;font-size:14px;font-weight:700;text-align:center;text-decoration:none;margin-top:10px}
 .video-note{font-size:12px;line-height:1.5;color:var(--muted);margin:8px 2px 0}
-.meas-v.meas-need{color:var(--amber);border-style:dashed}
-.qr-card{background:var(--s1);border:1px solid var(--bd);border-radius:16px;padding:12px 14px;margin:10px 0 4px;box-shadow:var(--shadow)}
-.qr-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.qr-hd b{font-size:15px}
-.qr-skip{background:none;border:0;color:var(--muted);font-size:13px;padding:6px 2px}
-.qr-row{display:flex;align-items:center;gap:10px;margin:6px 0}.qr-lbl{width:64px;flex:0 0 auto;font-size:13px;color:var(--muted)}
-.qr-btns{display:flex;gap:6px;flex:1}.qr-btns button{flex:1;min-width:0;height:44px;border-radius:12px;border:1px solid var(--bd);background:var(--s2);color:var(--text);font-family:var(--fd);font-weight:700;font-size:17px}
-.qr-btns button:active{background:var(--acc-soft)}
-.qr-scale{display:flex;justify-content:space-between;margin-left:74px;font-size:11px;color:var(--muted2)}
+
 .nt-form{margin:14px 0;padding:12px 0;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd)}
 .nt-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin:10px 0}
 .nt-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);min-width:0}
 .nt-grid .meas-in,.nt-grid .select-box{width:100%;margin:0}
 .nt-edit,.nt-old{margin-top:10px}
 .vol-note.vol-warn{color:var(--amber)}
-.pain-line{display:flex;align-items:center;gap:8px;width:100%;margin:8px 0 2px;padding:9px 12px;border-radius:12px;border:1px dashed var(--bd2);background:transparent;color:var(--muted);font-size:13.5px;text-align:left}
-.pain-line .svi{width:16px;height:16px;flex:0 0 auto}.pain-line span{flex:1;min-width:0}.pain-line em{font-style:normal;font-weight:600;color:var(--acc2)}
-.pain-line.on{border-style:solid;border-color:rgba(232,184,74,.45);background:rgba(232,184,74,.08);color:var(--amber)}.pain-line.on b{color:var(--text)}
-.pain-scale{font-size:12px;margin:-2px 0 8px}
-.pain-lines .pain-line{margin:6px 0 0}.pain-lines .pain-line:first-child{margin-top:8px}
-.pain-other{color:var(--amber)}.pain-more{margin-top:8px}
+
 .ss-pain-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ss-pain-btns button,.ss-inl{border:1px solid rgba(232,184,74,.5);background:transparent;color:var(--text);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
 .ss-inl{padding:3px 10px;margin-left:4px}
-.ag-pain{font-style:normal;font-weight:600;color:var(--amber)}
+
 .coach-card .note-btns .btn{flex:1 1 auto}
 .evt-v{font-size:14px;white-space:nowrap}
-.why-btn{margin-left:6px;padding:2px 9px;font-size:12px;border-color:var(--bd2)}
+
 .why-list{display:flex;flex-direction:column;gap:10px;margin-top:4px}
 .why-row{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45}
 .why-row>b{flex:0 0 22px;height:22px;border-radius:50%;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:12px}
 .why-row>div{flex:1;min-width:0}.why-row .ss-inl{display:inline-block;margin:6px 0 0}
-.energy-line{display:flex;align-items:center;gap:8px;margin:8px 0 2px;padding:9px 12px;border-radius:12px;background:var(--acc-soft);font-size:13px;line-height:1.4}
-.energy-line .svi{width:16px;height:16px;flex:0 0 auto;color:var(--acc2)}.energy-line span{flex:1;min-width:0}
+
 .dm-list{display:flex;flex-direction:column;gap:8px;margin:2px 0 12px}
 .dm-opt{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--bd2);background:var(--s1);color:var(--text);min-height:56px}
 .dm-opt b{font-size:16px}.dm-opt em{font-style:normal;font-size:12px;font-weight:600;color:var(--acc2)}
 .dm-opt span{grid-column:1 / -1;font-size:13.5px;line-height:1.4;color:var(--muted)}
 .dm-opt.on{border-color:var(--acc);background:var(--acc-soft)}
 .dm-foot{margin-top:0}
-.energy-line button{flex:0 0 auto;border:1px solid var(--bd2);background:var(--s1);color:var(--text);border-radius:999px;padding:6px 10px;font-size:12.5px;font-weight:600}
-.swap-days{display:block;margin-top:6px;font-size:12px;color:var(--muted)}.swap-day{border:1px solid var(--bd);background:var(--s2);color:var(--text);border-radius:999px;padding:4px 10px;font-size:12px;margin:2px 4px 2px 0}
 
-/* ── Zilele mele (modal plan) ── */
-.dpl-day{flex:1;background:var(--s2);border:1px solid transparent;border-radius:10px;color:var(--muted);font-weight:700;font-size:14px;padding:11px 0}
-.dpl-day.on{background:var(--acc-soft);border-color:var(--acc);color:var(--acc2)}
-.dpl-seg{display:flex;gap:6px}
-.dpl-seg button{flex:1;background:var(--s2);border:1px solid transparent;border-radius:10px;color:var(--muted);font-weight:600;font-size:13px;padding:10px 0}
-.dpl-seg button.act{background:var(--acc-soft);border-color:var(--acc);color:var(--acc2)}
-.dpl-pill{background:var(--s2);border:1px solid transparent;border-radius:999px;color:var(--muted);font-weight:600;font-size:13px;padding:7px 12px}
-.dpl-pill.on{background:var(--acc-soft);border-color:var(--acc);color:var(--acc2)}
+.swap-days{display:block;margin-top:6px;font-size:12px;color:var(--muted)}.swap-day{border:1px solid var(--bd);background:var(--s2);color:var(--text);border-radius:999px;padding:4px 10px;font-size:12px;margin:2px 4px 2px 0}
 
 /* ── Wizard ── */
 .onboarding{position:fixed;inset:0;background:rgba(27,25,21,.94);z-index:1500;display:none;align-items:center;justify-content:center;padding:20px}
 .onboarding.show{display:flex}
 .onboarding-card{background:var(--s1);border:1px solid var(--bd);border-radius:20px;padding:22px;max-width:380px;width:100%;max-height:88vh;overflow-y:auto;position:relative}
-.onboarding-title{font-size:26px;font-weight:700;margin-bottom:8px}
-.onboarding-sub{font-size:14px;color:var(--muted);margin-bottom:16px;line-height:1.5}
-.wiz-title{font-size:30px;font-weight:700;line-height:1.05;margin-bottom:6px}
-.wiz-sub{font-size:14px;color:var(--muted);margin-bottom:16px;line-height:1.5}
-.wiz-progress{display:flex;gap:4px;margin-bottom:16px}
-.wiz-progress-dot{flex:1;height:3px;border-radius:2px;background:var(--s3)}
-.wiz-progress-dot.done{background:var(--acc)}
-.wiz-label{font-size:13px;font-weight:600;color:var(--muted);margin:16px 0 8px}
-.wiz-choice{display:block;width:100%;background:var(--s2);border:1px solid transparent;border-radius:12px;padding:12px 14px;margin-bottom:8px;text-align:left;color:var(--text)}
-.wiz-choice.sel{border-color:var(--acc);background:var(--acc-soft)}
-.wiz-choice-title{font-size:15px;font-weight:700}
-.wiz-choice-sub{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.4}
-.wiz-row{display:flex;gap:8px}
-.wiz-row .wiz-choice{flex:1;text-align:center}
-.wiz-input-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
-.wiz-input-box{border:1px solid var(--bd);border-radius:10px;padding:8px 10px}
-.wiz-input-box label{font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:4px}
-.wiz-input-box input{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:8px;font-size:20px;font-weight:700;padding:8px;text-align:center;font-family:var(--fd)}
-.wiz-input-box input:focus{outline:none;border-color:var(--acc)}
-.wiz-nav{display:flex;gap:8px;margin-top:16px}
-.wiz-nav .btn{margin-bottom:0}
-.wiz-nav .btn-back{flex:0 0 auto;width:auto;padding:14px 18px}
-.wiz-err{display:none;border-left:3px solid var(--red);color:var(--red);padding:8px 12px;font-size:13px;margin-top:10px}
-.wiz-preview-stat{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:14px}
-.wiz-preview-stat:last-child{border-bottom:none}
 
 /* ── Ferestre ── */
 .modal{display:none;position:fixed;inset:0;background:rgba(10,9,7,.7);z-index:1000;align-items:center;justify-content:center;padding:20px}
@@ -634,46 +470,32 @@ body:has(#rirPrompt.show) .toast{bottom:calc(240px + env(safe-area-inset-bottom)
 .undo-toast.pr .u-bar{background:var(--amber)}
 html[data-mode="light"] .toast,html[data-mode="light"] .undo-toast,html[data-mode="light"] .rest-timer{background:#fff;box-shadow:0 12px 30px rgba(30,27,22,.18)}
 
-/* ── Mărunțișuri rămase din codul vechi ── */
-.azi-stats{display:flex;gap:8px;margin-bottom:10px}
-.azi-stat{flex:1;text-align:center;border:1px solid var(--bd);border-radius:12px;padding:10px 0}
-.azi-stat-val{font-family:var(--fd);font-size:22px;font-weight:700}
-.azi-stat-lbl{font-size:11px;color:var(--muted)}
-.hist-day,.recom-item{border:1px solid var(--bd);border-radius:var(--r);margin-bottom:10px}
-.mode-btn,.theme-swatch,.day-pill,.dp-btn,.dpl-day,.skip-pill,.seg-btn,.subnav button{cursor:pointer}
+.mode-btn,.day-pill,.dp-btn,.skip-pill,.seg-btn,.subnav button{cursor:pointer}
 
 /* ── Ecrane înguste ── */
 @media (max-width:370px){
   .sec{padding-left:16px;padding-right:16px}
   .hdr{padding-left:16px}
   .set-in{width:46px;font-size:20px}
-  .stepper-btn{width:24px}
-  .set-lbl{width:24px;font-size:13px}
+  
+  
   .set-box{padding:6px 6px;gap:4px}
   .set-btn{min-width:38px;height:40px}
   .hdr-title{font-size:32px}
-  .dh-title{font-size:24px}
+  
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
-/* ── Azi: exerciții numerotate, antrenorul, rezumatul ── */
-.ex-no{width:26px;font-family:var(--fd);font-size:21px;font-weight:700;color:var(--muted2);flex-shrink:0;text-align:center;line-height:1}
-.ex-no.star{color:var(--acc2)}
-.card.card-done .ex-no{color:var(--green)}
-.ex-main{flex:1;min-width:0}
-.ex-tag{display:inline-block;font-size:11px;font-weight:700;color:var(--acc2);background:var(--acc-soft);border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:1px}
 .card.ex .card-hd{align-items:flex-start}
-.card.ex .guide-btn,.card.ex .card-chev,.card.ex .progress-badge,.card.ex .hero-badge{margin-top:2px}
-.card.card-hero[id^="ec_"] .card-hd{padding-top:14px}
-.card.card-hero[id^="ec_"] .card-hd .hero-badge{position:static}
+.card.ex .guide-btn,.card.ex .card-chev{margin-top:2px}
+
 .coach{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--acc);background:var(--acc-soft);border-radius:0 10px 10px 0;font-size:14px;line-height:1.5}
 .coach strong{font-family:var(--fd);font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text)}
-.coach-k{font-size:12px;font-weight:700;color:var(--muted);margin-right:4px}
-.coach-why{color:var(--muted);font-size:13px}
+
 .coach.quiet{border-left-color:var(--bd2);background:var(--s2)}
 .coach.quiet strong{font-size:16px}
 .coach.warn{border-left-color:var(--amber);background:rgba(232,184,74,.1)}
-.coach.warn .coach-k{color:var(--amber)}
+
 .trend{font-weight:700;margin-left:4px}
 .rir-hist{margin-left:6px;font-size:12.5px;color:var(--muted);font-weight:400}
 .hint{margin:10px 0 0;font-size:13.5px;color:var(--muted);line-height:1.5;padding-left:12px;border-left:2px solid var(--bd)}
@@ -681,27 +503,13 @@ html[data-mode="light"] .toast,html[data-mode="light"] .undo-toast,html[data-mod
 .hint.warm{border-left-color:var(--amber)}
 .note{border-left:3px solid var(--purple);padding:10px 14px;margin-bottom:12px;font-size:14px;line-height:1.5}
 .note strong{color:var(--purple)}
-.day-hero.recovery .dh-ring{display:none}
-.skip-link.left{text-align:left}
-.plc{flex-direction:column;align-items:stretch;gap:8px}
+
 .plc-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 .plc-bars{display:flex;gap:5px}
 .plc-bar{padding:5px 10px;font-size:12px;background:transparent;color:var(--muted)}
 .plc-bar.on{background:var(--acc-soft);border-color:var(--acc);color:var(--acc2)}
 .plc-out{font-size:14px;line-height:1.6}
 .muted{color:var(--muted)}
-.sum-bd{display:flex;flex-direction:column;gap:14px;font-size:14px}
-.sum-center{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 0 4px}
-.sum-bars{display:flex;gap:14px}
-.sum-bar{flex:1}
-.sum-bar-hd{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:5px}
-.sum-bar-hd strong{color:var(--text)}
-.sum-foot{border-top:1px solid var(--bd);padding-top:10px;font-size:13px;color:var(--muted);line-height:1.5}
-.pr-name{flex:1;font-size:14px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pr-val{font-family:var(--fd);font-size:17px;font-weight:700;color:var(--amber);flex-shrink:0}
-.pr-kind{font-size:12px;color:var(--muted);flex-shrink:0}
-.add-ttl{font-weight:600;font-size:15px;color:var(--acc2)}
-.set-lbl small{display:block;font-size:10px;color:var(--acc2);font-family:var(--fb);font-weight:700;line-height:1}
 
 /* ═══════════════════════════════════════════════════════════════
    NIVELUL URMĂTOR, lotul A (v109): Azi ca agendă + Mod antrenament.
@@ -719,46 +527,14 @@ html[data-mode="light"]{--green-rgb:46,139,74;--hi:rgba(255,255,255,.7);--lo:rgb
 
 /* Banda săptămânii */
 .ag-week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:2px 0 14px}
-.ag-wd{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;color:var(--muted2);font-weight:600;background:none;border:0;padding:2px 0;border-radius:12px}
-.ag-wd b{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-family:var(--fd);font-weight:700;font-size:16px;color:var(--muted);border:1.5px solid var(--bd2);font-variant-numeric:tabular-nums}
-.ag-wd.rest b{border-style:dotted;color:var(--muted2)}
-.ag-wd.done b{background:rgba(var(--green-rgb),.18);background:color-mix(in srgb,var(--c,var(--green)) 22%,transparent);border-color:transparent;color:var(--c,var(--green))}
-.ag-wd.done b .svi{width:17px;height:17px;stroke-width:2.6}
-.ag-wd.today{color:var(--acc2)}
-.ag-wd.today b{border:2px solid var(--acc);color:var(--text);box-shadow:0 0 0 4px var(--acc-soft)}
-.ag-wd.sel{color:var(--amber)}
-.ag-wd.sel b{border:2px solid var(--amber);color:var(--text)}
 
-/* Tila zilei */
-.ag-hero{position:relative;overflow:hidden;border-radius:22px;padding:18px 18px 16px;margin:0 0 6px;color:#fff;background:linear-gradient(140deg,var(--acc-dim) 0%,var(--acc-solid) 100%);background:linear-gradient(140deg,var(--acc-dim) 0%,color-mix(in srgb,var(--acc-dim) 45%,var(--acc-solid)) 100%);box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 18px 40px -18px rgba(var(--acc-rgb),.7)}
-.ag-hero::after{content:'';position:absolute;right:-50px;top:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.08);pointer-events:none}
-.ag-tag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;border-radius:999px;padding:4px 10px;color:var(--c,var(--muted));background:var(--s2);background:color-mix(in srgb,var(--c,var(--muted)) 16%,transparent);max-width:100%}
-.ag-tag::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--c,var(--muted));flex-shrink:0}
-.ag-hero .ag-tag{color:#fff;background:rgba(255,255,255,.16)}
-.ag-big{font-family:var(--fd);font-weight:700;font-size:30px;line-height:1.05;margin:8px 0 4px;padding-right:76px;letter-spacing:-.005em}
-.ag-meta{font-size:13.5px;opacity:.92;padding-right:76px}
-.ag-ring{position:absolute;right:16px;top:16px;width:64px;height:64px;z-index:1}
-.ag-ring svg{width:64px;height:64px;transform:rotate(-90deg)}
-.ag-ring .dh-track{stroke:rgba(255,255,255,.25)}
-.ag-ring .dh-prog{stroke:#fff}
-.ag-ring .dh-pct{font-size:16px;color:#fff}
 .ag-cta{position:relative;z-index:1;display:flex;width:100%;align-items:center;justify-content:center;gap:8px;margin-top:16px;height:50px;border:0;border-radius:14px;background:#fff;color:var(--acc-dim);font-weight:700;font-size:15.5px;box-shadow:0 8px 20px -10px rgba(0,0,0,.5)}
 .ag-cta:active{transform:scale(.985)}
-.ag-done{position:relative;z-index:1;margin-top:14px;font-weight:600;font-size:14.5px}
-.ag-hero.recovery{background:var(--s1);color:var(--text);border:1px solid var(--bd);box-shadow:var(--shadow)}
-.ag-hero.recovery::after{display:none}
-.ag-hero.recovery .ag-tag{color:var(--muted);background:var(--s2)}
-.ag-hero.recovery .ag-big,.ag-hero.recovery .ag-meta{padding-right:0}
-.ag-hero.recovery .ag-meta{color:var(--muted);opacity:1}
-.ag-hero.recovery .ag-cta{background:var(--acc-solid);color:var(--acc-fg);box-shadow:0 1px 0 rgba(255,255,255,.2) inset,0 14px 28px -14px rgba(var(--acc-rgb),.8)}
-.ag-hero.recovery .ag-done{color:var(--green)}
 
 /* Titluri de secțiune ale agendei */
 .ag-st{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:22px 0 4px;font-weight:700;font-size:15.5px}
 .ag-st span{font-size:12.5px;color:var(--muted);font-weight:500}
 
-/* Dimineața: chip-uri */
-.ag-chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 2px}
 .ag-chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border-radius:999px;padding:8px 12px;background:var(--s2);color:var(--text);border:1px solid transparent;box-shadow:0 1px 0 var(--hi) inset;white-space:nowrap}
 .ag-chip b{font-family:var(--fd);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
 .ag-chip.ok{color:var(--green);background:rgba(var(--green-rgb),.14)}
@@ -772,20 +548,14 @@ html[data-mode="light"]{--green-rgb:46,139,74;--hi:rgba(255,255,255,.7);--lo:rgb
 .ag-row:active{background:var(--s1)}
 .ag-mus{width:4px;align-self:stretch;border-radius:2px;background:var(--c,var(--bd2));flex-shrink:0}
 .ag-row.add .ag-mus{background:transparent}
-.ag-no{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-family:var(--fd);font-weight:700;font-size:15px;color:var(--muted);background:var(--s2);flex-shrink:0}
-.ag-no .svi{width:16px;height:16px;stroke-width:2.6}
-.ag-no.star{color:var(--acc2);background:var(--acc-soft)}
-.ag-no.ok{background:rgba(var(--green-rgb),.18);color:var(--green)}
-.ag-no.skip{background:transparent;border:1.5px dashed var(--red);color:var(--red)}
-.ag-row.now .ag-no{background:var(--acc-solid);color:var(--acc-fg)}
-.ag-row.add .ag-no{background:var(--acc-soft);color:var(--acc2)}
+
 .ag-rm{flex:1;min-width:0}
 .ag-rt{display:block;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600;font-size:15px;line-height:1.25}
 .ag-rs{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}
 .ag-row.skipped .ag-rt{color:var(--muted)}
 .ag-row.skipped .ag-rs{color:var(--amber)}
 .ag-row.add .ag-rt{color:var(--acc2)}
-.ag-now{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.02em;background:var(--acc-solid);color:var(--acc-fg);border-radius:999px;padding:1px 8px;margin-right:6px;vertical-align:1px}
+
 .ag-rv{text-align:right;flex-shrink:0;max-width:42%}
 .ag-rv b{display:block;font-family:var(--fd);font-weight:700;font-size:21px;line-height:1;font-variant-numeric:tabular-nums}
 .ag-rv b small{font-size:12px;color:var(--muted);font-weight:600;margin-left:2px}
@@ -798,12 +568,7 @@ body.in-session .hdr,body.in-session .install-hint{display:none!important}
 body.in-session #tab-sesiune{padding-top:calc(env(safe-area-inset-top) + 8px)}
 body.in-session{padding-bottom:calc(84px + var(--dockh,0px) + env(safe-area-inset-bottom))}
 body.in-session .toast{bottom:calc(80px + var(--dockh,0px) + env(safe-area-inset-bottom))!important}
-.ss-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;margin:0 0 4px}
-.ss-back{display:flex;align-items:center;gap:2px;color:var(--acc2);font-weight:600;font-size:15px;background:none;border:0;padding:8px 8px 8px 0;flex-shrink:0}
-.ss-back .svi{width:20px;height:20px}
-.ss-pos{flex:1;min-width:0;text-align:center;font-size:13px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ss-menu{width:40px;height:40px;border-radius:50%;background:var(--s2);border:0;display:grid;place-items:center;color:var(--text);flex-shrink:0;box-shadow:0 1px 0 var(--hi) inset}
-.ss-menu .svi{width:20px;height:20px}
+
 .ss-rail{display:flex;gap:5px;margin:0 0 10px}
 .ss-rail button{flex:1;min-width:0;padding:9px 0;background:none;border:0}
 .ss-rail i{display:block;height:6px;border-radius:3px;background:var(--s3)}
@@ -811,13 +576,7 @@ body.in-session .toast{bottom:calc(80px + var(--dockh,0px) + env(safe-area-inset
 .ss-rail .cur i{background:linear-gradient(90deg,var(--acc) var(--p,0%),var(--s3) var(--p,0%));box-shadow:0 0 0 2px var(--acc-soft)}
 .ss-rail .ok.cur i{background:var(--green);box-shadow:0 0 0 2px rgba(var(--green-rgb),.3)}
 .ss-rail .skip i{background:transparent;border:1.5px dashed var(--red)}
-.ss-nav{display:flex;justify-content:space-between;gap:10px;margin:0 0 12px;font-size:12.5px;color:var(--muted);font-weight:600}
-.ss-nav button{display:flex;align-items:center;gap:3px;min-width:0;max-width:49%;background:none;border:0;color:inherit;font:inherit;padding:4px 0}
-.ss-nav em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ss-nav .ok{color:var(--green)}
-.ss-nav .svi{width:15px;height:15px}
-.ss-ttl{font-family:var(--fd);font-weight:700;font-size:30px;line-height:1.02;letter-spacing:-.005em}
-.ss-sub{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;color:var(--muted);font-size:13.5px;margin-top:8px}
+
 .ss-coach{display:flex;gap:10px;align-items:flex-start;background:var(--acc-soft);border-radius:14px;padding:10px 13px;margin:12px 0 0;font-size:14px;line-height:1.4}
 .ss-coach>.svi{color:var(--acc2);width:18px;height:18px;margin-top:1px}
 .ss-coach b{font-weight:700;color:var(--acc2)}
@@ -830,40 +589,6 @@ body.in-session .toast{bottom:calc(80px + var(--dockh,0px) + env(safe-area-inset
 .ss-more summary::after{content:'';display:inline-block;width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);margin:0 0 3px 8px;transition:transform .2s}
 .ss-more[open] summary::after{transform:rotate(-135deg);margin-bottom:-1px}
 .ss-more .hint:first-of-type{margin-top:6px}
-.ss-note{font-size:13px;color:var(--muted);margin-top:10px}
-.ss-note b{color:var(--text);font-weight:600}
-.ss-sets{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 12px}
-.ss-sp{flex:1 1 0;min-width:60px;border-radius:12px;padding:8px 10px;background:var(--s2);font-size:12px;color:var(--muted);font-weight:600;text-align:left;border:0;box-shadow:0 1px 0 var(--hi) inset}
-.ss-sp b{display:block;font-family:var(--fd);font-weight:700;font-size:17px;color:var(--text);line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
-.ss-sp.ok{color:var(--green)}.ss-sp.ok b{color:var(--green)}
-.ss-sp.cur{background:var(--s3);outline:2px solid var(--acc);color:var(--acc2)}
-.ss-sp.fut b{color:var(--muted2)}
-.ss-sp.edit{background:var(--s3);outline:2px solid var(--amber);color:var(--amber)}
-.ss-sp.edit b{color:var(--text)}
-.ss-steps{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
-.ss-step{background:var(--s1);border:1px solid var(--bd);border-radius:20px;padding:10px 10px 9px;text-align:center;box-shadow:var(--shadow)}
-.ss-step label{display:block;font-size:12.5px;color:var(--muted);font-weight:600}
-.ss-step input{display:block;width:100%;background:none;border:0;border-radius:10px;text-align:center;font-family:var(--fd);font-weight:700;font-size:44px;line-height:1.05;color:var(--text);padding:0;margin:2px 0 6px;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
-.ss-step input::-webkit-outer-spin-button,.ss-step input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.ss-step input::placeholder{color:var(--muted2)}
-.ss-step input:focus{outline:none;background:var(--s2)}
-.ss-step .bt{display:flex;justify-content:center;gap:10px}
-.ss-step .bt button{width:54px;height:44px;border-radius:14px;background:var(--s2);border:0;font-size:24px;font-weight:600;line-height:1;color:var(--text);display:grid;place-items:center;box-shadow:0 1px 0 var(--hi) inset}
-.ss-step .bt button:active{background:var(--acc-solid);color:var(--acc-fg)}
-.ss-step .u{font-size:11.5px;color:var(--muted2);margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ss-pf{font-size:12.5px;line-height:1.4;color:var(--muted);margin:8px 2px 0}
-.ss-save{display:flex;width:100%;height:56px;align-items:center;justify-content:center;gap:8px;border:0;border-radius:16px;background:var(--acc-solid);color:var(--acc-fg);font-weight:700;font-size:17px;box-shadow:0 1px 0 rgba(255,255,255,.2) inset,0 14px 28px -14px rgba(var(--acc-rgb),.8)}
-.ss-save:active{transform:scale(.985)}
-.ss-save .svi{width:20px;height:20px}
-.ss-save.edit{background:var(--amber);color:#1f1704;box-shadow:0 14px 28px -14px rgba(232,184,74,.7)}
-.ss-save.done{background:var(--green);color:#0f2015;box-shadow:0 14px 28px -14px rgba(var(--green-rgb),.7)}
-.ss-editrow{display:flex;gap:8px}.ss-editrow .ss-save{flex:1 1 auto;width:auto;min-width:0}
-.ss-cancel{flex:0 0 auto;height:56px;padding:0 18px;border-radius:16px;border:1px solid var(--bd);background:var(--s2);color:var(--text);font-weight:600;font-size:15px}.ss-cancel:active{transform:scale(.985)}
-.ss-alt{margin:10px 0 0}
-.ss-allset{font-size:13.5px;color:var(--muted);margin:0 0 12px}
-.ss-skip{border:1px dashed var(--amber);border-radius:14px;padding:12px 14px;margin:16px 0 14px;color:var(--amber);font-size:14px;line-height:1.45}
-.ss-ghosts{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
-.ss-ghosts button{display:flex;align-items:center;gap:6px;background:none;border:0;color:var(--muted);font-size:13.5px;font-weight:600;padding:8px 0}
 
 /* Docul: Anulează + „cât de greu" + pauza, într-un singur loc, deasupra navului */
 .ss-dock{position:fixed;left:0;right:0;margin:0 auto;max-width:var(--appw);bottom:calc(64px + env(safe-area-inset-bottom));z-index:190;display:none;flex-direction:column;background:var(--s1);border-top:1px solid var(--bd);border-radius:22px 22px 0 0;padding:2px 18px 6px;box-shadow:0 1px 0 var(--hi) inset,0 -16px 40px -18px rgba(0,0,0,.6)}
@@ -890,14 +615,6 @@ body.in-session .ss-dock:has(>.show),body.in-session .ss-dock.on{display:flex}
 .rest-timer.done .rt-prog{stroke:var(--green);stroke-dashoffset:0}
 .rt-go{background:var(--acc-soft)!important;color:var(--acc2)!important}
 
-/* Foile din Azi și din meniul ședinței */
-.sh-list{display:flex;flex-direction:column}
-.sh-item{display:flex;align-items:center;gap:12px;width:100%;padding:11px 0;background:none;border:0;border-bottom:1px solid var(--bd);text-align:left;color:var(--text)}
-.sh-item:last-child{border-bottom:0}
-.sh-item .gl-ico{color:var(--acc2)}
-.sh-t{flex:1;min-width:0;display:flex;flex-direction:column}
-.sh-t b{font-weight:600;font-size:15px}
-.sh-t small{font-size:13px;color:var(--muted)}
 .sh-help{font-size:13.5px;color:var(--muted);line-height:1.45;margin:0 0 10px}
 .sh-pills{display:flex;flex-wrap:wrap;gap:8px}
 .sh-done{margin:16px 0 0}
@@ -905,16 +622,13 @@ body.in-session .ss-dock:has(>.show),body.in-session .ss-dock.on{display:flex}
 #aziSheet .morning-bd{display:block}
 #aziSheet .set-in{width:96px}
 #aziSheet .plc-row{margin-bottom:10px}
-@media (max-width:370px){.ss-ttl{font-size:26px}.ag-big{font-size:26px}.ss-step input{font-size:38px}.ss-step .bt button{width:46px}}
 
 /* ═══════════════════════════════════════════════════════════════
    NIVELUL URMĂTOR, lotul B (v110): Plan (bandă de zile, ciclu, tendințe)
    și Progres (cifră-erou, grafic, plăcuțe, calendar, jurnal pe linii).
    ═══════════════════════════════════════════════════════════════ */
 .temp-banner>span{flex:1;min-width:0}
-.pl-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
-.pl-days-lbl{font-size:13px;color:var(--muted);min-width:0}
-.pl-days-lbl b{color:var(--text);font-weight:600}
+
 .pl-days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:16px}
 .pl-dy{min-width:0;border-radius:14px;padding:9px 2px 8px;text-align:center;background:var(--s1);border:1px solid var(--bd);display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--text);box-shadow:0 1px 0 var(--hi) inset}
 .pl-dy b{font-family:var(--fd);font-weight:700;font-size:17px;line-height:1}
@@ -925,28 +639,11 @@ body.in-session .ss-dock:has(>.show),body.in-session .ss-dock.on{display:flex}
 .pl-dy.done i{background:var(--green);border:0;box-shadow:0 0 0 2px rgba(var(--green-rgb),.25)}
 .pl-dy.today b{color:var(--acc2)}
 .pl-dy.sel{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft);background:var(--s2)}
-.pl-cycle{margin:0 0 4px}
-.pl-cl{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted);margin-bottom:6px}
-.pl-cl b{color:var(--text);font-weight:600}
-.pl-cb{height:6px;border-radius:3px;background:var(--s3);overflow:hidden}
-.pl-cb i{display:block;height:100%;background:var(--acc);border-radius:3px}
-.pl-focus{font-size:13px;color:var(--muted);margin-top:8px}
-.pl-newcycle{margin:12px 0 0}
-.pl-next{margin:12px 0 0}
-.pl-rv{display:flex;align-items:center;gap:8px}
+
 .pl-bars{display:inline-flex;gap:2px;align-items:flex-end;height:14px}
 .pl-bars i{width:4px;background:var(--bd2);border-radius:1px}
 .pl-bars i.l{background:var(--acc)}
-.pl-btn{display:flex;align-items:center;justify-content:center;gap:8px;margin:16px 0 0}
-.pl-weeks{margin-top:10px}
-.pl-wk{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--bd);font-size:14px;color:var(--muted)}
-.pl-wk:last-child{border-bottom:0}
-.pl-wk b{font-family:var(--fd);font-size:17px;width:20px;color:var(--muted2);flex-shrink:0}
-.pl-wk span{flex:1;min-width:0}
-.pl-wk.cur{color:var(--text)}
-.pl-wk.cur b{color:var(--acc2)}
-.pl-wk em{font-style:normal;font-size:11px;font-weight:700;background:var(--acc-solid);color:var(--acc-fg);border-radius:999px;padding:2px 8px;flex-shrink:0}
-.pl-wk.done .svi{color:var(--green)}
+
 #ghid-content .ag-row{gap:12px}
 .gh-chev{color:var(--muted2);flex-shrink:0}
 
@@ -958,9 +655,7 @@ body.in-session .ss-dock:has(>.show),body.in-session .ss-dock.on{display:flex}
 .pg-n small{font-size:22px;color:var(--muted);margin-left:4px;font-weight:600}
 .pg-d{font-size:13.5px;color:var(--muted)}
 .pg-d em,.hist-meta em,#weekSummary em{font-style:normal;font-weight:600}
-.pg-spark{display:block;width:100%;height:60px;margin:8px 0 2px}
-.pg-spark .ln{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
-.pg-sl{display:flex;justify-content:space-between;font-size:11px;color:var(--muted2);margin-bottom:12px}
+
 .pg-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .pg-tile{min-width:0;background:var(--s1);border:1px solid var(--bd);border-radius:16px;padding:10px 12px;box-shadow:var(--shadow);text-align:left;color:var(--text);font:inherit}
 .pg-tile .svi{display:block;width:17px;height:17px;color:var(--muted);margin-bottom:6px}
@@ -969,19 +664,7 @@ body.in-session .ss-dock:has(>.show),body.in-session .ss-dock.on{display:flex}
 .pg-tile b small{font-size:13px;color:var(--muted);font-weight:600;margin-left:3px}
 .pg-tile span{display:block;font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.25}
 .pg-tile em{font-style:normal;font-weight:600}
-.pg-medal{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:rgba(232,184,74,.15);color:var(--amber);flex-shrink:0}
-.pg-medal .svi{width:18px;height:18px}
-.pg-pr{cursor:default}
-.pg-heat{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:8px}
-.pg-heat i{height:22px;border-radius:6px;background:var(--s2)}
-.pg-heat i.l1{background:rgba(var(--acc-rgb),.35)}
-.pg-heat i.l2{background:rgba(var(--acc-rgb),.65)}
-.pg-heat i.l3{background:var(--acc)}
-.pg-heat i.t{outline:2px solid var(--text);outline-offset:-2px}
-.pg-heat i.f{opacity:.35}
-.pg-heat-l{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;font-size:10.5px;color:var(--muted2);text-align:center;margin-top:6px;font-weight:600}
-.pg-link{background:none;border:0;padding:0;color:var(--acc2);font:inherit;font-weight:600}
-.pg-more{display:block;margin:10px 0 0 auto;font-size:13px}
+
 .pr-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd)}
 .pr-row:last-child{border-bottom:0}
 .pr-rank{width:26px;text-align:center;font-family:var(--fd);font-weight:700;font-size:16px;color:var(--muted2);flex-shrink:0}
@@ -1064,28 +747,6 @@ body.in-session .ss-dock:has(>.show),body.in-session .ss-dock.on{display:flex}
 .nt-sci p b{font-weight:700}
 .nt-rules .rule-row{font-size:14px;color:var(--text);padding:10px 0}
 
-/* Fereastra „Zilele mele de antrenament" */
-.dp-lbl{font-size:13px;font-weight:600;color:var(--muted);margin:16px 0 8px}
-#dayPlanBody>.dp-lbl:first-child{margin-top:2px}
-.dp-row{display:flex;gap:5px;margin-bottom:8px}
-.dp-row .dpl-day{flex:1}
-.dp-split{font-size:14px;font-weight:600;color:var(--acc2)}
-.dp-warn{border-left:3px solid var(--amber);background:rgba(232,184,74,.1);border-radius:0 10px 10px 0;padding:9px 12px;font-size:13px;color:var(--amber);line-height:1.5;margin:8px 0}
-.dp-warn b{color:var(--amber)}
-.dp-box{background:var(--s2);border-radius:12px;padding:10px 12px;font-size:13.5px;color:var(--muted);line-height:1.5}
-.dp-box b{color:var(--text)}
-.dp-box .dpl-pill{margin-top:8px}
-.dp-status{font-size:13px;font-weight:600;color:var(--amber);margin:0 0 14px}
-.dp-status.ok{color:var(--green)}
-.dp-pills{display:flex;gap:6px;flex-wrap:wrap}
-.dp-date{width:100%;margin-top:9px}
-.dp-prev{border-top:1px solid var(--bd)}
-.dp-prev-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:14px;color:var(--muted)}
-.dp-prev-row b{width:26px;font-family:var(--fd);font-size:16px;color:var(--muted2);flex-shrink:0}
-.dp-prev-row span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dp-prev-row.w{color:var(--text)}
-.dp-prev-row.w b{color:var(--c,var(--acc2))}
-.btn.is-off{opacity:.45}
 #sgProgram .notif-row{margin-bottom:14px}
 .rest-test{margin:12px 0 4px}
 .rest-diag{white-space:pre-wrap;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);background:var(--s2);border-radius:10px;padding:10px 12px;margin:6px 0 0}
@@ -1102,7 +763,7 @@ body.in-session .upd-pill{bottom:calc(80px + var(--dockh,0px) + env(safe-area-in
 body.has-upd>.toast,body.has-upd>.rest-timer{margin-bottom:72px}
 body.has-upd:not(.in-session){padding-bottom:calc(156px + env(safe-area-inset-bottom))}
 body.has-upd.in-session{padding-bottom:calc(156px + var(--dockh,0px) + env(safe-area-inset-bottom))}
-.hdr-title,.ss-ttl,.modal-ttl,.ag-rt,.ag-big,.hist-ttl{overflow-wrap:anywhere}
+.hdr-title,.modal-ttl,.ag-rt,.hist-ttl{overflow-wrap:anywhere}
 /* v114: nimic nu mai poate lăți pagina (pe Android lățirea mărea tot și tăia navul) */
 #app{overflow-x:hidden;overflow-x:clip}
 /* v129: fără zoom cu două degete (ca într-o aplicație nativă): după zoom, docul fix și bara de jos rămâneau decalate față de ecran */
@@ -1119,7 +780,7 @@ html{touch-action:pan-x pan-y}
 .ag-wk-ttl{flex:1;min-width:0;text-align:center;display:flex;flex-direction:column;line-height:1.25}
 .ag-wk-ttl b{font-size:14px;font-weight:600}
 .ag-wk-ttl span{font-size:12px;color:var(--muted)}
-.ag-wd.plan b{border-color:var(--c);border-color:color-mix(in srgb,var(--c) 65%,var(--bd2))}
+
 .pv-row{cursor:default;min-height:54px}
 .sh-acts{margin:14px 0 0}
 
@@ -1154,22 +815,9 @@ html{touch-action:pan-x pan-y}
 .hm-stats{margin-top:10px}
 .hm-stats .ag-row{cursor:default;min-height:46px}
 
-/* Wizard */
-.wiz-steps{display:flex;align-items:center;gap:10px;margin:0 44px 16px 0}
-.wiz-steps>span{font-size:12.5px;font-weight:600;color:var(--muted);flex-shrink:0}
-.wiz-steps>div{flex:1;display:flex;gap:4px}
-.wiz-steps i{flex:1;height:5px;border-radius:3px;background:var(--s3)}
-.wiz-steps i.d{background:var(--acc)}
-.wiz-steps i.c{background:var(--acc2)}
-.wiz-x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;background:var(--s2);border:0;color:var(--muted);font-size:20px;line-height:1;z-index:10}
-.wiz-split{font-size:14px;font-weight:600;color:var(--acc2);margin-bottom:2px}
-.wiz-box{display:inline-block;width:18px;height:18px;border-radius:5px;border:1.6px solid var(--bd2);vertical-align:-3px;margin-right:8px;position:relative}
-.wiz-box.on{background:var(--acc-solid);border-color:var(--acc-solid)}
-.wiz-box.on::after{content:'';position:absolute;left:5px;top:1px;width:5px;height:9px;border:solid var(--acc-fg);border-width:0 2px 2px 0;transform:rotate(45deg)}
-.wiz-skip{font-size:13px;padding:10px;margin-top:6px}
 .onboarding-card{text-align:left;max-height:88vh;overflow-y:auto;position:relative}
 #editModal .modal-inputs span{color:var(--muted);font-weight:600}
-#digestModal .modal-content,#dayPlanModal .modal-content{max-height:88vh;overflow-y:auto}
+#digestModal .modal-content{max-height:88vh;overflow-y:auto}
 /* ═══════════════════════════════════════════════════════════════
    REGISTRU BLEUMARIN, lotul 1 (v141): haina nouă.
    Fond deschis rece, cerneală bleumarin, linii fine, o singură culoare
@@ -1199,7 +847,7 @@ html[data-theme="maslin"][data-mode="dark"]{--bg:#1E2119;--s1:#292C25;--s2:#2C2E
 html[data-theme="pamant"],html[data-theme="pamant"][data-mode="light"]{--bg:#F3EFE9;--s1:#FFFFFF;--s2:#EAE2DB;--s3:#E1D4CD;--bd:#DBC9C2;--bd2:#BCA8A2;--text:#301410;--muted:#6E5B58;--muted2:#8F807C;--acc:#793327;--acc-rgb:121,51,39;--acc2:#793327;--acc2-rgb:121,51,39;--acc-dim:#793327;--acc-solid:#793327;--acc-fg:#FFFFFF;--band:#EAE2DB;--line:#DBC9C2;--ink:#301410;--warm:#FAF2DD;--sun:#e2b540;--seg:#EFD696;--outer:#E4D8D2;--acc-soft:rgba(121,51,39,.09)}
 html[data-theme="pamant"][data-mode="dark"]{--bg:#281716;--s1:#332322;--s2:#352524;--s3:#453331;--bd:#4D3E3E;--bd2:#6B5E5E;--text:#F6F1F0;--muted:#ACA3A2;--muted2:#8B807F;--acc:#BC9993;--acc-rgb:188,153,147;--acc2:#BC9993;--acc2-rgb:188,153,147;--acc-dim:#BC9993;--acc-solid:#BC9993;--acc-fg:#281716;--band:#352524;--line:#4D3E3E;--ink:#F6F1F0;--warm:#49331E;--sun:#B48E36;--seg:#6F5326;--outer:#1C100F;--acc-soft:rgba(188,153,147,.16)}
 html[data-theme="visina"],html[data-theme="visina"][data-mode="light"]{--bg:#FEF0F3;--s1:#FFFFFF;--s2:#F5E1E6;--s3:#EBD1D8;--bd:#E4C4CE;--bd2:#C4A2AD;--text:#320817;--muted:#70525D;--muted2:#947A83;--acc:#7D133A;--acc-rgb:125,19,58;--acc2:#7D133A;--acc2-rgb:125,19,58;--acc-dim:#7D133A;--acc-solid:#7D133A;--acc-fg:#FFFFFF;--band:#F5E1E6;--line:#E4C4CE;--ink:#320817;--warm:#FAF2DD;--sun:#e2b540;--seg:#EFD696;--outer:#EFD5DD;--acc-soft:rgba(125,19,58,.09)}
-html[data-theme="visina"][data-mode="dark"]{--bg:#290F1B;--s1:#341B26;--s2:#361D29;--s3:#462A37;--bd:#4D3842;--bd2:#6B5962;--text:#F6EEF1;--muted:#AC9EA4;--muted2:#8B7A82;--acc:#BE899D;--acc-rgb:190,137,157;--acc2:#BE899D;--acc2-rgb:190,137,157;--acc-dim:#BE899D;--acc-solid:#BE899D;--acc-fg:#290F1B;--band:#361D29;--line:#4D3842;--ink:#F6EEF1;--warm:#4A2D22;--sun:#B48C37;--seg:#6F4E29;--outer:#1D0B13;--acc-soft:rgba(190,137,157,.16)}
+html[data-theme="visina"][data-mode="dark"]{--bg:#290F1B;--s1:#341B26;--s2:#361D29;--s3:#462A37;--bd:#4D3842;--bd2:#6B5962;--text:#F6EEF1;--muted:#AC9EA4;--muted2:#8B7A82;--acc:#BE899D;--acc-rgb:190,137,157;--acc2:#BE899D;--acc2-rgb:190,137,157;--acc-dim:#BE899D;--acc-solid:#BE899D;--acc-fg:#290F1B;--band:#361D29;--line:#4D3842;--ink:#F6EEF1;--warm:#43291F;--sun:#B48C37;--seg:#6F4E29;--outer:#1D0B13;--acc-soft:rgba(190,137,157,.16)}
 html[data-theme="liliac"],html[data-theme="liliac"][data-mode="light"]{--bg:#EFEEF4;--s1:#FFFFFF;--s2:#E4E2EC;--s3:#D8D5E4;--bd:#CFCBDE;--bd2:#B0ABC0;--text:#201A36;--muted:#635F72;--muted2:#868393;--acc:#4F4086;--acc-rgb:79,64,134;--acc2:#4F4086;--acc2-rgb:79,64,134;--acc-dim:#4F4086;--acc-solid:#4F4086;--acc-fg:#FFFFFF;--band:#E4E2EC;--line:#CFCBDE;--ink:#201A36;--warm:#FAF2DD;--sun:#e2b540;--seg:#EFD696;--outer:#DCD9E7;--acc-soft:rgba(79,64,134,.09)}
 html[data-theme="liliac"][data-mode="dark"]{--bg:#1D1A2F;--s1:#282539;--s2:#2B283B;--s3:#3A364B;--bd:#434152;--bd2:#636170;--text:#F3F2F7;--muted:#A6A4AF;--muted2:#84828F;--acc:#A7A0C3;--acc-rgb:167,160,195;--acc2:#A7A0C3;--acc2-rgb:167,160,195;--acc-dim:#A7A0C3;--acc-solid:#A7A0C3;--acc-fg:#1D1A2F;--band:#2B283B;--line:#434152;--ink:#F3F2F7;--warm:#403632;--sun:#B18E3C;--seg:#685535;--outer:#141221;--acc-soft:rgba(167,160,195,.16)}
 html[data-theme="ardezie"],html[data-theme="ardezie"][data-mode="light"]{--bg:#F1F2F2;--s1:#FFFFFF;--s2:#E4E6E6;--s3:#D6D9DA;--bd:#CBCFD1;--bd2:#AAAFB1;--text:#151C1E;--muted:#5B6062;--muted2:#818586;--acc:#34454C;--acc-rgb:52,69,76;--acc2:#34454C;--acc2-rgb:52,69,76;--acc-dim:#34454C;--acc-solid:#34454C;--acc-fg:#FFFFFF;--band:#E4E6E6;--line:#CBCFD1;--ink:#151C1E;--warm:#FAF2DD;--sun:#e2b540;--seg:#EFD696;--outer:#DADDDE;--acc-soft:rgba(52,69,76,.09)}
@@ -1211,9 +859,9 @@ html{background:var(--bg)}
 body{font-size:16px;line-height:1.4;font-variant-numeric:tabular-nums}
 @media (min-width:600px){html,body{background:var(--outer)}#app{background:var(--bg);border-color:var(--line)}}
 a{color:var(--acc)}
-.hdr-title,.ss-ttl,.modal-ttl,.ag-big{letter-spacing:-.01em}
+.hdr-title,.modal-ttl{letter-spacing:-.01em}
 .hdr-title{font-size:30px}
-.help,.notif-sub,.card-sub,.dh-sub{color:var(--muted)}
+.help,.notif-sub,.card-sub{color:var(--muted)}
 /* Antet */
 .settings-gear{background:none;color:var(--acc);border-radius:50%}
 .settings-gear svg{width:24px;height:24px;stroke-width:1.9}
@@ -1241,7 +889,7 @@ a{color:var(--acc)}
 .mode-btn.sel{background:var(--acc);color:var(--acc-fg);border-color:var(--acc)}
 .skip-pill,.date-quick-btn{background:none;border:1.5px solid var(--acc);color:var(--acc);border-radius:999px}
 .date-quick-btn.act{background:var(--acc);color:var(--acc-fg)}
-.repeat-btn{background:none;border:1.5px solid var(--acc);color:var(--acc);border-radius:999px}
+
 .guide-btn{background:none;border:1.5px solid var(--acc);color:var(--acc);border-radius:50%}
 .empty-state-action{color:var(--acc)}
 /* Rânduri, carduri, căsuțe: linii fine, fără umbre */
@@ -1251,45 +899,21 @@ a{color:var(--acc)}
 .chk-item.done .chk-box,.morning-item.done .chk-box{background:var(--acc);border-color:var(--acc);color:var(--acc-fg)}
 .chk-item.done .chk-lbl,.morning-item.done .morning-name{text-decoration:none}
 input,select,textarea{font-family:var(--fb)}
-.set-in,.meas-in,.time-input,.set-note-input,.rate-note-input,.modal-inputs input,.wiz-input-box input,#setariSearch{background:var(--s1);border-color:var(--line)}
-.qr-card,.pg-tile,.ss-step,.ag-hero.recovery{box-shadow:none}
-.pl-dy.done i,.pl-dy.sel,.ag-wd.today b,.ss-rail .cur i,.ss-rail .ok.cur i{box-shadow:none}
+.set-in,.meas-in,.time-input,.set-note-input,.rate-note-input,.modal-inputs input,#setariSearch{background:var(--s1);border-color:var(--line)}
+.pg-tile{box-shadow:none}
+.pl-dy.done i,.pl-dy.sel,.ss-rail .cur i,.ss-rail .ok.cur i{box-shadow:none}
 .ss-rail .cur i{background:var(--acc)}
-.ss-menu,.ag-wk-btn{box-shadow:none;background:none;border:1.5px solid var(--acc);color:var(--acc)}
-.ss-save,.ss-save.edit,.ss-save.done{box-shadow:none;border-radius:8px}
-.ss-save{background:var(--acc);color:var(--acc-fg)}
-.ss-step{border-radius:12px;border-color:var(--line)}
-.ss-step .bt button{border-radius:50%;width:48px;height:48px;background:none;border:1.5px solid var(--acc);color:var(--acc)}
-.ss-sp{border-radius:8px}
-.glist-cards>.card.card-hero,.glist-cards>.card.card-hero.open{box-shadow:inset 3px 0 0 var(--acc)}
-/* Tila zilei: plină, fără gradient și fără bule */
-.ag-hero{background:var(--acc);color:var(--acc-fg);border-radius:12px;box-shadow:none}
-.ag-hero::after{display:none}
-.ag-hero .ag-tag{color:var(--acc-fg);background:transparent;border:1.5px solid currentColor;padding:3px 10px}
-.ag-hero .ag-tag::before{background:currentColor}
-.ag-ring .dh-track{stroke:var(--acc-fg);opacity:.3}
-.ag-ring .dh-prog{stroke:var(--acc-fg)}
-.ag-ring .dh-pct{color:var(--acc-fg)}
+.ag-wk-btn{box-shadow:none;background:none;border:1.5px solid var(--acc);color:var(--acc)}
+
 .ag-cta{background:var(--acc-fg);color:var(--acc);border-radius:8px;box-shadow:none;height:54px;font-size:17px}
-.ag-hero.recovery{background:var(--band);color:var(--text);border-color:var(--line)}
-.ag-hero.recovery .ag-ring .dh-track{stroke:var(--line);opacity:1}
-.ag-hero.recovery .ag-ring .dh-prog{stroke:var(--acc)}
-.ag-hero.recovery .ag-ring .dh-pct{color:var(--text)}
-.ag-hero.recovery .ag-tag{color:var(--muted)}
-.ag-hero.recovery .ag-cta{background:var(--acc);color:var(--acc-fg);box-shadow:none}
+
 .ag-chip{background:none;border:1.5px solid var(--line)}
-.ag-wd.today b{border:2px solid var(--acc);color:var(--acc)}
-.ag-wd.today{color:var(--acc)}
-.hero-badge{background:var(--acc);color:var(--acc-fg)}
+
 /* Ferestre și foi */
 .modal{background:var(--scrim)}
 .modal-content{background:var(--bg);border-color:var(--line)}
 @media (max-width:599px){.modal-content{border-radius:16px 16px 0 0}}
-.wiz-x{background:none;border:1.5px solid var(--acc);color:var(--acc)}
-.wiz-box{border:2px solid var(--acc)}
-.wiz-box.on{background:var(--acc);border-color:var(--acc)}
-.wiz-steps i{background:var(--line)}
-.wiz-steps i.d,.wiz-steps i.c{background:var(--acc)}
+
 /* Plutitoare: liniștite, cu o linie în loc de umbră grea */
 .rest-timer,html[data-mode="light"] .rest-timer,.toast,html[data-mode="light"] .toast,.undo-toast,html[data-mode="light"] .undo-toast{background:var(--s1);border:1px solid var(--line);box-shadow:0 6px 18px -8px rgba(8,14,28,.35)}
 .rest-timer{border-color:var(--acc)}
@@ -1301,13 +925,10 @@ input,select,textarea{font-family:var(--fb)}
 .install-hint,.install-hint.acc,.install-hint.info{background:var(--band);border-color:transparent;color:var(--text)}
 /* Stări: făcut = accent, „ia aminte" = bandă caldă; nimic roșu, nimic verde strident */
 .set-box.saved{background:var(--acc-soft);border-color:var(--acc)}
-.set-box.saved .set-btn,.ss-save.done,.ss-save.edit{background:var(--acc);border-color:var(--acc);color:var(--acc-fg)}
-.set-box.dirty{border-color:var(--sun)}
-.set-box.half:not(.saved){border-color:var(--text)}
-.set-box.half:not(.saved)::after{background:var(--text);color:var(--bg)}
-.progress-badge.partial,.progress-badge.complete,.progress-badge.skipb{background:var(--band);color:var(--text);border:0}
+.set-box.saved .set-btn{background:var(--acc);border-color:var(--acc);color:var(--acc-fg)}
+
 .toast .t-ico,.toast.t-err .t-ico,.toast.t-warn .t-ico,.toast.t-info .t-ico{background:var(--band);color:var(--acc)}
-.install-hint.warn,.install-hint.err,.override-banner,.temp-banner,.date-toggle.date-toggle-act{background:var(--warm);border-color:transparent;color:var(--text)}
+.install-hint.warn,.install-hint.err,.override-banner,.temp-banner{background:var(--warm);border-color:transparent;color:var(--text)}
 .override-banner strong,.override-banner button,.temp-banner button{color:var(--text)}
 .temp-banner button{background:none;border:1.5px solid var(--acc);color:var(--acc);border-radius:999px}
 .sb-err{background:var(--warm);color:var(--text)}
@@ -1900,6 +1521,29 @@ a.rb-rowlink{box-sizing:border-box;text-decoration:none}
 #wizardContent .rb-opt[aria-pressed="true"] b{color:var(--text)}
 #wizardContent .rb-pbox{min-height:40px;box-sizing:border-box}
 .ob-foot{position:sticky;bottom:0;z-index:1;margin-top:10px;padding:10px 0 calc(6px + env(safe-area-inset-bottom));background:var(--bg)}
+
+/* ═══════════════════════════════════════════════════════════════
+   REGISTRU BLEUMARIN, lotul 11 (v151): VERIFICAREA DE LA CAP LA COADĂ
+   Reparații mărunte găsite la parcurgerea tuturor ecranelor (engleză, teme închise, 320 px, cititor de ecran).
+   ═══════════════════════════════════════════════════════════════ */
+.dg-row{align-items:flex-start;gap:14px;padding-top:10px;padding-bottom:10px}
+.dg-row .ag-rm{flex:0 0 auto;max-width:46%}
+.dg-row .evt-v{flex:1;min-width:0;white-space:normal;text-align:right;font-size:17px;line-height:1.3}
+/* cifrele de sub graficele vechi (modul avansat): text obișnuit, cu o linie în culoarea seriei */
+.chart-stat-val{color:var(--text)}
+.chart-stat-val[style*="--c"]{display:inline-block;border-bottom:3px solid var(--c);padding-bottom:3px}
+.pr-rank{color:var(--muted)}
+/* ținte de atins mai mari, fără să se miște nimic din loc */
+.rb-rail.ss-rail{margin:0 0 -6px}
+.rb-rail.ss-rail button{height:38px;padding:16px 0}
+.rb-cal{gap:4px 0}
+.rb-cal>i,.rb-cal>button{width:38px;height:38px}
+.override-banner button{min-height:40px;padding:0 4px}
+.ss-pain-btns button{min-height:40px}
+.ss-inl{min-height:36px}
+.hist-set{min-height:36px}
+.ag-chip{min-height:40px}
+@media (max-width:340px){.rb-cal>i,.rb-cal>button{width:36px;height:36px}}
 </style>
 </head>
 <body class="on-azi">
@@ -2515,17 +2159,6 @@ a.rb-rowlink{box-sizing:border-box;text-decoration:none}
   <button class="rest-timer-btn rt-go" onclick="stopRestTimer()" aria-label="Oprește pauza">Gata</button>
 </div>
 
-<div class="modal" id="dayPlanModal" onclick="if(event.target===this)closeDayPlan()">
-  <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="dayPlanTtl">
-    <div class="modal-ttl" id="dayPlanTtl">Zilele mele de antrenament</div>
-    <div class="modal-sub">Muți programul pe zilele care ți se potrivesc — conținutul rămâne neschimbat</div>
-    <div id="dayPlanBody" style="margin-top:12px"></div>
-    <button class="btn btn-acc" style="margin-top:14px" id="dayPlanSave" onclick="saveDayPlan()">Salvează zilele</button>
-    <button class="btn btn-ghost" id="dayPlanRevert" style="display:none;margin-bottom:8px" onclick="revertTempPlan()">Revino la programul obișnuit</button>
-    <button class="btn btn-ghost" style="margin-bottom:0" onclick="closeDayPlan()">Închide</button>
-  </div>
-</div>
-
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div class="undo-toast" id="undoToast">
@@ -2564,7 +2197,8 @@ var I18N={on:false,T:function(s){return s;}};
   var D=window.I18N_EN,cache=Object.create(null),OUT=Object.create(null);
   var LETTER=/[A-Za-zĂÂÎȘȚăâîșțŞŢşţ]/;
   var NUM=/\d+(?:[.,]\d+)*/g;
-  var keys=Object.keys(D).filter(function(k){return k.length>=4&&k.indexOf('{#}')<0&&LETTER.test(k)&&D[k]!==k;})
+  // bucățile mai scurte de 4 litere nu se înlocuiesc în mijlocul unei propoziții (prea multe potriviri false); „joi” e singura zi atât de scurtă
+  var keys=Object.keys(D).filter(function(k){return (k.length>=4||k==='joi'||k==='Joi'||k==='JOI')&&k.indexOf('{#}')<0&&LETTER.test(k)&&D[k]!==k;})
     .sort(function(a,b){return b.length-a.length;});
   var esc=function(k){return k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');};
   var BIG=null;
@@ -3121,17 +2755,7 @@ function dpUntilLabel(iso){
   return DP_LONG[(d.getDay()+6)%7].toLowerCase()+', '+isoToRo(iso).slice(0,5);
 }
 
-// ── Modal „Zilele mele" (câte zile + care zile) ──
-var DP_SPLIT_NAME={2:'Full Body ×2',3:'Full Body ×3',4:'Push / Picioare / Pull / Full',5:'Push / Picioare / Pull / Upper / Lower',6:'Push / Pull / Picioare ×2'};
-var DP_SPLIT_NOTE={
-  2:'Menținere + progres lent: volumul rămâne sub banda optimă 10–20 seturi/mușchi, dar e infinit mai bine decât zero. Ideal când timpul chiar nu există.',
-  3:'Minimul care aduce progres solid — fiecare mușchi lucrat de 2–3 ori pe săptămână.',
-  4:'Echilibrul cel mai bun între rezultate și timp pentru majoritatea oamenilor.',
-  5:'Volum mare, fiecare grupă prinsă de 2 ori pe săptămână. Cere constanță.',
-  6:'Doar dacă somnul și recuperarea sunt în regulă. Mai mult nu înseamnă automat mai bine — volumul peste 20 de seturi/mușchi nu mai crește nimic.'
-};
 var DP_DEFAULT_DAYS={2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,3,4],6:[0,1,2,3,4,5]};
-var dayPlanState=null;
 
 function dpProfileReady(){
   var p=getProfile();
@@ -3144,173 +2768,12 @@ function dpAllowedCounts(){
   }
   return [2,3,4,5,6];
 }
-function openDayPlan(){
-  var plan=getDayPlan();
-  var need=dayPlanCount();
-  var days=plan.days.slice();
-  if(days.length!==need)days=baseTrainingDayIdx();
-  dayPlanState={count:need,days:days,mode:plan.temp?'temp':'perm',dur:'1w',until:plan.until||''};
-  renderDayPlan();
-  document.getElementById('dayPlanModal').classList.add('show');
-}
-function closeDayPlan(){document.getElementById('dayPlanModal').classList.remove('show');}
-function dpSetCount(n){
-  if(n===dayPlanState.count)return;
-  dayPlanState.count=n;
-  dayPlanState.days=(DP_DEFAULT_DAYS[n]||[]).slice();
-  dayPlanState.mode='perm'; // structura programului se schimbă doar permanent
-  renderDayPlan();
-}
-function dpToggle(d){
-  var i=dayPlanState.days.indexOf(d);
-  if(i>=0)dayPlanState.days.splice(i,1);
-  else dayPlanState.days.push(d);
-  renderDayPlan();
-}
-function dpSetMode(m){
-  if(m==='temp'&&dayPlanState.count!==dayPlanCount()){
-    // excepția temporară mută zilele, nu rescrie programul
-    dayPlanState.count=dayPlanCount();
-    dayPlanState.days=getDayPlan().days.slice();
-  }
-  dayPlanState.mode=m;renderDayPlan();
-}
-function dpSetDur(v){dayPlanState.dur=v;renderDayPlan();}
-function dpSetDate(v){dayPlanState.until=v;renderDayPlan();}
-function dpComputeUntil(){
-  if(dayPlanState.dur==='date')return dayPlanState.until||'';
-  var add={'1w':6,'2w':13,'1m':29}[dayPlanState.dur];
-  var d=new Date();d.setDate(d.getDate()+add);
-  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-}
-function dpGoWizard(){closeDayPlan();openWizard(true);}
 
-function renderDayPlan(){
-  var need=dayPlanState.count;
-  var progCount=dayPlanCount();
-  var sel=dayPlanState.days.slice().sort(function(a,b){return a-b;});
-  var ok=sel.length===need;
-  var willRegen=need!==progCount;
-  var ready=dpProfileReady();
-  var h='';
 
-  // 1) Câte zile pe săptămână
-  h+='<div class="dp-lbl">Câte zile pe săptămână</div>';
-  if(ready){
-    h+='<div class="dp-row">';
-    dpAllowedCounts().forEach(function(c){
-      h+='<button class="dpl-day'+(c===need?' on':'')+'" onclick="dpSetCount('+c+')">'+c+'</button>';
-    });
-    h+='</div>';
-    h+='<div class="dp-split">'+(DP_SPLIT_NAME[need]||'')+'</div>';
-    h+='<p class="help">'+(DP_SPLIT_NOTE[need]||'')+'</p>';
-    if(willRegen)h+='<div class="dp-warn">Programul se regenerează pe <b>'+need+' zile</b>, pe profilul tău. Istoricul, recordurile și măsurătorile rămân neatinse.</div>';
-  }else{
-    h+='<div class="dp-box">Ai <b>'+progCount+' zile</b> de antrenament. Ca să schimb numărul, am nevoie de profilul complet (echipament, nivel, obiectiv); durează un minut.<br><button class="dpl-pill" onclick="dpGoWizard()">Completează profilul</button></div>';
-  }
-
-  // 2) În ce zile
-  h+='<div class="dp-lbl">În ce zile</div>';
-  h+='<div class="dp-row">';
-  for(var d=0;d<7;d++){
-    h+='<button class="dpl-day'+(sel.indexOf(d)>=0?' on':'')+'" onclick="dpToggle('+d+')" aria-pressed="'+(sel.indexOf(d)>=0)+'">'+DP_SHORT[d]+'</button>';
-  }
-  h+='</div>';
-  var missing=need-sel.length;
-  h+='<div class="dp-status'+(ok?' ok':'')+'">'+(ok?need+' din '+need+' zile alese':(missing>0?sel.length+' din '+need+', mai alege '+missing:sel.length+' din '+need+', scoate '+(-missing)))+'</div>';
-
-  // 3) Permanent sau temporar
-  h+='<div class="dpl-seg">';
-  h+='<button class="'+(dayPlanState.mode==='perm'?'act':'')+'" onclick="dpSetMode(\'perm\')">Permanent</button>';
-  h+='<button class="'+(dayPlanState.mode==='temp'?'act':'')+'" onclick="dpSetMode(\'temp\')">Temporar</button>';
-  h+='</div>';
-  if(dayPlanState.mode==='temp'){
-    h+='<p class="help">Cât ține excepția? După, revii automat la programul obișnuit. Temporar mută doar zilele, nu schimbă structura programului.</p>';
-    h+='<div class="dp-pills">';
-    [['1w','1 săptămână'],['2w','2 săptămâni'],['1m','1 lună'],['date','Până la o dată']].forEach(function(o){
-      h+='<button class="dpl-pill'+(dayPlanState.dur===o[0]?' on':'')+'" onclick="dpSetDur(\''+o[0]+'\')">'+o[1]+'</button>';
-    });
-    h+='</div>';
-    if(dayPlanState.dur==='date')h+='<input type="date" class="time-input dp-date" aria-label="Până la data" value="'+(dayPlanState.until||'')+'" onchange="dpSetDate(this.value)">';
-    var u=dpComputeUntil();
-    if(u)h+='<div class="dp-status ok">Activ până '+dpUntilLabel(u)+' inclusiv</div>';
-  }else{
-    h+='<p class="help">Devine programul tău obișnuit. Îl poți schimba oricând de aici.</p>';
-  }
-
-  // 4) Previzualizarea săptămânii (doar când nu se regenerează: altfel exercițiile încă nu există)
-  if(ok&&!willRegen){
-    var prev=buildScheduleFor(sel);
-    h+='<div class="dp-lbl">Cum arată săptămâna</div><div class="dp-prev">';
-    prev.forEach(function(s,i){
-      var exd=exercises[s.exDay]||{label:'—'};
-      var isW=isTrainingExDay(s.exDay);
-      h+='<div class="dp-prev-row'+(isW?' w g-'+dayGroup(s.exDay):'')+'"><b>'+DP_SHORT[i]+'</b><span>'+escHtml(exd.label)+'</span></div>';
-    });
-    h+='</div>';
-  }
-  document.getElementById('dayPlanBody').innerHTML=h;
-  var btn=document.getElementById('dayPlanSave');
-  btn.disabled=!ok;
-  btn.classList.toggle('is-off',!ok);
-  btn.textContent=willRegen?('Regenerează pe '+need+' zile'):(dayPlanState.mode==='temp'?'Aplică temporar':'Salvează zilele');
-  var rb=document.getElementById('dayPlanRevert');
-  if(rb)rb.style.display=getTempPlan()?'block':'none';
-}
-
-function saveDayPlan(){
-  var sel=dayPlanState.days.slice().sort(function(a,b){return a-b;});
-  if(sel.length!==dayPlanState.count)return;
-  // Schimbare de structură → regenerăm programul pe noul număr de zile
-  if(dayPlanState.count!==dayPlanCount()){
-    if(!dpProfileReady()){showToast('Am nevoie de profilul complet — reia wizard-ul','var(--acc2)');return;}
-    var wasLegacy=!isCustomProgram;
-    var msg='Programul se regenerează pe '+dayPlanState.count+' zile, pe profilul tău.\n\nIstoricul, PR-urile și măsurătorile rămân neatinse.';
-    if(wasLegacy)msg+='\n\nAtenție: programul standard va fi înlocuit cu unul generat.';
-    if(!confirm(msg+'\n\nContinui?'))return;
-    var p=getProfile();
-    var prof={sex:p.sex,age:parseInt(p.age),height:parseFloat(p.height),weight:parseFloat(p.weight),
-      experience:p.experience,equipment:p.equipment,hasBara:!!p.hasBara,days:dayPlanState.count,
-      goal:p.goal,emphasis:p.emphasis||'echilibrat',morningRoutine:p.morningRoutine!==false};
-    var res=ProgramGenerator.generateProgram(prof);
-    if(res.errors){showToast('Nu pot genera: '+res.errors[0],'var(--red)');return;}
-    var snapR=planRemember();
-    res.meta.generatedAt=new Date().toISOString();
-    p.days=dayPlanState.count;
-    localStorage.setItem('user_profile',JSON.stringify(p));
-    localStorage.setItem('custom_program',JSON.stringify(res));
-    localStorage.setItem('training_days',JSON.stringify({days:sel,ts:Date.now()}));
-    localStorage.removeItem('training_days_temp');
-    localStorage.removeItem('legacy_program');
-    try{planDropFuturePlans();}catch(e){} // săptămânile schimbate de aici înainte țineau de programul vechi
-    planSay('Plan refăcut pe '+dayPlanState.count+' zile pe săptămână. Ce ai notat până acum rămâne.',snapR);
-    if(curTabName==='program'){planReload();return;}
-    showToast('Program nou pe '+dayPlanState.count+' zile — reîncarc…','var(--green)');
-    setTimeout(function(){location.reload();},900);
-    return;
-  }
-  var snapD=planRemember();
-  if(dayPlanState.mode==='temp'){
-    var until=dpComputeUntil();
-    if(!until){showToast('Alege data până la care ține excepția','var(--acc2)');return;}
-    if(until<todayISO()){showToast('Data de final e în trecut — alege una de azi încolo','var(--acc2)');return;}
-    localStorage.setItem('training_days_temp',JSON.stringify({days:sel,until:until,ts:Date.now()}));
-    planSay('<span>Zile schimbate până</span> '+planUntilHtml(until)+'. <span>După aceea revii singur la cele obișnuite.</span>',snapD);
-    showToast('Program temporar activ până '+dpUntilLabel(until));
-  }else{
-    localStorage.setItem('training_days',JSON.stringify({days:sel,ts:Date.now()}));
-    localStorage.removeItem('training_days_temp');
-    planSay('<span>Zilele tale de acum:</span> '+planDaysHtml(sel)+'.',snapD);
-    showToast('Zile salvate: '+sel.map(function(d){return DP_LONG[d];}).join(' · '),'var(--green)');
-  }
-  closeDayPlan();
-  refreshAfterDayPlan();
-}
 function revertTempPlan(){
   var snapT=planRemember();
   localStorage.removeItem('training_days_temp');
   planSay('Zilele sunt din nou cele obișnuite.',snapT);
-  closeDayPlan();
   refreshAfterDayPlan();
   showToast('↩ Ai revenit la programul obișnuit');
 }
@@ -3324,7 +2787,6 @@ function refreshAfterDayPlan(){
   renderToday();
   initNutritie();
   initProgram();
-  renderMyDaysRow();
 }
 // Rutina de dimineață: afișare opțională, per device (cheie `show_morning`, '0' = ascunsă).
 // Ascunderea nu atinge programul și nici datele: bifele deja făcute rămân în jurnal și în serie.
@@ -3333,13 +2795,6 @@ function toggleMorningShown(on){
   try{localStorage.setItem('show_morning',on?'1':'0');}catch(e){}
   renderToday();
   showToast(on?'Dimineața apare pe Azi.':'Dimineața nu mai apare pe Azi.',null,true);
-}
-function renderMyDaysRow(){
-  var el=document.getElementById('myDaysInfo');
-  if(!el)return;
-  var t=getTempPlan();
-  el.innerHTML='<strong style="color:var(--text)">'+dayPlanCount()+' zile</strong> · '+dayPlanSummaryText()+
-    (t?' · <span style="color:var(--amber)">temporar, până '+dpUntilLabel(t.until)+'</span>':'');
 }
 
 (function(){try{applyDayPlan();}catch(e){console.error('applyDayPlan failed',e);}})();
@@ -3505,12 +2960,6 @@ function isoToRo(iso){
   return p[2]+'.'+p[1]+'.'+p[0];
 }
 
-function roToIso(ro){
-  if(!ro) return '';
-  var p=ro.split('.');
-  if(p.length!==3) return ro;
-  return p[2]+'-'+p[1].padStart(2,'0')+'-'+p[0].padStart(2,'0');
-}
 
 // ═══════════════════════════════════════════════════════════════
 // STATE
@@ -3541,13 +2990,6 @@ function today(){return new Date().toLocaleDateString('ro-RO');}
 function escHtml(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 // Cheie sigură pentru onclick="fn('...')" — encodeURIComponent NU codifică apostroful
 function encKey(t){return encodeURIComponent(t).replace(/'/g,'%27');}
-// Iconițe SVG (stroke = currentColor) — Atelier: fără emoji ca iconițe de interfață
-var ICON_BOOK='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5V5.5"/></svg>';
-var ICON_CHECK='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-function dayIconSvg(ex){
-  var tr=!!(ex&&ex.list&&ex.list.some(function(e){return e.star;}));
-  return '<svg viewBox="0 0 24 24">'+(tr?'<path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/>':'<path d="M5 19c8 0 14-6 14-14-8 0-14 6-14 14z"/><path d="M5 19l7-7"/>')+'</svg>';
-}
 function todayIdx(){var d=new Date().getDay();return d===0?6:d-1;}
 
 function getEffectiveDateISO(){return currentWorkoutDate||todayISO();}
@@ -3744,14 +3186,6 @@ function initHeader(){
 // ═══════════════════════════════════════════════════════════════
 // TAB AZI — ANTRENAMENT + CHECKLIST
 // ═══════════════════════════════════════════════════════════════
-// Rezumatul zilei: starea pliat/depliat per dată (doar pe durata sesiunii)
-var summaryCollapsed={};
-function toggleDaySummary(){
-  var c=document.getElementById('daySummaryCard');
-  if(!c)return;
-  c.classList.toggle('open');
-  summaryCollapsed[getEffectiveDateRo()]=!c.classList.contains('open');
-}
 
 // Săpt. 7 (+1 set): exercițiile de bază din ziua curentă care primesc setul extra (v139: toate, nu doar primul)
 var aziAddSetIdx={};
@@ -3761,11 +3195,6 @@ var aziLightDay=false; // v140: zi ușoară (felul zilei): 90% din greutate, un 
 // seturile deja salvate rămân vizibile oricum, prin maxSavedSet)
 var extraSets={};
 function maxSavedSet(name){var d=setData[name],m=0;if(d){for(var k in d){if(d[k]&&d[k].savedOnServer&&+k>m)m=+k;}}return m;}
-function setsLbl(e,n){
-  if(n>e.sets)return n+' seturi ('+e.sets+'+'+(n-e.sets)+' azi)';
-  if(n<e.sets)return roCount(n,'set','seturi')+(aziLightDay?' (zi ușoară)':' (deload)');
-  return roCount(n,'set','seturi');
-}
 function effectiveSets(e,ei){
   var base=(aziDeloadDay&&e.sets>1)?Math.max(1,Math.round(e.sets*0.7)):((aziLightDay&&e.star&&e.sets>1)?e.sets-1:e.sets);
   var n=base+(aziAddSetIdx[ei]?1:0);
@@ -3786,11 +3215,6 @@ function groupOf(name){
   var info=volumeInfoFor(name)||{};
   if(info.pattern&&PATTERN_GROUP[info.pattern])return PATTERN_GROUP[info.pattern];
   return VG_GROUP[info.group]||'core';
-}
-function dayGroup(exDay){
-  var ex=exercises[exDay];if(!ex)return 'core';
-  for(var i=0;i<ex.list.length;i++){if(ex.list[i].star)return groupOf(ex.list[i].name);}
-  return 'core';
 }
 function muscleLabelOf(name){
   var g=(volumeInfoFor(name)||{}).group;
@@ -3820,7 +3244,6 @@ var SVI={
 };
 function svi(n){return '<svg class="svi" viewBox="0 0 24 24" aria-hidden="true">'+(SVI[n]||'')+'</svg>';}
 function targetLblOf(t){t=String(t==null?'':t).trim();return /^[\d]+([–—-][\d]+)?$/.test(t)?t+' rep':t;}
-function fmtSet(sd){var k=parseFloat(sd.kg)||0;return k>0?sd.reps+' × '+k:sd.reps+' rep';}
 
 // Cel mai bun set dintr-o ședință (greutatea cea mai mare, apoi repetările)
 function sessionBest(rows){
@@ -4365,7 +3788,7 @@ function carePainAnswer(st){
 }
 function carePainHtml(){
   var st=careSt,a=carePainAnswer(st),h='';
-  if(st.ex)h+='<p class="sh-help">La <b data-noi18n>'+escHtml(st.ex)+'</b>.</p>';
+  if(st.ex)h+='<p class="sh-help"><span>La exercițiul</span> <b data-noi18n>'+escHtml(st.ex)+'</b>.</p>';
   h+='<div class="rb-lab" style="padding-top:0"><span>Zona</span></div>'+careChips(CARE_GRP,st.g,'g',4);
   if(st.g==='umar'||st.g==='genunchi')h+='<div class="rb-two">'+[['st','Stânga'],['dr','Dreapta']].map(function(x){return '<button class="rb-pill'+(st.side===x[0]?' on':'')+'" data-k="side:'+x[0]+'" onclick="careSet(\'side\',\''+x[0]+'\')" aria-pressed="'+(st.side===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';
   if(st.g==='spate')h+='<div class="rb-two">'+[['sus','Sus'],['jos','Jos (lombar)']].map(function(x){return '<button class="rb-pill'+(st.side===x[0]?' on':'')+'" data-k="side:'+x[0]+'" onclick="careSet(\'side\',\''+x[0]+'\')" aria-pressed="'+(st.side===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';
@@ -4894,12 +4317,6 @@ function renderDimineata(){
 }
 
 // Bara „PROGRESUL ZILEI" — actualizată live la fiecare set salvat (fără re-render)
-// Butonul din cardul-erou: deschide primul exercițiu neterminat și îl aduce în ecran
-var ratingCardOpen=false;
-function toggleRatingCard(){
-  var c=document.getElementById('ratingCard');if(!c)return;
-  c.classList.toggle('open');ratingCardOpen=c.classList.contains('open');
-}
 function updateDayProgress(){
   var fill=document.getElementById('dayProgRing');if(!fill)return;
   var tot=parseInt(fill.getAttribute('data-total'))||0;
@@ -4979,14 +4396,6 @@ function sessDockMount(on){
     var el=document.getElementById(id);
     if(el&&el.parentNode===dock)document.body.insertBefore(el,dock);
   });
-}
-function sessMinutes(){
-  if(isBackdated())return null;
-  var t0=null;
-  getRowsForDate(getEffectiveDateRo()).forEach(function(r){if(r.type==='antrenament'&&r.ts&&(t0===null||r.ts<t0))t0=r.ts;});
-  if(t0===null)return null;
-  var m=Math.round((Date.now()-t0)/60000);
-  return (m>=0&&m<240)?m:null;
 }
 function kgUnitShort(e){
   var m=kgConventionFor(e)||'';
@@ -5514,9 +4923,6 @@ function closeAziSheet(noRefresh){
   if(noRefresh)return;
   if(sessionOpen)renderSession(sessionExIdx);else if(curTabName==='program')initProgram();else if(curTabName==='progres'||curTabName==='istoric'||curTabName==='nutritie'||curTabName==='setari'){}else renderToday();
 }
-function shItem(icon,title,sub,onclick){
-  return '<button class="sh-item" onclick="'+onclick+'"><span class="gl-ico">'+svi(icon)+'</span><span class="sh-t"><b>'+title+'</b><small>'+sub+'</small></span></button>';
-}
 function sessSkipMenu(){
   var e=sessList()[sessionExIdx];if(!e)return;
   var sk=encKey(e.name);
@@ -5553,25 +4959,6 @@ function sessPlateSheet(){
   openAziSheet('Calculator de discuri','<div class="plc-row"><input class="set-in" type="number" inputmode="decimal" step="0.5" min="0" id="plcKg_'+ei+'" value="'+kg+'" placeholder="kg" aria-label="Greutatea totală" oninput="renderPlateCalc('+ei+')"><span>kg în total, bara:</span><span id="plcBars_'+ei+'" class="plc-bars"></span></div><div id="plcOut_'+ei+'" class="plc-out"></div>');
   renderPlateCalc(ei);
 }
-// ÎMBUNĂTĂȚIREA 1 (v130): somnul și energia dintr-o atingere, la prima deschidere a zilei. Lipseau tocmai în
-// săptămânile slabe, când deschiderea foii era prea mult. Valoarea exactă se poate corecta apoi în foaie.
-var QR_VALS=[2,4,6,8,10];
-function quickRateHtml(){
-  var needS=ratingData.sleep===undefined,needE=ratingData.energy===undefined;
-  if(!needS&&!needE)return '';
-  try{if(localStorage.getItem('rate_prompt_skip')===today())return '';}catch(e){}
-  var h='<div class="qr-card"><div class="qr-hd"><b>Cum te simți azi?</b><button class="qr-skip" onclick="quickRateSkip()">Mai târziu</button></div>';
-  [['sleep','Somnul',needS],['energy','Energia',needE]].forEach(function(k){
-    if(!k[2])return;
-    h+='<div class="qr-row"><span class="qr-lbl">'+k[1]+'</span><div class="qr-btns">';
-    QR_VALS.forEach(function(v){h+='<button onclick="quickRate(\''+k[0]+'\','+v+')" aria-label="'+k[1]+' '+v+' din 10">'+v+'</button>';});
-    h+='</div></div>';
-  });
-  h+='<div class="qr-scale"><span>rău</span><span>excelent</span></div></div>';
-  return h;
-}
-function quickRate(kind,v){updateRating(kind,v);renderToday();}
-function quickRateSkip(){try{localStorage.setItem('rate_prompt_skip',today());}catch(e){}renderToday();}
 // Chip-urile din „Ziua ta"
 // v136: o dată la 28 de zile, talie + gât (pentru % grăsime și masa slabă); nu la utilizatorii de mai puțin de 2 săptămâni
 function measReminderDue(){
@@ -5671,72 +5058,8 @@ function animateHero(){
   requestAnimationFrame(step);
 }
 
-function upSet(keyEnc,setNum,field,val,inputEl){
-  var key=decodeURIComponent(keyEnc);
-  if(!setData[key])setData[key]={};
-  if(!setData[key][setNum])setData[key][setNum]={reps:'',kg:''};
-  setData[key][setNum][field]=val;
-  setData[key][setNum].savedOnServer=false;
-  // Marchează caseta ca "dirty" (a fost typing, nu salvat)
-  if(inputEl){
-    var box=inputEl.closest('.set-box');
-    if(box && val){
-      box.classList.remove('saved');
-      box.classList.add('dirty');
-    }else if(box && !val){
-      // Re-check dacă ambele inputs sunt goale
-      var sd=setData[key][setNum];
-      if(!sd.reps && !sd.kg) box.classList.remove('dirty');
-    }
-    // Marcaj "pe jumătate completat" — o valoare pusă, cealaltă lipsă
-    if(box){
-      var s2=setData[key][setNum];
-      var halfDone=(!!s2.reps&&!s2.kg&&!isBodyweightEx(key))||(!s2.reps&&!!s2.kg);
-      box.classList.toggle('half',halfDone);
-    }
-  }
-}
 
-function stepInput(keyEnc,setNum,field,delta,ei){
-  var key=decodeURIComponent(keyEnc);
-  if(!setData[key])setData[key]={};
-  if(!setData[key][setNum])setData[key][setNum]={reps:'',kg:''};
-  var cur=parseFloat(setData[key][setNum][field])||0;
-  // kg poate avea zecimale (0.5), reps întreg
-  var step=delta;
-  var nv=Math.max(0,cur+step);
-  if(field==='reps')nv=Math.round(nv);
-  setData[key][setNum][field]=nv;
-  setData[key][setNum].savedOnServer=false;
-  // Update input vizual
-  var box=document.getElementById('sb_'+ei+'_'+setNum);
-  if(box){
-    var inputs=box.querySelectorAll('.set-in');
-    var targetInput=field==='reps'?inputs[0]:inputs[1];
-    if(targetInput)targetInput.value=nv;
-    box.classList.remove('saved');
-    box.classList.add('dirty');
-  }
-  if(navigator.vibrate)navigator.vibrate(15);
-}
 
-function repeatLastSet(keyEnc,setNum,ei){
-  var key=decodeURIComponent(keyEnc);
-  var prev=setData[key]&&setData[key][setNum-1];
-  if(!prev||!prev.savedOnServer)return;
-  // Pre-fill input și salvez direct
-  if(!setData[key][setNum])setData[key][setNum]={};
-  setData[key][setNum].reps=prev.reps;
-  setData[key][setNum].kg=prev.kg;
-  // Update vizual inputs
-  var box=document.getElementById('sb_'+ei+'_'+setNum);
-  if(box){
-    var inputs=box.querySelectorAll('.set-in');
-    if(inputs[0])inputs[0].value=prev.reps;
-    if(inputs[1])inputs[1].value=prev.kg;
-  }
-  saveSet(keyEnc,setNum,ei);
-}
 
 function setWorkoutDay(idx){
   // Ziua derivată din data selectată (sau azi)
@@ -5921,11 +5244,6 @@ function isBarbellEx(e){
 }
 function getBarWeight(){var v=parseFloat(localStorage.getItem('bar_weight'));return v>0?v:20;}
 function setBarWeight(w,ei){localStorage.setItem('bar_weight',String(w));renderPlateCalc(ei);}
-function togglePlateCalc(ei){
-  var p=document.getElementById('plc_'+ei);if(!p)return;
-  p.classList.toggle('show');
-  if(p.classList.contains('show'))renderPlateCalc(ei);
-}
 function renderPlateCalc(ei){
   var bw=getBarWeight();
   var bars=document.getElementById('plcBars_'+ei);
@@ -8058,8 +7376,6 @@ function maybeShowOnboarding(){
   }
   setTimeout(function(){if(!obSt)obOpen('first');},600);
 }
-function openWizard(prefill){obOpen(prefill?'plan':'first');}
-function closeWizard(){obClose();}
 
 // ═══════════════════════════════════════════════════════════════
 // SĂPTĂMÂNA — overview săpt. curentă + Smart Coach + zile cu status
@@ -8070,18 +7386,6 @@ function closeWizard(){obClose();}
 SVI.cal='<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>';
 SVI.medal='<circle cx="12" cy="15" r="5"/><path d="M8.6 11L6 3h4l2 4 2-4h4l-2.6 8"/>';
 SVI.flame='<path d="M12 3c.5 3.5 4 5.5 4 9.5a4 4 0 0 1-8 0c0-1.6.6-2.7 1.3-3.6.4 1.1 1 1.6 1.7 1.6.3-2.5-.3-4.5 1-7.5z"/>';
-// Starea fiecărei zile din săptămâna curentă (L–D): antrenament salvat / bife de dimineață sau obiective
-function weekStatus(){
-  var real=todayIdx(),mon=new Date();mon.setHours(0,0,0,0);mon.setDate(mon.getDate()-real);
-  var idx={},out=[];
-  for(var i=0;i<7;i++){var d=new Date(mon);d.setDate(mon.getDate()+i);idx[d.toLocaleDateString('ro-RO')]=i;out.push({tr:false,other:false,day:d.getDate()});}
-  loadStore().rows.forEach(function(r){
-    var w=idx[r.date];if(w===undefined)return;
-    if(r.type==='antrenament')out[w].tr=true;
-    else if((r.type==='checklist'||r.type==='dimineata')&&r.note==='DA')out[w].other=true;
-  });
-  return out;
-}
 // Cel mai bun set al fiecărei ședințe, pe exercițiu: {exercițiu: {dată: {kg,reps}}}
 function exSessionsMap(rows){
   var m={};
@@ -8092,15 +7396,6 @@ function exSessionsMap(rows){
     if(!b||k>b.kg||(k===b.kg&&p>b.reps))e[r.date]={kg:k,reps:p};
   });
   return m;
-}
-// Ultimele 4 ședințe ale unui exercițiu (greutatea, sau repetările la exercițiile fără greutate)
-function exTrendInfo(map,name){
-  var e=map[name];if(!e)return null;
-  var ds=Object.keys(e).sort(function(a,b){return parseRoDate(a)-parseRoDate(b);}).slice(-4);
-  if(!ds.length)return null;
-  var useKg=ds.some(function(d){return e[d].kg>0;});
-  var vals=ds.map(function(d){return useKg?e[d].kg:e[d].reps;});
-  return {vals:vals,useKg:useKg,last:vals[vals.length-1]};
 }
 function trendBarsHtml(vals){
   var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals);
@@ -8713,14 +8008,6 @@ function initProgram(){
   cont.innerHTML=planSt.view==='ex'?planExHtml():(planSt.view==='zi'?planDayHtml():(planSt.view==='zile'?planZileHtml():planMainHtml()));
 }
 
-function planStarFlag(name,dk){
-  var it=null;Object.keys(exercises).forEach(function(k){if(dk&&k!==dk)return;(exercises[k].list||[]).forEach(function(x){if(x.name===name&&x.rangeUntil)it=x;});});
-  if(it)return ' · <em class="ag-up">interval '+escHtml(it.target)+(deloadNow()?' · pe pauză în deload':' până '+isoToRo(it.rangeUntil).slice(0,5))+'</em>';
-  var ls=longStagFor(name);if(!ls)return '';
-  if(ls.idle)return ' · <em class="ag-dn">neexecutat de '+ls.daysSince+' zile</em>';
-  if(ls.stagnant)return ' · <em class="ag-dn">plat de 6 săpt.</em>';
-  return '';
-}
 // Ghidul: rânduri cu silueta mușchiului; atingerea deschide foaia cu pașii, greșelile și video
 function initGhid(){
   var cont=document.getElementById('ghid-content');if(!cont)return;
@@ -8731,12 +8018,6 @@ function initGhid(){
   cont.innerHTML=html+'</div>';
 }
 
-// Progres → Evoluție: cifra-erou, graficul pe 8 săptămâni, trei plăcuțe, recorduri, calendarul pe 4 săptămâni
-function weekTonnage(off){
-  var t=0,s=0;
-  getRowsForWeek(off).forEach(function(r){if(r.type==='antrenament'){t+=(parseFloat(r.kg)||0)*(parseFloat(r.reps)||0);s++;}});
-  return {ton:t,sets:s};
-}
 // ═══════════════════════════════════════════════════════════════
 // REGISTRU BLEUMARIN, lotul 7 (v147): PROGRES. „A meritat?"
 // O pagină la care doar te uiți: propoziția, trei cifre, exercițiile cu săgeată, calendarul lunii, corpul, reperele.
@@ -10571,7 +9852,6 @@ function importJSON(ev){
   ev.target.value='';
 }
 
-function resetAll(){setResetSheet();}
 function resetAllDo(){
   localStorage.removeItem(STORAGE_KEY);
   // Starea derivată din jurnal (ciclu, deload, digest, backup) — altfel antrenorul ar crede că ești în săpt. 6
@@ -10591,23 +9871,6 @@ function fsaAfterReplace(){
 function getProfile(){
   try{var raw=localStorage.getItem('user_profile');if(!raw)return {height:178,age:38,sex:'M'};return Object.assign({height:178,age:38,sex:'M'},JSON.parse(raw));}
   catch(e){return {height:178,age:38,sex:'M'};}
-}
-function saveProfile(){
-  var h=document.getElementById('profileHeight');
-  var a=document.getElementById('profileAge');
-  if(!h||!a)return;
-  var p=getProfile();
-  var hv=parseFloat(h.value),av=parseInt(a.value);
-  if(h.value){if(hv>=120&&hv<=230)p.height=hv;else{showToast('Înălțime între 120 și 230 cm','var(--acc2)');h.value=p.height||'';}}
-  if(a.value){if(av>=14&&av<=90)p.age=av;else{showToast('Vârstă între 14 și 90 de ani','var(--acc2)');a.value=p.age||'';}}
-  var n=document.getElementById('profileName');
-  if(n){var nv=n.value.replace(/\s+/g,' ').trim().slice(0,20);if(nv)p.name=nv;else delete p.name;}
-  var s=document.getElementById('profileSex');
-  if(s&&s.value)p.sex=s.value;
-  localStorage.setItem('user_profile',JSON.stringify(p));
-  initHeader();
-  // Re-render measurements ca să updateze BF%
-  if(document.getElementById('tab-progres').classList.contains('act'))renderMeasurements();
 }
 
 // ─── Culori (Registru bleumarin, v141): 9 culori × Deschis / Închis / Ca telefonul ───
@@ -10676,32 +9939,6 @@ function renderModeRow(){
 function themeAcc(){var v=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim();return v||'#5b86ff';}
 function themeAcc2(){var v=getComputedStyle(document.documentElement).getPropertyValue('--acc2').trim();return v||'#5eead4';}
 
-// ─── Căutare în Setări — filtrează grupurile după text (fără diacritice) ───
-function normDiac(s){
-  s=(s||'').toLowerCase();
-  var map={'ă':'a','â':'a','î':'i','ș':'s','ş':'s','ț':'t','ţ':'t'};
-  return s.replace(/[ăâîșşțţ]/g,function(c){return map[c]||c;});
-}
-function filterSetari(q){
-  q=normDiac(q).trim();
-  var groups=document.querySelectorAll('#tab-setari .sgroup');
-  var hits=0;
-  groups.forEach(function(g){
-    if(!q){
-      g.style.display='';
-      g.classList.remove('open');
-      if(g.id==='sgProfil')g.classList.add('open');
-      hits++;
-      return;
-    }
-    var match=normDiac(g.textContent).indexOf(q)>=0;
-    g.style.display=match?'':'none';
-    g.classList.toggle('open',match);
-    if(match)hits++;
-  });
-  var nores=document.getElementById('setariNoResults');
-  if(nores)nores.style.display=(q&&!hits)?'block':'none';
-}
 
 // Navy method BF% (SI / cm-kg) — formule diferite pe sex
 // Femei: necesită și circumferința șoldurilor
@@ -11108,22 +10345,22 @@ function updateFsaUI(needReconnect){
   if(shareHint)shareHint.style.display='none';
 
   if(!fsaState.handle){
-    status.innerHTML='Deconectat';
-    sub.innerHTML='Alege un fișier JSON (dacă există) sau creează unul nou — ideal într-un folder Drive pentru sync între device-uri.';
+    status.innerHTML='Nelegat de niciun fișier';
+    sub.innerHTML='Alege fișierul în care aplicația își scrie singură copia, sau fă unul nou. Pus într-un dosar Drive, ajunge și pe alt calculator.';
     actions.innerHTML=
-      '<div class="btn-row"><button class="btn btn-acc" onclick="fsaPick()">Alege fișier</button>'+
-      '<button class="btn btn-ghost" onclick="fsaCreateNew()">Creează nou</button></div>';
+      '<div class="btn-row"><button class="btn btn-acc" onclick="fsaPick()">Aleg fișierul</button>'+
+      '<button class="btn btn-ghost" onclick="fsaCreateNew()">Fac unul nou</button></div>';
     return;
   }
 
   if(needReconnect){
     status.innerHTML=''+fsaState.fileName+' · pauză';
-    sub.innerHTML='Permisiunea a expirat (normal după închidere browser). Apasă pentru a reactiva.';
-    actions.innerHTML='<button class="btn btn-acc" onclick="fsaReconnect()">Reconectează</button><button class="btn btn-danger" onclick="fsaDisconnect()">Uită fișierul</button>';
+    sub.innerHTML='Browserul cere din nou voie după ce a fost închis. Apasă ca să continui.';
+    actions.innerHTML='<button class="btn btn-acc" onclick="fsaReconnect()">Leg din nou</button><button class="btn btn-ghost" onclick="fsaDisconnect()">Uit fișierul</button>';
     return;
   }
 
-  status.innerHTML=(fsaState.syncing?'':'')+' '+fsaState.fileName+(fsaState.syncing?' · <em>sincronizez...</em>':'');
+  status.innerHTML=(fsaState.syncing?'':'')+' '+fsaState.fileName+(fsaState.syncing?' · <em>scriu…</em>':'');
   var lastTxt='—';
   if(fsaState.lastSync){
     var diff=(Date.now()-fsaState.lastSync)/1000;
@@ -11132,11 +10369,11 @@ function updateFsaUI(needReconnect){
     else if(diff<86400) lastTxt='acum '+Math.floor(diff/3600)+' ore';
     else lastTxt=new Date(fsaState.lastSync).toLocaleDateString('ro-RO');
   }
-  sub.innerHTML='Ultima scriere: '+lastTxt+' · Scriere automată 2s după fiecare modificare · Citire automată la 30s.';
+  sub.innerHTML='<span>Ultima scriere:</span> '+lastTxt+'. <span>Aplicația scrie singură după fiecare schimbare și citește fișierul de două ori pe minut.</span>';
   actions.innerHTML=
-    '<div class="btn-row"><button class="btn btn-ghost" onclick="fsaWriteFile()">Scrie acum</button>'+
-    '<button class="btn btn-ghost" onclick="fsaReadFile().then(function(){showToast(\'Verificat ✓\');})">Verifică</button></div>'+
-    '<button class="btn btn-danger" onclick="fsaDisconnect()">Oprește sync</button>';
+    '<div class="btn-row"><button class="btn btn-ghost" onclick="fsaWriteFile()">Scriu acum</button>'+
+    '<button class="btn btn-ghost" onclick="fsaReadFile().then(function(){showToast(\'Am citit fișierul.\');})">Verific</button></div>'+
+    '<button class="btn btn-ghost" onclick="fsaDisconnect()">Opresc legătura</button>';
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -11597,7 +10834,6 @@ function energyWhy(){
   return {text:'Azi '+lowRatingsTxt()+': menții greutățile, fără progresie forțată.',undo:{label:'Mă simt bine azi',fn:'closeAziSheet(true);energyOk()'}};
 }
 var _whyList=[];
-function whyBtn(list){_whyList=list||[];return list&&list.length?' <button class="ss-inl why-btn" onclick="openWhySheet()">de ce?</button>':'';}
 function openWhySheet(){
   var h='<p class="sh-help">Regulile se aplică în ordinea de mai jos; ultima care schimbă ceva decide ținta.</p><div class="why-list">';
   _whyList.forEach(function(w,i){
@@ -11701,7 +10937,6 @@ function checkFatigueDeload(){
   var ez=easyDaysNow();
   return ez.count>=3?ez:null;
 }
-function energyLowToday(){return dayMode()==='mentii';}
 function energyAdjustRec(r,plannedSets){
   if(!r||!r.last)return r;
   var m=dayMode();
@@ -11727,21 +10962,6 @@ function energyAdjustAcc(a){
 }
 function energyOk(){
   setDayMode('normal');
-}
-// Rândul de pe Azi: felul zilei când nu e cel normal; altfel intrarea discretă spre alegere (doar în zilele de antrenament)
-function dayModeLineHtml(exDay){
-  if(!isTrainingExDay(exDay))return '';
-  var m=dayMode(),picked=dayModePicked(),auto=dayModeAuto(),dl=deloadNow();
-  var btn='<button onclick="openDayModeSheet()">Schimbă</button>';
-  if(m==='pauza')return ''; // pauza are nota ei, sus
-  if(dl)return coachTipsOn()?'<button class="pain-line" onclick="openDayModeSheet()">'+svi('smile')+'Nu ești în formă azi? Poți lua pauză</button>':'';
-  if(m==='usor')return '<div class="energy-line">'+svi('smile')+'<span><b>Zi ușoară</b> ('+(picked?'aleasă de tine':'propusă: '+lowRatingsTxt())+'): 90% din greutate, un set mai puțin la exercițiile de bază. Nu se pune la socoteală.</span>'+btn+'</div>';
-  if(m==='mentii'){
-    if(!coachTipsOn())return '';
-    return '<div class="energy-line">'+svi('smile')+'<span><b>Menții azi</b> ('+(picked?'ales de tine':lowRatingsTxt())+'): aceleași greutăți și repetări ca data trecută, fără progresie forțată.</span>'+btn+'</div>';
-  }
-  if(picked&&auto!=='normal')return '<div class="energy-line">'+svi('smile')+'<span><b>Zi normală</b>, aleasă de tine ('+lowRatingsTxt()+'). Faci ținta programului.</span>'+btn+'</div>';
-  return coachTipsOn()?'<button class="pain-line" onclick="openDayModeSheet()">'+svi('smile')+'Nu ești în formă azi? Alege zi ușoară sau pauză</button>':'';
 }
 // ── Deload manual (acceptat din sugestia auto) ──
 function isManualDeload(){
@@ -11887,7 +11107,7 @@ function renderActivityCalendar(){
       var ro=day.toLocaleDateString('ro-RO');
       var lvl=day>now?-1:levelFor(ro);
       if(((ton[ro]||0)>0||(nsets[ro]||0)>0)&&day>=start)trainDays[ro]=true;
-      cells+='<i class="'+(lvl<0?'f':'l'+lvl)+(ro===todayRo?' t':'')+'"'+(lvl>0?' onclick="hmInfo(\''+ro+'\')"':'')+'></i>';
+      cells+='<i class="'+(lvl<0?'f':'l'+lvl)+(ro===todayRo?' t':'')+'"'+(lvl>0?' onclick="hmInfo(\''+ro+'\')" aria-label="'+ro+'" data-noi18n':'')+'></i>';
     }
     cols+='<div class="hm-col">'+cells+'</div>';
   }
@@ -12171,30 +11391,6 @@ function getRecommendation(exerciseName,week,plannedSets,firstStar){
   return null;
 }
 
-// Trend pe ultimele 3 sesiuni (1RM Epley) — ↗ crești, → stabil, ↘ scazi
-function getTrend(exerciseName){
-  var byDate={};
-  loadStore().rows.forEach(function(r){
-    if(r.type!=='antrenament'||r.exercise!==exerciseName||isDlRow(r))return; // v139: fără ședințele de deload
-    if(!byDate[r.date])byDate[r.date]=[];
-    byDate[r.date].push(r);
-  });
-  var dates=Object.keys(byDate).sort(function(a,b){return parseRoDate(a)-parseRoDate(b);});
-  if(dates.length<2)return null;
-  var last3=dates.slice(-3);
-  var orms=last3.map(function(d){
-    var best=0;
-    byDate[d].forEach(function(r){
-      var kg=parseFloat(r.kg)||0,reps=parseFloat(r.reps)||0;
-      if(reps>0){var o=kg>0?kg*(1+reps/30):reps;if(o>best)best=o;}
-    });
-    return best;
-  });
-  var first=orms[0],last=orms[orms.length-1];
-  if(last>first*1.02)return {arrow:'↗',color:'var(--green)',label:'crești'};
-  if(last<first*0.98)return {arrow:'↘',color:'var(--red)',label:'scazi'};
-  return {arrow:'→',color:'var(--muted)',label:'stabil'};
-}
 
 function getStarExercises(){
   var stars=[];
@@ -12475,7 +11671,7 @@ function renderBodyChart(){
   // Pentru talie/grăsime: scăderea e bună
   if(metric==='waist'||metric==='hip') cls=delta<0?'delta-good':(delta>0?'delta-bad':'delta-neu');
   stats.innerHTML=
-    '<div class="chart-stat"><div class="chart-stat-lbl">Actual</div><div class="chart-stat-val" style="color:'+color+'">'+curr.toFixed(1)+'<span style="font-size:11px;color:var(--muted)"> '+field.unit+'</span></div></div>'+
+    '<div class="chart-stat"><div class="chart-stat-lbl">Actual</div><div class="chart-stat-val" style="--c:'+color+'">'+curr.toFixed(1)+'<span style="font-size:11px;color:var(--muted)"> '+field.unit+'</span></div></div>'+
     '<div class="chart-stat"><div class="chart-stat-lbl">Δ Total</div><div class="chart-stat-val '+cls+'">'+(delta>=0?'+':'')+delta.toFixed(1)+'</div><div class="chart-stat-delta '+cls+'">'+(deltaPct>=0?'+':'')+deltaPct.toFixed(1)+'%</div></div>'+
     '<div class="chart-stat"><div class="chart-stat-lbl">Min / Max</div><div class="chart-stat-val" style="font-size:13px">'+minV.toFixed(1)+' — '+maxV.toFixed(1)+'</div></div>';
 }
@@ -12554,12 +11750,12 @@ function renderRecompChart(){
   // Greutate Δ
   var wCurr=weightPts[weightPts.length-1].y,wFirst=weightPts[0].y,wDelta=wCurr-wFirst;
   var wCls=wDelta<0?'delta-good':(wDelta>0?'delta-bad':'delta-neu');
-  html+='<div class="chart-stat"><div class="chart-stat-lbl">Greutate</div><div class="chart-stat-val" style="color:#e8a23a">'+wCurr.toFixed(1)+'</div><div class="chart-stat-delta '+wCls+'">'+(wDelta>=0?'+':'')+wDelta.toFixed(1)+' kg</div></div>';
+  html+='<div class="chart-stat"><div class="chart-stat-lbl">Greutate</div><div class="chart-stat-val" style="--c:#e8a23a">'+wCurr.toFixed(1)+'</div><div class="chart-stat-delta '+wCls+'">'+(wDelta>=0?'+':'')+wDelta.toFixed(1)+' kg</div></div>';
   // Masă slabă Δ
   if(leanPts.length>=2){
     var lCurr=leanPts[leanPts.length-1].y,lFirst=leanPts[0].y,lDelta=lCurr-lFirst;
     var lCls=lDelta>=0?'delta-good':'delta-bad'; // masă slabă: creștere/stabil = bun
-    html+='<div class="chart-stat"><div class="chart-stat-lbl">Masă slabă</div><div class="chart-stat-val" style="color:#22c55e">'+lCurr.toFixed(1)+'</div><div class="chart-stat-delta '+lCls+'">'+(lDelta>=0?'+':'')+lDelta.toFixed(1)+' kg</div></div>';
+    html+='<div class="chart-stat"><div class="chart-stat-lbl">Masă slabă</div><div class="chart-stat-val" style="--c:#22c55e">'+lCurr.toFixed(1)+'</div><div class="chart-stat-delta '+lCls+'">'+(lDelta>=0?'+':'')+lDelta.toFixed(1)+' kg</div></div>';
     // Verdict recomp
     var verdict,vColor;
     if(wDelta<-0.3 && lDelta>=-0.3){verdict='✓ Recomp OK';vColor='var(--green)';}
@@ -12650,9 +11846,9 @@ function renderExerciseChart(){
     }
   });
   stats.innerHTML=
-    '<div class="chart-stat"><div class="chart-stat-lbl">Actual</div><div class="chart-stat-val" style="color:#22c55e">'+curr.toFixed(1)+'<span style="font-size:11px;color:var(--muted)"> '+unit+'</span></div></div>'+
+    '<div class="chart-stat"><div class="chart-stat-lbl">Actual</div><div class="chart-stat-val" style="--c:#22c55e">'+curr.toFixed(1)+'<span style="font-size:11px;color:var(--muted)"> '+unit+'</span></div></div>'+
     '<div class="chart-stat"><div class="chart-stat-lbl">Δ Total</div><div class="chart-stat-val '+cls+'">'+(delta>=0?'+':'')+delta.toFixed(1)+'</div><div class="chart-stat-delta '+cls+'">'+(deltaPct>=0?'+':'')+deltaPct.toFixed(1)+'%</div></div>'+
-    (best1RM>0?'<div class="chart-stat"><div class="chart-stat-lbl">1RM est.</div><div class="chart-stat-val" style="color:var(--acc2)">'+best1RM.toFixed(1)+'<span style="font-size:11px;color:var(--muted)"> kg</span></div></div>':'<div class="chart-stat"><div class="chart-stat-lbl">Sesiuni</div><div class="chart-stat-val">'+points.length+'</div></div>');
+    (best1RM>0?'<div class="chart-stat"><div class="chart-stat-lbl">1RM est.</div><div class="chart-stat-val" style="--c:var(--acc2)">'+best1RM.toFixed(1)+'<span style="font-size:11px;color:var(--muted)"> kg</span></div></div>':'<div class="chart-stat"><div class="chart-stat-lbl">Sesiuni</div><div class="chart-stat-val">'+points.length+'</div></div>');
 }
 
 function renderPRList(){
@@ -13182,14 +12378,14 @@ function digestBilantHtml(off){
   function row(t,val){return '<div class="ag-row dg-row"><span class="ag-rm"><span class="ag-rt">'+t+'</span></span><span class="nt-kc evt-v">'+val+'</span></div>';}
   var h='<div class="ag-st">Bilanț</div><div class="ag-rows">';
   if(cw)h+=row('Antrenamente',cw.done+' din '+cw.planned+(cw.pct!=null?' ('+cw.pct+'%)':''));
-  h+=row('Grupe sub bandă',sub.length?sub.map(function(g){return g.label;}).join(', '):'niciuna');
+  h+=row('Grupe sub țintă',sub.length?sub.map(function(g){return g.label;}).join(', '):'niciuna');
   if(pp.pull||pp.push)h+=row('Tras / împins',pp.pull+' / '+pp.push+(pp.ratio!=null?' = '+String(pp.ratio).replace('.',',')+' : 1':''));
   if(wt.enough)h+=row('Greutate',String(wt.ma7).replace('.',',')+' kg'+(wt.trendPerWeek!=null?' · '+trendTxt(wt.trendPerWeek):''));
   h+=row('Dureri active',pains.length?pains.map(function(p){return Analytics.painZoneLabel(p.zone)+(p.intensity!=null?' '+painLv(p)+'/5':'');}).join(', '):'niciuna');
   h+='</div>';
   var t;
   if(v.kind==='pain')t='Ai grijă la '+painZoneArt({zone:v.zone})+': fără progresie la exercițiile care o încarcă, până nu mai doare.';
-  else if(v.kind==='adherence')t='Ai făcut '+v.done+' din '+v.planned+' antrenamente. Dacă zilele nu-ți ies, mută-le pe zile realiste (Plan → Schimbă zilele).';
+  else if(v.kind==='adherence')t='Ai făcut '+v.done+' din '+v.planned+' antrenamente. Dacă zilele nu-ți ies, mută-le pe zile care îți ies (Plan → Zilele mele).';
   else if(v.kind==='pullpush')t='Tragi mai puțin decât împingi: adaugă 2–3 seturi de reverse fly sau ramat săptămâna asta.';
   else if(v.kind==='volume'){var gl=sub[0];t='Pune 2–4 seturi în plus de '+(VOL_SUGGEST[gl.id]||'lucru direct')+' pentru '+gl.label.toLowerCase()+'.';}
   else t='Săptămână echilibrată. Continuă la fel.';
@@ -13410,20 +12606,6 @@ function downloadDigestImage(){
   },'image/png');
 }
 
-function maybeShowWeeklyDigest(){
-  var now=new Date();
-  var dow=now.getDay();
-  var trigger=(dow===0&&now.getHours()>=17)||dow===1;
-  if(!trigger)return;
-  var b=getWeekBounds(dow===1?-1:0);
-  var weekKey=b.monday.toISOString().slice(0,10);
-  if(localStorage.getItem('digest_shown_week')===weekKey)return;
-  var offset=dow===1?-1:0;
-  var d=buildDigestStats(offset);
-  if(d.sets<3)return; // nu sărbătorim săptămâni goale
-  localStorage.setItem('digest_shown_week',weekKey);
-  setTimeout(function(){showWeeklyDigest(offset);},1500);
-}
 
 // ═══════════════════════════════════════════════════════════════
 // POZE DE PROGRES — IndexedDB local
@@ -13655,7 +12837,7 @@ function snapDateLabel(dateIso){
   var days=['Duminică','Luni','Marți','Miercuri','Joi','Vineri','Sâmbătă'];
   var diff=Math.round((new Date(todayI+'T12:00:00')-d)/86400000);
   if(diff===1)return 'Ieri';
-  return days[d.getDay()]+' '+isoToRo(dateIso).slice(0,5);
+  return '<span>'+days[d.getDay()]+'</span> <span data-noi18n>'+isoToRo(dateIso).slice(0,5)+'</span>';
 }
 function renderSnapshots(){
   var el=document.getElementById('snapList');if(!el)return;
@@ -13682,14 +12864,17 @@ function renderSnapshots(){
   });
 }
 function restoreSnapshot(dateIso){
+  var h='<div class="rb-lab"><span>Copia făcută singură</span><span>'+snapDateLabel(dateIso)+'</span></div>';
+  h+=careAnswerHtml('Tot ce e acum pe telefon se înlocuiește cu ce era atunci.',dateIso!==todayISO()?'Ce ai acum rămâne în copia de azi: te poți întoarce la ea oricând azi.':'');
+  h+='<button class="rb-primary c" style="margin-top:14px" onclick="closeAziSheet(true)">Renunț</button><button class="rb-textbtn" onclick="restoreSnapshotDo(\''+dateIso+'\')">Mă întorc la ea</button>';
+  nutSheet('Te întorci la copia asta?',h);
+}
+function restoreSnapshotDo(dateIso){
+  closeAziSheet(true);
   snapGetAll().then(function(all){
     var snap=null;
     all.forEach(function(s){if(s.date===dateIso)snap=s;});
-    if(!snap){showToast('Snapshot negăsit','var(--red)');return;}
-    var n=snapRowsCount(snap.data);
-    var msg='Restaurezi datele din '+snapDateLabel(dateIso)+' ('+isoToRo(dateIso)+') — '+n+' înregistrări?\n\nTOT ce e acum pe device va fi înlocuit cu starea din snapshot.';
-    if(dateIso!==todayISO())msg+='\n\nStarea de ACUM se păstrează în snapshot-ul de azi — poți reveni oricând azi.';
-    if(!confirm(msg))return;
+    if(!snap){showToast('Nu mai găsesc copia aceea.','var(--amber)');return;}
     var doRestore=function(){
       var before=snapCollect();
       try{
@@ -13697,13 +12882,13 @@ function restoreSnapshot(dateIso){
         for(var k in snap.data)localStorage.setItem(k,snap.data[k]);
       }catch(err){
         localStorage.clear();for(var b in before){try{localStorage.setItem(b,before[b]);}catch(x){}}
-        showToast('Restaurarea a eșuat ('+err.message+'). Datele de dinainte au rămas neschimbate.','var(--red)');
+        showToast('Nu am reușit. Ce aveai a rămas neschimbat.','var(--amber)');
         return;
       }
-      showToast('✓ Restaurat din '+isoToRo(dateIso)+' — reîncarc…','var(--green)');
+      showToast('M-am întors la copia aceea. Reîncarc…','var(--green)');
       fsaAfterReplace().then(function(){setTimeout(function(){location.reload();},600);});
     };
-    // Siguranță dublă: starea curentă intră în snapshot-ul de azi înainte de restaurare
+    // Siguranță dublă: starea curentă intră în copia de azi înainte de întoarcere
     if(dateIso!==todayISO()){snapSave(todayISO()).then(doRestore);}
     else{doRestore();}
   });
@@ -13930,7 +13115,6 @@ window.addEventListener('load',function(){
   setTimeout(checkMeasurementOverdue,1400);
 
   // Rezumat săptămânal (duminică seara / luni, o dată pe săptămână)
-  maybeShowWeeklyDigest();
 
   // Reminder poze de progres (>30 zile)
   setTimeout(checkPhotoOverdue,2500);
