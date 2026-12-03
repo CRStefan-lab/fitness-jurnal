@@ -1547,6 +1547,22 @@ a.rb-rowlink{box-sizing:border-box;text-decoration:none}
 .hist-set{min-height:36px}
 .ag-chip{min-height:40px}
 @media (max-width:340px){.rb-cal>i,.rb-cal>button{width:36px;height:36px}}
+
+/* ═══════════════════════════════════════════════════════════════
+   v153: COMPARAȚIILE DIN REZUMAT — cel mult 5, una lângă alta, trecute cu degetul
+   ═══════════════════════════════════════════════════════════════ */
+.rz-cmps{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;outline-offset:4px}
+.rz-cmps::-webkit-scrollbar{display:none}
+.rz-cmp{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
+.rz-cmps.big .rz-s{margin-bottom:4px}
+.rz-cmpt{margin:10px 0 0;font-size:17px;line-height:1.3;font-weight:700;color:var(--text);text-wrap:balance}
+.rz-cmpnav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.rz-cmpnav .rz-pill{margin-top:0}
+.rz-dots{display:flex}
+.rz-dots button{position:relative;width:24px;height:40px;padding:0;border:0;background:none}
+.rz-dots button::before{content:"";position:absolute;left:8px;top:16px;width:8px;height:8px;border-radius:50%;background:var(--line)}
+.rz-p.warm .rz-dots button::before{background:var(--bd2)}
+.rz-dots button.on::before,.rz-p.warm .rz-dots button.on::before{background:var(--text)}
 </style>
 </head>
 <body class="on-azi">
@@ -8394,6 +8410,7 @@ function initProgres(){
   if(progSt.view!==v){v=progSt.view;document.body.classList.toggle('prog-sub',curTabName==='progres'&&v!=='main');}
   document.body.classList.toggle('rz-on',curTabName==='progres'&&v==='rezumat');
   c.innerHTML=h;
+  if(v==='rezumat')rzCmpSync();
   var on=PROG_OLD[v]||[];
   tab.querySelectorAll('.sgroup').forEach(function(g){
     var show=on.indexOf(g.id)>=0;
@@ -8433,8 +8450,46 @@ var RZ_SAY={
   p12:'Un an întreg. Puțini ajung aici. Tu ai ajuns.',
   py:'Încă un an pe drum. Asta se vede, zi de zi.'
 };
-// Cu ce se compară totalul ridicat: [unul, mai mulți]. Desenele sunt ale noastre (viewBox 0 0 40 24; „!" = cu goluri).
-var RZ_CMP={moto:['o motocicletă','motociclete'],car:['o mașină mică','mașini mici'],el:['un elefant','elefanți'],bus:['un autobuz','autobuze'],plane:['un avion de pasageri','avioane de pasageri'],shuttle:['o navetă spațială','navete spațiale'],whale:['o balenă albastră','balene albastre'],iss:['Stația Spațială Internațională','Stații Spațiale']};
+// Cu ce se compară totalul ridicat: [unul, mai mulți] (lista și greutățile: Analytics.LIFT_COMPS; v153 = 36 de comparații, cel mult 5 pe rezumat).
+// Desenele sunt ale noastre (viewBox 0 0 40 24; „!" = cu goluri).
+var RZ_CMP={
+  babyel:['un pui de elefant nou-născut','pui de elefant nou-născuți'],
+  sumo:['un luptător de sumo','luptători de sumo'],
+  gorilla:['o gorilă cu spatele argintiu','gorile cu spatele argintiu'],
+  moto:['o motocicletă','motociclete'],
+  piano:['un pian cu coadă','piane cu coadă'],
+  polar:['un urs polar','urși polari'],
+  cow:['o vacă','vaci'],
+  pumpkin:['un dovleac uriaș de concurs','dovleci uriași de concurs'],
+  shark:['un rechin alb','rechini albi'],
+  car:['o mașină mică','mașini mici'],
+  hippo:['un hipopotam','hipopotami'],
+  rhino:['un rinocer','rinoceri'],
+  stego:['un stegozaur','stegozauri'],
+  el:['un elefant','elefanți'],
+  trex:['un T. rex','T. rex'],
+  bus:['un autobuz','autobuze'],
+  moai:['un cap uriaș de pe Insula Paștelui','capete uriașe de pe Insula Paștelui'],
+  bigben:['clopotul Big Ben','clopote Big Ben'],
+  bronto:['un brontozaur','brontozauri'],
+  wshark:['un rechin-balenă','rechini-balenă'],
+  exc:['un excavator','excavatoare'],
+  stone:['o piatră de la Stonehenge','pietre de la Stonehenge'],
+  humpback:['o balenă cu cocoașă','balene cu cocoașă'],
+  truck:['un TIR încărcat','TIR-uri încărcate'],
+  plane:['un avion de pasageri','avioane de pasageri'],
+  sperm:['un cașalot','cașaloți'],
+  shuttle:['o navetă spațială','navete spațiale'],
+  loco:['o locomotivă','locomotive'],
+  whale:['o balenă albastră','balene albastre'],
+  jumbo:['un avion jumbo gol','avioane jumbo goale'],
+  liberty:['Statuia Libertății','Statui ale Libertății'],
+  iss:['Stația Spațială Internațională','Stații Spațiale'],
+  cristo:['statuia lui Iisus din Rio','statui ale lui Iisus din Rio'],
+  sherman:['sequoia uriașă General Sherman','sequoia uriașe ca General Sherman'],
+  saturn:['o rachetă Saturn V plină','rachete Saturn V pline'],
+  eiffel:['fierul din Turnul Eiffel','Turnuri Eiffel (doar fierul)']
+};
 var RZ_ICO={
   moto:['!M2.5 17a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0zM5.4 17a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0z','!M26.5 17a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0zM29.4 17a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0z','M7 18l6-9.5h8.5l2.5 3.5 3-3.5-1-2.5h-3V4h4.5l3 7 2.3 5.3-1.8.8-2.7-5-4.3 6.4H13l-1.5-3.5-3 4z','M11.5 6.5h8a1.5 1.5 0 0 1 0 3h-8z'],
   car:['M3 17v-4.5l4.5-1 3-5.5h13.5l5 5.5 7 1.5V17h-3.5a3.5 3.5 0 0 0-7 0H13.5a3.5 3.5 0 0 0-7 0z','M7.4 17.5a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0z','M26.4 17.5a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0z'],
@@ -8443,7 +8498,35 @@ var RZ_ICO={
   plane:['M2 13c0-2 3-3 7-3h20c5 0 9 1.5 9 3s-4 3-9 3H9c-4 0-7-1-7-3z','M5.5 11L3 3h4l6 8z','M18 14l-6 9h4l10-9z'],
   shuttle:['M9 9h17c5 0 9 2.5 11 5-2 2-6 3-11 3H9z','M3 9.5h6v7H3l1.5-1.2V10.7z','M9 9.5L7 2h5l8 7.5z','M14 16l-3 6h13l8-6z'],
   whale:['M1.5 13c0-4.5 6-8 15-8 8 0 13 3 16.5 6.5L37 6l1.5.5L37 12.5l1.5 6-1.5.5-4-5c-3.5 3.5-8.5 6-16.5 6-9 0-15-2.5-15-7z','M13 19l-1.5 4.5 6-3z'],
-  iss:['M2 11h36v2H2z','M3 1.5h5v8H3zM10 1.5h5v8h-5zM25 1.5h5v8h-5zM32 1.5h5v8h-5zM3 14.5h5v8H3zM10 14.5h5v8h-5zM25 14.5h5v8h-5zM32 14.5h5v8h-5z','M17 8.5h6v7h-6z','M19 3h2v18h-2z']
+  iss:['M2 11h36v2H2z','M3 1.5h5v8H3zM10 1.5h5v8h-5zM25 1.5h5v8h-5zM32 1.5h5v8h-5zM3 14.5h5v8H3zM10 14.5h5v8h-5zM25 14.5h5v8h-5zM32 14.5h5v8h-5z','M17 8.5h6v7h-6z','M19 3h2v18h-2z'],
+  babyel:['M7 14a8.5 6 0 1 0 17 0a8.5 6 0 1 0-17 0z', 'M21 11a6 6 0 1 0 12 0a6 6 0 1 0-12 0z', 'M31 12.5c2.2 1.8 2.6 5.5 1.6 8.5h-2.2c.6-2.6.2-4.7-1.6-6.3z', 'M9.5 16.5h4.3v6.5H9.5zM17.5 16.5h4.3v6.5h-4.3z', 'M7.5 12.5c-2 .5-3.2 2.2-3.5 4l1 .3c.4-1.3 1.3-2.4 2.8-2.8z', 'M25.5 5.5l.8-2.5 1 2.3 1.2-2 .3 2.4z'],
+  sumo:['M17.6 4.6a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0z', 'M18.6 .8h2.8v2.2h-2.8z', '!M10 13.5a10 7 0 1 0 20 0a10 7 0 1 0-20 0zM11.4 15.4h17.2v1.6H11.4z', 'M11.5 18h6v5h-6zM22.5 18h6v5h-6z', 'M10.5 9C7 9.8 5.2 12.6 5.6 15.6l2.2-.3c-.2-2 .8-3.7 3.2-4.4zM29.5 9c3.5.8 5.3 3.6 4.9 6.6l-2.2-.3c.2-2-.8-3.7-3.2-4.4z'],
+  gorilla:['M16.4 5.2a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0z', 'M17.6 2.6L20 .2l2.4 2.4z', 'M12.3 8.6c2.1-1.1 4.6-1.6 7.7-1.6s5.6.5 7.7 1.6c1.2 3.2 1.1 7-.4 10H12.7c-1.5-3-1.6-6.8-.4-10z', 'M12.6 8.5c-2.7 1-4.3 4.2-4.8 8.3L7 23h3.8l.6-6.2c.3-2.4 1-4.4 2.2-5.8zM27.4 8.5c2.7 1 4.3 4.2 4.8 8.3L33 23h-3.8l-.6-6.2c-.3-2.4-1-4.4-2.2-5.8z', 'M13.8 18h4.8l-.3 5h-4.8zM21.4 18h4.8l.3 5h-4.8z'],
+  piano:['M3 11.5c0-1 .8-1.5 2-1.5h28c2.5 0 4 1.3 4 3s-1.5 2.5-3 2.5H5c-1.2 0-2-.7-2-1.5z', 'M5 10L30.5 2.3l1.2 1.4L9 10z', 'M28.6 3.6h1.2V10h-1.2z', 'M6 15h2v8H6zM32 15h2v8h-2zM19 15h2v6.5h-2z', 'M17 21h6v2h-6z'],
+  polar:['M3 15.5c0-5 4.5-8 11-8h9c3.5 0 5.5-2.5 9-2.5 2 0 3.3.8 4.2 2.3l1.8.9-.5 2c-.3.6-.9.9-1.5.9H35c-.9 1.6-2.6 2.6-4.5 2.9-.4 2.2-1.3 4-2.5 5L29 23h-3.4l-1.8-5.5H13.5L12.5 23H9.2l-.4-5.3C6 17.3 3 17 3 15.5z', 'M30.2 4.6a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0z'],
+  cow:['!M5 7.5c0-.8.7-1.5 1.5-1.5H28l1 1.5V16H6.5C5.7 16 5 15.3 5 14.5zM9 9.6a2.6 2 0 1 0 5.2 0a2.6 2 0 1 0-5.2 0zM18.5 12a3 2.4 0 1 0 6 0a3 2.4 0 1 0-6 0z', 'M28 6.5l4.5-1.5 4.5 4.5v3.2c0 .8-.7 1.3-1.5 1.3H33l-5-2.5z', 'M30.5 5.6L29 2.4l2.4 2zM34 5.2l.8-3 .9 3.4z', 'M6.5 15h2.6v8H6.5zM10.5 15h2.6v8h-2.6zM22.5 15h2.6v8h-2.6zM26 15h2.6v8H26z', 'M5.2 8C3 8.8 2.4 12.5 3 16h1.2c-.4-3 .1-5.6 1.3-6.6z', 'M16 15.5h4.5l-.6 2.2h-3.3z'],
+  pumpkin:['!M2.5 14c0-6 7.5-10 17.5-10s17.5 4 17.5 10S30 23 20 23 2.5 20 2.5 14zM12.3 6.3c-2.6 4.3-2.6 11 0 15.5h1.4c-2.2-4.5-2.2-11.2 0-15.5zM26.3 6.3h1.4c2.6 4.3 2.6 11.2 0 15.5h-1.4c2.2-4.3 2.2-11 0-15.5zM19.3 4.6h1.4v17.8h-1.4z', 'M18.6 4.8L18 1h3l-.4 3.8z', 'M21 2.5c2-1.5 4.5-1.3 6 0-2 .6-4 .8-6 0z'],
+  shark:['M1 13.5C6 9.5 14 8 22 8.5L26 1.5l2 .6-1 7C31 10 34 11 36 12l2.3-5.5 1.5.6-1.2 6 1.2 5.4-1.5.6-2.6-5c-3 2-8 3.6-14 3.6l-3 3.7-1.4-.6.8-3.3C10 17.5 4 16 1 13.5z', 'M15 15.5l-2.5 4.5 1.5.4 3.5-4.3z'],
+  hippo:['M3 13.5C3 8.5 8 6.5 15 6.5h8c3.5-1.2 6.5-2 9.5-1.6 3.3.4 5.5 2.6 5.5 5.6 0 2.4-1.2 3.8-3.4 4.2H29c-1.1 1.2-2.5 2-4 2.4l.5 5.9h-3.7l-1-5.5h-7l-1 5.5H9.2l-.5-6C5 16.7 3 15.5 3 13.5z', 'M28.2 3.6a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0z'],
+  rhino:['M2 14.5c0-5 5-8 12-8h10c3 0 5.2 1 7 2.8l3.4.8 1.8-4.8 1.3.4-.8 5.4 1.4 2.6c-1 2-3 2.5-5 2.4-1 1-2.6 2-4.2 2.4l.6 5.5h-3.4l-1-5H11l-1 5H6.8l-.5-5.5C3.8 18.4 2 17 2 14.5z', 'M31.5 8.7l.9-2.8 1 .3-.3 2.8z', 'M27 5.5l1-2.5 1.3 2.8z'],
+  stego:['M2 17.5c3-1 6-1.5 9-1.8C13 10.5 17 8 22 8c5.5 0 9.6 3.2 11.4 6.2 1.8.2 3.6.9 4.8 2.2l-.6 1.6c-1.4.2-3 0-4.4-.5l-1 5.5h-3.4l-.8-4.5h-9l-1 4.5h-3.4l-.5-5C9 18.4 5 18.6 2 18.5z', 'M11.5 13l.5-5 3.6 3zM16.5 9.5l1-6 3.4 4.6zM22.5 8.2l2-5.7 2.6 6.1zM28.6 10.4l2.6-4.6 1.2 5.6z', 'M2.5 17L.6 14.2l3 1.6zM4.6 16.4l-.8-3 2.4 2.2z'],
+  trex:['M.5 9.5c5.5.6 11.5 1.7 16.5 1.2 3-.3 5-2 7-4.5h9.5c2.3 0 4 1.3 4 3.4v2h-5.2v1.2h3v1.7h-6.2c-1 2.8-2.8 4.8-5 5.8l1.4 3.2h-3.4l-1.7-2.7h-1.2l.9 2.7h-3.2l-1-3.4C11.5 18.8 8.4 16.8 5.5 14.6 3.6 13.2 1.8 11.6.5 9.5z', 'M25.5 13.2l2.3 2.4-.9.7-2.2-2.2z', '!M29.5 8a1 1 0 1 0 2 0a1 1 0 1 0-2 0z'],
+  moai:['M12 23V10c0-5 2.6-8.5 7.5-8.5h4c1.2 0 2 .8 2.3 2l2.6 7-1.8.6.6 2.4-2 .8.6 2.6-3.8 1.2V20h2.5v3z', '!M14.5 8.4h8v1.8h-8z'],
+  bigben:['M18.5 2.5a1.5 1.5 0 0 1 3 0v1.6c5 .9 7.5 5 7.5 10.4 0 3 1 4.9 4 6.4V22.5H7.5v-1.6c3-1.5 4-3.4 4-6.4 0-5.4 2.5-9.5 7-10.4z', 'M17.5 23a2.5 2.5 0 0 0 5 0z'],
+  bronto:['M7 15a9.5 6.3 0 1 0 19 0a9.5 6.3 0 1 0-19 0z', 'M22 12c3.2-2 5-6 6-9.5h4.5c-1.3 4-2.5 9-6.5 12z', 'M29.5 1h5.5a2 2 0 0 1 0 4h-5.5z', 'M8.5 15C5.5 16 3 18 .3 20.5l.8 1C4 19.5 6.6 18 9.5 17.5z', 'M10 19h3.8v4H10zM20.5 19h3.8v4h-3.8z'],
+  wshark:['!M1.5 12.5C4.5 8.5 11.5 6.5 21 6.5c6 0 10.5 1.2 13.5 3l3-6 1.5.6-1 7.3 1 6.3-1.5.6-3-5.5c-3.2 2.3-7.5 3.4-13.5 3.4l-2 3.4-1.5-.6.6-2.8C10 16 3.5 15 1.5 12.5zM9 10.4a1 1 0 1 0 2 0a1 1 0 1 0-2 0zM14 9a1 1 0 1 0 2 0a1 1 0 1 0-2 0zM19 10.5a1 1 0 1 0 2 0a1 1 0 1 0-2 0zM12 13a1 1 0 1 0 2 0a1 1 0 1 0-2 0zM24.5 9.6a1 1 0 1 0 2 0a1 1 0 1 0-2 0zM17.5 13.2a1 1 0 1 0 2 0a1 1 0 1 0-2 0zM23 12.8a1 1 0 1 0 2 0a1 1 0 1 0-2 0z', 'M19 7l3-4.8 2.6 5z', 'M2 12.6h4.5v.9H2.3z'],
+  exc:['!M2.5 19.5A3.5 3.5 0 0 1 6 16h14a3.5 3.5 0 0 1 0 7H6a3.5 3.5 0 0 1-3.5-3.5zM5 19.5a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0zM11.7 19.5a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0zM18.4 19.5a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0z', '!M4.5 8h8v4.5h8.5V15.5h-16.5zM6.3 9.5v3h4.7v-3z', 'M13.5 11.5l8.2-8.5 8 2.2-.7 2.3-6.6-1.6-6.4 6.6z', 'M28.5 5.5l6 4-1 4.5-6.2-2.5z'],
+  stone:['M6.5 7.5h9V23h-9zM24.5 7.5h9V23h-9z', 'M4 2.5h32v5H4z', 'M0 22.5h40V24H0z'],
+  humpback:['M1.5 9.5c2.5-.8 5.5.2 7.6 2.3C13 9.8 19 9 25 9.8c5.5.8 10.3 3.2 13.3 7-3.3 1.4-8 2-13 1.6-6-.5-11.6-2-15.8-4.3-2 1-4.8 2.3-7.8 2.3 1.4-1.4 2-2.8 2-3.8-1-1-1.8-2.2-2.2-3.1z', 'M24.5 15c-2 3.2-5.2 5.4-8.6 6.4l-.4-1.1c2.4-1.5 4.6-3.6 6-6.2z'],
+  truck:['M1 4h26v13H1z', '!M28 7.5h6.5l4.5 5.5v4.5H28zM30 9.5v4h6.5l-3.2-4z', 'M3.5 19.5a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0zM9.5 19.5a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0zM20.5 19.5a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0zM31.5 19.5a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0z'],
+  sperm:['!M39 9c0-3.2-3-5-8.5-5H19C10.5 4 5.5 7 3.2 10.4L.5 7.5l.3 7 1.4-.5C4 17.3 9.5 19.5 18 19.5h10c4.5 0 7.6-1.2 9-3.2 1.4-.2 2-1.3 2-2.6zM25 15.4h12.6v1H25zM30 9.2a.9.9 0 1 0 1.8 0a.9.9 0 1 0-1.8 0z', 'M24 17.5l-2.8 4 1.3.6 3.5-4z', 'M16 4.4l2.5-2.4 2 2.4z'],
+  loco:['!M2 5.5h29.5L37 11v7.5H2zM4.5 8v4h5V8zM12 8v4h5V8zM26 8v4.2h6.6L28.8 8z', 'M5 20.5a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0zM11 20.5a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0zM23 20.5a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0zM29 20.5a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0z', 'M0 22.6h40V24H0z', 'M14 3h4v2.5h-4z'],
+  jumbo:['M2 14.2c0-1.8 3-3 7-3h15.5c2-2.6 5-3.8 8.3-3.8 3.4 0 5.7 2.2 5.7 4.5 0 2.2-2.2 4.1-8.5 4.1H9c-4 0-7-.8-7-1.8z', 'M4.5 12.2L2.2 4h4l6 8.2z', 'M18.5 14.5l-6.5 8.5h4l11.5-8.5z', 'M14.2 18.2h4.3v2h-4.3z'],
+  liberty:['M13.5 17.5h12v3.5h-12z', 'M11 21h17v2.5H11z', 'M16.4 17.5l1-8.5c-.8-1-.6-2.8 1.2-3.2h2.8c1.6.4 1.8 2.2.9 3.2l1.1 8.5z', 'M17.6 3.6a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0-4.2 0z', 'M15.4 3.2l-1.8-1.4 2.4.3zM19.3 1.3l.4-1.3.4 1.3zM23.3 2.1l2.4-.3-1.8 1.4z', 'M21.5 7l3.1-4.6 1.1.6-2.6 5z', 'M24.3.2c.9.4 1.4 1.2 1.2 2.1l-1.5.2c-.3-.8-.2-1.6.3-2.3z'],
+  cristo:['M2 6.2h36v2.4H2z', 'M17.8 3a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0z', 'M17.2 5.5h5.6L24.4 19h-8.8z', 'M14.5 19h11v2H14.5zM13 21h14v2.5H13z'],
+  sherman:['M16.8 23.5c.9-4 1.4-9.5 1.4-15h3.6c0 5.5.5 11 1.4 15z', 'M13.5 8.5a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0-8.4 0zM17.5 5a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0zM20.5 10.3a3.7 3.7 0 1 0 7.4 0a3.7 3.7 0 1 0-7.4 0zM11.5 12.5a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0zM15 2.5a3 3 0 1 0 6 0a3 3 0 1 0-6 0z', 'M12 23h16v1H12z'],
+  saturn:['M6 9h22.5l5 1.3L38.5 12l-5 1.7-5 1.3H6z', 'M6 9L2.3 5H6l3.5 4zM6 15l-3.7 4H6l3.5-4z', 'M5.8 10.4L.5 12l5.3 1.6z', '!M13 9h1.4v6H13zM22 9h1.4v6H22z'],
+  eiffel:['M19.2 0h1.6l.9 5.5 1.6 6.5h-2.2l-.7-2.8h-1.8l-.7 2.8h-2.2l1.6-6.5z', 'M14.5 12h11l1.8 3.6c1.9 2.9 3.2 5.2 4.2 7.4H27.3C26.2 20 24 18.4 20 18.4S13.8 20 12.7 23H8.5c1-2.2 2.3-4.5 4.2-7.4z', 'M13.2 14.8h13.6v1.6H13.2z']
 };
 // ── Ce e gata, ce s-a citit ──
 function rzReadMap(){try{var o=JSON.parse(localStorage.getItem('rez_read')||'{}');return (o&&typeof o==='object'&&!Array.isArray(o))?o:{};}catch(e){return {};}}
@@ -8467,7 +8550,7 @@ function rzData(it){
   Object.keys(m).forEach(function(n){if(isRIRRelevant(n))sess[n]=progSess(n);});
   var s=Analytics.periodSummary(loadStore().rows,it.from,it.to,{isStrength:isRIRRelevant,defMin:planMin()||45,sessions:sess,meas:getMeasurements(),first:rzList().first});
   s.photos=((_progPhoto&&_progPhoto.dates)||[]).filter(function(d){return d>=it.from&&d<it.to;}).sort(function(a,b){return a-b;});
-  s.comps=Analytics.liftComparisons(s.kg);
+  s.comps=Analytics.liftComparisons(s.kg,it.key);
   // recordurile se numără pe exerciții (cel mai nou al fiecăruia); cele de bază stau primele
   var base={};progPlanNames().base.forEach(function(n){base[n]=1;});
   s.recs=s.records.list.filter(function(r){return base[r.name];}).concat(s.records.list.filter(function(r){return !base[r.name];}));
@@ -8506,6 +8589,34 @@ function rzCmpRow(c){
   return h+'</span>';
 }
 function rzCmpNow(s){return s.comps.length?s.comps[rzSt.cmp%s.comps.length]:null;}
+// v153: cel mult 5 comparații pe rezumat, una lângă alta; se trec cu degetul, cu bulinele sau cu „Altă comparație".
+function rzCmpsHtml(s,big){
+  var n=s.comps.length,cur=rzSt.cmp%Math.max(1,n),h='<div class="rz-cmps'+(big?' big':'')+'"'+(n>1?' tabindex="0" role="group" aria-label="Comparații cu ce ai ridicat" onscroll="rzCmpScroll(this)"':'')+'>';
+  s.comps.forEach(function(c){h+='<div class="rz-cmp"><p class="'+(big?'rz-s':'rz-cmpt')+'">'+rzCap1(rzCmpTxt(c))+'.</p>'+rzCmpRow(c)+'</div>';});
+  h+='</div>';
+  if(n>1){
+    h+='<div class="rz-cmpnav"><span class="rz-dots">';
+    for(var i=0;i<n;i++)h+='<button class="'+(i===cur?'on':'')+'" onclick="rzCmpGo('+i+')" aria-label="Comparația '+(i+1)+' din '+n+'"'+(i===cur?' aria-current="true"':'')+'></button>';
+    h+='</span><button class="rb-pill rz-pill" onclick="rzCmp()">Altă comparație</button></div>';
+  }
+  return h;
+}
+function rzCmpEl(){return document.querySelector('#progres-content .rz-cmps');}
+function rzCmpDots(i){
+  document.querySelectorAll('#progres-content .rz-dots button').forEach(function(b,j){b.classList.toggle('on',j===i);if(j===i)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});
+}
+function rzCmpScroll(el){
+  var i=Math.round(el.scrollLeft/Math.max(1,el.clientWidth)),n=el.children.length;
+  i=Math.max(0,Math.min(n-1,i));if(i!==rzSt.cmp){rzSt.cmp=i;rzCmpDots(i);}
+}
+function rzCmpGo(i,instant){
+  var el=rzCmpEl();if(!el)return;var n=el.children.length;if(!n)return;
+  i=((i%n)+n)%n;rzSt.cmp=i;rzCmpDots(i);
+  var still=instant||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  try{el.scrollTo({left:i*el.clientWidth,behavior:still?'auto':'smooth'});}catch(e){el.scrollLeft=i*el.clientWidth;}
+}
+// după o randare nouă (altă pagină, altă formă), comparația rămâne cea aleasă
+function rzCmpSync(){var el=rzCmpEl();if(el&&rzSt.cmp)rzCmpGo(rzSt.cmp,true);}
 // Corpul în perioadă: {any, big, say, rows:[[nume, valoare]]}
 function rzBody(it,s){
   var o={any:false,big:'',say:'',rows:[]},w=s.weight,wa=s.waist,mon=it.kind==='month';
@@ -8582,7 +8693,7 @@ function rzPagedHtml(it,s){
     body='<div class="rz-cap">Recorduri personale</div><b class="rz-num" data-noi18n>'+s.recs.length+'</b>'+rzRecRows(s,3);
   }else if(kind==='total'){
     cls=' warm';var c=rzCmpNow(s);
-    if(s.kg>0)body='<div class="rz-cap">Ai ridicat în total</div><b class="rz-num sm">'+s.kg.toLocaleString('ro-RO')+' kg</b>'+(c?'<p class="rz-s">'+rzCap1(rzCmpTxt(c))+'.</p>'+rzCmpRow(c)+(s.comps.length>1?'<button class="rb-pill rz-pill" onclick="rzCmp()">Altă comparație</button>':''):'<p class="rz-s">Fiecare kilogram, ridicat de tine.</p>');
+    if(s.kg>0)body='<div class="rz-cap">Ai ridicat în total</div><b class="rz-num sm">'+s.kg.toLocaleString('ro-RO')+' kg</b>'+(c?rzCmpsHtml(s,true):'<p class="rz-s">Fiecare kilogram, ridicat de tine.</p>');
     else body='<div class="rz-cap">Ai făcut în total</div><b class="rz-num sm">'+s.reps.toLocaleString('ro-RO')+'</b><p class="rz-s">'+(s.reps===1?'repetare, cu greutatea corpului.':'repetări, toate cu greutatea corpului.')+'</p>';
   }else if(kind==='body'){
     var b=rzBody(it,s);
@@ -8607,8 +8718,7 @@ function rzLongHtml(it,s){
   if(s.jump)h+='<div class="rb-lab" style="padding-top:20px"><span>Cel mai mare salt</span><span></span></div><b class="rz-jn">'+escHtml(s.jump.name)+'</b><p class="rb-lead" style="margin:2px 0 0">'+rzJumpLead(s.jump)+'</p>'+rzJumpChart(s.jump);
   if(s.recs.length)h+='<div class="rb-lab" style="padding-top:14px"><span>Recorduri</span><span>'+(s.recs.length===1?'la un exercițiu':'la '+roCount(s.recs.length,'exercițiu','exerciții'))+'</span></div>'+rzRecRows(s,5);
   if(s.kg>0){
-    var c=rzCmpNow(s),many=s.comps.length>1,tag=many?'button':'div';
-    h+='<'+tag+' class="rz-big"'+(many?' onclick="rzCmp()"':'')+'><b>'+s.kg.toLocaleString('ro-RO')+' kg</b><small><span>'+(mon?'ridicate în toată luna':'ridicate de la început')+(c?',':'')+'</span>'+(c?' <span>'+rzCmpTxt(c)+'</span>':'')+'</small>'+(c?rzCmpRow(c):'')+(many?'<em>atinge pentru altă comparație</em>':'')+'</'+tag+'>';
+    h+='<div class="rz-big"><b>'+s.kg.toLocaleString('ro-RO')+' kg</b><small>'+(mon?'ridicate în toată luna':'ridicate de la început')+'</small>'+rzCmpsHtml(s,false)+'</div>';
   }else if(s.reps>0)h+='<div class="rz-big"><b>'+s.reps.toLocaleString('ro-RO')+'</b><small>'+(s.reps===1?'repetare, cu greutatea corpului':'repetări, toate cu greutatea corpului')+'</small></div>';
   h+='<div class="rb-lab" style="padding-top:18px"><span>'+(mon?'Zilele lunii':'Pe luni')+'</span><span>'+tp+'</span></div>'+(mon?rzCalHtml(it.y,it.m):rzMonthsHtml(s));
   if(b.any)h+='<div class="rb-lab" style="padding-top:12px"><span>Corpul</span><span>'+(mon?'de la începutul lunii':'de la început')+'</span></div>'+rzBodyRows(b,0);
@@ -8633,7 +8743,7 @@ function rzOpen(key){
   progGo('rezumat');
 }
 function rzPg(d){rzSt.pg+=d;initProgres();window.scrollTo(0,0);var x=document.querySelector('#progres-content .rz-body');if(x){x.setAttribute('tabindex','-1');try{x.focus({preventScroll:true});}catch(e){}}}
-function rzCmp(){rzSt.cmp++;initProgres();}
+function rzCmp(){rzCmpGo(rzSt.cmp+1);}
 function rzMode(m){rzSt.mode=m==='lung'?'lung':'pagini';rzSt.pg=0;try{localStorage.setItem('rez_mode',rzSt.mode);}catch(e){}initProgres();window.scrollTo(0,0);}
 function rzClose(){progGo('main');}
 // ── În Progres: cartonașul cald și lista „Rezumate" ──

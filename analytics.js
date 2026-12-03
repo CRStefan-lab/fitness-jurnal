@@ -987,16 +987,45 @@ function summaryVerdict(s,item){
   if(s.tracked>0&&s.ups===0)return 'flat';
   return 'ok';
 }
-// Cu ce se compară totalul ridicat. Întoarce comparațiile care se potrivesc, cea mai grăitoare prima.
-var LIFT_COMPS=[{k:'moto',kg:200},{k:'car',kg:1200},{k:'el',kg:6000},{k:'bus',kg:12000},{k:'plane',kg:41000},{k:'shuttle',kg:78000},{k:'whale',kg:140000},{k:'iss',kg:420000}];
-function liftComparisons(kg){
-  kg=parseFloat(kg)||0;var out=[];
-  LIFT_COMPS.forEach(function(c){
+// Cu ce se compară totalul ridicat (v153). Greutăți rotunjite, tipice (adult, gol sau „cam cât"), verificate ca ordin de mărime.
+// Ordinea din listă = de la ușor la greu. Fiecare rezumat arată cel mult 5, iar rezumatele vecine primesc alte 5 (vezi liftComparisons).
+var LIFT_COMPS=[
+  {k:'babyel',kg:100},{k:'sumo',kg:150},{k:'gorilla',kg:160},{k:'moto',kg:200},{k:'piano',kg:400},{k:'polar',kg:450},
+  {k:'cow',kg:700},{k:'pumpkin',kg:1000},{k:'shark',kg:1100},{k:'car',kg:1200},{k:'hippo',kg:1500},{k:'rhino',kg:2300},
+  {k:'stego',kg:5000},{k:'el',kg:6000},{k:'trex',kg:8000},{k:'bus',kg:12000},{k:'moai',kg:12500},{k:'bigben',kg:13700},
+  {k:'bronto',kg:15000},{k:'wshark',kg:19000},{k:'exc',kg:22000},{k:'stone',kg:25000},{k:'humpback',kg:30000},{k:'truck',kg:40000},
+  {k:'plane',kg:41000},{k:'sperm',kg:41000},{k:'shuttle',kg:78000},{k:'loco',kg:120000},{k:'whale',kg:140000},{k:'jumbo',kg:180000},
+  {k:'liberty',kg:204000},{k:'iss',kg:420000},{k:'cristo',kg:635000},{k:'sherman',kg:1900000},{k:'saturn',kg:2950000},{k:'eiffel',kg:7300000}
+];
+var LIFT_SHOW=5,LIFT_GOOD=15,LIFT_MAX=40;
+// Numărul rezumatului, ca rezumatele vecine să primească alte comparații: luna 'aaaa-ll' → a câta lună; 'pN' → N/3.
+function liftSeq(seed){
+  if(typeof seed==='number'&&isFinite(seed))return Math.abs(Math.round(seed));
+  var t=String(seed==null?'':seed),m=/^(\d{4})-(\d{2})$/.exec(t);
+  if(m)return (+m[1])*12+(+m[2])-1;
+  m=/^p(\d+)$/.exec(t);if(m)return Math.round(+m[1]/3);
+  var h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))%100003;
+  return h;
+}
+// Comparațiile pentru un total: cel mult 5, cea mai grăitoare prima.
+// Se potrivește o comparație dacă „cam cât n" greșește cu cel mult 20 % (n de la 1 la 40); cele cu n ≤ 15 se văd cel mai bine.
+// Lista e împărțită în două pachete, din doi în doi (fiecare acoperă toată scara, de la mic la mare): rezumatele cu soț
+// iau din primul, cele fără soț din al doilea, așa că două rezumate la rând nu se repetă când pachetul are ≥ 5 potrivite
+// (întâi cele bune din pachet, apoi cele cu multe desene din pachet, abia apoi din celălalt).
+// În interiorul pachetului se rotesc și ele, de la un rezumat la altul.
+function liftComparisons(kg,seed){
+  kg=parseFloat(kg)||0;var seq=liftSeq(seed),deck=seq%2,mine=[],other=[],more=[],more2=[];
+  LIFT_COMPS.forEach(function(c,idx){
     var n=Math.round(kg/c.kg);
-    if(kg>=0.8*c.kg&&n>=1&&n<=40)out.push({k:c.k,n:n,kg:c.kg,far:n<2?2-n:(n>12?n-12:0),mid:Math.abs(n-6)});
+    if(n<1||n>LIFT_MAX||Math.abs(kg-n*c.kg)>0.2*n*c.kg)return;
+    var o={k:c.k,n:n,kg:c.kg,far:n<2?2-n:(n>12?n-12:0),mid:Math.abs(n-6)};
+    (idx%2===deck?(n>LIFT_GOOD?more:mine):(n>LIFT_GOOD?more2:other)).push(o);
   });
-  out.sort(function(x,y){return (x.far-y.far)||(x.mid-y.mid)||(y.kg-x.kg);});
-  return out.map(function(c){return {k:c.k,n:c.n,kg:c.kg};});
+  var best=function(x,y){return (x.far-y.far)||(x.mid-y.mid)||(y.kg-x.kg);},L=mine.length,pick=[];
+  if(L>LIFT_SHOW){var off=(Math.floor(seq/2)*LIFT_SHOW)%L;for(var j=0;j<LIFT_SHOW;j++)pick.push(mine[(off+j)%L]);}
+  else{var few=function(x,y){return x.n-y.n;};more.sort(few);other.sort(best);more2.sort(few);pick=mine.concat(more,other,more2).slice(0,LIFT_SHOW);}
+  pick.sort(best);
+  return pick.map(function(c){return {k:c.k,n:c.n,kg:c.kg};});
 }
 
 // ═══ v149 — NUTRIȚIE UȘOARĂ: repere în loc de numărat, cântarul în zilele alese, drumul greutății ═══
@@ -1106,7 +1135,7 @@ var API={
   careWhen:careWhen,careSinceDays:careSinceDays,careList:careList,
   exScore:exScore,exTrend:exTrend,progressOverview:progressOverview,monthDays:monthDays,
   addMonths:addMonths,summaryList:summaryList,summaryFresh:summaryFresh,periodSummary:periodSummary,summaryVerdict:summaryVerdict,
-  liftComparisons:liftComparisons,LIFT_COMPS:LIFT_COMPS,SUM_FRESH_DAYS:SUM_FRESH_DAYS,
+  liftComparisons:liftComparisons,liftSeq:liftSeq,LIFT_COMPS:LIFT_COMPS,SUM_FRESH_DAYS:SUM_FRESH_DAYS,
   protPortions:protPortions,waterGlasses:waterGlasses,scaleDays:scaleDays,scaleNext:scaleNext,weightPath:weightPath,weightVerdict:weightVerdict,
   startProfile:startProfile,startDaysCheck:startDaysCheck
 };

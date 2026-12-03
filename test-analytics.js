@@ -880,13 +880,33 @@ eq(s.top.join(','),'0','cel mai des: lunea');
   eq(A.summaryVerdict(null,null),'ok','fără date');
 
   console.log('\n── Rezumate: cu ce se compară totalul ridicat ──');
-  var c=A.liftComparisons(38400),ck=function(l){return l.map(function(x){return x.k+':'+x.n;}).join(',');};
-  eq(ck(c),'el:6,bus:3,plane:1,car:32','38.400 kg: șase elefanți, trei autobuze, un avion, 32 de mașini mici (nu opt)');
-  eq(ck(A.liftComparisons(240000)),'plane:6,shuttle:3,whale:2,bus:20,el:40','240 de tone: avioane, navete, balene');
-  eq(ck(A.liftComparisons(420000)),'shuttle:5,whale:3,plane:10,iss:1,bus:35','420 de tone: și Stația Spațială');
-  eq(ck(A.liftComparisons(500)),'moto:3','500 kg: motociclete');eq(ck(A.liftComparisons(1000)),'moto:5,car:1','o tonă: aproape o mașină mică');
-  eq(A.liftComparisons(90).length,0,'sub 160 kg: nicio comparație');eq(A.liftComparisons(0).length,0,'zero');eq(A.liftComparisons(null).length,0,'nimic');
-  eq(A.liftComparisons(50000000).length,0,'peste orice comparație: rămâne cifra');
+  var ck=function(l){return l.map(function(x){return x.k+':'+x.n;}).join(',');},ks=function(l){return l.map(function(x){return x.k;});};
+  assert(A.LIFT_COMPS.length>=30&&A.LIFT_COMPS.length<=50,'între 30 și 50 de comparații ('+A.LIFT_COMPS.length+')');
+  var seenK={};A.LIFT_COMPS.forEach(function(x,i){assert(!seenK[x.k],'cheie unică: '+x.k);seenK[x.k]=1;if(i)assert(x.kg>=A.LIFT_COMPS[i-1].kg,'lista e în ordinea greutății: '+x.k);});
+  // fiecare rezumat: cel mult 5, toate „cam cât" cu cel mult 20 % greșeală, fără repetări
+  [160,500,1000,5000,10000,20000,38400,60000,100000,150000,240000,420000,1e6,3e6,1e7].forEach(function(kg){
+    for(var q=0;q<6;q++){
+      var l=A.liftComparisons(kg,'2026-0'+(q+1)),u={};
+      assert(l.length>=1&&l.length<=5,kg+' kg: între 1 și 5 comparații ('+l.length+')');
+      l.forEach(function(c){assert(!u[c.k],kg+' kg: fără dubluri');u[c.k]=1;assert(c.n>=1&&c.n<=40,'între 1 și 40 de desene');assert(Math.abs(kg-c.n*c.kg)<=0.2*c.n*c.kg+1e-9,kg+' kg ≈ '+c.n+' × '+c.k);});
+    }
+  });
+  // două rezumate vecine (luni la rând) nu repetă nicio comparație, pe totalurile obișnuite ale unei luni
+  [5000,10000,20000,38400,60000,100000,150000,240000].forEach(function(kg){
+    ['2026-01','2026-06','2026-11','2026-12'].forEach(function(k){
+      var y=+k.slice(0,4),m=+k.slice(5),nk=m===12?(y+1)+'-01':y+'-'+('0'+(m+1)).slice(-2);
+      var a1=ks(A.liftComparisons(kg,k)),a2=ks(A.liftComparisons(kg,nk));
+      eq(a1.filter(function(x){return a2.indexOf(x)>=0;}).length,0,kg+' kg: '+k+' și '+nk+' au alte comparații');
+    });
+  });
+  eq(A.liftSeq('2026-12')-A.liftSeq('2026-11'),1,'lunile la rând: numere la rând');eq(A.liftSeq('2027-01')-A.liftSeq('2026-12'),1,'și peste an');
+  eq(A.liftSeq('p6')-A.liftSeq('p3'),1,'trei luni → șase luni: rezumate vecine');
+  eq(ck(A.liftComparisons(38400,'2026-11')),ck(A.liftComparisons(38400,'2026-11')),'același rezumat → aceleași comparații (nu se schimbă la redeschidere)');
+  eq(ck(A.liftComparisons(500,'x')),'babyel:5,moto:3,gorilla:3,sumo:3,polar:1','500 kg: pui de elefant, motociclete, gorile, luptători de sumo, un urs polar');
+  var l384=A.liftComparisons(38400,'2026-10');l384.forEach(function(c){assert(Math.abs(l384[0].n-6)<=Math.abs(c.n-6),'38.400 kg: prima e cea mai grăitoare ('+l384[0].k+':'+l384[0].n+')');});
+  eq(ck(A.liftComparisons(38400,'2026-10')).indexOf('car:'),-1,'nu „32 de mașini mici" când sunt destule mai potrivite');
+  eq(A.liftComparisons(70).length,0,'70 kg: niciuna nu se potrivește');eq(ck(A.liftComparisons(90)),'babyel:1','90 kg: un pui de elefant nou-născut');eq(A.liftComparisons(0).length,0,'zero');eq(A.liftComparisons(null).length,0,'nimic');
+  eq(A.liftComparisons(500000000).length,0,'peste orice comparație: rămâne cifra');
   A.LIFT_COMPS.forEach(function(x){assert(x.kg>0&&typeof x.k==='string','comparația '+x.k+' are greutate');});
 })();
 
