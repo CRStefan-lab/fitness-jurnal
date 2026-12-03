@@ -186,6 +186,23 @@ function rir(name,daysAgo,v){return {type:'rir',date:ro(daysAgo),day:'LUNI',exer
     a=await acc(MA.name);assert(a&&a.type==='at_max'&&a.target===mam[1]+' rep × 22.5 kg',MA.name+', la maxim → +2,5 kg',a);
   }
 
+  section('Bara și discurile: ținta se poate pune (v162)');
+  await setup({profile:GYM});
+  var BB=await page.evaluate(function(){var a=null;Object.keys(exercises).forEach(function(dk){(exercises[dk].list||[]).forEach(function(e){if(!a&&e.star&&isBarbellEx(e)&&/(\d+)[–-](\d+)/.test(e.target))a={name:e.name,sets:e.sets,target:e.target};});});return a;});
+  assert(!!BB,'programul de sală are un exercițiu de bază cu bara',BB);
+  if(BB){
+    var bm=+BB.target.match(/(\d+)[–-](\d+)/)[1];
+    await setup({profile:GYM,rows:sets(BB.name,3,42.5,bm,BB.sets)});
+    r=await page.evaluate(function(a){var x=getRecommendation(a[0],8,a[1],true);return {action:x.action,target:x.target,why:(x.whyList||[]).map(function(w){return w.text;}).join(' | ')};},[BB.name,BB.sets]);
+    assert(r.action==='deload'&&r.target.indexOf('32.5 kg')===0,'săpt. 8 cu bara de 20: 80% din 42,5 = 34 kg nu se poate pune → 32,5 kg',r);
+    assert(/34 kg nu se poate pune: ținta devine 32,5 kg/.test(r.why),'„De ce așa?” spune de ce',r.why);
+    await setup({profile:GYM,rows:sets(BB.name,3,42.5,bm,BB.sets),keys:{gear_load:JSON.stringify({bars:[{id:'m',name:'Bara mare',kg:20}],plates:[20,10,5,2.5,1.25,1,0.5]})}});
+    r=await rec(BB.name,8,BB.sets);assert(r&&r.target.indexOf('34 kg')===0,'cu discuri de 1 și 0,5: 34 kg rămâne',r);
+    await setup({profile:GYM,rows:sets(BB.name,3,42.5,bm,BB.sets),keys:{gear_load:JSON.stringify({bars:[{id:'m',name:'Bara mare',kg:20},{id:'s',name:'Bara scurtă',kg:7.5}]}),ex_bar:JSON.stringify((function(){var o={};o[BB.name]='s';return o;})())}});
+    r=await rec(BB.name,8,BB.sets);assert(r&&r.target.indexOf('32.5 kg')===0,'pe bara scurtă de 7,5: 34 → 32,5 (7,5 + 2 × 12,5)',r);
+    r=await rec(BB.name,5,BB.sets);assert(r&&r.action==='add_kg'&&r.target.indexOf('45 kg')===0,'creșterea de 2,5 kg rămâne neatinsă când se poate pune',r);
+  }
+
   assert(errors.length===0,'nicio eroare în aplicație',errors);
   await browser.close();
   console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');

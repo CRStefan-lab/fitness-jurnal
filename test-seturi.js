@@ -56,11 +56,13 @@ var GYM={sex:'M',age:35,height:178,weight:82,experience:'intermediar',equipment:
     section('['+lang+', '+mode+'] „+ set" și „− set"');
     var s0=await st();
     assert(!s0.drop,'fără set adăugat nu apare „− set"',s0.drop);
+    // v162: setul în plus nu se oferă cât mai sunt seturi din plan; apare abia după ultimul, ca alegere
+    assert(!(await page.evaluate(function(){return !!document.querySelector('#sesiune-content button[onclick="sessAddSet()"]');})),'cât mai sunt seturi din plan, nu se oferă setul în plus');
     await page.evaluate(function(){sessAddSet();sessAddSet();sessAddSet();});
     var s1=await st();
     assert(s1.eff===s0.planned+3,'trei apăsări pe „+ set" → trei seturi în plus',[s0.planned,s1.eff]);
     assert(s1.drop,'apare „− set"');
-    assert(s1.txt.indexOf(en?'one less':'scot unul')>=0,'„− set" are textul „scot unul"',s1.txt);
+    assert(s1.txt.indexOf(en?'Skip the extra set':'Renunț la setul în plus')>=0,'setul adăugat se scoate cu „Renunț la setul în plus"',s1.txt);
     await shot('1-trei-in-plus');
     await page.click('#sesiune-content button[onclick="sessDropSet()"]');
     await page.click('#sesiune-content button[onclick="sessDropSet()"]');
@@ -82,6 +84,9 @@ var GYM={sex:'M',age:35,height:178,weight:82,experience:'intermediar',equipment:
     var s4=await st();
     assert(s4.rows.length===N,'toate seturile salvate, inclusiv cel în plus',s4.rows);
     assert(!s4.drop,'setul în plus salvat nu se scoate cu „− set"');
+    assert(await page.evaluate(function(){return !!document.querySelector('#sesiune-content button[onclick="sessAddSet()"]');}),'după ultimul set se oferă setul în plus');
+    assert(s4.txt.indexOf(en?'I want one more set':'Vreau încă un set')>=0&&s4.txt.indexOf(en?'optional, beyond the plan':'opțional, peste plan')>=0,'setul în plus spune că e opțional',s4.txt);
+    await shot('2-gata');
     await page.evaluate(function(){addRow({date:getEffectiveDateRo(),day:'JOI',type:'rir',exercise:sessList()[sessionExIdx].name,set:'',reps:'',kg:'',note:'ok'});});
 
     section('['+lang+', '+mode+'] „Șterg setul" la corectare');
