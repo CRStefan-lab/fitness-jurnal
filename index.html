@@ -1631,6 +1631,7 @@ a.rb-rowlink{box-sizing:border-box;text-decoration:none}
 .rb-kphint::before{content:"";position:absolute;top:-6px;right:106px;width:12px;height:12px;background:var(--acc);transform:rotate(45deg)}
 @media (max-width:359px){.rb-kphint::before{right:92px}}
 .ob-gx .rb-plh{margin-top:18px}
+.rb-gearsec{padding-top:22px;margin-bottom:6px}
 /* ═══════════════════════════════════════════════════════════════
    v163: CULOARE ÎN REZUMATE — „auriul pe ce e al tău".
    Auriul soarelui (--sun) doar pe ce a făcut omul: zilele în care a venit, recordurile.
@@ -5714,9 +5715,9 @@ function sessPickBar(id){
   var w=placeNowId(),m=exBarOf(w);m[e.name]=id;exBarSave(w,m);plateSheetRedraw();
 }
 // Barele și discurile mele (din calculator și din Plan → „Ce ai la îndemână?")
-function gearSheet(id){_gearEdit=id||null;gearReopen();}
-function gearReopen(){_plSheet=null;openAziSheet('Barele și discurile mele',gearHtml());}
-function gearRedraw(){var b=document.getElementById('aziSheetBody');if(b)b.innerHTML=gearHtml();document.getElementById('aziSheetTtl').textContent='Barele și discurile mele';}
+function gearSheet(id){_gearPlan=false;_gearEdit=id||null;gearReopen();}
+function gearReopen(){if(_gearPlan){openAziSheet('Echipament',planGearHtml(),function(){_gearPlan=false;});return;}_plSheet=null;openAziSheet('Barele și discurile mele',gearHtml());}
+function gearRedraw(){var b=document.getElementById('aziSheetBody');if(b)b.innerHTML=_gearPlan?planGearHtml():gearHtml();document.getElementById('aziSheetTtl').textContent=_gearPlan?'Echipament':'Barele și discurile mele';}
 function gearEditPick(id){_gearEdit=id;gearRedraw();}
 function gearHtml(){
   var w=gearEditId(),g=gearCur(),h='<p class="rb-plh" style="margin-top:0">Pentru locul</p>'+placeChipsHtml(w,'gearEditPick');
@@ -8167,8 +8168,7 @@ function planMainHtml(){
   var dsum=planDaysHtml(tdays);
   h+=planRow('planOpenZile()','Zilele mele',tp?'<span>schimbate până</span> '+planUntilHtml(tp.until)+': '+dsum:'<span>'+n+' pe săptămână</span>: '+dsum);
   h+=planRow('planTimeSheet()','Timp pe antrenament',min?'<span>cam '+roCount(min,'minut','minute')+'</span>'+(workoutTime()===30?', <span>doar exercițiile de bază</span>':''):'programul întreg');
-  h+=planRow('planGearSheet()','Echipament',planGearTxt());
-  if(p.equipment!=='bodyweight')h+=planRow('gearSheet(\'acasa\')','Barele, ganterele și discurile',gearSummaryHtml(gearHome()));
+  h+=planRow('planGearSheet()','Echipament','<span>'+planGearTxt()+'</span>'+(p.equipment!=='bodyweight'?' · '+gearSummaryHtml(gearHome()):''));
   var wk=planWorkouts(),ne=0;wk.forEach(function(k){ne+=exercises[k].list.length;});
   h+=planRow('planGo(\'ex\')','Exercițiile mele',roCount(ne,'exercițiu','exerciții')+(wk.length===1?', la fiecare antrenament':' în '+roCount(wk.length,'antrenament','antrenamente'))+'; schimbi oricare');
   h+='</div><p class="rb-pnote">Le pui o dată, aici. În fiecare zi doar apeși „Începe”: antrenorul îți pune singur greutățile și repetările.</p>';
@@ -8404,20 +8404,23 @@ function planSetGoal(g){
 }
 
 // ── Echipamentul ──
-function planGearSheet(){
+// v165: un singur „Echipament” în Plan: felul echipamentului (reface planul) + barele, ganterele și discurile (doar greutățile)
+var _gearPlan=false;
+function planGearSheet(){_gearPlan=true;_gearEdit='acasa';_plSheet=null;openAziSheet('Echipament',planGearHtml(),function(){_gearPlan=false;});}
+function planGearHtml(){
   var p=getProfile(),h;
   if(!isCustomProgram||!dpProfileReady()){
-    h='<p class="sh-help"><span>Planul de acum e făcut pentru</span> <span>'+planGearTxt()+'</span>. <span>Ca să-l refac pentru alt echipament, am nevoie de câteva răspunsuri; durează un minut. Ce ai notat până acum rămâne.</span></p><button class="btn btn-acc sh-acts" onclick="closeAziSheet(true);planWizard()">Răspund la întrebări</button>'+PLAN_GEAR_ROW;
-    openAziSheet('Ce ai la îndemână?',h);return;
+    h='<p class="sh-help"><span>Planul de acum e făcut pentru</span> <span>'+planGearTxt()+'</span>. <span>Ca să-l refac pentru alt echipament, am nevoie de câteva răspunsuri; durează un minut. Ce ai notat până acum rămâne.</span></p><button class="btn btn-acc sh-acts" onclick="closeAziSheet(true);planWizard()">Răspund la întrebări</button>';
+  }else{
+    h='<p class="rb-plh" style="margin-top:0">Ce fel de echipament ai</p><div class="rb-opts">';
+    PLAN_GEAR.forEach(function(x,i){h+=planOpt('planSetGear(\''+x[0]+'\','+(p.hasBara?1:0)+')',x[1],x[2],i===PLAN_GEAR.length-1&&p.equipment!=='home_min',p.equipment===x[0]);});
+    if(p.equipment==='home_min')h+='<button class="rb-tog last" aria-pressed="'+!!p.hasBara+'" onclick="planSetGear(\'home_min\','+(p.hasBara?0:1)+')"><span>Am și bară cu discuri</span><span class="rb-chk'+(p.hasBara?' on':'')+'"><i>'+(p.hasBara?RB_CHECK:'')+'</i></span></button>';
+    h+='</div><p class="rb-pnote">Aleg doar exerciții pe care le poți face cu ce ai. Dacă schimbi aici, planul se reface; ce ai notat până acum rămâne.</p>';
   }
-  h='<div class="rb-opts">';
-  PLAN_GEAR.forEach(function(x,i){h+=planOpt('planSetGear(\''+x[0]+'\','+(p.hasBara?1:0)+')',x[1],x[2],i===PLAN_GEAR.length-1&&p.equipment!=='home_min',p.equipment===x[0]);});
-  if(p.equipment==='home_min')h+='<button class="rb-tog last" aria-pressed="'+!!p.hasBara+'" onclick="planSetGear(\'home_min\','+(p.hasBara?0:1)+')"><span>Am și bară cu discuri</span><span class="rb-chk'+(p.hasBara?' on':'')+'"><i>'+(p.hasBara?RB_CHECK:'')+'</i></span></button>';
-  h+='</div><p class="rb-pnote">Aleg doar exerciții pe care le poți face cu ce ai. Planul se reface; ce ai notat până acum rămâne.</p>'+PLAN_GEAR_ROW;
-  openAziSheet('Ce ai la îndemână?',h);
+  if(p.equipment!=='bodyweight')h+='<div class="rb-lab rb-gearsec"><span>Barele, ganterele și discurile</span><span>doar greutățile</span></div>'+gearHtml();
+  return h;
 }
 function planWizard(){obOpen('plan');}
-var PLAN_GEAR_ROW='<button class="rb-rowlink rb-gearlink" onclick="gearSheet(\'acasa\')"><span>Barele și discurile mele<small>greutatea barelor, mânerele ganterelor, discurile</small></span>'+RB_CHEV+'</button>';
 function planSetGear(eq,bara){
   var p=getProfile();bara=!!bara;
   if(eq===p.equipment&&(eq!=='home_min'||bara===!!p.hasBara)){closeAziSheet(true);return;}
