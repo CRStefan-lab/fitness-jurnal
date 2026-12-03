@@ -282,5 +282,12 @@ assert(bw4.exercises.joi.list.some(function(e){return DBI[e.exId].pattern==='bic
   assert(G.generateProgram(Object.assign({sex:'X'},base)).errors,'altă literă rămâne greșeală');
 })();
 console.log('');
+// v153: fiecare exercițiu are căutarea YouTube și reperul variantei („În clip, verifică”)
+console.log('\n▸ Video — căutare + reper la fiecare exercițiu');
+G.EXERCISE_DB.forEach(function(e){
+  assert(typeof e.yt==='string'&&e.yt.length>5,'căutare yt: '+e.id);
+  assert(e.ghid&&typeof e.ghid.vezi==='string'&&e.ghid.vezi.length>10&&e.ghid.vezi.length<110,'reper vezi: '+e.id);
+});
+
 console.log('══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 process.exit(fail?1:0);
