@@ -6487,23 +6487,69 @@ function missedCandidate(){
   var lists={};allExKeys().forEach(function(dk){lists[dk]=(exercises[dk].list||[]).map(function(e){return e.name;});});
   var allRows=loadStore().rows;
   var md=Analytics.missedDays(allRows.filter(function(r){return r.type!=='antrenament'||isRIRRelevant(r.exercise);}),{active:activeWeekdays(),exDayOf:schedule.map(function(x){return x.exDay;}),lists:lists,ref:new Date(),since:programSince(allRows)});
-  if(md.todayTrained)return null;
   var dis=missedDismissMap(),m=md.missed.filter(function(x){return !dis[x.date];});
   if(!m.length)return null;
-  if(md.todayActive&&!md.nextFree)return null; // nici azi, nici altă zi liberă săptămâna asta: nu are rost
-  return {m:m[m.length-1],md:md};
+  var last=m[m.length-1],plan=missedPlanFor(last,md.todayTrained);
+  if(md.todayTrained&&plan.kind!=='spread')return null; // după antrenamentul de azi nu mai venim cu vorbă, doar cu exercițiile de adăugat
+  return {m:last,md:md,plan:plan};
+}
+// v156: cele trei reguli ale zilei sărite (Analytics.missedPlan): toată ziua într-o zi liberă potrivită,
+// altfel exercițiile de bază împărțite în zilele rămase, altfel (deload, final de săptămână) mergi mai departe.
+function exDayGroups(dk){
+  var l=(exercises[dk]&&exercises[dk].list)||[],st=l.filter(function(e){return e.star;}),g={};
+  (st.length?st:l).forEach(function(e){var i=volumeInfoFor(e.name);if(i&&i.group)g[i.group]=1;});
+  return Object.keys(g);
+}
+function missedPlanFor(m,todayTrained){
+  var mon=new Date();mon.setHours(0,0,0,0);mon.setDate(mon.getDate()-todayIdx());
+  var act=activeWeekdays(),week=[],has={};
+  for(var i=0;i<7;i++){
+    var d=new Date(mon);d.setDate(mon.getDate()+i);var dRo=d.toLocaleDateString('ro-RO'),info=planDoneInfo(dRo),done=!!(info&&info.training);
+    week.push({active:act[i],done:done,groups:done?exDayGroups(info.exDay):(act[i]?exDayGroups(schedule[i].exDay):[])});
+    var hs={};((exercises[schedule[i].exDay]||{}).list||[]).concat(customExercises[dRo+'|'+i]||[]).forEach(function(e){hs[e.name]=1;});
+    has[Analytics.dayNum(dRo)]=hs;
+  }
+  var stars=((exercises[m.exDay]||{}).list||[]).filter(function(e){return e.star;}).map(function(e){var v=volumeInfoFor(e.name);return {name:e.name,group:v&&v.group,target:e.target};});
+  return Analytics.missedPlan({n:m.date,ref:new Date(),week:week,missedGroups:exDayGroups(m.exDay),stars:stars,has:has,todayTrained:todayTrained,deload:deloadNow()});
+}
+function missedDayList(adds){
+  var seen={},out=[];adds.forEach(function(a){if(!seen[a.n]){seen[a.n]=1;var d=parseRoDate(a.n);out.push(d.getTime()===parseRoDate(today()).getTime()?'azi':DP_LONG[(d.getDay()+6)%7].toLowerCase());}});
+  out=out.map(function(x){return '<span>'+x+'</span>';});
+  return out.length>1?out.slice(0,-1).join(', ')+' <span>și</span> '+out[out.length-1]:out[0];
 }
 function missedCardHtml(c){
   var m=c.m,lbl=(exercises[m.exDay]&&exercises[m.exDay].label)||'';
-  var h='<div class="note coach-card"><strong>'+(m.paused?'Ai luat pauză ':'A rămas nefăcut antrenamentul de ')+DP_LONG[m.weekday].toLowerCase()+' ('+escHtml(lbl)+').</strong> ';
-  if(!c.md.todayActive){
-    h+='Azi e zi liberă: îl faci azi? Așa nu pierzi '+(lbl?'antrenamentul de '+escHtml(lbl.toLowerCase()):'antrenamentul')+' săptămâna asta.';
+  var h='<div class="note coach-card"><strong>'+(m.paused?'Ai luat pauză ':'A rămas nefăcut antrenamentul de ')+DP_LONG[m.weekday].toLowerCase()+' ('+escHtml(lbl)+').</strong> ',p=c.plan||{kind:'skip',why:'end'};
+  var ok='<button class="btn btn-ghost" onclick="missedDismiss(\''+m.date+'\')">Am înțeles</button>';
+  if(p.kind==='full'&&p.n===today()){
+    h+='Azi e zi liberă: îl faci azi? Până lucrezi din nou aceiași mușchi rămân destule ore.';
     h+='<div class="btn-row note-btns"><button class="btn btn-acc" onclick="missedDo('+m.weekday+')">Fac azi '+escHtml(lbl||DP_LONG[m.weekday])+'</button><button class="btn btn-ghost" onclick="missedDismiss(\''+m.date+'\')">Sar peste</button></div></div>';
+  }else if(p.kind==='full'){
+    var fd=parseRoDate(p.n);
+    h+='<span>Îl poți face întreg</span> <span>'+DP_LONG[(fd.getDay()+6)%7].toLowerCase()+'</span>, <span>în ziua liberă: până lucrezi din nou aceiași mușchi rămân destule ore.</span>';
+    h+='<div class="btn-row note-btns">'+ok+'</div></div>';
+  }else if(p.kind==='spread'){
+    var names={};p.adds.forEach(function(a){names[a.name]=1;});
+    h+='<span>Nu mai e o zi liberă potrivită, așa că pun exercițiile de bază</span> (<span data-noi18n>'+Object.keys(names).map(escHtml).join(', ')+'</span>), <span>câte 2 seturi, la sfârșitul antrenamentelor de</span> <span>'+missedDayList(p.adds)+'</span>.';
+    h+='<div class="btn-row note-btns"><button class="btn btn-acc" onclick="missedSpread(\''+m.date+'\')">Le adaug</button><button class="btn btn-ghost" onclick="missedDismiss(\''+m.date+'\')">Sar peste</button></div></div>';
   }else{
-    h+='Azi ai antrenamentul tău; îl poți recupera '+DP_LONG[c.md.nextFree.weekday].toLowerCase()+', în ziua liberă.';
-    h+='<div class="btn-row note-btns"><button class="btn btn-ghost" onclick="missedDismiss(\''+m.date+'\')">Am înțeles</button></div></div>';
+    h+=p.why==='deload'?'Ești în săptămâna ușoară: o zi lipsă nu schimbă nimic, mergi mai departe cu planul.':'Săptămâna se încheie: o zi lipsă nu-ți ia nici forță, nici mușchi. Mergi mai departe cu planul.';
+    h+='<div class="btn-row note-btns">'+ok+'</div></div>';
   }
   return h;
+}
+function missedSpread(date){
+  var c=missedCandidate();if(!c||!c.plan||c.plan.kind!=='spread')return;
+  var lst=(exercises[c.m.exDay]||{}).list||[];
+  c.plan.adds.forEach(function(a){
+    var d=parseRoDate(a.n),k=a.n+'|'+((d.getDay()+6)%7),src=lst.filter(function(e){return e.name===a.name;})[0]||{};
+    customExercises[k]=customExercises[k]||[];
+    if(!customExercises[k].some(function(x){return x.name===a.name;}))customExercises[k].push({name:a.name,sets:2,target:src.target||'',star:false,custom:true});
+  });
+  saveCustomExtras();
+  var m=missedDismissMap();m[date]=1;localStorage.setItem('missed_dismiss',JSON.stringify(m));
+  showToast('Am adăugat exercițiile, câte 2 seturi','var(--green)');
+  renderToday();
 }
 function missedDo(weekday){setWorkoutDay(weekday);window.scrollTo(0,0);showToast('Azi faci antrenamentul de '+DP_LONG[weekday].toLowerCase(),null,true);}
 function missedDismiss(date){

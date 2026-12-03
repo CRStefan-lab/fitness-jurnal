@@ -952,6 +952,39 @@ eq(s.top.join(','),'0','cel mai des: lunea');
 
 // ═══════════ v150 — Prima pornire ═══════════
 (function(){
+  console.log('\n── Ziua sărită: cele trei reguli ──');
+  // programul standard: L împins, Ma picioare, Mi pauză, J spate, V tot corpul, S–D pauză; marți 01.12.2026 sărită
+  var LEG=['Cvadriceps','Fesieri & ischio'],WK=function(done){return [
+    {active:true,done:!!done[0],groups:['Piept','Umeri']},{active:true,done:false,groups:LEG},{active:false,done:!!done[2],groups:done[2]||[]},
+    {active:true,done:!!done[3],groups:['Spate','Biceps']},{active:true,done:!!done[4],groups:['Piept','Spate','Cvadriceps']},
+    {active:false,done:false,groups:[]},{active:false,done:false,groups:[]}];};
+  var ST=[{name:'Goblet squat',group:'Cvadriceps'},{name:'Îndreptări românești cu gantere',group:'Fesieri & ischio'}];
+  var mp=A.missedPlan({n:'01.12.2026',ref:'02.12.2026',week:WK([1]),missedGroups:LEG,stars:ST});
+  eq(mp.kind,'full','miercuri e liberă și joi e spate: toată ziua azi');eq(mp.n,'02.12.2026','chiar azi');
+  mp=A.missedPlan({n:'01.12.2026',ref:'02.12.2026',week:WK([1]),missedGroups:LEG,stars:ST,todayTrained:true});
+  eq(mp.kind,'full','azi s-a lucrat deja: următoarea zi liberă potrivită');eq(mp.n,'06.12.2026','sâmbăta e lipită de vineri (tot corpul), duminica nu');
+  mp=A.missedPlan({n:'01.12.2026',ref:'03.12.2026',week:WK([1,0,0,0,0]),missedGroups:LEG,stars:ST});
+  eq(mp.kind,'full','joi: duminica rămâne potrivită');eq(mp.n,'06.12.2026','duminică');
+  var W2=WK([1]);W2[6]={active:true,done:false,groups:LEG}; // duminica devine zi de picioare
+  mp=A.missedPlan({n:'01.12.2026',ref:'03.12.2026',week:W2,missedGroups:LEG,stars:ST});
+  eq(mp.kind,'spread','nicio zi liberă la 48 h de alte picioare: exercițiile de bază se împart');
+  eq(mp.adds.length,2,'ambele exerciții de bază');eq(mp.adds[0].n,'03.12.2026','primul azi, joi (spate: alți mușchi)');
+  assert(mp.adds.every(function(a){return a.n!=='06.12.2026';}),'nu pe ziua care lucrează deja picioarele');
+  mp=A.missedPlan({n:'01.12.2026',ref:'02.12.2026',week:WK([1]),missedGroups:LEG,stars:ST,deload:true});
+  eq(mp.kind,'skip','săptămâna de descărcare: mergi mai departe');eq(mp.why,'deload','motivul');
+  var W3=WK([1,0,0,1,1]);W3[5]={active:true,done:false,groups:LEG};W3[6]={active:true,done:false,groups:['Spate']};
+  mp=A.missedPlan({n:'01.12.2026',ref:'06.12.2026',week:W3,missedGroups:LEG,stars:ST,todayTrained:true});
+  eq(mp.kind,'skip','duminică, după antrenament: săptămâna s-a încheiat');eq(mp.why,'end','motivul');
+  var W4=WK([1]);W4[2]={active:true,done:false,groups:['Umeri']};W4[5]={active:true,done:false,groups:['Biceps']};W4[6]={active:true,done:false,groups:LEG};
+  mp=A.missedPlan({n:'01.12.2026',ref:'02.12.2026',week:W4,missedGroups:LEG,stars:ST.concat([{name:'Hip thrust',group:'Fesieri & ischio'},{name:'Leg press',group:'Cvadriceps'},{name:'Lunges',group:'Cvadriceps'}]),has:{}});
+  var per={};mp.adds.forEach(function(a){per[a.n]=(per[a.n]||0)+1;});
+  assert(Object.keys(per).every(function(k){return per[k]<=2;}),'cel mult două exerciții adăugate pe zi');
+  mp=A.missedPlan({n:'01.12.2026',ref:'03.12.2026',week:W2,missedGroups:LEG,stars:[{name:'Goblet squat',group:'Cvadriceps'}],has:{}});
+  eq(mp.adds[0].n,'03.12.2026','zilele cu alți mușchi au întâietate');
+  mp=A.missedPlan({n:'01.12.2026',ref:'03.12.2026',week:W2,missedGroups:LEG,stars:[{name:'Goblet squat',group:'Cvadriceps'}],has:{20790:{'Goblet squat':1}}});
+  eq(mp.adds.length,1,'un exercițiu deja în zi nu se dublează');
+  mp=A.missedPlan({});eq(mp.kind,'skip','fără date: nimic de făcut');
+
   console.log('\n── Antrenamentul mutat în altă zi a săptămânii ──');
   var PL=['luni','marti','miercuri','joi','vineri','sambata','sambata'],TR=function(k){return k!=='miercuri'&&k!=='sambata';};
   var mv=A.weekMoves(PL,['luni',null,'marti',null,null,null,null],TR);

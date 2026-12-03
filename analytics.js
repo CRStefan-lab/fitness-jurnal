@@ -423,6 +423,46 @@ function missedDays(rows,opts){
   return {missed:missed,todayTrained:!!names[refN],todayActive:!!active[weekdayOf(refN)],nextFree:nextFree};
 }
 
+// ═══ v156 — ZIUA SĂRITĂ: CE FACE ANTRENORUL (trei reguli) ═══
+// Pe termen lung contează seturile pe săptămână pentru fiecare mușchi, nu ziua în care le faci (Schoenfeld 2016/2019, Pelland 2025).
+// 1. 'full'   — o zi liberă de azi încolo, fără antrenament pe aceiași mușchi în ziua dinainte sau în cea de după (~48 h):
+//               acolo se face toată ziua sărită.
+// 2. 'spread' — nu e o asemenea zi: exercițiile de bază ale zilei sărite merg, câte 2 seturi, la sfârșitul antrenamentelor
+//               rămase (cel mult 2 pe zi; întâi în zilele care nu lucrează aceiași mușchi).
+// 3. 'skip'   — săptămâna de descărcare (why 'deload') sau nu mai rămâne niciun antrenament (why 'end'): se merge mai departe.
+// o.n = ziua sărită · o.ref = azi · o.week = 7 × {active, done, groups} (luni–duminică; groups = mușchii de bază ai antrenamentului
+// făcut în ziua aceea, sau ai celui plănuit) · o.missedGroups · o.stars = [{name, group}] · o.todayTrained · o.deload
+// · o.has = {n: {nume: 1}} exercițiile pe care o zi le are deja. Rezultat: {kind, n, why, adds:[{n, name}]}.
+function missedPlan(o){
+  o=o||{};
+  var ref=dayNum(o.ref||new Date()),mon=mondayOf(ref),week=o.week||[],mg=o.missedGroups||[],stars=o.stars||[],has=o.has||{},miss=o.n!=null?dayNum(o.n):null;
+  if(o.deload)return {kind:'skip',why:'deload',adds:[]};
+  function day(n){var x=week[n-mon];return (n<mon||n>mon+6||!x)?null:x;}
+  function overlaps(groups,list){return (groups||[]).some(function(g){return list.indexOf(g)>=0;});}
+  function loads(n){if(n===miss)return false;var x=day(n);return !!x&&(x.active||x.done)&&overlaps(x.groups,mg);}
+  for(var f=ref;f<=mon+6;f++){
+    var x=day(f);if(!x||x.active||x.done||f===miss)continue;
+    if(f===ref&&o.todayTrained)continue;
+    if(loads(f-1)||loads(f+1))continue;
+    return {kind:'full',n:roDate(f),adds:[]};
+  }
+  var left=[];
+  for(var r=ref;r<=mon+6;r++){var y=day(r);if(y&&y.active&&!y.done&&!(r===ref&&o.todayTrained))left.push(r);}
+  if(!left.length||!stars.length)return {kind:'skip',why:'end',adds:[]};
+  var count={},adds=[];
+  stars.forEach(function(s){
+    var best=null,bs=null;
+    left.forEach(function(r){
+      if((count[r]||0)>=2||(has[r]&&has[r][s.name]))return;
+      var sc=(overlaps(day(r).groups,[s.group])?10:0)+(count[r]||0)*3+(r-ref)*0.1;
+      if(bs===null||sc<bs){bs=sc;best=r;}
+    });
+    if(best!==null){count[best]=(count[best]||0)+1;adds.push({n:roDate(best),name:s.name});}
+  });
+  if(!adds.length)return {kind:'skip',why:'end',adds:[]};
+  return {kind:'spread',adds:adds};
+}
+
 // ═══ v135 — SĂPTĂMÂNA UȘOARĂ, PAUZA INTERVALULUI, ENERGIA, CALORIILE ═══
 // Săptămâna ușoară acceptată luni–miercuri ține până duminică; joi–duminică, până duminica următoare
 function deloadEnd(ref){var n=dayNum(ref||new Date()),wd=weekdayOf(n);return fromDayNum(mondayOf(n)+6+(wd>=3?7:0));}
@@ -1142,7 +1182,7 @@ var API={
   e1rm:e1rm,bestPerSession:bestPerSession,longStagnation:longStagnation,
   PAIN_ZONES:PAIN_ZONES,painZoneLabel:painZoneLabel,painFromText:painFromText,validRating:validRating,migrateDayNotes:migrateDayNotes,
   painAffects:painAffects,zonesFor:zonesFor,painLevel:painLevel,activePains:activePains,painFor:painFor,
-  stagnationAdvice:stagnationAdvice,missedDays:missedDays,
+  stagnationAdvice:stagnationAdvice,missedDays:missedDays,missedPlan:missedPlan,
   ratingAvg:ratingAvg,stagnationCauses:stagnationCauses,measurementDue:measurementDue,energyVsTraining:energyVsTraining,weeklyVerdict:weeklyVerdict,
   deloadEnd:deloadEnd,isoOf:isoOf,extendOverride:extendOverride,lowEnergy:lowEnergy,dayModeAuto:dayModeAuto,easyDays:easyDays,kcalAdvice:kcalAdvice,KCAL_ZONES:KCAL_ZONES,
   navyBF:navyBF,bodyCompTable:bodyCompTable,
