@@ -3284,7 +3284,7 @@ function sessionBest(rows){
 // Coloana din dreapta a rândului din agendă. Înainte de antrenament = ținta de AZI, aceeași ca a antrenorului
 // din modul antrenament (greutatea + ce faci: consolidezi / +2 rep / +1 kg ...). După ce ai salvat seturi azi =
 // ce ai făcut, comparat cu data trecută. Fără recomandare (exerciții noi sau personalizate) = ultima ședință.
-var AZI_TAG={BASELINE:'consolidezi',REVENIRE:'revii','UȘOR':'zi ușoară',CONSOLIDARE:'repeți','MENȚINE':'menții',DELOAD:'deload',START:'prima dată','+1 SET':'+1 set','VARIANTĂ ↑':'variantă mai grea'};
+var AZI_TAG={BASELINE:'consolidezi',REVENIRE:'revii','UȘOR':'zi ușoară',CONSOLIDARE:'repeți',MINIM:'spre minim','MENȚINE':'menții',DELOAD:'deload',START:'prima dată','+1 SET':'+1 set','VARIANTĂ ↑':'variantă mai grea'};
 function aziTarget(e,firstStar,week){
   var m,r,lbl,up;
   if(e.star){
@@ -4499,7 +4499,7 @@ function sessSetVal(c,field,val){c.v[field]=val;c.v.touched=true;if(!sessionEdit
 function sessInput(field,val){var c=sessCtx();if(c)sessSetVal(c,field,val);}
 function sessStep(field,dir){
   var c=sessCtx();if(!c)return;
-  var inc=field==='kg'?(isBarbellEx(c.e)?2.5:1):1;
+  var inc=field==='kg'?((isBarbellEx(c.e)||Coach.isMachine(c.e.name,exEquip(c.e.name)))?2.5:1):1; // bară, aparat, cablu: 2,5 kg
   var nv=Math.max(0,Math.round(((parseFloat(c.v[field])||0)+dir*inc)*100)/100);
   sessSetVal(c,field,nv);
   var inp=document.getElementById(field==='kg'?'ssKg':'ssReps');if(inp)inp.textContent=rbNum(nv);
@@ -10935,7 +10935,9 @@ function painAdjustAcc(a,name){
   var p=painForExercise(name);
   return p?Coach.painAdjustAcc(a,p,painZoneArt(p)):a;
 }
-function getKgIncrement(name){return Coach.kgIncrement(name);}
+// Echipamentul exercițiului din EXERCISE_DB (null la exercițiile adăugate de om: antrenorul se uită atunci la nume)
+function exEquip(name){var d=window.ProgramGenerator?ProgramGenerator.EXERCISE_DB.find(function(x){return x.name===name;}):null;return d?d.equipment:null;}
+function getKgIncrement(name){return Coach.kgIncrement(name,exEquip(name));}
 
 // ── RIR (Reps In Reserve) — "cât de greu a fost" ultima sesiune ──
 // RIR are sens doar la exerciții cu progresie — nu la recovery (pași, stretching, plank etc.)
@@ -11405,7 +11407,7 @@ function getRecommendation(exerciseName,week,plannedSets,firstStar){
   var meta=findExerciseMeta(exerciseName);
   if(!meta)return null;
   return Coach.starRec({rows:loadStore().rows,name:exerciseName,target:meta.ex.target,week:week,plannedSets:plannedSets,
-    today:getEffectiveDateRo(),later:laterCycle(effRefDate()),manualDeload:isManualDeload()});
+    today:getEffectiveDateRo(),later:laterCycle(effRefDate()),manualDeload:isManualDeload(),equip:exEquip(exerciseName)});
 }
 
 
@@ -11424,13 +11426,13 @@ function getStarExercises(){
 }
 
 // Increment specific pentru tine: gantere rotunde 0.5-1kg, bară 2.5kg
-function getAccessoryIncrement(name,maxRep){return Coach.accessoryIncrement(name,maxRep);}
+function getAccessoryIncrement(name,maxRep){return Coach.accessoryIncrement(name,maxRep,exEquip(name));}
 
 // Sugestie pentru exerciții NON-⭐ — double progression conservativă
 // v157: progresia dublă stă în coach.js (Coach.accessoryRec)
 function getAccessoryRec(exerciseName,exMeta){
   return Coach.accessoryRec({rows:loadStore().rows,name:exerciseName,target:exMeta.target,sets:exMeta.sets,today:getEffectiveDateRo(),
-    week:getProgramWeek(currentWorkoutDate?parseRoDate(currentWorkoutDate):null),manualDeload:isManualDeload()});
+    week:getProgramWeek(currentWorkoutDate?parseRoDate(currentWorkoutDate):null),manualDeload:isManualDeload(),equip:exEquip(exerciseName)});
 }
 
 

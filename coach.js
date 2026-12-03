@@ -65,15 +65,24 @@ function isRIRRelevant(name){
   return !(nm.indexOf('pași')>=0||nm.indexOf('stretch')>=0||nm.indexOf('mobilitate')>=0||nm.indexOf('plank')===0||nm.indexOf('dead bug')>=0);
 }
 
-// Pasul de greutate la exercițiile de bază: bară 2,5 kg, gantere 1 kg (pe ganteră)
-function kgIncrement(name){
+// Aparat sau cablu? equip = echipamentul din EXERCISE_DB (generator.js); fără el (exerciții adăugate de om),
+// după nume. Greutatea la aparate și cablu urcă în trepte de cel puțin 2,5 kg, nu se poate pune 1 kg.
+var MACHINE_RE=/aparat|cablu|helcometru|pres[aă] (de |pentru )?picioare|leg press|pec deck|pulldown|crossover|smith/i;
+function isMachine(name,equip){
+  if(equip)return equip.indexOf('aparate')>=0||equip.indexOf('cablu')>=0;
+  return MACHINE_RE.test(name||'');
+}
+
+// Pasul de greutate la exercițiile de bază: bară, aparat și cablu 2,5 kg; gantere 1 kg (pe ganteră)
+function kgIncrement(name,equip){
   var lower=name.toLowerCase();
-  if(lower.indexOf('bara')>=0||lower.indexOf('hip thrust')>=0)return 2.5;
+  if(lower.indexOf('bara')>=0||lower.indexOf('hip thrust')>=0||isMachine(name,equip))return 2.5;
   return 1;
 }
 
 // Pasul de greutate la accesorii
-function accessoryIncrement(name,maxRep){
+function accessoryIncrement(name,maxRep,equip){
+  if(isMachine(name,equip))return 2.5;
   var lower=name.toLowerCase();
   if(lower.indexOf('bara')>=0||lower.indexOf('deadlift')>=0)return 2.5;
   if(lower.indexOf('squat')>=0||lower.indexOf('hinge')>=0||lower.indexOf('thrust')>=0)return maxRep<12?2:1;
@@ -114,11 +123,11 @@ function bwRec(o){
 }
 
 // Exercițiile de bază (⭐): programul de 8 săptămâni.
-// o: {rows, name, target, week, plannedSets, today (dd.mm.yyyy), later, manualDeload}
+// o: {rows, name, target, week, plannedSets, today (dd.mm.yyyy), later, manualDeload, equip}
 function starRec(o){
   var rows=o.rows||[],exerciseName=o.name,week=o.week,plannedSets=o.plannedSets,later=!!o.later;
   var rr=repRange(o.target,8,12),minRep=rr.min,maxRep=rr.max;
-  var inc=kgIncrement(exerciseName);
+  var inc=kgIncrement(exerciseName,o.equip);
   var last=lastPerformance(rows,exerciseName,o.today);
   if(last&&!(parseFloat(last.kg)>0)){
     return bwRec({week:week,plannedSets:plannedSets,last:last,minRep:minRep,maxRep:maxRep,later:later,manualDeload:o.manualDeload,
@@ -165,6 +174,15 @@ function starRec(o){
       action:'stabilize',tag:'CONSOLIDARE',last:last,
       target:last.kg+' kg × '+last.reps+' rep (repetă)',
       tip:'Ultima sesiune a fost la limită — repetă exact, tehnica întâi. Progresul vine.'
+    };
+  }
+
+  // Data trecută sub minimul de repetări: aceeași greutate până atingi minimul, nu crește (săpt. 3–6)
+  if(week<=6&&last.reps<minRep){
+    return {
+      action:'below_min',tag:'MINIM',last:last,
+      target:last.kg+' kg × '+minRep+' rep',
+      tip:'Data trecută ai făcut '+last.reps+' repetări, sub minimul de '+minRep+'. Rămâi la '+last.kg+' kg până ajungi la '+minRep+' repetări, apoi crești.'
     };
   }
 
@@ -222,7 +240,7 @@ function starRec(o){
 }
 
 // Accesoriile (fără ⭐): progresie dublă — întâi repetări până la maximul intervalului, apoi greutate.
-// o: {rows, name, target, sets, today, week, manualDeload}
+// o: {rows, name, target, sets, today, week, manualDeload, equip}
 function accessoryRec(o){
   var rows=o.rows||[],exerciseName=o.name;
   var nm=exerciseName.toLowerCase();
@@ -250,7 +268,7 @@ function accessoryRec(o){
     };
   }
 
-  var inc=accessoryIncrement(exerciseName,maxRep);
+  var inc=accessoryIncrement(exerciseName,maxRep,o.equip);
   var rir=lastRIR(rows,exerciseName,o.today);
   if(rir==='hard'){
     return {
@@ -362,7 +380,7 @@ function stagnation(rows,exerciseName,todayRo,weekOf,laterOf){
 
 return {
   parseRo:parseRo,isDlRow:isDlRow,normalRows:normalRows,lastPerformance:lastPerformance,lastRIR:lastRIR,
-  isRIRRelevant:isRIRRelevant,kgIncrement:kgIncrement,accessoryIncrement:accessoryIncrement,repRange:repRange,
+  isRIRRelevant:isRIRRelevant,isMachine:isMachine,kgIncrement:kgIncrement,accessoryIncrement:accessoryIncrement,repRange:repRange,
   bwRec:bwRec,starRec:starRec,accessoryRec:accessoryRec,
   painAdjustRec:painAdjustRec,painAdjustAcc:painAdjustAcc,energyAdjustRec:energyAdjustRec,energyAdjustAcc:energyAdjustAcc,
   stagnation:stagnation

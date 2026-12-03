@@ -1,6 +1,6 @@
 // Verificările antrenorului — rulează aplicația adevărată (index.html) într-un browser fără ecran și verifică
 // ce propune antrenorul în situații fixe: săptămânile 1–8, „cât de greu a fost", săptămâna ușoară, ciclul 2,
-// durerea, energia mică, exercițiile fără greutate și accesoriile. Codul aplicației nu se atinge.
+// durerea, energia mică, exercițiile fără greutate, accesoriile, sub minimul de repetări, aparatele și cablul. Codul aplicației nu se atinge.
 //   node test-antrenor.js            (are nevoie de Playwright cu Chromium)
 // Ziua „de azi" e fixată (joi, 3 decembrie 2026), deci rezultatele nu depind de data rulării.
 var fs=require('fs'),path=require('path');
@@ -159,6 +159,32 @@ function rir(name,daysAgo,v){return {type:'rir',date:ro(daysAgo),day:'LUNI',exer
   r=await rec(N,w,S);
   var shown=await page.evaluate(function(a){return sessTargetNums({name:a[0],star:true,sets:a[1]});},[N,S]);
   assert(shown&&shown.kg===20&&shown.reps===Math.min(mid+2,MAX),'antrenamentul precompletează ținta: 20 kg × '+Math.min(mid+2,MAX),shown);
+
+
+  section('Sub minimul de repetări: aceeași greutate');
+  await setup({profile:GYM,rows:sets(N,3,20,MIN-2,S),keys:{program_cycle_start:iso(17)}});
+  r=await rec(N,3,S);assert(r&&r.action==='below_min'&&r.target==='20 kg × '+MIN+' rep','săpt. 3, sub minim → 20 kg, ținta '+MIN+' repetări',r);
+  r=await rec(N,5,S);assert(r&&r.action==='below_min'&&r.target==='20 kg × '+MIN+' rep','săpt. 5, sub minim → nu crește greutatea',r);
+  shown=await page.evaluate(function(a){return sessTargetNums({name:a[0],star:true,sets:a[1]});},[N,S]);
+  assert(shown&&shown.kg===20&&shown.reps===MIN,'antrenamentul precompletează 20 kg × '+MIN,shown);
+  var note=await page.evaluate(function(a){var e=null;Object.keys(exercises).forEach(function(dk){(exercises[dk].list||[]).forEach(function(x){if(x.name===a)e=x;});});return rbPlanOf(e,0).note;},N);
+  assert(note==='spre minimul de repetări','lista antrenamentului scrie „spre minimul de repetări"',note);
+
+  section('Aparate și cablu: pași de 2,5 kg');
+  await setup({profile:GYM});
+  var mach=await page.evaluate(function(){var a=[];Object.keys(exercises).forEach(function(dk){(exercises[dk].list||[]).forEach(function(e){var q=exEquip(e.name);if(q&&(q.indexOf('aparate')>=0||q.indexOf('cablu')>=0)&&/(\d+)[–-](\d+)/.test(e.target))a.push({name:e.name,sets:e.sets,target:e.target,star:!!e.star});});});return a;});
+  var MS=mach.filter(function(e){return e.star;})[0],MA=mach.filter(function(e){return !e.star;})[0];
+  assert(!!MS&&!!MA,'programul de sală are exerciții la aparat sau cablu (de bază și accesorii)',mach.map(function(e){return e.name;}));
+  if(MS){
+    var msm=MS.target.match(/(\d+)[–-](\d+)/);
+    await setup({profile:GYM,rows:sets(MS.name,3,40,+msm[1],MS.sets)});
+    r=await rec(MS.name,5,MS.sets);assert(r&&r.action==='add_kg'&&r.target.indexOf('42.5 kg')===0,MS.name+', săpt. 5 → +2,5 kg',r);
+  }
+  if(MA){
+    var mam=MA.target.match(/(\d+)[–-](\d+)/);
+    await setup({profile:GYM,rows:sets(MA.name,3,20,+mam[2],3)});
+    a=await acc(MA.name);assert(a&&a.type==='at_max'&&a.target===mam[1]+' rep × 22.5 kg',MA.name+', la maxim → +2,5 kg',a);
+  }
 
   assert(errors.length===0,'nicio eroare în aplicație',errors);
   await browser.close();
