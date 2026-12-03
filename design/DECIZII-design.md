@@ -131,3 +131,9 @@ Pe 1 decembrie 2026 ownerul a spus că aplicația arată „prea standard, prea 
 - Planul pe 11 loturi (v141–v151) e în PLAN-registru-bleumarin.md (dosarul părinte din Drive); așteaptă „da”-ul lui. Regula mea: un lot = o versiune live, ownerul încearcă pe telefon înainte de lotul următor.
 - Sursele de design și prototipul au fost copiate din dosarul temporar în Drive: design-registru-bleumarin/ (prototip/, plansa/, DECIZII-design.md = copie a acestui fișier la 3 dec). Prototipul se editează de acum acolo, nu în scratchpad.
 - Ownerul a întrebat de „cloud”: codul e deja pe GitHub (CRStefan-lab/fitness-jurnal) și dosarul e în Google Drive; doar notițele Claude și istoricul conversațiilor stau pe PC.
+
+## 3 dec 2026 — ecranul exercițiului: chenare mari, discurile la vedere, barele omului (v162)
+
+- Ownerul: calculatorul de discuri era prea ascuns, barele și ganterele au greutăți diferite (2 kg, 7,5 kg), chenarele seturilor erau mici; sfatul antrenorului și graficul rămân. A ales varianta A (chenare mari, nu un rând pe set: la rânduri graficul iese sub panou de la setul 2).
+- Ideile lui, păstrate: sub grafic nu mai e nimic („Încălzire și detalii” dispare); discurile sunt deschise la setul 1, apoi se strâng sub „Greutate”, dar rămân acolo; „+ set” era înțeles ca obligatoriu, deci apare doar după ultimul set, ca „Vreau încă un set · opțional, peste plan”.
+- Antrenorul propune doar greutăți care se pot pune cu bara și discurile omului (34 kg pe bara de 20 cu discuri obișnuite → 32,5 în săptămâna ușoară). „Publică când termini.”
