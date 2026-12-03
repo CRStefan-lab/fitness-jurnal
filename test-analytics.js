@@ -1067,5 +1067,38 @@ console.log('▸ Graficele');
   eq(A.chartRanges([D('01.03.2026'),D('01.10.2026'),D('01.12.2026')],ref).join(','),'3luni,tot','un singur punct în ultima lună: doar 3 luni');
 })();
 
+// ── v162: barele și discurile ──
+(function(){
+  console.log('\n— Barele și discurile —');
+  var STD=A.PLATES_DEFAULT;
+  var l=A.plateLoad(42.5,20,STD);eq(l.per.join('+'),'10+1.25','42,5 pe bara de 20: 10 + 1,25 pe parte');eq(l.exact,true,'42,5 iese exact');
+  l=A.plateLoad(34,20,STD);eq(l.exact,false,'34 kg nu iese cu discurile obișnuite');eq(l.kg,32.5,'cel mai aproape în jos: 32,5');
+  var n=A.loadableNear(34,20,STD);eq(n.down,32.5,'34 → în jos 32,5');eq(n.up,35,'34 → în sus 35');
+  eq(A.loadableNear(34,20,STD.concat([0.5])).down,34,'cu discuri de 0,5: 34 iese');
+  var H=[10,5,2.5,1.25,1,0.5];
+  eq(A.plateLoad(34.5,7.5,H).exact,true,'34,5 pe bara de 7,5 iese');
+  eq(A.plateLoad(34.5,7.5,H).per.join('+'),'10+2.5+1','cele mai puține discuri, cele grele întâi');
+  eq(A.plateLoad(15,20,STD).under,true,'sub bara goală');eq(A.plateLoad(20,20,STD).per.length,0,'bara goală: niciun disc');
+  eq(A.plateLoad(8,2,[2.5,2,1.25]).exact,false,'8 kg pe mânerul de 2 nu iese fără disc de 1');
+  eq(A.plateLoad(8,2,[2.5,2,1.25,1]).per.join('+'),'2+1','8 kg pe mânerul de 2: 2 + 1');
+  eq(A.plateLoad(4,0,[2.5,2]).per.join('+'),'2','fără lăcomie: 4 kg = 2 pe parte, nu 2,5 + nimic');
+  eq(A.loadableNear(18,20,STD).down,20,'sub bară: bara goală');eq(A.loadableNear(18,20,STD).up,20,'sub bară, în sus: bara goală');
+  eq(A.loadStep(42.5,20,STD,1),45,'+ de la 42,5 → 45');eq(A.loadStep(42.5,20,STD,-1),40,'− de la 42,5 → 40');
+  eq(A.loadStep(34,20,STD,1),35,'+ de la 34 (nu iese) → 35');eq(A.loadStep(34,20,STD,-1),32.5,'− de la 34 → 32,5');
+  eq(A.loadStep(20,20,STD,-1),20,'− de la bara goală rămâne bara');
+  eq(A.loadStep(12,2,[5,2.5,1.25,0.5],1),12.5,'ganteră cu discuri de 0,5: din 12 în 12,5');
+  // invariant: orice greutate găsită se poate pune exact, iar între down și up nu e alta
+  var bad=0;[[20,STD],[7.5,H],[2,[2.5,1.25]],[10,[5,2.5,1.25,0.5]]].forEach(function(c){for(var k=c[0];k<c[0]+90;k+=0.5){var q=A.loadableNear(k,c[0],c[1]);
+    if(!A.plateLoad(q.down,c[0],c[1]).exact||(q.up!=null&&!A.plateLoad(q.up,c[0],c[1]).exact)||q.down>k+1e-9||(q.up!=null&&q.up<k-1e-9))bad++;}});
+  eq(bad,0,'invariant: greutățile apropiate se pot pune și încadrează ținta');
+  var g=A.gearClean(null,'15');eq(g.bars.length,1,'fără setări: o bară');eq(g.bars[0].kg,15,'bara veche (15) e păstrată');eq(g.handle,null,'ganterele: nu știm încă');
+  eq(g.plates.join(','),STD.join(','),'discurile obișnuite');
+  g=A.gearClean({bars:[{id:'a',name:'Bara mare',kg:20},{id:'ez',name:'Bara EZ',kg:'10'},{id:'x',name:'rea',kg:-3}],handle:2,plates:[0.5,'1.25',1.25,3]},null);
+  eq(g.bars.length,2,'bara cu greutate greșită se scoate');eq(g.bars[1].kg,10,'greutatea ca număr');eq(g.handle,2,'mânerul de 2 kg');
+  eq(g.plates.join(','),'1.25,0.5','discuri curățate, fără dubluri și fără mărimi necunoscute');
+  eq(A.barFor(g,{},'Flexii cu bara EZ').id,'ez','exercițiu cu EZ → bara EZ');eq(A.barFor(g,{'Bent-over row cu bara':'ez'},'Bent-over row cu bara').id,'ez','bara aleasă pentru exercițiu');
+  eq(A.barFor(g,{},'Genuflexiuni cu bara').id,'a','altfel prima bară');eq(A.barFor(g,{'X':'lipsa'},'X').id,'a','bară ștearsă → prima');
+})();
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);

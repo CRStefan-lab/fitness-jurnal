@@ -378,7 +378,31 @@ function stagnation(rows,exerciseName,todayRo,weekOf,laterOf){
   return null;
 }
 
+// v162: ținta se pune doar în greutăți care se pot încărca (bara sau mânerul + discurile omului).
+// near = {down, up}: cele mai apropiate greutăți care se pot pune. Săptămâna și ziua ușoară → în jos (nu mai greu decât
+// s-a cerut), creșterea de greutate → în sus (să fie o creștere adevărată), altfel cea mai apropiată (la egalitate, în jos).
+var LOAD_DOWN=['deload','light'],LOAD_UP=['add_kg','harder','at_max'];
+function roundToLoad(kg,near,action){
+  kg=parseFloat(kg);if(!(kg>0)||!near)return kg;
+  var d=near.down,u=near.up;
+  if(u==null||Math.abs(d-kg)<1e-9)return d;
+  if(Math.abs(u-kg)<1e-9)return u;
+  if(LOAD_DOWN.indexOf(action)>=0)return d;
+  if(LOAD_UP.indexOf(action)>=0)return u;
+  return (u-kg)<(kg-d)-1e-9?u:d;
+}
+// Ținta scrisă („34 kg × 8 rep…” sau „8 rep × 34 kg”) cu greutatea pusă pe ce se poate încărca.
+// nearOf(kg) → {down, up}. Întoarce {target, from, to} sau null dacă nu e nimic de schimbat.
+function loadAdjustTarget(target,nearOf,action){
+  var m=String(target||'').match(/([\d.]+)\s*kg/);if(!m)return null;
+  var kg=parseFloat(m[1]);if(!(kg>0))return null;
+  var to=roundToLoad(kg,nearOf(kg),action);
+  if(Math.abs(to-kg)<1e-9)return null;
+  return {target:String(target).replace(m[0],(Math.round(to*100)/100)+' kg'),from:kg,to:Math.round(to*100)/100};
+}
+
 return {
+  roundToLoad:roundToLoad,loadAdjustTarget:loadAdjustTarget,
   parseRo:parseRo,isDlRow:isDlRow,normalRows:normalRows,lastPerformance:lastPerformance,lastRIR:lastRIR,
   isRIRRelevant:isRIRRelevant,isMachine:isMachine,kgIncrement:kgIncrement,accessoryIncrement:accessoryIncrement,repRange:repRange,
   bwRec:bwRec,starRec:starRec,accessoryRec:accessoryRec,

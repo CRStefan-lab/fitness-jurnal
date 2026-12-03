@@ -219,5 +219,24 @@ console.log('▸ Invarianți');
   eq(bad.slice(0,5).join(' | '),'','în '+n+' situații: săptămâna ușoară scade, altfel greutatea nu scade, nu crește sub minim, crește doar cu pasul exercițiului');
 })();
 
+// ── v162: ținta doar în greutăți care se pot pune ──
+(function(){
+  console.log('\n— Greutăți care se pot pune —');
+  var N={down:32.5,up:35};
+  eq(C.roundToLoad(34,N,'deload'),32.5,'săptămâna ușoară: în jos');eq(C.roundToLoad(34,N,'light'),32.5,'zi ușoară: în jos');
+  eq(C.roundToLoad(34,N,'add_kg'),35,'creștere: în sus');eq(C.roundToLoad(34,N,'at_max'),35,'accesoriu la maxim: în sus');
+  eq(C.roundToLoad(34,N,'hold'),35,'altfel cea mai apropiată (34 → 35)');eq(C.roundToLoad(33.75,N,'hold'),32.5,'la egalitate: în jos');
+  eq(C.roundToLoad(42.5,{down:42.5,up:42.5},'add_kg'),42.5,'se poate pune: rămâne');
+  eq(C.roundToLoad(70,{down:65,up:null},'add_kg'),65,'nimic mai sus: rămâne cea de jos');
+  var nearOf=function(k){return {down:Math.floor(k/2.5)*2.5,up:Math.ceil(k/2.5)*2.5};};
+  var a=C.loadAdjustTarget('34 kg × 8 rep',nearOf,'deload');eq(a&&a.target,'32.5 kg × 8 rep','ținta scrisă de bază, schimbată');eq(a&&a.from,34,'de la 34');
+  a=C.loadAdjustTarget('8 rep × 34 kg',nearOf,'light');eq(a&&a.target,'8 rep × 32.5 kg','ținta accesoriului, schimbată');
+  eq(C.loadAdjustTarget('42.5 kg × 10 rep',nearOf,'add_kg'),null,'se poate pune: nimic de schimbat');
+  eq(C.loadAdjustTarget('12 rep',nearOf,'add_rep'),null,'fără greutate: nimic');
+  var bad=0;for(var k=20.5;k<120;k+=0.5)['deload','add_kg','hold','light','at_max'].forEach(function(ac){var r=C.roundToLoad(k,nearOf(k),ac);
+    if(r%2.5!==0||(ac==='deload'&&r>k)||(ac==='add_kg'&&r<k))bad++;});
+  eq(bad,0,'invariant: rezultatul se poate pune, ușor ≤ ținta, creșterea ≥ ținta');
+})();
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);

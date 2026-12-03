@@ -1231,6 +1231,68 @@ function chartRanges(times,ref){
   return out;
 }
 
+// ═══════════════════════════════════════════════════════════════
+// BARELE ȘI DISCURILE (v162): ce se poate pune pe o bară sau pe o ganteră cu discuri.
+// Discurile se pun în perechi (câte unul pe fiecare parte); socotim pe o parte, în pași de 0,25 kg.
+// gear = {bars:[{id,name,kg}], handle: kg mânerul unei gantere cu discuri | 0 gantere fixe | null nu știm, plates:[discurile pe care le ai]}
+// ═══════════════════════════════════════════════════════════════
+var PLATES_ALL=[25,20,15,10,5,2.5,2,1.25,1,0.5];
+var PLATES_DEFAULT=[25,20,15,10,5,2.5,1.25];
+var _plCache={};
+function plateTable(plates){
+  var key=plates.join(',');if(_plCache[key])return _plCache[key];
+  var MAXU=1200,cnt=[0],last=[0],us=plates.map(function(p){return Math.round(p/0.25);});
+  for(var u=1;u<=MAXU;u++){cnt[u]=Infinity;last[u]=0;
+    for(var i=0;i<us.length;i++){var pu=us[i];if(pu>0&&pu<=u&&cnt[u-pu]+1<cnt[u]){cnt[u]=cnt[u-pu]+1;last[u]=pu;}}}
+  return (_plCache[key]={cnt:cnt,last:last,max:MAXU});
+}
+function plateList(t,u){var out=[];while(u>0&&t.last[u]){out.push(t.last[u]*0.25);u-=t.last[u];}return out.sort(function(a,b){return b-a;});}
+function r2(x){return Math.round(x*100)/100;}
+// Greutatea totală kg pe o bază (bara sau mânerul) → {per: discurile de pe o parte, exact, under (sub bază)}
+function plateLoad(kg,base,plates){
+  kg=parseFloat(kg)||0;base=parseFloat(base)||0;plates=(plates&&plates.length?plates:PLATES_DEFAULT).slice().sort(function(a,b){return b-a;});
+  if(kg<base-1e-9)return {per:[],exact:false,under:true,kg:base};
+  var t=plateTable(plates),side=(kg-base)/2,u=Math.round(side/0.25);
+  if(Math.abs(side-u*0.25)<1e-6&&u<=t.max&&t.cnt[u]<Infinity)return {per:plateList(t,u),exact:true,under:false,kg:r2(kg)};
+  var nr=loadableNear(kg,base,plates);
+  return {per:plateLoad(nr.down,base,plates).per,exact:false,under:false,kg:nr.down};
+}
+// Cele mai apropiate greutăți care se pot pune: down ≤ kg (cel puțin baza), up ≥ kg (null dacă trece de 600 kg)
+function loadableNear(kg,base,plates){
+  kg=parseFloat(kg)||0;base=parseFloat(base)||0;plates=(plates&&plates.length?plates:PLATES_DEFAULT).slice().sort(function(a,b){return b-a;});
+  var t=plateTable(plates),side=(kg-base)/2;
+  if(side<=0)return {down:r2(base),up:r2(base)};
+  var lo=Math.min(t.max,Math.floor(side/0.25+1e-6)),hi=Math.ceil(side/0.25-1e-6),down=0,up=null;
+  for(var u=lo;u>=0;u--)if(t.cnt[u]<Infinity){down=u;break;}
+  for(var v=hi;v<=t.max;v++)if(t.cnt[v]<Infinity){up=v;break;}
+  return {down:r2(base+2*down*0.25),up:up==null?null:r2(base+2*up*0.25)};
+}
+// Următoarea greutate care se poate pune, în sus (dir 1) sau în jos (dir −1)
+function loadStep(kg,base,plates,dir){
+  kg=parseFloat(kg)||0;
+  if(dir>0){var n=loadableNear(kg+0.01,base,plates);return n.up==null?kg:n.up;}
+  if(kg<=base+1e-9)return r2(base);
+  return loadableNear(kg-0.01,base,plates).down;
+}
+function gearClean(raw,legacyBar){
+  var g=raw&&typeof raw==='object'?raw:{},lb=parseFloat(legacyBar);
+  var bars=(Array.isArray(g.bars)?g.bars:[]).filter(function(b){return b&&parseFloat(b.kg)>0&&parseFloat(b.kg)<=60;}).map(function(b,i){
+    return {id:String(b.id||('b'+i)).slice(0,24),name:String(b.name||'Bara').slice(0,40),kg:r2(parseFloat(b.kg))};});
+  if(!bars.length)bars=[{id:'mare',name:'Bara mare',kg:lb>0&&lb<=60?r2(lb):20}];
+  var h=g.handle==null||g.handle===''?null:parseFloat(g.handle);if(h!=null&&!(h>=0&&h<=15))h=null;
+  var pl=(Array.isArray(g.plates)?g.plates:PLATES_DEFAULT).map(parseFloat).filter(function(p){return PLATES_ALL.indexOf(p)>=0;});
+  pl=pl.filter(function(p,i){return pl.indexOf(p)===i;}).sort(function(a,b){return b-a;});
+  if(!pl.length)pl=PLATES_DEFAULT.slice();
+  return {bars:bars,handle:h,plates:pl};
+}
+// Bara unui exercițiu: cea aleasă pentru el, altfel bara EZ la exercițiile cu „EZ”, altfel prima
+function barFor(gear,exBar,name){
+  var id=exBar&&exBar[name],b=null;
+  gear.bars.forEach(function(x){if(!b&&x.id===id)b=x;});
+  if(!b&&/\bEZ\b/i.test(name||''))gear.bars.forEach(function(x){if(!b&&/\bEZ\b/i.test(x.name))b=x;});
+  return b||gear.bars[0];
+}
+
 var API={
   parseRo:parseRo,dayNum:dayNum,fromDayNum:fromDayNum,weekdayOf:weekdayOf,mondayOf:mondayOf,roDate:roDate,
   adherence:adherence,
@@ -1254,7 +1316,8 @@ var API={
   liftComparisons:liftComparisons,liftSeq:liftSeq,LIFT_COMPS:LIFT_COMPS,SUM_FRESH_DAYS:SUM_FRESH_DAYS,
   protPortions:protPortions,waterGlasses:waterGlasses,scaleDays:scaleDays,scaleNext:scaleNext,weightPath:weightPath,weightVerdict:weightVerdict,
   startProfile:startProfile,startDaysCheck:startDaysCheck,
-  chartGaps:chartGaps,rollingMean:rollingMean,weeklyPoints:weeklyPoints,chartTicks:chartTicks,chartRanges:chartRanges
+  chartGaps:chartGaps,rollingMean:rollingMean,weeklyPoints:weeklyPoints,chartTicks:chartTicks,chartRanges:chartRanges,
+  PLATES_ALL:PLATES_ALL,PLATES_DEFAULT:PLATES_DEFAULT,plateLoad:plateLoad,loadableNear:loadableNear,loadStep:loadStep,gearClean:gearClean,barFor:barFor
 };
 if(typeof module!=='undefined'&&module.exports){module.exports=API;}
 else{root.Analytics=API;}
