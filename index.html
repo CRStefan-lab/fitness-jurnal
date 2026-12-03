@@ -1621,6 +1621,40 @@ a.rb-rowlink{box-sizing:border-box;text-decoration:none}
 .rb-gearrow.add{color:var(--acc);font-weight:600;font-size:16px}
 #aziSheet .rb-gin{width:100%;max-width:none;box-sizing:border-box;height:48px;font-size:17px;text-align:left;padding:0 12px}
 .rb-gearlink{margin-top:12px;border-top:1px solid var(--line)}
+/* ═══════════════════════════════════════════════════════════════
+   v163: CULOARE ÎN REZUMATE — „auriul pe ce e al tău".
+   Auriul soarelui (--sun) doar pe ce a făcut omul: zilele în care a venit, recordurile.
+   Vorba antrenorului de la final stă sub cerul de noapte al temei, pe pământul dealului din față (SKY.night, același ca în scenă).
+   Restul paginilor rămân liniștite. Contrastul e verificat pe toate temele, deschis și închis.
+   ═══════════════════════════════════════════════════════════════ */
+/* Zilele în care ai venit: buline aurii (doar în rezumate; calendarul din Progres rămâne cum e) */
+.rz-cal>.on{background:var(--sun);border-color:var(--amber);color:var(--ink)}
+html[data-mode="dark"] .rz-cal>.on{border-color:var(--sun);color:var(--bg)}
+.rz-cal>.soft{border-color:var(--amber);color:var(--text)}
+html[data-theme="contrast"] .rz-cal>.on{background:var(--text);border-color:var(--text);color:var(--bg)}
+html[data-theme="contrast"] .rz-cal>.soft{border-color:var(--text)}
+/* Recordurile: pagina pe auriu */
+.rz-p.gold{background:var(--warm);background:color-mix(in srgb,var(--sun) 40%,var(--bg))}
+.rz-p.gold .rz-cap,.rz-p.gold .rb-rec span b,.rz-p.gold .rb-pnote{color:color-mix(in srgb,var(--muted),var(--text) 35%)}
+html[data-mode="dark"] .rz-p.gold{background:color-mix(in srgb,var(--sun) 30%,var(--bg))}
+html[data-mode="dark"] .rz-p.gold .rz-close,html[data-mode="dark"] .rz-p.gold .rz-back{color:var(--text);border-color:var(--text)}
+.rz-p.gold .rz-seg i:not(.on),.rz-p.gold .rz-dots button::before{background:var(--bd2)}
+.rz-p.gold .rb-rec svg{color:var(--text)}
+.rz-p.gold .rb-rec{border-bottom-color:var(--bd2)}
+html[data-theme="contrast"] .rz-p.gold{background:var(--bg)}
+/* Finalul: sub cerul de noapte (fondul vine din SKY.night, pus pe element); literele deschise, aurul pe ce se apasă */
+.rz-night{--text:#F3F5FA;--muted:#C3CBDA;--line:rgba(255,255,255,.22);--bd2:rgba(255,255,255,.3);--acc:#E8C766;--acc-fg:#0B1A36;color:var(--text)}
+html[data-theme="contrast"] .rz-night{--muted:#E6E6E6;--acc:#FFFFFF;--acc-fg:#000000}
+.rz-p.rz-night .rz-seg i:not(.on){background:var(--line)}
+.rz-p.rz-night .rz-q{color:var(--text)}
+.rb-answer.rz-night{margin-top:0}
+.rb-answer.rz-night>small{color:var(--muted)}
+.rz-nsky{margin-top:18px}
+/* Rezumatul săptămânii: plăcuța cu recorduri pe auriu, când sunt recorduri */
+.pg-tile.dg-gold{background:var(--warm);background:color-mix(in srgb,var(--sun) 32%,var(--bg));border-color:transparent}
+.pg-tile.dg-gold span{color:var(--text)}
+html[data-mode="dark"] .pg-tile.dg-gold{background:color-mix(in srgb,var(--sun) 26%,var(--bg))}
+html[data-theme="contrast"] .pg-tile.dg-gold{background:none;border-color:var(--text)}
 </style>
 </head>
 <body class="on-azi">
@@ -3454,12 +3488,15 @@ var SKY=(function(){
     contrast:{acc:'#000000',sky:'#E9E9E9',horizon:'#D2D2D2',sun:'#FFFFFF',hills:['#BDBDBD','#7A7A7A','#1A1A1A']}
   };
   var HILL=['M0 86C40 70 80 62 120 72C160 82 200 58 250 60C300 62 340 78 390 66V130H0Z','M0 100C50 84 100 92 150 88C210 82 250 98 300 92C340 88 370 96 390 92V130H0Z','M0 114C60 104 120 112 180 108C240 104 300 116 390 106V130H0Z'];
+  function nightHills(t,con){return con?['#444444','#2A2A2A','#000000']:[mix(t.acc,K,0.2),mix(t.acc,K,0.45),mix(t.acc,K,0.62)];}
+  // v163: pământul de sub cerul de noapte (dealul din față), același ca în scenă: fondul ultimei pagini din rezumat
+  function night(id,dark,bg){var t=T[id]||T[''],g=nightHills(t,id==='contrast')[2];return dark?mix(g,bg,0.7):g;}
   function scene(id,dark,bg,time,md){
     var t=T[id]||T[''],con=id==='contrast';
     var sky=t.sky,hor=t.horizon,sun=t.sun,h=t.hills.slice(),s='';
     var cloud=dark?(con?'#5A5A5A':mix(bg,W,0.32)):'#FFFFFF',ink=dark?'#FFFFFF':'#000000';
     if(time==='seara')sky=mix(sky,t.acc,0.22);
-    if(time==='noapte'){sky=mix(t.acc,K,0.35);h=[mix(t.acc,K,0.2),mix(t.acc,K,0.45),mix(t.acc,K,0.62)];if(con){sky='#111111';h=['#444444','#2A2A2A','#000000'];}}
+    if(time==='noapte'){sky=con?'#111111':mix(t.acc,K,0.35);h=nightHills(t,con);}
     if(dark){sky=mix(sky,bg,0.62);hor=mix(hor,bg,0.5);sun=mix(sun,bg,0.22);h=[mix(h[0],bg,0.55),mix(h[1],bg,0.6),mix(h[2],bg,0.7)];}
     s+='<rect width="390" height="130" fill="'+sky+'"/>';
     if(time==='dimineata'||time==='seara')s+='<rect y="62" width="390" height="44" fill="'+hor+'" opacity=".8"/>';
@@ -3485,11 +3522,15 @@ var SKY=(function(){
     if(md==='normal'&&time!=='noapte')s+='<path d="M150 30l7-5l7 5M176 22l6-4l6 4" fill="none" stroke="'+h[2]+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
     return '<svg viewBox="0 0 390 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+s+'</svg>';
   }
-  return {scene:scene};
+  return {scene:scene,night:night};
 })();
 var SKY_LBL={normal:'senin',mentii:'nori subțiri',usor:'ceață',pauza:'liniște',deload:'lac liniștit'};
 var TIME_LBL={dimineata:'dimineață',zi:'zi',seara:'seară',noapte:'noapte'};
 function skyTime(){var h=new Date().getHours();return h>=5&&h<11?'dimineata':(h<17?'zi':(h<21?'seara':'noapte'));}
+function skyNight(){
+  var id=localStorage.getItem('app_theme')||'',dk=document.documentElement.getAttribute('data-mode')==='dark';
+  return SKY.night(id,dk,dk?themeById(id).dbg:themeById(id).bg);
+}
 function skyHtml(time,md){
   var id=localStorage.getItem('app_theme')||'',dk=document.documentElement.getAttribute('data-mode')==='dark';
   return SKY.scene(id,dk,dk?themeById(id).dbg:themeById(id).bg,time,md);
@@ -9181,7 +9222,7 @@ function rzPages(it,s){
 function rzPagedHtml(it,s){
   var pages=rzPages(it,s),N=pages.length,mon=it.kind==='month',cap=rzCapTxt(it),i;
   rzSt.pg=Math.max(0,Math.min(N-1,rzSt.pg));
-  var pg=rzSt.pg,kind=pages[pg],body='',cls='',top='';
+  var pg=rzSt.pg,kind=pages[pg],body='',cls='',top='',st='';
   if(kind==='cover'){
     top='<div class="rb-sky rz-sky" aria-hidden="true">'+skyHtml('seara','normal')+'</div>';
     body='<div class="rz-cap">'+(mon?cap[0]+' · '+cap[1]:'<span>'+cap[0]+'</span> · '+cap[1])+'</div><h1 class="rz-x">'+rzTitle(it,true)+'</h1><p class="rz-s">'+rzCover(it,s)+'</p><p class="rb-pnote">'+rzCap1(progNWord(N))+' pagini scurte. Mergi mai departe cu butonul de jos.</p>';
@@ -9191,6 +9232,7 @@ function rzPagedHtml(it,s){
   }else if(kind==='jump'){
     body='<div class="rz-cap">Cel mai mare salt</div><h2 class="rz-t">'+escHtml(s.jump.name)+'</h2><p class="rz-s">'+rzJumpLead(s.jump)+'</p>'+rzJumpChart(s.jump);
   }else if(kind==='rec'){
+    cls=' gold';
     body='<div class="rz-cap">Recorduri personale</div><b class="rz-num" data-noi18n>'+s.recs.length+'</b>'+rzRecRows(s,3);
   }else if(kind==='total'){
     cls=' warm';var c=rzCmpNow(s);
@@ -9200,10 +9242,11 @@ function rzPagedHtml(it,s){
     var b=rzBody(it,s);
     body='<div class="rz-cap">Corpul</div>'+(b.big?'<b class="rz-num sm">'+b.big+'</b><p class="rz-s">'+b.say+'</p>'+rzBodyRows(b,1):'<div style="height:14px"></div>'+rzBodyRows(b,0));
   }else{
-    cls=' band';
+    cls=' rz-night';st=' style="background:'+skyNight()+'"';
+    top='<div class="rb-sky rz-sky" aria-hidden="true">'+skyHtml('noapte','normal')+'</div>';
     body='<div class="rz-cap">Antrenorul</div><p class="rz-q">'+rzSayTxt(it,s)+'</p><button class="rb-pill rz-pill0" onclick="rzImage()">Păstrez ca imagine</button><button class="rb-textbtn rb-tb-l" onclick="rzMode(\'lung\')">Văd totul pe o singură pagină</button>';
   }
-  var h='<div class="rz-p rb-bleed'+cls+'"><div class="rz-seg"><span role="img" aria-label="Pagina '+(pg+1)+' din '+N+'">';
+  var h='<div class="rz-p rb-bleed'+cls+'"'+st+'><div class="rz-seg"><span role="img" aria-label="Pagina '+(pg+1)+' din '+N+'">';
   for(i=0;i<N;i++)h+='<i'+(i<=pg?' class="on"':'')+'></i>';
   h+='</span><button class="rz-close" onclick="rzClose()">Închid</button></div>'+top+'<section class="rz-body">'+body+'</section>';
   h+='<div class="rz-bar'+(pg>0?'':' one')+'">'+(pg>0?'<button class="rz-back" onclick="rzPg(-1)" aria-label="Pagina dinainte">'+RB_BACK+'</button>':'')+'<button class="rb-primary c" onclick="'+(pg===N-1?'rzClose()':'rzPg(1)')+'">'+(pg===N-1?'Gata':'Mai departe')+'</button></div></div>';
@@ -9223,7 +9266,8 @@ function rzLongHtml(it,s){
   }else if(s.reps>0)h+='<div class="rz-big"><b>'+s.reps.toLocaleString('ro-RO')+'</b><small>'+(s.reps===1?'repetare, cu greutatea corpului':'repetări, toate cu greutatea corpului')+'</small></div>';
   h+='<div class="rb-lab" style="padding-top:18px"><span>'+(mon?'Zilele lunii':'Pe luni')+'</span><span>'+tp+'</span></div>'+(mon?rzCalHtml(it.y,it.m):rzMonthsHtml(s));
   if(b.any)h+='<div class="rb-lab" style="padding-top:12px"><span>Corpul</span><span>'+(mon?'de la începutul lunii':'de la început')+'</span></div>'+rzBodyRows(b,0);
-  h+='<div class="rb-answer rb-bleed" style="margin-top:18px"><small>Antrenorul</small><p>'+rzSayTxt(it,s)+'</p></div>';
+  h+='<div class="rb-sky rb-bleed rz-nsky" aria-hidden="true">'+skyHtml('noapte','normal')+'</div>';
+  h+='<div class="rb-answer rb-bleed rz-night" style="background:'+skyNight()+'"><small>Antrenorul</small><p>'+rzSayTxt(it,s)+'</p></div>';
   h+='<button class="rb-primary c" style="margin-top:16px" onclick="rzClose()">Înapoi la Progres</button><button class="rb-textbtn" onclick="rzImage()">Păstrez ca imagine</button><button class="rb-textbtn" style="margin-top:-8px" onclick="rzMode(\'pagini\')">Văd varianta pe pagini</button>';
   return h+'<div style="height:16px"></div>';
 }
@@ -9268,7 +9312,7 @@ function rzSectionHtml(){
 function rzImage(){
   var it=rzSt.key?rzItem(rzSt.key):null;if(!it)return;
   var s=rzData(it),cs=getComputedStyle(document.documentElement),C=function(n,d){return (cs.getPropertyValue(n)||'').trim()||d;};
-  var bg=C('--bg','#EEF1F6'),ink=C('--text','#0B1A36'),muted=C('--muted','#545F72'),line=C('--line','#C4CEE0'),warm=C('--warm','#FAF2DD'),band=C('--band','#DFE5EE'),sun=C('--sun','#e2b540');
+  var bg=C('--bg','#EEF1F6'),ink=C('--text','#0B1A36'),muted=C('--muted','#545F72'),line=C('--line','#C4CEE0'),warm=C('--warm','#FAF2DD'),sun=C('--sun','#e2b540');
   var W=1080,X=84,CW=W-2*X,F='"Atkinson Hyperlegible Next",sans-serif',T=function(x){return I18N.T(x);};
   var cv=document.createElement('canvas');cv.width=W;cv.height=2600;var ctx=cv.getContext('2d');
   ctx.textBaseline='alphabetic';
@@ -9285,7 +9329,7 @@ function rzImage(){
     RZ_ICO[k].forEach(function(d){var eo=d.charAt(0)==='!';ctx.fill(new Path2D(eo?d.slice(1):d),eo?'evenodd':'nonzero');});
     ctx.restore();
   };
-  var draw=function(sky){
+  var draw=function(sky,nsky){
     ctx.fillStyle=bg;ctx.fillRect(0,0,W,cv.height);
     var y=0;
     if(sky){ctx.drawImage(sky,0,0,W,360);y=360;}
@@ -9320,10 +9364,13 @@ function rzImage(){
       }
       y+=bh;
     }
-    y+=64;ctx.fillStyle=band;ctx.fillRect(0,y,W,cv.height-y);
-    var y0=y;y+=72;ctx.fillStyle=muted;font(400,32);ctx.fillText(T('Antrenorul'),X,y);
-    y+=70;ctx.fillStyle=ink;font(700,48);y=wrap(T(rzSayTxt(it,s)),y,64);
-    y+=40;ctx.fillStyle=muted;font(400,28);ctx.fillText('Fitness Jurnal',X,y);y+=56;
+    // v163: vorba antrenorului sub cerul de noapte, ca în aplicație
+    y+=64;ctx.fillStyle=skyNight();ctx.fillRect(0,y,W,cv.height-y);
+    if(nsky){ctx.drawImage(nsky,0,y,W,360);y+=360;}
+    var lt=document.documentElement.getAttribute('data-theme')==='contrast'?'#E6E6E6':'#C3CBDA';
+    y+=72;ctx.fillStyle=lt;font(400,32);ctx.fillText(T('Antrenorul'),X,y);
+    y+=70;ctx.fillStyle='#F3F5FA';font(700,48);y=wrap(T(rzSayTxt(it,s)),y,64);
+    y+=40;ctx.fillStyle=lt;font(400,28);ctx.fillText('Fitness Jurnal',X,y);y+=56;
     var out=document.createElement('canvas');out.width=W;out.height=y;out.getContext('2d').drawImage(cv,0,0);
     out.toBlob(function(blob){
       if(!blob){showToast('Nu am putut face imaginea.',null,true);return;}
@@ -9334,11 +9381,17 @@ function rzImage(){
       showToast('Imaginea e păstrată. O găsești la descărcări.',null,true);
     },'image/png');
   };
-  var svg=skyHtml('seara','normal').replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="360" '),img=new Image(),done=false;
-  var go=function(ok){if(done)return;done=true;try{draw(ok?img:null);}catch(e){showToast('Nu am putut face imaginea.',null,true);}};
-  img.onload=function(){go(true);};img.onerror=function(){go(false);};
-  setTimeout(function(){go(false);},1500);
-  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  // Cele două ceruri (seara sus, noaptea la final); dacă nu se încarcă în 1,5 s, imaginea iese fără ele
+  var imgs=['seara','noapte'].map(function(tm){
+    var o={im:new Image(),ok:false,end:false};
+    o.im.onload=function(){o.ok=true;o.end=true;check();};o.im.onerror=function(){o.end=true;check();};
+    o.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(skyHtml(tm,'normal').replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="360" '));
+    return o;
+  }),done=false;
+  var go=function(){if(done)return;done=true;try{draw(imgs[0].ok?imgs[0].im:null,imgs[1].ok?imgs[1].im:null);}catch(e){showToast('Nu am putut face imaginea.',null,true);}};
+  function check(){if(imgs.every(function(o){return o.end;}))go();}
+  setTimeout(go,1500);
+  imgs.forEach(function(o){o.im.src=o.src;});
 }
 // v136: energia și somnul în zilele antrenate față de zilele plănuite în care nu te-ai antrenat (ultimele 8 săptămâni)
 function energyVsTrainingData(){
@@ -12600,7 +12653,7 @@ function showWeeklyDigest(offset){
   html+='<div class="pg-tiles dg-tiles">';
   html+='<div class="pg-tile"><b>'+d.sessions+'<small>/'+d.target+'</small></b><span>antrenamente</span></div>';
   html+='<div class="pg-tile"><b>'+d.sets+'</b><span>seturi</span></div>';
-  html+='<div class="pg-tile"><b>'+d.prs+'</b><span>'+(d.prs===1?'record':'recorduri')+'</span></div>';
+  html+='<div class="pg-tile'+(d.prs>0?' dg-gold':'')+'"><b>'+d.prs+'</b><span>'+(d.prs===1?'record':'recorduri')+'</span></div>';
   html+='</div>';
   var extra=[];
   if(d.streak)extra.push(roCount(d.streak,'zi','zile')+' la rând');
