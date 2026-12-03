@@ -3548,8 +3548,8 @@ var SKY=(function(){
   }
   return {scene:scene,night:night};
 })();
-var SKY_LBL={normal:'senin',mentii:'nori subțiri',usor:'ceață',pauza:'liniște',deload:'lac liniștit'};
-var TIME_LBL={dimineata:'dimineață',zi:'zi',seara:'seară',noapte:'noapte'};
+// v166: pe Azi, lângă „Antrenorul propune”, stă săptămâna din program (în locul numelui scenei, care nu spunea nimic)
+function aziWeekLbl(dl){return dl?'săptămâna ușoară':'săptămâna '+getProgramWeek()+' din 8';}
 function skyTime(){var h=new Date().getHours();return h>=5&&h<11?'dimineata':(h<17?'zi':(h<21?'seara':'noapte'));}
 function skyNight(){
   var id=localStorage.getItem('app_theme')||'',dk=document.documentElement.getAttribute('data-mode')==='dark';
@@ -4362,10 +4362,11 @@ function renderToday(){
 
   // Cerul zilei
   var time=skyTime(),skyMd=(!training||dateOverride)?'normal':(m==='pauza'?'pauza':(dl?'deload':m));
-  html+='<div class="rb-sky rb-bleed" role="img" aria-label="Cerul zilei: '+SKY_LBL[skyMd]+', '+TIME_LBL[time]+'">'+skyHtml(time,skyMd)+'</div>';
+  // v166: scena e doar decor (aria-hidden); în dreapta etichetei stă săptămâna din program, nu numele scenei
+  html+='<div class="rb-sky rb-bleed" aria-hidden="true">'+skyHtml(time,skyMd)+'</div>';
   // Antrenorul: o frază, somnul și energia, două butoane egale
   var capL=dateOverride?'Altă zi':(done?'Antrenamentul de azi':(!training?'Zi de recuperare':(picked?'Ai ales tu':'Antrenorul propune')));
-  html+='<section class="rb-coach"><div class="rb-cap"><span>'+capL+'</span><span>'+SKY_LBL[skyMd]+' · '+TIME_LBL[time]+'</span></div>';
+  html+='<section class="rb-coach"><div class="rb-cap"><span>'+capL+'</span><span>'+(dateOverride?'':aziWeekLbl(dl))+'</span></div>';
   html+='<p class="rb-say">'+aziSentence(c)+'</p>';
   if(askRateOn())html+=aziDotsRow(RB_MOON,'Somn','sleep')+aziDotsRow(RB_BOLT,'Energie','energy');
   if(training&&!dateOverride){
@@ -4842,7 +4843,7 @@ function rbDoneHtml(c){
   for(var wi=0;wi<7;wi++){if(isTrainingExDay(schedule[wi].exDay)){wkN++;if(c.wkFlag[wi]&&c.wkFlag[wi].tr)wkDone++;}}
   var wk='';
   if(wkN&&agWeekOff===0&&!c.isRecovery){wk='<span class="rb-wk" role="img" aria-label="'+Math.min(wkDone,wkN)+' din '+wkN+' antrenamente, săptămâna asta">';for(var q=0;q<wkN;q++)wk+='<i class="'+(q<wkDone?'on':'')+'"></i>';wk+='</span>';}
-  h+='<div class="rb-sky rb-bleed top" role="img" aria-label="Cerul zilei: '+SKY_LBL.normal+', '+TIME_LBL[time]+'">'+skyHtml(time,'normal')+'</div>';
+  h+='<div class="rb-sky rb-bleed top" aria-hidden="true">'+skyHtml(time,'normal')+'</div>';
   h+='<section class="rb-coach"><div class="rb-cap"><span>'+(c.dateOverride?dayNice(schedule[c.dateDayIdx].day)+', '+isoToRo(currentWorkoutDate).slice(0,5):'Antrenamentul de azi')+'</span>'+wk+'</div><p class="rb-say" style="min-height:0">'+msg+'</p>';
   if(c.setsToday>0){
     h+='<div class="rb-stats"><div>'+RB_SETS+'<b>'+c.setsToday+'</b><small>'+(c.setsToday===1?'set':'seturi')+'</small></div>';
