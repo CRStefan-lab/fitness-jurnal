@@ -1175,7 +1175,7 @@ function startDaysCheck(n,allowed){
   return n<min?'few':(n>max?'many':'ok');
 }
 
-// ═══ GRAFICELE (v154): timpul real, pauzele, media, săptămânile, perioadele ═══
+// ═══ GRAFICELE (v160): timpul real, pauzele, media, săptămânile, perioadele ═══
 // pts = [{t: Date, v: număr, ...}] în ordinea timpului. Funcțiile nu ating câmpurile în plus.
 // Pauzele: segmentul dinaintea punctului i e pauză dacă între cele două sunt mai mult de max(minDays, 2,5 × pasul obișnuit) zile.
 function chartGaps(pts,minDays){

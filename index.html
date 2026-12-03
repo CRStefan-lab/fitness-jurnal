@@ -1572,6 +1572,24 @@ a.rb-rowlink{box-sizing:border-box;text-decoration:none}
 .rb-kinds span{display:block}
 .rb-pnote.rb-kind1{padding:0 0 12px}
 .rb-pnote.rb-kind1 b{color:var(--text);font-weight:600}
+/* ═══════════════════════════════════════════════════════════════
+   GRAFICELE (v160): timpul real, atingi un punct, media greutății, linia de start,
+   mini-graficele din liste, graficele din modul avansat în același stil, perioada „3 luni".
+   ═══════════════════════════════════════════════════════════════ */
+.rb-bigchart{touch-action:pan-y;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;cursor:pointer;border-radius:8px}
+.rb-bigchart:focus{outline:none}
+.rb-bigchart:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.rb-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rb-chhint{margin:2px 0 0;font-size:13px;color:var(--muted);text-align:center}
+.rb-ex strong.sp{display:flex;align-items:center;gap:8px}
+.rb-spark{flex:none;display:block}
+.rb-prw b.sp{display:flex;align-items:center;gap:10px}
+.rb-prw.tap{cursor:pointer}
+.rb-mcol{display:flex;flex-direction:column;align-items:flex-end}
+@media (max-width:359px){.rb-ex .rb-spark{display:none}}
+.rb-three.rb-rng{grid-template-columns:.9fr .9fr 1.25fr}
+#prog-content .rb-three .rb-pill,#progres-content .rb-three .rb-pill{padding:0 4px;min-width:0;font-size:15px}
+.rb-chsay{margin:10px 0 0;font-size:16px;line-height:1.35}
 </style>
 </head>
 <body class="on-azi">
@@ -1705,9 +1723,9 @@ a.rb-rowlink{box-sizing:border-box;text-decoration:none}
         <option value="">— Alege exercițiu —</option>
       </select>
       <div class="seg" id="exerMetricSeg">
-        <button class="seg-btn act" data-em="maxkg">Max kg</button>
-        <button class="seg-btn" data-em="volume">Volum (Σ rep×kg)</button>
-        <button class="seg-btn" data-em="avgreps">Rep medii</button>
+        <button class="seg-btn act" data-em="maxkg">Greutate</button>
+        <button class="seg-btn" data-em="volume">Volum</button>
+        <button class="seg-btn" data-em="avgreps">Repetări</button>
       </div>
       <div class="seg" id="exerRangeSeg">
         <button class="seg-btn" data-xr="8">8 săpt.</button>
@@ -1717,7 +1735,7 @@ a.rb-rowlink{box-sizing:border-box;text-decoration:none}
       </div>
       <div class="chart-wrap">
         <div id="exerChart"></div>
-        <div class="chart-stats" id="exerStats"></div>
+        <div id="exerStats" style="margin-top:10px"></div>
       </div>
       <div class="stitle">Recorduri personale</div>
       <div id="prList"></div>
@@ -1824,16 +1842,14 @@ a.rb-rowlink{box-sizing:border-box;text-decoration:none}
       </div>
       <div class="chart-wrap">
         <div id="bodyChart"></div>
-        <div class="chart-stats" id="bodyStats"></div>
+        <div id="bodyStats" style="margin-top:10px"></div>
       </div>
 
-      <div class="stitle">Recomp: greutate vs masă slabă</div>
-      <p class="help">
-        Linia portocalie = greutate, linia verde = masă slabă. Ideal: greutatea scade, masa slabă rămâne stabilă/crește = pierzi grăsime, nu mușchi.
-      </p>
+      <div class="rb-lab" style="padding-top:18px"><span>Greutate și masă slabă</span><span></span></div>
+      <p class="rb-pnote" style="padding-top:0">Cel mai bine e când greutatea scade, iar masa slabă rămâne la fel sau crește: atunci pierzi grăsime, nu mușchi.</p>
       <div class="chart-wrap">
         <div id="recompChart"></div>
-        <div class="chart-stats" id="recompStats"></div>
+        <div id="recompStats" style="margin-top:10px"></div>
       </div>
     </div>
   </div>
@@ -7040,7 +7056,7 @@ function nutPathHtml(){
   var kg=function(v){return nutK1(v)+' kg';},h='<div class="rb-lab" style="padding-top:18px"><span>Drumul greutății</span><span>'+nutFreq(nutScaleDays())+'</span></div>';
   if(pts.length>1){
     var a=pts[0],z=pts[pts.length-1];
-    h+=progChart(pts.map(function(x){return {v:x.kg,lbl:progDate(x.t,true),txt:kg(x.kg)};}),'Greutatea: de la '+kg(a.kg)+' la '+kg(z.kg)+'.',2);
+    h+=progWeightChart(pts,'Greutatea: de la '+kg(a.kg)+' la '+kg(z.kg)+'.',false);
   }else if(pts.length===1)h+='<p class="rb-pnote" style="padding-top:0">Prima cântărire: '+kg(pts[0].kg)+'. După a doua îți arăt drumul.</p>';
   else h+='<p class="rb-pnote" style="padding-top:0">'+(nutLastW()?'Nicio cântărire în ultimele două luni.':'După primele cântăriri, aici o să vezi încotro merge greutatea.')+'</p>';
   return h;
@@ -8207,9 +8223,18 @@ function progTrendTxt(t){
   if(t.state==='new')return ['',t.n===1?'o dată până acum':'abia început'];
   return t.state==='up'?[RB_UP,'crește']:[RB_SAME,'fără record nou, e normal o vreme'];
 }
+// Mini-graficul dintr-un rând: ultimele 8 puncte [{t, v}], pe timpul real; doar desen (cifra stă lângă el)
+function rbSpark(pts,w,h){
+  pts=pts.slice(-8);var n=pts.length;if(n<2)return '';
+  var A=Analytics,vs=pts.map(function(p){return p.v;}),mn=Math.min.apply(null,vs),mx=Math.max.apply(null,vs),d0=A.dayNum(pts[0].t),d1=A.dayNum(pts[n-1].t);
+  var xy=pts.map(function(p){var x=d1>d0?3+(A.dayNum(p.t)-d0)/(d1-d0)*(w-8):w/2,y=mx>mn?h-5-(p.v-mn)/(mx-mn)*(h-10):h/2;return [Math.round(x*10)/10,Math.round(y*10)/10];});
+  var z=xy[n-1];
+  return '<svg class="rb-spark" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" aria-hidden="true"><polyline points="'+xy.join(' ')+'" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--muted)"/><circle cx="'+z[0]+'" cy="'+z[1]+'" r="3" style="fill:var(--text)"/></svg>';
+}
 function progExRow(name,last){
-  var t=Analytics.exTrend(progSess(name)),tt=progTrendTxt(t);
-  var inner=rbEqIcon(name)+'<span><b>'+escHtml(name)+'</b><small>'+(tt[0]?'<span class="rb-ar">'+tt[0]+'</span>':'')+tt[1]+'</small></span><strong>'+(t.n?rbTgt(t.last.kg,t.last.reps):'—')+'</strong>';
+  var ss=progSess(name),t=Analytics.exTrend(ss),tt=progTrendTxt(t);
+  var sp=t.n>=2?rbSpark(ss.map(function(x){return {t:x.t,v:rbE1(x.kg,x.reps)};}),46,28):'';
+  var inner=rbEqIcon(name)+'<span><b>'+escHtml(name)+'</b><small>'+(tt[0]?'<span class="rb-ar">'+tt[0]+'</span>':'')+tt[1]+'</small></span><strong'+(sp?' class="sp"':'')+'>'+sp+(t.n?rbTgt(t.last.kg,t.last.reps):'—')+'</strong>';
   return t.n?'<button class="rb-ex'+(last?' last':'')+'" onclick="progEx(\''+encKey(name)+'\')">'+inner+'</button>':'<div class="rb-ex off'+(last?' last':'')+'">'+inner+'</div>';
 }
 function progSentence(o,any){
@@ -8413,29 +8438,118 @@ function progHead(title,sub,icon,back){
   var b=back==='all'?['all','Înapoi la exerciții']:['main','Înapoi la Progres'];
   return '<section class="rb-head cool rb-bleed"><button class="rb-back" onclick="progGo(\''+b[0]+'\')">'+RB_BACK+b[1]+'</button><div class="rb-ttl">'+(icon||RB_GRAPH_L)+'<span><h1>'+title+'</h1><small>'+sub+'</small></span></div></section>';
 }
-// ── Graficul mare: de la primul punct la ultimul ──
-// pts = [{v, lbl (data scurtă), txt (valoarea scrisă)}]
-// minSpan (opțional): cât acoperă graficul pe verticală cel puțin, ca diferențele mici să nu pară mari
-function progChart(pts,aria,minSpan){
-  var vals=pts.map(function(x){return x.v;}),mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals),nn=pts.length;
-  if(minSpan>0&&mx-mn<minSpan){var mid=(mx+mn)/2;mn=mid-minSpan/2;mx=mid+minSpan/2;}
-  var px=function(i){return nn>1?Math.round(16+i*318/(nn-1)):175;},py=function(v){return Math.round(112-(mx>mn?(v-mn)/(mx-mn):0.5)*74);};
-  var xy=pts.map(function(x,i){return px(i)+','+py(vals[i]);}),a=pts[0],z=pts[nn-1],r=nn>24?2.2:3.5;
-  var h='<svg class="rb-bigchart" viewBox="0 0 350 150" role="img" aria-label="'+(aria||z.txt)+'">';
-  if(nn>1)h+='<path d="M'+px(0)+',124 L'+xy.join(' L')+' L'+px(nn-1)+',124 Z" style="fill:var(--band)"/>';
-  h+='<path d="M16 124H334" style="stroke:var(--line)" stroke-width="1"/>';
-  if(nn>1)h+='<polyline points="'+xy.join(' ')+'" fill="none" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--text)"/>';
-  pts.forEach(function(x,i){h+='<circle cx="'+px(i)+'" cy="'+py(vals[i])+'" r="'+(i===nn-1?6:r)+'" style="fill:var(--text)"/>';});
-  var lx=nn>1?px(nn-1)+8:px(0),anc=nn>1?'end':'middle';
-  h+='<text x="'+lx+'" y="18" text-anchor="'+anc+'" style="fill:var(--text);font-size:15px;font-weight:700">'+z.txt+'</text>';
-  if(nn>1)h+='<text x="'+px(0)+'" y="144" text-anchor="start" style="fill:var(--muted);font-size:13px">'+a.lbl+'</text>';
-  h+='<text x="'+lx+'" y="144" text-anchor="'+anc+'" style="fill:var(--muted);font-size:13px">'+z.lbl+'</text></svg>';
+// ── Graficul mare (v160): timpul real pe axa orizontală, lunile jos, pauzele punctate, atingi un punct și vezi ziua ──
+// pts = [{t: Date, v, lbl (data scurtă), txt (valoarea scrisă)}], în ordinea timpului
+// o (opțional; un număr singur = minSpan, ca înainte):
+//   minSpan  cât acoperă graficul pe verticală cel puțin, ca diferențele mici să nu pară mari
+//   trend    linia groasă = media pe 7 zile, punctele zilei rămân estompate (greutatea); trendTxt(v) = eticheta ei
+//   start    eticheta liniei punctate de la nivelul primului punct (fără = fără linie)
+//   rec      indexul recordului: punctul galben
+// Un punct poate avea și `ax` = ce scrie pe axă, dacă e altceva decât lbl (la punctele pe săptămână).
+// Regulile pure: Analytics.chartGaps, rollingMean, chartTicks. Atingerea: rbChSel + ascultătorii de mai jos.
+var _rbCh={},_rbChN=0;
+function progChart(pts,aria,o){
+  if(typeof o==='number')o={minSpan:o};o=o||{};
+  var A=Analytics,nn=pts.length,vals=pts.map(function(x){return x.v;}),tr=null;
+  if(o.trend&&nn>=5&&A.dayNum(pts[nn-1].t)-A.dayNum(pts[0].t)>=10)tr=A.rollingMean(pts,7);
+  var all=tr?vals.concat(tr):vals,mn=Math.min.apply(null,all),mx=Math.max.apply(null,all);
+  if(o.minSpan>0&&mx-mn<o.minSpan){var mid=(mx+mn)/2;mn=mid-o.minSpan/2;mx=mid+o.minSpan/2;}
+  var W=350,H=176,TOP=48,BASE=146,L=16,R=334,d0=A.dayNum(pts[0].t),d1=A.dayNum(pts[nn-1].t);
+  var f=function(x){return Math.round(x*10)/10;};
+  var px=function(t){return f(d1>d0?L+(A.dayNum(t)-d0)/(d1-d0)*(R-L):(L+R)/2);};
+  var py=function(v){return f(BASE-10-(mx>mn?(v-mn)/(mx-mn):0.5)*(BASE-10-TOP));};
+  var X=pts.map(function(p){return px(p.t);}),Y=vals.map(py),TY=tr?tr.map(py):Y,gaps=A.chartGaps(pts),id='rbc'+(++_rbChN);
+  var h='<svg class="rb-bigchart" id="'+id+'" viewBox="0 0 '+W+' '+H+'" tabindex="0" role="img" aria-label="'+aria+'">';
+  var ticks=d1>d0?A.chartTicks(pts[0].t,pts[nn-1].t):[];
+  ticks.forEach(function(k){h+='<path d="M'+px(k.t)+' '+(TOP-8)+'V'+BASE+'" style="stroke:var(--line)" stroke-dasharray="2 3"/>';});
+  if(!tr&&nn>1)h+='<path d="M'+X[0]+','+BASE+' L'+X.map(function(x,i){return x+','+Y[i];}).join(' L')+' L'+X[nn-1]+','+BASE+' Z" style="fill:var(--band)"/>';
+  h+='<path d="M'+L+' '+BASE+'H'+R+'" style="stroke:var(--line)" stroke-width="1"/>';
+  if(o.start&&nn>1)h+=progChartStart(X,TY,o.start,L,R,BASE);
+  var seg=function(ys,w){var s='';for(var i=1;i<nn;i++)s+='<path d="M'+X[i-1]+','+ys[i-1]+' L'+X[i]+','+ys[i]+'" fill="none" stroke-width="'+w+'" stroke-linecap="round" style="stroke:var(--text)"'+(gaps[i]?' stroke-dasharray="0.1 6.5"':'')+'/>';return s;};
+  if(tr){
+    pts.forEach(function(p,i){h+='<circle cx="'+X[i]+'" cy="'+Y[i]+'" r="2.6" style="fill:var(--muted2)"/>';});
+    h+=seg(TY,3)+'<circle cx="'+X[nn-1]+'" cy="'+TY[nn-1]+'" r="5.5" style="fill:var(--text)"/>';
+  }else{
+    if(nn>1)h+=seg(Y,2.5);
+    var r=nn>24?2.2:3.5;
+    pts.forEach(function(p,i){
+      if(i===o.rec)h+='<circle cx="'+X[i]+'" cy="'+Y[i]+'" r="'+(i===nn-1?7:6)+'" stroke-width="2" style="fill:var(--sun);stroke:var(--text)"/>';
+      else h+='<circle cx="'+X[i]+'" cy="'+Y[i]+'" r="'+(i===nn-1?6:r)+'" style="fill:var(--text)"/>';
+    });
+  }
+  var lx=nn>1?342:X[0],anc=nn>1?'end':'middle';
+  h+='<g class="rb-chlast"><text x="'+lx+'" y="20" text-anchor="'+anc+'" style="fill:var(--text);font-size:15px;font-weight:700">'+(tr?o.trendTxt(tr[nn-1]):pts[nn-1].txt)+'</text></g>';
+  // jos: prima zi, apoi lunile (fără ultima zi); fără nicio lună: prima și ultima zi
+  var ty=BASE+19,a0=pts[0].ax||pts[0].lbl,lab='<text x="'+L+'" y="'+ty+'" style="fill:var(--muted);font-size:13px">'+a0+'</text>',right=L+a0.length*7+10;
+  if(ticks.length)ticks.forEach(function(k){
+    var t=k.year?String(k.t.getFullYear()):k.t.toLocaleDateString('ro-RO',{month:'short'}).replace('.',''),w=t.length*7.5,x=px(k.t)+4,end=x+w>W-4;
+    if(end)x=px(k.t)-4-w;if(x<right)return;
+    lab+='<text x="'+f(x)+'" y="'+ty+'" style="fill:var(--muted);font-size:13px">'+t+'</text>';right=x+w+10;
+  });
+  else if(nn>1)lab+='<text x="'+lx+'" y="'+ty+'" text-anchor="end" style="fill:var(--muted);font-size:13px">'+(pts[nn-1].ax||pts[nn-1].lbl)+'</text>';
+  h+=lab+'<g class="rb-chsel"></g></svg>';
+  var ks=Object.keys(_rbCh);if(ks.length>40)ks.forEach(function(k){if(!document.getElementById(k))delete _rbCh[k];});
+  _rbCh[id]={x:X,y:Y,lbl:pts.map(function(p){return p.lbl;}),txt:pts.map(function(p){return p.txt;}),top:TOP,base:BASE};
   return h;
 }
-function progRangeCut(){var c=new Date();c.setHours(0,0,0,0);c.setDate(c.getDate()-31);return c;}
-function progRangePills(all,fn){
-  return '<div class="rb-two"><button class="rb-pill'+(all?'':' on')+'" onclick="'+fn+'(\'luna\')" aria-pressed="'+!all+'">O lună</button><button class="rb-pill'+(all?' on':'')+'" onclick="'+fn+'(\'tot\')" aria-pressed="'+all+'">De la început</button></div>';
+// Linia punctată de la nivelul primului punct, cu eticheta acolo unde nu trece graficul
+function progChartStart(X,Y,txt,L,R,BASE){
+  var ys=Y[0],w=txt.length*6.6,n=X.length;
+  var lineY=function(x){for(var i=1;i<n;i++)if(x<=X[i]){var k=X[i]>X[i-1]?(x-X[i-1])/(X[i]-X[i-1]):0;return Y[i-1]+k*(Y[i]-Y[i-1]);}return Y[n-1];};
+  var free=function(x0,y0,y1){if(y0<26&&x0+w>R-110)return false;for(var x=x0-4;x<=x0+w+4;x+=4){var y=lineY(x);if(y>=y0-5&&y<=y1+5)return false;}return true;};
+  var spots=[[R-w,ys-19,ys-4],[L+14,ys-19,ys-4],[R-w,ys+4,ys+18],[L+14,ys+4,ys+18]],at=null;
+  spots.forEach(function(s){if(!at&&s[2]<=BASE-2&&s[1]>=2&&free(s[0],s[1],s[2]))at=s;});
+  var h='<path d="M'+L+' '+ys+'H'+R+'" stroke-width="1.2" stroke-dasharray="4 4" style="stroke:var(--muted)"/>';
+  if(at)h+='<text x="'+Math.round(at[0])+'" y="'+Math.round(at[2]-3)+'" style="fill:var(--muted);font-size:12.5px">'+txt+'</text>';
+  return h;
 }
+// Punctul ales: linia, inelul și eticheta cu ziua (i = null șterge alegerea)
+function rbChSel(svg,i){
+  var c=_rbCh[svg.id],g=svg.querySelector('.rb-chsel'),lst=svg.querySelector('.rb-chlast');if(!c||!g)return;
+  if(i==null){g.innerHTML='';if(lst)lst.style.display='';svg.removeAttribute('data-sel');return;}
+  i=Math.max(0,Math.min(c.x.length-1,i));
+  if(svg.getAttribute('data-sel')===String(i))return;
+  svg.setAttribute('data-sel',i);
+  var x=c.x[i],y=c.y[i],a=c.lbl[i],b=c.txt[i],bw=Math.round(Math.max(a.length*7,b.length*8.6)+28),bx=Math.max(2,Math.min(348-bw,x-bw/2)),cx=bx+bw/2;
+  g.innerHTML='<path d="M'+x+' '+(c.top-6)+'V'+c.base+'" stroke-width="1.5" style="stroke:var(--acc)"/><circle cx="'+x+'" cy="'+y+'" r="6.5" stroke-width="3" style="fill:var(--bg);stroke:var(--acc)"/>'+
+    '<rect x="'+bx+'" y="1" width="'+bw+'" height="40" rx="8" style="fill:var(--acc)"/><text x="'+cx+'" y="17" text-anchor="middle" style="fill:var(--acc-fg);font-size:12.5px">'+a+'</text><text x="'+cx+'" y="34" text-anchor="middle" style="fill:var(--acc-fg);font-size:15px;font-weight:700">'+b+'</text>';
+  if(lst)lst.style.display='none';
+  var lv=document.getElementById('rbChLive');
+  if(!lv){lv=document.createElement('div');lv.id='rbChLive';lv.setAttribute('aria-live','polite');lv.className='rb-vh';document.body.appendChild(lv);}
+  lv.textContent=a+': '+b;
+}
+(function(){
+  var drag=null;
+  function at(svg,cx){var c=_rbCh[svg.id];if(!c)return null;var r=svg.getBoundingClientRect(),x=(cx-r.left)*350/(r.width||350),b=0;for(var i=1;i<c.x.length;i++)if(Math.abs(c.x[i]-x)<Math.abs(c.x[b]-x))b=i;return b;}
+  document.addEventListener('pointerdown',function(e){
+    var svg=e.target&&e.target.closest?e.target.closest('.rb-bigchart'):null;
+    [].forEach.call(document.querySelectorAll('.rb-bigchart[data-sel]'),function(s){if(s!==svg)rbChSel(s,null);});
+    drag=svg;if(svg)rbChSel(svg,at(svg,e.clientX));
+  });
+  document.addEventListener('pointermove',function(e){if(drag&&(e.pointerType==='touch'||e.buttons))rbChSel(drag,at(drag,e.clientX));});
+  document.addEventListener('pointerup',function(){drag=null;});
+  // pointercancel = telefonul a luat atingerea pentru derulare: nu lăsăm eticheta deschisă din greșeală
+  document.addEventListener('pointercancel',function(){if(drag)rbChSel(drag,null);drag=null;});
+  document.addEventListener('keydown',function(e){
+    var svg=e.target&&e.target.classList&&e.target.classList.contains('rb-bigchart')?e.target:null,c=svg&&_rbCh[svg.id];if(!c)return;
+    var n=c.x.length,cur=svg.hasAttribute('data-sel')?+svg.getAttribute('data-sel'):n;
+    if(e.key==='ArrowLeft'){rbChSel(svg,cur-1);e.preventDefault();}
+    else if(e.key==='ArrowRight'){rbChSel(svg,cur>=n?n-1:cur+1);e.preventDefault();}
+  });
+})();
+// Perioada: o lună / 3 luni / de la început (Analytics.chartRanges spune ce are sens). all = [{t,...}] în ordinea timpului.
+var PROG_RNG={luna:['O lună','Într-o lună','din ultima lună',31],'3luni':['3 luni','În 3 luni','din ultimele 3 luni',92],tot:['De la început','De la început','de la început',0]};
+function progPeriod(all,want){
+  var avail=Analytics.chartRanges(all.map(function(x){return x.t;}),new Date());
+  var cur=avail.indexOf(want)>=0?want:(want==='tot'||!avail.length?'tot':avail[0]),days=PROG_RNG[cur][3],r=Analytics.dayNum(new Date());
+  return {d:days?all.filter(function(x){return r-Analytics.dayNum(x.t)<=days;}):all,cur:cur,avail:avail};
+}
+function progRangePills(cur,avail,fn){
+  var h='<div class="'+(avail.length>2?'rb-three rb-rng':'rb-two')+'" style="margin-top:8px" role="group" aria-label="Perioada">';
+  avail.forEach(function(k){h+='<button class="rb-pill'+(k===cur?' on':'')+'" onclick="'+fn+'(\''+k+'\')" aria-pressed="'+(k===cur)+'">'+PROG_RNG[k][0]+'</button>';});
+  return h+'</div>';
+}
+var PROG_HINT='<p class="rb-chhint">Atinge graficul ca să vezi fiecare zi.</p>';
 function progNWord(n){return ['','unul','două','trei','patru','cinci','șase','șapte','opt','nouă','zece'][n]||String(n);}
 // ── Pagina unui exercițiu ──
 function progEx(nameEnc){progSt.from=progSt.view==='all'?'all':'main';progSt.ex=decodeURIComponent(nameEnc);progSt.range='luna';progSt.allDates=false;progGo('ex');}
@@ -8448,17 +8562,21 @@ function progSwap(nameEnc){
 function progExHtml(){
   var name=progSt.ex,all=name?progSess(name):[];
   if(!all.length){progSt.view=progSt.from==='all'?'all':'main';return progSt.view==='all'?progAllHtml():progMainHtml();}
-  var t=Analytics.exTrend(all),tt=progTrendTxt(t),cut=progRangeCut(),mon=all.filter(function(x){return x.t>=cut;});
-  var canRange=mon.length>=2&&mon.length<all.length,useAll=progSt.range==='tot'||!canRange,d=useAll?all:mon,a=d[0],z=d[d.length-1];
+  var t=Analytics.exTrend(all),tt=progTrendTxt(t),P=progPeriod(all,progSt.range),useAll=P.cur==='tot',d=P.d,a=d[0],z=d[d.length-1];
   var h=progHead(escHtml(name),all.length===1?tt[1]:(t.state==='flat'?'fără record nou':tt[1])+' · '+roCount(all.length,'antrenament','antrenamente'),RB_DB,progSt.from);
   var same=d.length>1&&a.kg===z.kg&&a.reps===z.reps;
-  var lead=same?(useAll?'Faci tot '+rbTgt(z.kg,z.reps)+', ca la început.':'Faci tot '+rbTgt(z.kg,z.reps)+' de o lună.'):(d.length>1?'De la '+rbTgt(a.kg,a.reps)+' la '+rbTgt(z.kg,z.reps)+'.':'Prima dată: '+rbTgt(a.kg,a.reps)+'.');
+  var lead=same?(useAll?'Faci tot '+rbTgt(z.kg,z.reps)+', ca la început.':'Faci tot '+rbTgt(z.kg,z.reps)+(P.cur==='3luni'?' de trei luni.':' de o lună.')):(d.length>1?'De la '+rbTgt(a.kg,a.reps)+' la '+rbTgt(z.kg,z.reps)+'.':'Prima dată: '+rbTgt(a.kg,a.reps)+'.');
   h+='<p class="rb-lead">'+lead+'</p>';
-  if(canRange)h+=progRangePills(useAll,'progRange');
-  if(d.length>1)h+=progChart(d.map(function(x){return {v:rbE1(x.kg,x.reps),lbl:progDate(x.t,true),txt:rbTgt(x.kg,x.reps)};}),lead);
+  if(P.avail.length)h+=progRangePills(P.cur,P.avail,'progRange');
+  if(d.length>1){
+    var cp=d.map(function(x){return {t:x.t,v:rbE1(x.kg,x.reps),lbl:progDate(x.t,true),txt:rbTgt(x.kg,x.reps),src:x};}),ri;
+    if(cp.length>40&&P.cur!=='luna')cp=Analytics.weeklyPoints(cp,'max');
+    cp.forEach(function(p,i){if(p.src===t.best)ri=i;});
+    h+=progChart(cp,lead,{start:(useAll?'ai pornit de la ':'de la ')+rbTgt(a.kg,a.reps),rec:ri})+PROG_HINT;
+  }
   var dk=z.kg-a.kg,dr=z.reps-a.reps,gain=dk!==0?(dk>0?'+':'−')+rbNum(Math.abs(dk))+' kg':(dr!==0?(dr>0?'+':'−')+roCount(Math.abs(dr),'repetare','repetări'):'la fel');
   h+='<div class="rb-prw" style="margin-top:10px"><span>Record</span><b>'+RB_MEDAL+rbTgt(t.best.kg,t.best.reps)+'</b></div>';
-  if(d.length>1)h+='<div class="rb-prw"><span>'+(useAll?'De la început':'Într-o lună')+'</span><b>'+gain+'</b></div>';
+  if(d.length>1)h+='<div class="rb-prw"><span>'+PROG_RNG[P.cur][1]+'</span><b>'+gain+'</b></div>';
   if(advOn()&&t.best.kg>0)h+='<div class="rb-prw"><span>O repetare maximă, estimat</span><b>'+rbNum(Math.round(rbE1(t.best.kg,t.best.reps)*2)/2)+' kg</b></div>';
   h+='<div class="rb-prw-end"></div>';
   if(t.stuck){
@@ -8484,18 +8602,28 @@ function progAllHtml(){
 }
 // ── Greutatea: doar drumul; cântarul stă la Nutriție ──
 function progWRange(v){progSt.wrange=v;initProgres();}
+// Graficul greutății: media pe 7 zile peste cântăririle zilei; peste 40 de cântăriri (nu pe o lună), câte un punct pe săptămână = media ei
+function progWeightChart(list,aria,weekly){
+  var kg=function(v){return rbNum(Math.round(v*10)/10)+' kg';};
+  var pts=list.map(function(x){return {t:x.t,v:x.kg,lbl:progDate(x.t,true),txt:kg(x.kg)};});
+  if(weekly&&pts.length>40){
+    pts=Analytics.weeklyPoints(pts,'mean').map(function(p){var m=Analytics.fromDayNum(Analytics.mondayOf(Analytics.dayNum(p.t)));return {t:p.t,v:p.v,lbl:'săptămâna din '+progDate(m,true),ax:progDate(m,true),txt:kg(p.v)+(p.n>1?', în medie':'')};});
+    return progChart(pts,aria,{minSpan:2});
+  }
+  return progChart(pts,aria,{minSpan:2,trend:true,trendTxt:function(v){return 'media: '+kg(v);}});
+}
 function progWeightHtml(){
   var all=getMeasurements().filter(function(r){return parseFloat(r.weight)>0&&parseRoDate(r.date);}).map(function(r){return {t:parseRoDate(r.date),kg:parseFloat(r.weight)};}).reverse();
   var h=progHead('Greutatea',all.length?(all.length===1?'o cântărire':roCount(all.length,'cântărire','cântăriri')):'încă nenotată',RB_SCALE_L);
   if(!all.length)return h+'<p class="rb-lead">Aici o să vezi drumul greutății.</p><p class="rb-pnote">Te cântărești la Nutriție. De două ori pe săptămână e destul.</p><button class="rb-textbtn rb-tb-l" onclick="showTab(\'nutritie\')">Merg la Nutriție</button>';
-  var cut=progRangeCut(),mon=all.filter(function(x){return x.t>=cut;}),canRange=mon.length>=2&&mon.length<all.length,useAll=progSt.wrange==='tot'||!canRange,d=useAll?all:mon,a=d[0],z=d[d.length-1];
+  var P=progPeriod(all,progSt.wrange),d=P.d,a=d[0],z=d[d.length-1];
   var kg=function(v){return rbNum(Math.round(v*10)/10)+' kg';};
   var lead=d.length>1?'De la '+kg(a.kg)+' la '+kg(z.kg)+'.':'Prima cântărire: '+kg(a.kg)+'.';
   h+='<p class="rb-lead">'+lead+'</p>';
-  if(canRange)h+=progRangePills(useAll,'progWRange');
-  if(d.length>1)h+=progChart(d.map(function(x){return {v:x.kg,lbl:progDate(x.t,true),txt:kg(x.kg)};}),lead,2);
+  if(P.avail.length)h+=progRangePills(P.cur,P.avail,'progWRange');
+  if(d.length>1)h+=progWeightChart(d,lead,P.cur!=='luna')+PROG_HINT;
   var df=Math.round((z.kg-a.kg)*10)/10,rw='';
-  if(d.length>1)rw+='<div class="rb-prw"><span>'+(useAll?'De la început':'Într-o lună')+'</span><b>'+(df===0?'la fel':(df>0?'+':'−')+kg(Math.abs(df)))+'</b></div>';
+  if(d.length>1)rw+='<div class="rb-prw"><span>'+PROG_RNG[P.cur][1]+'</span><b>'+(df===0?'la fel':(df>0?'+':'−')+kg(Math.abs(df)))+'</b></div>';
   if(advOn()){
     var wtr=Analytics.weightTrend(getMeasurements().filter(function(r){return parseFloat(r.weight)>0;}).sort(function(x,y){return parseRoDate(x.date)-parseRoDate(y.date);}),new Date());
     if(wtr.enough){rw+='<div class="rb-prw"><span>Media pe 7 zile</span><b>'+kg(wtr.ma7)+'</b></div>';if(wtr.trendPerWeek!=null)rw+='<div class="rb-prw"><span>Pe săptămână, în ultima lună</span><b>'+trendTxt(wtr.trendPerWeek).replace('/săpt.','')+'</b></div>';}
@@ -8503,7 +8631,7 @@ function progWeightHtml(){
   if(rw)h+='<div style="height:10px"></div>'+rw+'<div class="rb-prw-end"></div>';
   h+='<p class="rb-pnote">Te cântărești la Nutriție. Aici vezi doar drumul.</p>';
   var rev=d.slice().reverse(),show=progSt.allDates?rev:rev.slice(0,12);
-  h+='<div class="rb-lab" style="padding-top:18px"><span>Toate cântăririle</span><span>'+(useAll?'de la început':'din ultima lună')+'</span></div>';
+  h+='<div class="rb-lab" style="padding-top:18px"><span>Toate cântăririle</span><span>'+PROG_RNG[P.cur][2]+'</span></div>';
   show.forEach(function(x,i){h+='<div class="rb-prw'+(i===show.length-1?' last':'')+'"><span>'+progDate(x.t,true)+'</span><b>'+kg(x.kg)+'</b></div>';});
   if(rev.length>show.length)h+='<button class="rb-textbtn" onclick="progAllDates()">Toate cele '+rev.length+'</button>';
   return h+'<div style="height:16px"></div>';
@@ -8781,7 +8909,7 @@ function rzRecRows(s,max){
   return h;
 }
 function rzJumpLead(j){return 'De la '+rbTgt(j.a.kg,j.a.reps)+' la '+rbTgt(j.z.kg,j.z.reps)+'.';}
-function rzJumpChart(j){return progChart(j.pts.map(function(x){return {v:rbE1(x.kg,x.reps),lbl:progDate(x.t,true),txt:rbTgt(x.kg,x.reps)};}),rzJumpLead(j));}
+function rzJumpChart(j){return progChart(j.pts.map(function(x){return {t:x.t,v:rbE1(x.kg,x.reps),lbl:progDate(x.t,true),txt:rbTgt(x.kg,x.reps)};}),rzJumpLead(j),{start:'de la '+rbTgt(j.a.kg,j.a.reps)});}
 function rzCapTxt(it){
   if(it.kind==='month')return ['Rezumatul lunii',String(it.y)];
   var last=new Date(it.to.getFullYear(),it.to.getMonth(),it.to.getDate()-1);
@@ -9044,7 +9172,11 @@ function renderMeasurements(){
     cont.innerHTML='';return;
   }
   var h='<div class="rb-lab"><span>Acum</span><span>și față de data dinainte</span></div>',rows=[];
-  cm.forEach(function(f){var c=progCompare(history,f.id);if(c)rows.push('<span>'+f.label+'</span><b class="col">'+rbNum(c.v)+' cm'+measDelta(c)+'</b>');});
+  cm.forEach(function(f){
+    var c=progCompare(history,f.id);if(!c)return;
+    var ser=measSeries(f.id),sp=ser.length>=2?rbSpark(ser,48,28):'';
+    rows.push(sp?{h:'<span>'+f.label+'</span><b class="sp">'+sp+'<span class="rb-mcol">'+rbNum(c.v)+' cm'+measDelta(c)+'</span></b>',tap:f.id}:'<span>'+f.label+'</span><b class="col">'+rbNum(c.v)+' cm'+measDelta(c)+'</b>');
+  });
   if(advOn()){
     var profile=getProfile(),bf=null,br=null;
     for(var i=0;i<history.length&&bf==null;i++){bf=calcBFNavy(history[i].waist,history[i].neck,profile.height,profile.sex,history[i].hip);if(bf!=null)br=history[i];}
@@ -9053,7 +9185,8 @@ function renderMeasurements(){
       if(parseFloat(br.weight)>0)rows.push('<span>Masă slabă, estimat</span><b>'+rbNum(Math.round(br.weight*(1-bf/100)*10)/10)+' kg</b>');
     }
   }
-  rows.forEach(function(x,k){h+='<div class="rb-prw'+(k===rows.length-1?' last':'')+'">'+x+'</div>';});
+  rows.forEach(function(x,k){var cl=k===rows.length-1?' last':'';h+=x.tap?'<div class="rb-prw tap'+cl+'" onclick="measChart(\''+x.tap+'\')">'+x.h+'</div>':'<div class="rb-prw'+cl+'">'+x+'</div>';});
+  if(rows.some(function(x){return x.tap;}))h+='<p class="rb-pnote">Atinge un rând ca să-i vezi graficul.</p>';
   if(advOn()&&bf==null)h+='<p class="rb-pnote">Pentru procentul de grăsime am nevoie de talie și gât.</p>';
   if(nowEl)nowEl.innerHTML=h+'<div style="height:14px"></div>';
   var show=measShowAll?list:list.slice(0,6),hh='<div class="rb-lab" style="padding-top:18px"><span>Toate măsurătorile</span><span>în centimetri</span></div>';
@@ -9066,6 +9199,17 @@ function renderMeasurements(){
   cont.innerHTML=hh;
 }
 var measShowAll=false;
+// Valorile unui câmp, în ordinea timpului: [{t, v}]
+function measSeries(id){
+  return getMeasurements().filter(function(r){return parseFloat(r[id])>0&&parseRoDate(r.date);}).map(function(r){return {t:parseRoDate(r.date),v:parseFloat(r[id])};}).reverse();
+}
+// Graficul unei măsurători, într-o foaie
+function measChart(id){
+  var f=MEAS_FIELDS.find(function(x){return x.id===id;}),ser=measSeries(id);if(!f||ser.length<2)return;
+  var cm=function(v){return rbNum(v)+' cm';},a=ser[0],z=ser[ser.length-1],lead='De la '+cm(a.v)+' la '+cm(z.v)+'.';
+  var h='<p class="rb-lead" style="margin-top:4px">'+lead+'</p>'+progChart(ser.map(function(x){return {t:x.t,v:x.v,lbl:progDate(x.t,true),txt:cm(x.v)};}),lead,{minSpan:2})+PROG_HINT;
+  openAziSheet(f.label,h);
+}
 
 // ═══════════════════════════════════════════════════════════════
 // ISTORIC — NAVIGARE SĂPTĂMÂNI
@@ -11437,83 +11581,21 @@ function getAccessoryRec(exerciseName,exMeta){
 
 
 // ═══════════════════════════════════════════════════════════════
-// CHART RENDERER (SVG custom, fără dependențe)
+// GRAFICELE DIN MODUL AVANSAT (v160): același grafic ca restul Progresului (progChart)
 // ═══════════════════════════════════════════════════════════════
-// Curbă netedă (Catmull-Rom → bezier) din coordonate de ecran
-function smoothPath(sp){
-  if(sp.length<3)return sp.map(function(p,i){return (i===0?'M':'L')+p.x.toFixed(1)+','+p.y.toFixed(1);}).join(' ');
-  var d='M'+sp[0].x.toFixed(1)+','+sp[0].y.toFixed(1);
-  for(var i=0;i<sp.length-1;i++){
-    var p0=sp[Math.max(0,i-1)],p1=sp[i],p2=sp[i+1],p3=sp[Math.min(sp.length-1,i+2)];
-    var c1x=p1.x+(p2.x-p0.x)/6,c1y=p1.y+(p2.y-p0.y)/6;
-    var c2x=p2.x-(p3.x-p1.x)/6,c2y=p2.y-(p3.y-p1.y)/6;
-    d+='C'+c1x.toFixed(1)+','+c1y.toFixed(1)+' '+c2x.toFixed(1)+','+c2y.toFixed(1)+' '+p2.x.toFixed(1)+','+p2.y.toFixed(1);
-  }
-  return d;
+// points = [{x: Date, y}] în ordinea timpului; o = {fmt(v) → text, aria, minSpan, trend, start, hint}
+function renderLineChart(containerId,points,o){
+  o=o||{};var c=document.getElementById(containerId);if(!c)return;
+  if(!points||!points.length){c.innerHTML='<div class="chart-empty">Nicio dată încă. Începe să introduci '+escHtml(o.hint||'valori')+' pentru a vedea evoluția.</div>';return;}
+  var fmt=o.fmt||function(v){return rbNum(Math.round(v*10)/10);},a=points[0],z=points[points.length-1];
+  var pts=points.map(function(p){return {t:p.x,v:p.y,lbl:progDate(p.x,true),txt:fmt(p.y)};});
+  var po={minSpan:o.minSpan,start:o.start?'de la '+fmt(a.y):''};
+  if(o.trend){po.trend=true;po.trendTxt=function(v){return 'media: '+fmt(v);};}
+  c.innerHTML=progChart(pts,o.aria||(points.length>1?'De la '+fmt(a.y)+' la '+fmt(z.y)+'.':fmt(z.y)),po);
 }
-
-function renderLineChart(containerId, points, opts){
-  // 3.3 — gradient sub linie + glow + curbe netede + eticheta ultimei valori
-  opts=opts||{};
-  var container=document.getElementById(containerId);
-  if(!container) return;
-  if(!points||points.length===0){
-    container.innerHTML='<div class="chart-empty">Nicio dată încă. Începe să introduci '+escHtml(opts.hint||'valori')+' pentru a vedea evoluția.</div>';
-    return;
-  }
-  var W=container.clientWidth||320,H=opts.height||180;
-  if(W<100)W=320;
-  var padL=44,padR=14,padT=16,padB=26;
-  var plotW=W-padL-padR,plotH=H-padT-padB;
-  var ys=points.map(function(p){return p.y;});
-  var minY=Math.min.apply(null,ys),maxY=Math.max.apply(null,ys);
-  if(minY===maxY){minY-=1;maxY+=1;}
-  var padY=(maxY-minY)*0.12;minY-=padY;maxY+=padY;
-  var minX=points[0].x.getTime(),maxX=points[points.length-1].x.getTime();
-  if(minX===maxX){minX-=86400000;maxX+=86400000;}
-  function sx(v){return padL+((v-minX)/(maxX-minX))*plotW;}
-  function sy(v){return padT+plotH-((v-minY)/(maxY-minY))*plotH;}
-  var color=opts.color||themeAcc();
-  var gid=containerId.replace(/[^a-zA-Z0-9]/g,'')+'_g';
-  var grid='';
-  for(var i=0;i<=3;i++){
-    var y=padT+(i/3)*plotH;
-    var val=maxY-(i/3)*(maxY-minY);
-    grid+='<line x1="'+padL+'" y1="'+y+'" x2="'+(padL+plotW)+'" y2="'+y+'" style="stroke:var(--bd)" stroke-width="1" stroke-dasharray="2,3"/>';
-    grid+='<text x="'+(padL-6)+'" y="'+(y+3)+'" fill="#7d8d9a" font-size="9" text-anchor="end">'+val.toFixed(1)+'</text>';
-  }
-  var sp=points.map(function(p){return {x:sx(p.x.getTime()),y:sy(p.y)};});
-  var path=smoothPath(sp);
-  var areaPath=path+' L'+sp[sp.length-1].x.toFixed(1)+','+(padT+plotH)+' L'+sp[0].x.toFixed(1)+','+(padT+plotH)+' Z';
-  var dots='';
-  sp.forEach(function(p,i){
-    if(i===sp.length-1){
-      dots+='<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="6" fill="'+color+'" fill-opacity=".25"/>';
-      dots+='<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="3.5" fill="'+color+'" style="stroke:var(--s1)" stroke-width="1.5"/>';
-    }else{
-      dots+='<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="2.5" fill="'+color+'"/>';
-    }
-  });
-  // Eticheta ultimei valori, lângă punct (nu iese din cadru)
-  var lastP=sp[sp.length-1],lastV=points[points.length-1].y;
-  var lblX=Math.min(lastP.x,padL+plotW-4),lblY=Math.max(11,lastP.y-9);
-  var lastLbl='<text x="'+lblX.toFixed(1)+'" y="'+lblY.toFixed(1)+'" fill="'+themeAcc2()+'" font-size="11" font-weight="700" text-anchor="end" font-family="Atkinson Hyperlegible Next,sans-serif">'+(lastV%1===0?lastV:lastV.toFixed(1))+'</text>';
-  function fd(d){return d.toLocaleDateString('ro-RO',{day:'numeric',month:'short'});}
-  var xl='<text x="'+padL+'" y="'+(H-6)+'" fill="#7d8d9a" font-size="9">'+fd(points[0].x)+'</text>';
-  xl+='<text x="'+(padL+plotW)+'" y="'+(H-6)+'" fill="#7d8d9a" font-size="9" text-anchor="end">'+fd(points[points.length-1].x)+'</text>';
-  var svg='<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'" preserveAspectRatio="none">';
-  svg+='<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+color+'" stop-opacity=".32"/><stop offset="1" stop-color="'+color+'" stop-opacity="0"/></linearGradient>';
-  svg+='<filter id="'+gid+'b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter></defs>';
-  svg+=grid;
-  svg+='<path d="'+areaPath+'" fill="url(#'+gid+')" stroke="none"/>';
-  svg+='<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="5" stroke-opacity=".35" stroke-linejoin="round" stroke-linecap="round" filter="url(#'+gid+'b)"/>';
-  svg+='<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
-  svg+=dots;
-  svg+=lastLbl;
-  svg+=xl;
-  svg+='</svg>';
-  container.innerHTML=svg;
-}
+// Rândurile de sub un grafic: [[eticheta, valoarea]]
+function chartRows(rows){var h='';rows.forEach(function(r,i){h+='<div class="rb-prw'+(i===rows.length-1?' last':'')+'"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>';});return h;}
+function chartDelta(d,unit){d=Math.round(d*10)/10;return d===0?'la fel':(d>0?'+':'−')+rbNum(Math.abs(d))+(unit?' '+unit:'');}
 
 // ═══════════════════════════════════════════════════════════════
 // PROGRES — EVOLUȚIE CORP
@@ -11585,115 +11667,35 @@ function renderBodyChart(){
     document.getElementById('bodyStats').innerHTML='';
     return;
   }
-  var color=metric==='weight'?themeAcc():'#38bdf8';
-  renderLineChart('bodyChart',points,{color:color,hint:'măsurători '+field.label.toLowerCase()});
-  // Stats
-  var stats=document.getElementById('bodyStats');
-  if(!points.length){stats.innerHTML='';return;}
-  var curr=points[points.length-1].y;
-  var first=points[0].y;
-  var delta=curr-first;
-  var deltaPct=first?((delta/first)*100):0;
-  var minV=Math.min.apply(null,points.map(function(p){return p.y;}));
-  var maxV=Math.max.apply(null,points.map(function(p){return p.y;}));
-  var cls=delta>0?'delta-good':(delta<0?'delta-bad':'delta-neu');
-  // Pentru talie/grăsime: scăderea e bună
-  if(metric==='waist'||metric==='hip') cls=delta<0?'delta-good':(delta>0?'delta-bad':'delta-neu');
-  stats.innerHTML=
-    '<div class="chart-stat"><div class="chart-stat-lbl">Actual</div><div class="chart-stat-val" style="--c:'+color+'">'+curr.toFixed(1)+'<span style="font-size:11px;color:var(--muted)"> '+field.unit+'</span></div></div>'+
-    '<div class="chart-stat"><div class="chart-stat-lbl">Δ Total</div><div class="chart-stat-val '+cls+'">'+(delta>=0?'+':'')+delta.toFixed(1)+'</div><div class="chart-stat-delta '+cls+'">'+(deltaPct>=0?'+':'')+deltaPct.toFixed(1)+'%</div></div>'+
-    '<div class="chart-stat"><div class="chart-stat-lbl">Min / Max</div><div class="chart-stat-val" style="font-size:13px">'+minV.toFixed(1)+' — '+maxV.toFixed(1)+'</div></div>';
+  var unit=field.unit,fmt=function(v){return rbNum(Math.round(v*10)/10)+' '+unit;};
+  renderLineChart('bodyChart',points,{fmt:fmt,minSpan:2,trend:metric==='weight',hint:'măsurători '+field.label.toLowerCase()});
+  var ys=points.map(function(p){return p.y;}),curr=ys[ys.length-1],rows=[['Ultima',fmt(curr)]];
+  if(points.length>1){rows.push(['În perioada aleasă',chartDelta(curr-ys[0],unit)]);rows.push(['Cel mai puțin, cel mai mult',rbNum(Math.min.apply(null,ys))+' – '+fmt(Math.max.apply(null,ys))]);}
+  document.getElementById('bodyStats').innerHTML=chartRows(rows);
 }
 
-// Chart cu 2 linii (greutate + masă slabă) — partajează axa X, axă Y comună
-function renderDualChart(containerId,series1,series2,opts){
-  opts=opts||{};
-  var container=document.getElementById(containerId);
-  if(!container)return;
-  var allPts=series1.concat(series2);
-  if(allPts.length===0){
-    container.innerHTML='<div class="chart-empty">'+(opts.hint||'Adaugă măsurători cu talie + gât pentru a vedea recomp-ul')+'</div>';
-    return;
-  }
-  var W=container.clientWidth||320,H=opts.height||180;
-  if(W<100)W=320;
-  var padL=40,padR=14,padT=14,padB=26;
-  var plotW=W-padL-padR,plotH=H-padT-padB;
-  var ys=allPts.map(function(p){return p.y;});
-  var minY=Math.min.apply(null,ys),maxY=Math.max.apply(null,ys);
-  if(minY===maxY){minY-=1;maxY+=1;}
-  var padY=(maxY-minY)*0.12;minY-=padY;maxY+=padY;
-  var allX=allPts.map(function(p){return p.x.getTime();});
-  var minX=Math.min.apply(null,allX),maxX=Math.max.apply(null,allX);
-  if(minX===maxX){minX-=86400000;maxX+=86400000;}
-  function sx(v){return padL+((v-minX)/(maxX-minX))*plotW;}
-  function sy(v){return padT+plotH-((v-minY)/(maxY-minY))*plotH;}
-  var grid='';
-  for(var i=0;i<=3;i++){
-    var y=padT+(i/3)*plotH;
-    var val=maxY-(i/3)*(maxY-minY);
-    grid+='<line x1="'+padL+'" y1="'+y+'" x2="'+(padL+plotW)+'" y2="'+y+'" style="stroke:var(--bd)" stroke-width="1" stroke-dasharray="2,3"/>';
-    grid+='<text x="'+(padL-6)+'" y="'+(y+3)+'" fill="#7d8d9a" font-size="9" text-anchor="end">'+val.toFixed(0)+'</text>';
-  }
-  var dgid=containerId.replace(/[^a-zA-Z0-9]/g,'')+'_dg';
-  function lineFor(pts,color){
-    if(!pts.length)return '';
-    var sp=pts.map(function(p){return {x:sx(p.x.getTime()),y:sy(p.y)};});
-    var path=smoothPath(sp);
-    var dots=sp.map(function(p,i){
-      if(i===sp.length-1)return '<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="3.5" fill="'+color+'" style="stroke:var(--s1)" stroke-width="1.5"/>';
-      return '<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="2.5" fill="'+color+'"/>';
-    }).join('');
-    return '<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="5" stroke-opacity=".3" stroke-linejoin="round" stroke-linecap="round" filter="url(#'+dgid+'b)"/>'
-      +'<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'+dots;
-  }
-  function fd(d){return d.toLocaleDateString('ro-RO',{day:'numeric',month:'short'});}
-  var firstD=new Date(minX),lastD=new Date(maxX);
-  var svg='<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'" preserveAspectRatio="none">';
-  svg+='<defs><filter id="'+dgid+'b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter></defs>';
-  svg+=grid;
-  svg+=lineFor(series1,opts.color1||themeAcc());
-  svg+=lineFor(series2,opts.color2||'#22c55e');
-  svg+='<text x="'+padL+'" y="'+(H-6)+'" fill="#7d8d9a" font-size="9">'+fd(firstD)+'</text>';
-  svg+='<text x="'+(padL+plotW)+'" y="'+(H-6)+'" fill="#7d8d9a" font-size="9" text-anchor="end">'+fd(lastD)+'</text>';
-  svg+='</svg>';
-  container.innerHTML=svg;
-}
-
+// Greutatea și masa slabă: două grafice, unul sub altul, și o propoziție despre ce înseamnă
 function renderRecompChart(){
-  var profile=getProfile();
-  var all=getMeasurements().slice().reverse(); // vechi → nou
-  var weightPts=[],leanPts=[];
+  var profile=getProfile(),all=getMeasurements().slice().reverse(),weightPts=[],leanPts=[];
   all.forEach(function(m){
     var d=parseRoDate(m.date);if(!d)return;
     if(m.weight!=null)weightPts.push({x:d,y:m.weight});
     var bf=calcBFNavy(m.waist,m.neck,profile.height,profile.sex,m.hip);
     if(bf!=null&&m.weight!=null)leanPts.push({x:d,y:m.weight*(1-bf/100)});
   });
-  weightPts=filterByRange(weightPts,progresState.range);
-  leanPts=filterByRange(leanPts,progresState.range);
-  renderDualChart('recompChart',weightPts,leanPts,{color1:'#e8a23a',color2:'#22c55e',hint:'Adaugă măsurători cu talie + gât (pt. BF%)'});
-  var stats=document.getElementById('recompStats');
-  if(!weightPts.length){stats.innerHTML='';return;}
-  var html='';
-  // Greutate Δ
-  var wCurr=weightPts[weightPts.length-1].y,wFirst=weightPts[0].y,wDelta=wCurr-wFirst;
-  var wCls=wDelta<0?'delta-good':(wDelta>0?'delta-bad':'delta-neu');
-  html+='<div class="chart-stat"><div class="chart-stat-lbl">Greutate</div><div class="chart-stat-val" style="--c:#e8a23a">'+wCurr.toFixed(1)+'</div><div class="chart-stat-delta '+wCls+'">'+(wDelta>=0?'+':'')+wDelta.toFixed(1)+' kg</div></div>';
-  // Masă slabă Δ
-  if(leanPts.length>=2){
-    var lCurr=leanPts[leanPts.length-1].y,lFirst=leanPts[0].y,lDelta=lCurr-lFirst;
-    var lCls=lDelta>=0?'delta-good':'delta-bad'; // masă slabă: creștere/stabil = bun
-    html+='<div class="chart-stat"><div class="chart-stat-lbl">Masă slabă</div><div class="chart-stat-val" style="--c:#22c55e">'+lCurr.toFixed(1)+'</div><div class="chart-stat-delta '+lCls+'">'+(lDelta>=0?'+':'')+lDelta.toFixed(1)+' kg</div></div>';
-    // Verdict recomp
-    var verdict,vColor;
-    if(wDelta<-0.3 && lDelta>=-0.3){verdict='✓ Recomp OK';vColor='var(--green)';}
-    else if(wDelta<-0.3 && lDelta<-0.3){verdict='Pierzi mușchi';vColor='var(--red)';}
-    else if(wDelta>=0.3 && lDelta>0.3){verdict='Bulk curat';vColor='var(--acc2)';}
-    else{verdict='≈ Stabil';vColor='var(--muted)';}
-    html+='<div class="chart-stat"><div class="chart-stat-lbl">Verdict</div><div class="chart-stat-val" style="font-size:12px;color:'+vColor+'">'+verdict+'</div></div>';
-  }
-  stats.innerHTML=html;
+  weightPts=filterByRange(weightPts,progresState.range);leanPts=filterByRange(leanPts,progresState.range);
+  var box=document.getElementById('recompChart'),stats=document.getElementById('recompStats');if(!box||!stats)return;
+  if(leanPts.length<2){box.innerHTML='<div class="chart-empty">Pentru masa slabă am nevoie de cel puțin două măsurători cu talie și gât, plus greutatea din aceeași zi.</div>';stats.innerHTML='';return;}
+  var kg=function(v){return rbNum(Math.round(v*10)/10)+' kg';};
+  box.innerHTML='<div class="rb-lab2"><span>Greutate</span><span></span></div><div id="recompW"></div><div class="rb-lab2" style="margin-top:14px"><span>Masă slabă, estimat</span><span></span></div><div id="recompL"></div>';
+  renderLineChart('recompW',weightPts,{fmt:kg,minSpan:2});
+  renderLineChart('recompL',leanPts,{fmt:kg,minSpan:2});
+  var wD=weightPts[weightPts.length-1].y-weightPts[0].y,lD=leanPts[leanPts.length-1].y-leanPts[0].y,say;
+  if(wD<-0.3&&lD>=-0.3)say='Slăbești și îți păstrezi mușchii. Exact ce trebuie.';
+  else if(wD<-0.3)say='Slăbești, dar scade și masa slabă. Proteina din fiecare zi și greutățile ținute la antrenament o protejează.';
+  else if(wD>=0.3&&lD>0.3)say='Crești în greutate și în masă slabă: pui mușchi.';
+  else say='Greutatea și masa slabă stau cam pe loc.';
+  stats.innerHTML=chartRows([['Greutate',kg(weightPts[weightPts.length-1].y)+' · '+chartDelta(wD)],['Masă slabă, estimat',kg(leanPts[leanPts.length-1].y)+' · '+chartDelta(lD)]])+'<p class="rb-chsay">'+say+'</p>';
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -11757,27 +11759,17 @@ function renderExerciseChart(){
     return {x:parseRoDate(d),y:val};
   }).filter(function(p){return p.x&&!isNaN(p.y);});
   points=filterByRange(points,progresState.exerRange);
-  var unit=progresState.exerMetric==='maxkg'?'kg':(progresState.exerMetric==='volume'?'kg·rep':'rep');
-  renderLineChart('exerChart',points,{color:themeAcc(),hint:'seturi la '+ex});
+  var em=progresState.exerMetric;
+  var fmt=em==='maxkg'?function(v){return rbNum(Math.round(v*10)/10)+' kg';}:(em==='volume'?function(v){return Math.round(v).toLocaleString('ro-RO')+' kg';}:function(v){return rbNum(Math.round(v*10)/10)+' repetări';});
+  renderLineChart('exerChart',points,{fmt:fmt,start:true,hint:'seturi la '+ex});
   if(!points.length){stats.innerHTML='';return;}
-  var curr=points[points.length-1].y;
-  var first=points[0].y;
-  var delta=curr-first;
-  var deltaPct=first?((delta/first)*100):0;
-  var cls=delta>0?'delta-good':(delta<0?'delta-bad':'delta-neu');
-  // 1RM estimat (Epley) — din ultima sesiune, cel mai bun set
-  var lastSets=byDate[dates[dates.length-1]].sets;
+  var rows=[[em==='volume'?'Ultima dată, ridicat':(em==='avgreps'?'Ultima dată, în medie':'Ultima dată'),fmt(points[points.length-1].y)]];
+  if(points.length>1){var dv=points[points.length-1].y-points[0].y;rows.push(['În perioada aleasă',em==='volume'?(Math.round(dv)===0?'la fel':(dv>0?'+':'−')+Math.round(Math.abs(dv)).toLocaleString('ro-RO')+' kg'):chartDelta(dv,em==='maxkg'?'kg':'')]);}
+  // O repetare maximă (Epley), din cel mai bun set al ultimei zile
   var best1RM=0;
-  lastSets.forEach(function(s){
-    if(s.kg>0&&s.reps>0){
-      var orm=s.kg*(1+s.reps/30); // Epley
-      if(orm>best1RM)best1RM=orm;
-    }
-  });
-  stats.innerHTML=
-    '<div class="chart-stat"><div class="chart-stat-lbl">Actual</div><div class="chart-stat-val" style="--c:#22c55e">'+curr.toFixed(1)+'<span style="font-size:11px;color:var(--muted)"> '+unit+'</span></div></div>'+
-    '<div class="chart-stat"><div class="chart-stat-lbl">Δ Total</div><div class="chart-stat-val '+cls+'">'+(delta>=0?'+':'')+delta.toFixed(1)+'</div><div class="chart-stat-delta '+cls+'">'+(deltaPct>=0?'+':'')+deltaPct.toFixed(1)+'%</div></div>'+
-    (best1RM>0?'<div class="chart-stat"><div class="chart-stat-lbl">1RM est.</div><div class="chart-stat-val" style="--c:var(--acc2)">'+best1RM.toFixed(1)+'<span style="font-size:11px;color:var(--muted)"> kg</span></div></div>':'<div class="chart-stat"><div class="chart-stat-lbl">Sesiuni</div><div class="chart-stat-val">'+points.length+'</div></div>');
+  byDate[dates[dates.length-1]].sets.forEach(function(s){if(s.kg>0&&s.reps>0){var orm=s.kg*(1+s.reps/30);if(orm>best1RM)best1RM=orm;}});
+  rows.push(best1RM>0?['O repetare maximă, estimat',rbNum(Math.round(best1RM*2)/2)+' kg']:['Antrenamente',String(dates.length)]);
+  stats.innerHTML=chartRows(rows);
 }
 
 function renderPRList(){
@@ -11818,7 +11810,7 @@ function renderPRList(){
   var html='';
   records.forEach(function(pr,i){
     if(pr.bw){html+='<div class="pr-row g-'+groupOf(pr.exercise)+'"><span class="pr-rank">'+(i+1)+'</span><span class="ag-rm"><span class="ag-rt">'+escHtml(pr.exercise)+'</span><span class="ag-rs">fără greutate · '+escHtml(String(pr.date).slice(0,5))+'</span></span><span class="ag-rv"><b>'+pr.reps+'<small>rep</small></b><small>repetări maxime</small></span></div>';return;}
-    html+='<div class="pr-row g-'+groupOf(pr.exercise)+(i<3?' top':'')+'"><span class="pr-rank">'+(i+1)+'</span><span class="ag-rm"><span class="ag-rt">'+escHtml(pr.exercise)+'</span><span class="ag-rs">'+pr.reps+' × '+pr.maxKg+' kg · '+escHtml(String(pr.date).slice(0,5))+' · volum maxim '+Math.round(pr.vol).toLocaleString('ro-RO')+'</span></span><span class="ag-rv"><b>'+pr.orm.toFixed(1)+'<small>kg</small></b><small>1RM estimat</small></span></div>';
+    html+='<div class="pr-row g-'+groupOf(pr.exercise)+(i<3?' top':'')+'"><span class="pr-rank">'+(i+1)+'</span><span class="ag-rm"><span class="ag-rt">'+escHtml(pr.exercise)+'</span><span class="ag-rs">'+rbTgt(pr.maxKg,pr.reps)+' · '+escHtml(String(pr.date).slice(0,5))+' · volum maxim '+Math.round(pr.vol).toLocaleString('ro-RO')+'</span></span><span class="ag-rv"><b>'+rbNum(Math.round(pr.orm*10)/10)+'<small>kg</small></b><small>1RM estimat</small></span></div>';
   });
   cont.innerHTML=html;
 }
