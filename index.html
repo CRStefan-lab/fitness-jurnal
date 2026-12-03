@@ -9383,7 +9383,7 @@ function buildPainSection(){
     head+='  Active acum:\n';
     act.forEach(function(p){
       var aff=[];Object.keys(exercises).forEach(function(dk){(exercises[dk].list||[]).forEach(function(e){if(Analytics.painAffects(p.zone,volumeInfoFor(e.name),e.name)&&aff.indexOf(e.name)<0)aff.push(e.name);});});
-      head+='  ⚠️ '+Analytics.painZoneLabel(p.zone)+(p.intensity!=null?' '+p.intensity+'/10':'')+' (din '+p.since+', ultima notă '+p.date+') → '+({hold:'fără progresie',swap:'înlocuire / sar azi',watch:'atenționare',ok:'continuă normal'})[p.level]+(aff.length?' la: '+aff.join(', '):'')+'\n';
+      head+='  ⚠️ '+Analytics.painZoneLabel(p.zone)+(p.intensity!=null?' '+p.intensity+'/10':'')+' (prima notă '+p.since+', ultima notă '+p.date+') → '+({hold:'fără progresie',swap:'înlocuire / sar azi',watch:'atenționare',ok:'continuă normal'})[p.level]+(aff.length?' la: '+aff.join(', '):'')+'\n';
     });
     head+='  Istoric:\n';
   }
@@ -9691,7 +9691,7 @@ function doExport(){
 
 function copyExport(){
   var text=document.getElementById('exportBox').textContent;
-  if(!text||document.getElementById('exportBox').style.display==='none'){text=buildWeekSummary();document.getElementById('exportBox').textContent=text;}
+  if(!text||document.getElementById('exportBox').style.display==='none'){text=buildWeekSummary();if(I18N.on)text=I18N.T(text);document.getElementById('exportBox').textContent=text;}
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(text).then(function(){showToast('Copiat! Lipește lui Claude');}).catch(function(){fallbackCopy(text);});
   }else{fallbackCopy(text);}
