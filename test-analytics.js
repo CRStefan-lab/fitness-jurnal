@@ -1100,5 +1100,33 @@ console.log('▸ Graficele');
   eq(A.barFor(g,{},'Genuflexiuni cu bara').id,'a','altfel prima bară');eq(A.barFor(g,{'X':'lipsa'},'X').id,'a','bară ștearsă → prima');
 })();
 
+// ── v165: locurile ──
+(function(){
+  console.log('\n— Locurile —');
+  var T='2026-12-03',p=A.placesClean(null);
+  eq(p.list.length,1,'fără setări: doar La sală');eq(p.list[0].id,'sala','prima e sala');eq(p.list[0].gear.bars[0].kg,20,'sala: bara mare de 20');
+  eq(p.list[0].gear.bars[1].kg,10,'sala: bara EZ de 10');eq(p.list[0].gear.handle,0,'sala: gantere fixe');eq(p.active,null,'nimic ales');
+  eq(A.placeNow(p,T),'acasa','fără alegere: Acasă');
+  var q=A.placeChoose(p,'sala',T,1);eq(q.active.until,T,'doar azi: ține până azi');
+  eq(A.placeNow(q,T),'sala','azi la sală');eq(A.placeNow(q,'2026-12-04'),'acasa','mâine revii Acasă singur');
+  eq(A.placeDaysLeft(q,T),1,'o zi rămasă');
+  q=A.placeChoose(p,'sala','2026-12-30',7);eq(q.active.until,'2027-01-05','7 zile peste anul nou');eq(A.placeDaysLeft(q,'2027-01-01'),5,'mai sunt 5 zile');
+  eq(A.placeNow(q,'2027-01-06'),'acasa','după termen: Acasă');
+  eq(A.placeChoose(q,'acasa',T,5).active,null,'Acasă: fără termen');eq(A.placeChoose(p,'lipsa',T,1).active,null,'loc necunoscut: Acasă');
+  eq(A.placeChoose(p,'sala',T,500).active.until,A.isoPlus(T,59),'cel mult 60 de zile');
+  var r=A.placeAdd(p,'  La Andrei ',{bars:[{id:'x',name:'Bara',kg:7.5}],handle:2,plates:[10,5,2.5]});
+  eq(r.id,'l1','primul loc nou: l1');eq(A.placeById(r.places,'l1').name,'La Andrei','numele curățat');
+  eq(A.placeById(r.places,'l1').gear.bars[0].kg,7.5,'echipamentul lui');eq(A.placeById(r.places,'l1').gear.handle,2,'mânerul de 2 kg');
+  var r2=A.placeAdd(r.places,'',null);eq(r2.id,'l2','al doilea: l2');eq(A.placeById(r2.places,'l2').name,'Alt loc','fără nume: Alt loc');
+  var c=A.placeChoose(r2.places,'l1',T,3);eq(A.placeNow(c,'2026-12-05'),'l1','la Andrei 3 zile');
+  var d=A.placeDel(c,'l1');eq(A.placeById(d,'l1'),null,'locul șters');eq(d.active,null,'ales și șters → Acasă');
+  eq(A.placeDel(c,'sala').list[0].id,'sala','sala nu se șterge');
+  var bad=A.placesClean({list:[{id:'acasa',name:'x'},{id:'l1',name:'A'},{id:'l1',name:'B'},{id:'sala',name:'Altceva'},5],active:{id:'l9',until:T}});
+  eq(bad.list.map(function(x){return x.id;}).join(','),'sala,l1','fără dubluri, fără „acasa”, sala prima');eq(bad.list[0].name,'La sală','sala își păstrează numele');
+  eq(bad.active,null,'loc ales inexistent → nimic');
+  eq(A.placesClean({active:{id:'sala',until:'mâine'}}).active,null,'dată greșită → nimic');
+  var ex=A.placesClean({list:[{id:'sala',exBar:{'Ridicări':'ez','X':5}}]});eq(ex.list[0].exBar['Ridicări'],'ez','bara pe exercițiu la sală');eq(ex.list[0].exBar.X,undefined,'valori greșite scoase');
+})();
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);
