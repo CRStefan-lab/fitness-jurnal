@@ -137,3 +137,10 @@ Pe 1 decembrie 2026 ownerul a spus că aplicația arată „prea standard, prea 
 - Ownerul: calculatorul de discuri era prea ascuns, barele și ganterele au greutăți diferite (2 kg, 7,5 kg), chenarele seturilor erau mici; sfatul antrenorului și graficul rămân. A ales varianta A (chenare mari, nu un rând pe set: la rânduri graficul iese sub panou de la setul 2).
 - Ideile lui, păstrate: sub grafic nu mai e nimic („Încălzire și detalii” dispare); discurile sunt deschise la setul 1, apoi se strâng sub „Greutate”, dar rămân acolo; „+ set” era înțeles ca obligatoriu, deci apare doar după ultimul set, ca „Vreau încă un set · opțional, peste plan”.
 - Antrenorul propune doar greutăți care se pot pune cu bara și discurile omului (34 kg pe bara de 20 cu discuri obișnuite → 32,5 în săptămâna ușoară). „Publică când termini.”
+
+## 3 dec 2026 — locurile: Acasă, La sală, alte locuri (v165)
+
+- Ownerul: echipamentul de acasă se pune o dată în Plan, dar la sală sau la altcineva acasă trebuie să poți schimba ușor.
+- Hotărât: deasupra exercițiilor de azi (doar când azi e ceva pe bară sau pe gantere) stau butoanele Acasă / La sală / locurile tale / + Alt loc. Locul ales ține azi, iar a doua zi revii singur Acasă, fără nicio întrebare; dacă stai mai mult, alegi câte zile (3, o săptămână, două). Aceleași butoane sunt în calculator și în „Barele și discurile mele”.
+- Fiecare loc are barele, ganterele, discurile și bara aleasă pe exercițiu ale lui; „La sală” pornește cu bara de 20, bara EZ de 10, gantere fixe și discurile obișnuite. Antrenorul și calculatorul folosesc locul de azi.
+

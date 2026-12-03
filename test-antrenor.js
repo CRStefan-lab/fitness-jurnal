@@ -201,6 +201,16 @@ function rir(name,daysAgo,v){return {type:'rir',date:ro(daysAgo),day:'LUNI',exer
     await setup({profile:GYM,rows:sets(BB.name,3,42.5,bm,BB.sets),keys:{gear_load:JSON.stringify({bars:[{id:'m',name:'Bara mare',kg:20},{id:'s',name:'Bara scurtă',kg:7.5}]}),ex_bar:JSON.stringify((function(){var o={};o[BB.name]='s';return o;})())}});
     r=await rec(BB.name,8,BB.sets);assert(r&&r.target.indexOf('32.5 kg')===0,'pe bara scurtă de 7,5: 34 → 32,5 (7,5 + 2 × 12,5)',r);
     r=await rec(BB.name,5,BB.sets);assert(r&&r.action==='add_kg'&&r.target.indexOf('45 kg')===0,'creșterea de 2,5 kg rămâne neatinsă când se poate pune',r);
+    // v165: locurile — antrenorul folosește ce e în locul de azi
+    var HOME=JSON.stringify({bars:[{id:'m',name:'Bara mare',kg:20}],plates:[20,10,5,2.5,1.25,1,0.5]});
+    await setup({profile:GYM,rows:sets(BB.name,3,42.5,bm,BB.sets),keys:{gear_load:HOME,gear_places:JSON.stringify({list:[{id:'sala'}],active:{id:'sala',until:'2026-12-03'}})}});
+    r=await rec(BB.name,8,BB.sets);assert(r&&r.target.indexOf('32.5 kg')===0,'azi la sală (fără discuri de 1 și 0,5): 34 → 32,5',r);
+    await setup({profile:GYM,rows:sets(BB.name,3,42.5,bm,BB.sets),keys:{gear_load:HOME,gear_places:JSON.stringify({list:[{id:'sala'}],active:{id:'sala',until:'2026-12-02'}})}});
+    r=await rec(BB.name,8,BB.sets);assert(r&&r.target.indexOf('34 kg')===0,'sala a fost ieri: azi ești din nou Acasă, 34 kg rămâne',r);
+    await setup({profile:GYM,rows:sets(BB.name,3,42.5,bm,BB.sets),keys:{gear_places:JSON.stringify({list:[{id:'sala'},{id:'l1',name:'La Ana',gear:{bars:[{id:'s',name:'Bara scurtă',kg:7.5}],plates:[10,5,2.5,1.25,1,0.5]}}],active:{id:'l1',until:'2026-12-05'}})}});
+    r=await rec(BB.name,8,BB.sets);assert(r&&r.target.indexOf('34 kg')===0,'la Ana (bara de 7,5, discuri de 1 și 0,5): 34 kg se poate pune',r);
+    r=await page.evaluate(function(){placePick('acasa');return {now:placeNowId(),active:placesGet().active};});
+    assert(r.now==='acasa'&&r.active===null,'„Acasă” atins: locul ales se șterge',r);
   }
 
   assert(errors.length===0,'nicio eroare în aplicație',errors);
