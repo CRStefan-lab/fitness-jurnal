@@ -1175,6 +1175,62 @@ function startDaysCheck(n,allowed){
   return n<min?'few':(n>max?'many':'ok');
 }
 
+// ═══ GRAFICELE (v154): timpul real, pauzele, media, săptămânile, perioadele ═══
+// pts = [{t: Date, v: număr, ...}] în ordinea timpului. Funcțiile nu ating câmpurile în plus.
+// Pauzele: segmentul dinaintea punctului i e pauză dacă între cele două sunt mai mult de max(minDays, 2,5 × pasul obișnuit) zile.
+function chartGaps(pts,minDays){
+  var n=(pts||[]).length,out=[],d=[],i;if(n<2)return n?[false]:[];
+  for(i=1;i<n;i++)d.push(dayNum(pts[i].t)-dayNum(pts[i-1].t));
+  var srt=d.slice().sort(function(a,b){return a-b;}),med=srt[Math.floor((srt.length-1)/2)];
+  var lim=Math.max(minDays||10,2.5*med);
+  out.push(false);for(i=0;i<d.length;i++)out.push(d[i]>lim);
+  return out;
+}
+// Media pe ultimele `days` zile (fereastra se termină în ziua punctului). Întoarce o valoare pentru fiecare punct.
+function rollingMean(pts,days){
+  days=days||7;var list=pts||[],out=[];
+  list.forEach(function(p,i){
+    var n=dayNum(p.t),s=0,c=0;
+    for(var j=i;j>=0;j--){var dj=dayNum(list[j].t);if(n-dj>=days)break;s+=list[j].v;c++;}
+    out.push(c?s/c:p.v);
+  });
+  return out;
+}
+// Un punct pe săptămână (de luni): 'max' păstrează punctul cel mai mare, 'mean' face media și ia ziua ultimului punct.
+function weeklyPoints(pts,mode){
+  var by=[],last=null;
+  (pts||[]).forEach(function(p){
+    var m=mondayOf(dayNum(p.t));
+    if(!last||last.m!==m){last={m:m,list:[]};by.push(last);}
+    last.list.push(p);
+  });
+  return by.map(function(g){
+    var l=g.list,z=l[l.length-1];
+    if(mode==='mean'){var o={},s=0;Object.keys(z).forEach(function(k){o[k]=z[k];});l.forEach(function(p){s+=p.v;});o.v=s/l.length;o.n=l.length;return o;}
+    var b=l[0];l.forEach(function(p){if(p.v>b.v)b=p;});return b;
+  });
+}
+// Liniile de pe axa orizontală: începutul fiecărei luni dintre primul și ultimul punct (pas de 2, 3, 6 luni dacă sunt multe).
+// Întoarce [{t: Date, year: true dacă e ianuarie}].
+function chartTicks(t0,t1){
+  var a=parseRo(t0),b=parseRo(t1);if(!a||!b||b<=a)return [];
+  var m=new Date(a.getFullYear(),a.getMonth()+1,1),all=[];
+  while(m<=b){all.push(m);m=new Date(m.getFullYear(),m.getMonth()+1,1);}
+  var step=all.length<=6?1:(all.length<=12?2:(all.length<=24?3:(all.length<=48?6:12)));
+  return all.filter(function(d){return d.getMonth()%step===0||step===1;}).map(function(d){return {t:d,year:d.getMonth()===0};});
+}
+// Ce perioade are sens să alegi. times = datele punctelor, în ordine; ref = azi.
+// O perioadă apare doar dacă are cel puțin două puncte, nu le are pe toate și (la 3 luni) are mai multe decât luna. Fără nicio perioadă: [].
+function chartRanges(times,ref){
+  var r=dayNum(ref),n=(times||[]).length;
+  var cnt=function(days){var c=0;times.forEach(function(t){if(r-dayNum(t)<=days)c++;});return c;};
+  var m1=cnt(31),m3=cnt(92),out=[];
+  if(m1>=2&&m1<n)out.push('luna');
+  if(m3>=2&&m3<n&&m3>m1)out.push('3luni');
+  if(out.length)out.push('tot');
+  return out;
+}
+
 var API={
   parseRo:parseRo,dayNum:dayNum,fromDayNum:fromDayNum,weekdayOf:weekdayOf,mondayOf:mondayOf,roDate:roDate,
   adherence:adherence,
@@ -1197,7 +1253,8 @@ var API={
   addMonths:addMonths,summaryList:summaryList,summaryFresh:summaryFresh,periodSummary:periodSummary,summaryVerdict:summaryVerdict,
   liftComparisons:liftComparisons,liftSeq:liftSeq,LIFT_COMPS:LIFT_COMPS,SUM_FRESH_DAYS:SUM_FRESH_DAYS,
   protPortions:protPortions,waterGlasses:waterGlasses,scaleDays:scaleDays,scaleNext:scaleNext,weightPath:weightPath,weightVerdict:weightVerdict,
-  startProfile:startProfile,startDaysCheck:startDaysCheck
+  startProfile:startProfile,startDaysCheck:startDaysCheck,
+  chartGaps:chartGaps,rollingMean:rollingMean,weeklyPoints:weeklyPoints,chartTicks:chartTicks,chartRanges:chartRanges
 };
 if(typeof module!=='undefined'&&module.exports){module.exports=API;}
 else{root.Analytics=API;}

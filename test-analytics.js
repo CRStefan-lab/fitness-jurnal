@@ -1036,5 +1036,36 @@ eq(s.top.join(','),'0','cel mai des: lunea');
   assert(noBody>0&&noBody<n,'unele cu date de corp de cerut, altele cu cele vechi');
 })();
 
+// ── Graficele: pauzele, media, săptămânile, liniile lunilor, perioadele
+console.log('▸ Graficele');
+(function(){
+  var P=function(d,v){return {t:A.parseRo(d),v:v,x:'k'};};
+  var w=[P('06.10.2026',1),P('13.10.2026',2),P('20.10.2026',3),P('27.10.2026',4),P('17.11.2026',5),P('01.12.2026',6)];
+  var g=A.chartGaps(w);
+  eq(g.length,6,'o valoare pe punct');eq(g[0],false,'primul punct nu are pauză');
+  eq(g[4],true,'trei săptămâni după un ritm săptămânal = pauză');eq(g[5],false,'două săptămâni (sub 2,5 × o săptămână) nu e pauză');
+  eq(A.chartGaps([P('01.10.2026',1),P('03.10.2026',1),P('11.10.2026',1)])[2],false,'opt zile nu sunt pauză (pragul de jos e 10)');
+  eq(A.chartGaps([P('01.10.2026',1),P('03.10.2026',1),P('05.10.2026',1),P('20.10.2026',1)])[3],true,'15 zile după cântăriri la două zile = pauză');
+  eq(A.chartGaps([]).length,0,'fără puncte, fără pauze');
+  var r=A.rollingMean([P('01.11.2026',80),P('03.11.2026',81),P('07.11.2026',79),P('08.11.2026',78)],7);
+  near(r[0],80,0.001,'media primului punct e chiar el');near(r[2],80,0.001,'în fereastra de 7 zile intră 1, 3 și 7 noiembrie');
+  near(r[3],(81+79+78)/3,0.001,'pe 8 noiembrie iese 1 noiembrie din fereastră');
+  var wk=A.weeklyPoints([P('02.11.2026',10),P('04.11.2026',12),P('06.11.2026',11),P('10.11.2026',9)],'max');
+  eq(wk.length,2,'două săptămâni');eq(wk[0].v,12,'cel mai bun din săptămână');eq(wk[0].x,'k','câmpurile în plus rămân');
+  var wm=A.weeklyPoints([P('02.11.2026',80),P('06.11.2026',82),P('10.11.2026',79)],'mean');
+  near(wm[0].v,81,0.001,'media săptămânii');eq(A.dayNum(wm[0].t),A.dayNum('06.11.2026'),'ziua ultimului punct din săptămână');eq(wm[0].n,2,'câte puncte au intrat');
+  var tk=A.chartTicks(A.parseRo('06.10.2026'),A.parseRo('01.12.2026'));
+  eq(tk.length,2,'noiembrie și decembrie');eq(tk[0].t.getMonth(),10,'prima linie: 1 noiembrie');
+  var ty=A.chartTicks(A.parseRo('15.11.2025'),A.parseRo('01.12.2026'));
+  assert(ty.length<=7,'pe un an, cel mult 7 linii ('+ty.length+')');assert(ty.some(function(x){return x.year;}),'ianuarie e marcat ca an nou');
+  eq(A.chartTicks(A.parseRo('02.11.2026'),A.parseRo('20.11.2026')).length,0,'în aceeași lună, nicio linie');
+  var D=function(s){return A.parseRo(s);},ref=D('03.12.2026');
+  eq(A.chartRanges([D('10.11.2026'),D('20.11.2026'),D('01.12.2026')],ref).join(','),'','totul în ultima lună: fără alegere');
+  eq(A.chartRanges([D('01.10.2026'),D('10.11.2026'),D('20.11.2026'),D('01.12.2026')],ref).join(','),'luna,tot','două luni de date: o lună sau tot');
+  eq(A.chartRanges([D('01.03.2026'),D('01.10.2026'),D('10.11.2026'),D('20.11.2026'),D('01.12.2026')],ref).join(','),'luna,3luni,tot','date vechi: toate trei');
+  eq(A.chartRanges([D('01.03.2026'),D('20.11.2026'),D('01.12.2026')],ref).join(','),'luna,tot','3 luni = luna: nu apare');
+  eq(A.chartRanges([D('01.03.2026'),D('01.10.2026'),D('01.12.2026')],ref).join(','),'3luni,tot','un singur punct în ultima lună: doar 3 luni');
+})();
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);
