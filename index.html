@@ -1590,6 +1590,9 @@ a.rb-rowlink{box-sizing:border-box;text-decoration:none}
 .rb-three.rb-rng{grid-template-columns:.9fr .9fr 1.25fr}
 #prog-content .rb-three .rb-pill,#progres-content .rb-three .rb-pill{padding:0 4px;min-width:0;font-size:15px}
 .rb-chsay{margin:10px 0 0;font-size:16px;line-height:1.35}
+/* v161: la corectarea unui set, „Renunț" și „Șterg setul" pe același rând */
+.rb-textrow{display:flex;gap:8px}
+.rb-textrow .rb-textbtn{flex:1;min-width:0;padding:0 4px;line-height:1.2}
 </style>
 </head>
 <body class="on-azi">
@@ -3241,11 +3244,20 @@ var aziLightDay=false; // v140: zi ușoară (felul zilei): 90% din greutate, un 
 // seturile deja salvate rămân vizibile oricum, prin maxSavedSet)
 var extraSets={};
 function maxSavedSet(name){var d=setData[name],m=0;if(d){for(var k in d){if(d[k]&&d[k].savedOnServer&&+k>m)m=+k;}}return m;}
-function effectiveSets(e,ei){
+// Seturile din plan pentru azi (fără cele adăugate cu „+ set")
+function plannedSets(e,ei){
   var base=(aziDeloadDay&&e.sets>1)?Math.max(1,Math.round(e.sets*0.7)):((aziLightDay&&e.star&&e.sets>1)?e.sets-1:e.sets);
-  var n=base+(aziAddSetIdx[ei]?1:0);
+  return base+(aziAddSetIdx[ei]?1:0);
+}
+function effectiveSets(e,ei){
+  var n=plannedSets(e,ei);
   var x=extraSets[getEffectiveDateRo()+'|'+e.name]||0;if(x>n)n=x;
   var m=maxSavedSet(e.name);return m>n?m:n;
+}
+// v161: un set adăugat azi și încă gol se poate scoate (cel din coadă)
+function canDropSet(e,ei){
+  var n=effectiveSets(e,ei),p=plannedSets(e,ei),m=maxSavedSet(e.name);
+  return n>p&&n>m;
 }
 function dayNice(d){d=String(d||'');return d.charAt(0)+d.slice(1).toLowerCase();}
 
@@ -4532,6 +4544,7 @@ function sessPickSet(n){
 }
 function sessSave(){
   var ei=sessionExIdx,e=sessList()[ei];if(!e)return;
+  sessDelUndo=null;
   var key=e.name;if(!setData[key])setData[key]={};
   var n,orig=null;
   if(sessionEdit){
@@ -4833,6 +4846,7 @@ function renderSession(ei){
   sessionExIdx=ei;
   var e=list[ei],key=e.name,sk=encKey(key);
   if(!setData[key])setData[key]={};
+  if(sessDelUndo&&(sessDelUndo.key!==key||sessDelUndo.date!==getEffectiveDateRo()))sessDelUndo=null;
   var effS=effectiveSets(e,ei),done=exDoneCount(e,ei),skipped=skipData[key]!==undefined;
   var html=sessHeadHtml(list,ei),foot='';
   document.body.classList.remove('ss-full');
@@ -4883,14 +4897,17 @@ function renderSession(ei){
   if(pn)html+=painCoachHtml(pn,key);
   if(exNoteData[key])html+='<p class="rb-pnote">Nota ta: <span data-noi18n>'+escHtml(exNoteData[key])+'</span></p>';
   var act=sessionEdit?sessionEdit.n:firstOpenSetOf(e,ei);
-  var nTiles=effS+1,nCols=nTiles<=5?nTiles:Math.ceil(nTiles/2);
+  var canDrop=!sessionEdit&&canDropSet(e,ei);
+  var nTiles=effS+1+(canDrop?1:0),nCols=nTiles<=5?nTiles:Math.ceil(nTiles/2);
   html+='<div class="rb-sets'+(nCols===5?' n5':'')+'" style="grid-template-columns:repeat('+nCols+',1fr)">';
   for(var s=1;s<=effS;s++){
     var sd=setData[key][s],isS=!!(sd&&sd.savedOnServer),ed=!!(sessionEdit&&sessionEdit.n===s);
     if(isS||ed)html+='<button class="'+(ed?'cur':'ok')+'" onclick="sessPickSet('+s+')" aria-label="Setul '+s+(isS?': '+(isRIRRelevant(key)?rbTgt(sd.kg,sd.reps):rbNum(sd.reps)):'')+'. Atinge ca să corectezi."><small>Set '+s+'</small><b>'+(ed?'corectezi':(parseFloat(sd.kg)>0?rbNum(sd.kg)+' × '+rbNum(sd.reps):rbNum(sd.reps)))+'</b></button>';
     else html+='<div class="'+(s===act&&!sessionEdit?'cur':'')+'"><small>Set '+s+'</small><b>'+(s===act&&!sessionEdit?'acum':'—')+'</b></div>';
   }
+  if(canDrop)html+='<button class="add" onclick="sessDropSet()" aria-label="Scoate setul adăugat în plus"><small>scot unul</small><b>− set</b></button>';
   html+='<button class="add" onclick="sessAddSet()" aria-label="Adaugă un set, doar pentru azi"><small>încă unul</small><b>+ set</b></button></div>';
+  if(sessDelUndo&&sessDelUndo.key===key&&sessDelUndo.date===getEffectiveDateRo())html+='<div class="rb-saved"><span>Setul '+sessDelUndo.n+' șters.</span><button onclick="sessDelSetUndo()">Pune-l la loc</button></div>';
   html+=sessFocusHtml(e,ei,p,rows)+sessMoreHtml(e,ei,p,pn);
   html+='<section class="rb-inp rb-bleed">';
   if(act){
@@ -4899,13 +4916,13 @@ function renderSession(ei){
     html+='<div class="rb-step last"><span><b>'+(rr?'Repetări':'Cât ai făcut')+'</b><small>'+(rbTargetTxt(e)?'ținta '+escHtml(String(e.target)):'')+'</small></span><button class="rb-rnd" onclick="sessStep(\'reps\',-1)" aria-label="Mai puține">−</button><button class="rb-num" id="ssReps" onclick="kpOpen(\'reps\')" aria-label="Repetări. Atinge ca să scrii altă cifră.">'+rbNum(v.reps)+'</button><button class="rb-rnd" onclick="sessStep(\'reps\',1)" aria-label="Mai multe">+</button></div>';
     if(sessionEdit){
       html+='<p class="rb-pnote">Corectezi setul '+sessionEdit.n+'. Pune ce ai făcut de fapt.</p>';
-      html+='<button class="rb-primary" style="margin-top:12px" onclick="sessSave()"><span>Salvează din nou setul '+sessionEdit.n+'</span><small>corectare</small></button><button class="rb-textbtn" onclick="sessPickSet('+sessionEdit.n+')">Renunț la corectare</button>';
+      html+='<button class="rb-primary" style="margin-top:12px" onclick="sessSave()"><span>Salvează din nou setul '+sessionEdit.n+'</span><small>corectare</small></button><div class="rb-textrow"><button class="rb-textbtn" onclick="sessPickSet('+sessionEdit.n+')">Renunț la corectare</button><button class="rb-textbtn" onclick="sessDelSet('+sessionEdit.n+')">Șterg setul '+sessionEdit.n+'</button></div>';
     }else{
       if(v.preFilled&&!v.touched)html+='<p class="rb-pnote">'+(v.fromTarget?'Completat din țintă.':(act>1?'Completat din setul dinainte.':'Completat din ședința trecută.'))+' Atinge cifra ca să scrii alta.</p>';
       html+='<button class="rb-primary" style="margin-top:12px" onclick="sessSave()"><span>Salvează setul '+act+'</span><small>'+(act<effS?'apoi pauză':'ultimul')+'</small></button>';
     }
   }else{
-    html+='<p class="rb-lead" style="margin:14px 0 0">Toate seturile sunt făcute.</p><p class="rb-pnote">Ai greșit o cifră? Atinge setul și îl corectezi. Mai ai putere? Adaugi unul cu „+ set”.</p>';
+    html+='<p class="rb-lead" style="margin:14px 0 0">Toate seturile sunt făcute.</p><p class="rb-pnote">Ai greșit o cifră sau un set în plus? Atinge setul: îl corectezi sau îl ștergi. Mai ai putere? Adaugi unul cu „+ set”.</p>';
     html+='<button class="rb-primary c" style="margin-top:14px" onclick="sessNextAfter()">Mai departe</button>';
   }
   html+='</section>';
@@ -5000,6 +5017,75 @@ function sessAddSet(){
   sessionEdit=null;
   closeAziSheet(true);
   if(sessionOpen)renderSession(sessionExIdx);else{renderToday();showToast('Set în plus adăugat',null,true);}
+}
+// v161: „− set" scoate ultimul set adăugat azi, cât e încă gol
+function sessDropSet(){
+  var ei=sessionExIdx,e=sessList()[ei];if(!e||!canDropSet(e,ei))return;
+  var k=getEffectiveDateRo()+'|'+e.name,n=effectiveSets(e,ei);
+  if(n-1>plannedSets(e,ei))extraSets[k]=n-1;else delete extraSets[k];
+  if(setData[e.name]&&setData[e.name][n]&&!setData[e.name][n].savedOnServer)delete setData[e.name][n];
+  sessionEdit=null;
+  renderSession(ei);
+  if(navigator.vibrate)navigator.vibrate(15);
+}
+// v161: un set salvat se poate șterge (din corectare). Seturile de după coboară cu un loc,
+// ca să nu rămână găuri; dacă nu mai rămâne niciun set, pleacă și „cât de greu" de azi.
+// „Pune-l la loc" readuce rândurile exact cum erau.
+var sessDelUndo=null;
+function sessSetRowsToday(st,key,dateRo){return st.rows.filter(function(r){return r.type==='antrenament'&&r.date===dateRo&&r.exercise===key;});}
+function sessReloadSets(key,dateRo){
+  var d=setData[key]={};
+  sessSetRowsToday(loadStore(),key,dateRo).forEach(function(r){d[r.set]={reps:r.reps,kg:r.kg,savedOnServer:true};});
+}
+function sessDelSet(n){
+  var ei=sessionExIdx,e=sessList()[ei];if(!e)return;
+  var key=e.name,dateRo=getEffectiveDateRo(),k=dateRo+'|'+key;
+  var total=effectiveSets(e,ei),hadExtra=extraSets.hasOwnProperty(k)?extraSets[k]:null;
+  var st=loadStore(),mine=sessSetRowsToday(st,key,dateRo);
+  var gone=mine.filter(function(r){return r.set>=n;});
+  if(!mine.some(function(r){return r.set===n;}))return;
+  var back=gone.map(function(r){return JSON.parse(JSON.stringify(r));});
+  var rir=null;
+  st.rows=st.rows.filter(function(r){
+    if(gone.indexOf(r)>=0){markDeleted(st,r);return false;}
+    return true;
+  });
+  var now=Date.now()+1;
+  gone.forEach(function(r){if(r.set>n){var c=JSON.parse(JSON.stringify(r));c.set=r.set-1;c.ts=now;st.rows.push(c);}});
+  if(mine.length===1){
+    st.rows=st.rows.filter(function(r){var m=(r.type==='rir'&&r.date===dateRo&&r.exercise===key);if(m){rir=JSON.parse(JSON.stringify(r));markDeleted(st,r);}return !m;});
+  }
+  if(!saveStore(st))return;
+  scheduleDriveSync();
+  if(hadExtra!==null){if(total-1>plannedSets(e,ei))extraSets[k]=total-1;else delete extraSets[k];}
+  if(undoCtx&&undoCtx.key===key&&undoCtx.date===dateRo)hideUndoToast();
+  sessReloadSets(key,dateRo);
+  sessionEdit=null;
+  sessDelUndo={key:key,date:dateRo,n:n,rows:back,rir:rir,extra:hadExtra};
+  updateDayProgress();
+  renderSession(ei);
+  if(navigator.vibrate)navigator.vibrate(20);
+}
+function sessDelSetUndo(){
+  var u=sessDelUndo;if(!u)return;
+  sessDelUndo=null;
+  var st=loadStore();
+  st.rows=st.rows.filter(function(r){
+    var m=r.type==='antrenament'&&r.date===u.date&&r.exercise===u.key&&r.set>=u.n;
+    if(m)markDeleted(st,r);
+    return !m;
+  });
+  var now=Date.now()+1;
+  u.rows.forEach(function(r){r.ts=now;st.rows.push(r);});
+  if(u.rir){u.rir.ts=now;st.rows.push(u.rir);}
+  if(!saveStore(st))return;
+  scheduleDriveSync();
+  var k=u.date+'|'+u.key;
+  if(u.extra!==null)extraSets[k]=u.extra;else delete extraSets[k];
+  sessReloadSets(u.key,u.date);
+  updateDayProgress();
+  if(sessionOpen)renderSession(sessionExIdx);else renderToday();
+  showToast('Setul '+u.n+' e la loc.',null,true);
 }
 function sessNoteSheet(){
   var e=sessList()[sessionExIdx];if(!e)return;
