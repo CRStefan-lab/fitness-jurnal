@@ -1056,6 +1056,36 @@ function weightVerdict(path,goal,advice){
   return ask==='more'?{code:'fine_fast',ask:ask}:{code:'fine',ask:null};
 }
 
+// ─────────────────────────────────────────────────────────────
+// v150 — PRIMA PORNIRE. Din răspunsurile omului (obiectiv, echipament, zile, nivel) iese profilul pentru generator.
+// Datele de corp nu se cer aici: cele vechi se păstrează dacă sunt întregi și bune; altfel intră valori de mijloc
+// și bodySet = 0, ca Nutriția să le ceară la prima deschidere.
+// ─────────────────────────────────────────────────────────────
+function startProfile(ans,old){
+  ans=ans||{};old=old||{};
+  var goal=['slabit','recomp','masa'].indexOf(ans.goal)>=0?ans.goal:'recomp';
+  var eq=['bodyweight','home_min','gym'].indexOf(ans.equipment)>=0?ans.equipment:'bodyweight';
+  var seen={},list=[];
+  (Array.isArray(ans.days)?ans.days:[]).forEach(function(d){d=parseInt(d,10);if(d>=0&&d<=6&&!seen[d]){seen[d]=1;list.push(d);}});
+  list.sort(function(a,b){return a-b;});
+  var age=parseInt(old.age,10),h=parseFloat(old.height),w=parseFloat(old.weight);
+  var ok=(old.sex==='M'||old.sex==='F'||old.sex==='N')&&age>=16&&age<=80&&h>=120&&h<=230&&w>=35&&w<=250&&old.bodySet!==0;
+  return {
+    sex:ok?old.sex:'N',age:ok?age:30,height:ok?h:170,weight:ok?w:70,bodySet:ok?1:0,
+    experience:ans.experience==='intermediar'?'intermediar':'incepator',
+    equipment:eq,hasBara:eq==='home_min'&&!!ans.hasBara,
+    days:list.length,dayList:list,goal:goal,
+    emphasis:old.emphasis==='glute'?'glute':'echilibrat',morningRoutine:old.morningRoutine!==false
+  };
+}
+// Câte zile a ales omul față de ce poate face generatorul cu echipamentul lui: 'few' | 'many' | 'ok'
+function startDaysCheck(n,allowed){
+  if(!Array.isArray(allowed)||!allowed.length)allowed=[2,3,4,5,6];
+  var min=Math.min.apply(null,allowed),max=Math.max.apply(null,allowed);
+  n=parseInt(n,10)||0;
+  return n<min?'few':(n>max?'many':'ok');
+}
+
 var API={
   parseRo:parseRo,dayNum:dayNum,fromDayNum:fromDayNum,weekdayOf:weekdayOf,mondayOf:mondayOf,roDate:roDate,
   adherence:adherence,
@@ -1077,7 +1107,8 @@ var API={
   exScore:exScore,exTrend:exTrend,progressOverview:progressOverview,monthDays:monthDays,
   addMonths:addMonths,summaryList:summaryList,summaryFresh:summaryFresh,periodSummary:periodSummary,summaryVerdict:summaryVerdict,
   liftComparisons:liftComparisons,LIFT_COMPS:LIFT_COMPS,SUM_FRESH_DAYS:SUM_FRESH_DAYS,
-  protPortions:protPortions,waterGlasses:waterGlasses,scaleDays:scaleDays,scaleNext:scaleNext,weightPath:weightPath,weightVerdict:weightVerdict
+  protPortions:protPortions,waterGlasses:waterGlasses,scaleDays:scaleDays,scaleNext:scaleNext,weightPath:weightPath,weightVerdict:weightVerdict,
+  startProfile:startProfile,startDaysCheck:startDaysCheck
 };
 if(typeof module!=='undefined'&&module.exports){module.exports=API;}
 else{root.Analytics=API;}

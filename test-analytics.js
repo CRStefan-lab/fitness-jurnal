@@ -930,5 +930,45 @@ eq(s.top.join(','),'0','cel mai des: lunea');
   eq(V(dn,undefined,{dir:0}),'fine/null','fără obiectiv: în regulă');
 })();
 
+// ═══════════ v150 — Prima pornire ═══════════
+(function(){
+  console.log('\n── Prima pornire: profilul din răspunsuri ──');
+  var G=require('./generator.js');
+  var p=A.startProfile({goal:'masa',equipment:'home_min',hasBara:true,days:[4,0,2,2,'x',9],experience:'intermediar'},{});
+  eq(p.goal,'masa','obiectivul ales');eq(p.equipment,'home_min','echipamentul ales');eq(p.hasBara,true,'bara');eq(p.days,3,'trei zile');eq(p.dayList.join(','),'0,2,4','zilele, curate și în ordine');
+  eq(p.experience,'intermediar','nivelul');eq(p.sex,'N','fără date de corp: sexul nespus');eq(p.age,30,'vârstă de mijloc');eq(p.height,170,'înălțime de mijloc');eq(p.weight,70,'greutate de mijloc');
+  eq(p.bodySet,0,'Nutriția le va cere');eq(p.emphasis,'echilibrat','accent obișnuit');eq(p.morningRoutine,true,'cu rutina de dimineață');
+  p=A.startProfile({goal:'slabit',equipment:'gym',hasBara:true,days:[0,1,3,4],experience:'incepator'},{sex:'F',age:'29',height:'164',weight:61.5,emphasis:'glute',morningRoutine:false,name:'Ana'});
+  eq(p.sex,'F','datele de corp vechi rămân');eq(p.age,29,'vârsta veche');eq(p.height,164,'înălțimea veche');eq(p.weight,61.5,'greutatea veche');eq(p.bodySet,1,'nu se mai cer');
+  eq(p.emphasis,'glute','accentul vechi rămâne');eq(p.morningRoutine,false,'alegerea despre dimineață rămâne');eq(p.hasBara,false,'bara se întreabă doar la gantere și bancă');eq(p.name,undefined,'numele nu e treaba profilului de plan');
+  p=A.startProfile({goal:'recomp',equipment:'bodyweight',days:[1,5]},{sex:'M',age:38,height:178});
+  eq(p.bodySet,0,'fără greutate: datele se cer');eq(p.sex,'N','și nu se amestecă jumătăți');eq(p.experience,'incepator','fără nivel: începător');
+  p=A.startProfile({goal:'recomp',equipment:'gym',days:[0,2]},{sex:'M',age:38,height:178,weight:80,bodySet:0});eq(p.bodySet,0,'date puse de formă data trecută: tot de cerut');eq(p.weight,70,'și tot cele de mijloc');
+  p=A.startProfile({goal:'altceva',equipment:'nimic',days:null},null);eq(p.goal,'recomp','obiectiv necunoscut: tonifiere');eq(p.equipment,'bodyweight','echipament necunoscut: doar corpul');eq(p.days,0,'fără zile');
+  p=A.startProfile({goal:'masa',equipment:'gym',days:[0,2]},{sex:'M',age:12,height:178,weight:80});eq(p.bodySet,0,'vârstă în afara limitelor: se cer din nou');
+
+  console.log('\n── Prima pornire: câte zile ──');
+  eq(A.startDaysCheck(1,[2,3,4]),'few','o zi e prea puțin');eq(A.startDaysCheck(0,[2,3,4,5,6]),'few','niciuna');eq(A.startDaysCheck(4,[2,3,4]),'ok','patru, doar cu corpul');
+  eq(A.startDaysCheck(5,[2,3,4]),'many','cinci, doar cu corpul: prea multe');eq(A.startDaysCheck(6,[2,3,4,5,6]),'ok','șase la sală');eq(A.startDaysCheck(7,[2,3,4,5,6]),'many','șapte: fără pauză');
+  eq(A.startDaysCheck(3),'ok','fără listă: 2 până la 6');eq(A.startDaysCheck('x',[2,3]),'few','ceva ce nu e număr');
+
+  console.log('\n── Prima pornire: generatorul primește orice combinație de răspunsuri ──');
+  var bad=0,n=0,noBody=0;
+  ['slabit','recomp','masa'].forEach(function(goal){['bodyweight','home_min','gym'].forEach(function(eqp){[false,true].forEach(function(bara){['incepator','intermediar'].forEach(function(exp){
+    G.allowedDays(eqp).forEach(function(cnt){
+      [{},{sex:'F',age:41,height:160,weight:58},{sex:'M',age:38,height:178}].forEach(function(old){
+        var days=[0,1,2,3,4,5,6].slice(0,cnt),pr=A.startProfile({goal:goal,equipment:eqp,hasBara:bara,days:days,experience:exp},old);
+        if(A.startDaysCheck(pr.days,G.allowedDays(eqp))!=='ok'){bad++;return;}
+        var res=G.generateProgram({sex:pr.sex,age:pr.age,height:pr.height,weight:pr.weight,experience:pr.experience,equipment:pr.equipment,hasBara:pr.hasBara,days:pr.days,goal:pr.goal,emphasis:pr.emphasis,morningRoutine:pr.morningRoutine});
+        n++;if(!res||res.errors)bad++;
+        else{var work=res.schedule.filter(function(k){var d=res.exercises[k];return d&&d.list&&d.list.some(function(e){return e.star;});}).length;if(work!==cnt)bad++;}
+        if(pr.bodySet===0)noBody++;
+      });
+    });
+  });});});});
+  eq(bad,0,'nicio combinație respinsă, iar antrenamentele sunt câte zile s-au ales');eq(n,3*(3+5+5)*2*2*3,'toate combinațiile încercate ('+n+')');
+  assert(noBody>0&&noBody<n,'unele cu date de corp de cerut, altele cu cele vechi');
+})();
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);

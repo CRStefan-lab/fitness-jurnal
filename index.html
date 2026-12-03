@@ -1849,6 +1849,57 @@ body.on-nut .install-hint,body.nut-sub .hdr{display:none!important}
   .rb-plate>svg{width:72px;height:72px}
   .rb-win{font-size:40px}
 }
+/* ═══════════════════════════════════════════════════════════════
+   REGISTRU BLEUMARIN, lotul 10 (v150): SETĂRI ȘI PRIMA PORNIRE
+   Setările = listă scurtă (#set-content) + ecranele lor (.set-sub, blocuri statice cu comenzile vechi îmbrăcate aici).
+   Prima pornire = #onboarding pe tot ecranul, cu aceleași rânduri ca foile din Plan.
+   ═══════════════════════════════════════════════════════════════ */
+body.on-set .hdr,body.on-set .install-hint{display:none!important}
+.set-sub[hidden],.rb-setrow[hidden]{display:none!important}
+.set-lab{padding-top:22px}
+.rb-prows.set-after{border-top:0}
+.rb-tog2{min-height:58px;padding:6px 0}
+.rb-tog small{display:block;font-size:14px;line-height:1.3;color:var(--muted)}
+a.rb-rowlink{box-sizing:border-box;text-decoration:none}
+.set-wide{width:100%}
+.rb-pnote.set-p0{padding-top:0}
+.set-sub{padding-top:8px}
+.set-sub .notif-row{padding:10px 0;min-height:58px;box-sizing:border-box;border-bottom:1px solid var(--line)}
+.set-sub .notif-row:last-child{border-bottom:1px solid var(--line)}
+.set-sub .notif-lbl{font-size:17px;font-weight:400;color:var(--text)}
+.set-sub .notif-sub{font-size:14px;line-height:1.3;color:var(--muted);margin-top:1px}
+.set-sub .time-input{min-height:46px;max-width:46vw;font-size:16px;background:var(--s1);border:1.5px solid var(--line);border-radius:8px;color:var(--text)}
+.set-sub .days-pick{gap:6px}
+.set-sub .day-pill{min-height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:1.5px solid var(--line);border-radius:8px;background:none;font-size:15px;color:var(--text)}
+.set-sub .day-pill.on{background:var(--acc);border-color:var(--acc);color:var(--acc-fg)}
+.set-sub .rest-test{margin:16px 0 4px}
+.set-sub .ss-more summary{font-size:15px;color:var(--acc);min-height:44px;display:inline-flex;align-items:center;padding:0}
+.set-sub .snap-row{min-height:58px;box-sizing:border-box;padding:8px 0;border-bottom:1px solid var(--line)}
+.set-sub .snap-row:first-child{border-top:1px solid var(--line);margin-top:10px}
+.set-sub .snap-row:last-child{border-bottom:1px solid var(--line)}
+.set-sub .snap-date,.set-sub .snap-row.today .snap-date{font-size:17px;font-weight:400;color:var(--text)}
+.set-sub .snap-meta{font-size:14px}
+.set-sub .snap-btn{min-height:44px;padding:0 14px;border:1.5px solid var(--acc);border-radius:999px;background:none;color:var(--acc);font-size:15px;font-weight:600}
+.set-sub .drive-card{border:1px solid var(--line);border-radius:8px;background:none}
+.set-sub .setup-box{border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 0 0;font-size:15px;line-height:1.45}
+.set-sub .setup-link{font-size:15px;color:var(--acc);min-height:44px;display:inline-flex;align-items:center}
+#setCulori .thm-lum .mode-btn{min-height:46px}
+.set-sub .rb-two .rb-pill{padding:0 6px;min-width:0;font-size:15px}
+.set-sub .sw{width:46px;height:46px}
+.set-sub .sw .slider{inset:8px;border:2px solid var(--acc);border-radius:8px;background:none;box-sizing:border-box;transition:none}
+.set-sub .sw .slider:before{left:6px;bottom:9px;width:11px;height:5px;border:0;border-left:2.4px solid var(--acc-fg);border-bottom:2.4px solid var(--acc-fg);border-radius:0;background:none;transform:rotate(-45deg);opacity:0;transition:none}
+.set-sub .sw input:checked + .slider{background:var(--acc)}
+.set-sub .sw input:checked + .slider:before{transform:rotate(-45deg);background:none;opacity:1}
+.set-sub .sw input:focus-visible + .slider{outline:2px solid var(--acc);outline-offset:2px}
+/* prima pornire */
+.onboarding{background:var(--bg);padding:0;align-items:flex-start;justify-content:center;overflow-y:auto}
+.onboarding-card{background:none;border:0;border-radius:0;max-width:var(--appw);width:100%;max-height:none;overflow:visible;box-sizing:border-box;padding:0 var(--gut) calc(24px + env(safe-area-inset-bottom));text-align:left}
+.ob-hd{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:calc(env(safe-area-inset-top) + 12px);font-size:14px;color:var(--muted)}
+.rb-say.ob-q{margin:18px 0 12px}
+.ob-sky{height:calc(130px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);box-sizing:border-box}
+#wizardContent .rb-opt[aria-pressed="true"] b{color:var(--text)}
+#wizardContent .rb-pbox{min-height:40px;box-sizing:border-box}
+.ob-foot{position:sticky;bottom:0;z-index:1;margin-top:10px;padding:10px 0 calc(6px + env(safe-area-inset-bottom));background:var(--bg)}
 </style>
 </head>
 <body class="on-azi">
@@ -1901,7 +1952,22 @@ body.on-nut .install-hint,body.nut-sub .hdr{display:none!important}
 
 <div id="tab-nutritie" class="sec">
   <div id="nut-content"></div>
-  <div id="nutTinte" hidden></div>
+  <div id="nutTinte" hidden>
+  <div class="nt-form" id="nutTargetsBox">
+    <div class="notif-lbl">Nutriție — țintele tale</div>
+    <div class="notif-sub" id="nutTargetsState">—</div>
+    <div class="nt-grid">
+      <label>Calorii minim<input class="meas-in" type="number" inputmode="numeric" id="nt_kcalMin" aria-label="Calorii minim pe zi"></label>
+      <label>Calorii maxim<input class="meas-in" type="number" inputmode="numeric" id="nt_kcalMax" aria-label="Calorii maxim pe zi"></label>
+      <label>Proteine minim (g)<input class="meas-in" type="number" inputmode="numeric" id="nt_protMin" aria-label="Proteine minim pe zi"></label>
+      <label>Proteine maxim (g)<input class="meas-in" type="number" inputmode="numeric" id="nt_protMax" aria-label="Proteine maxim pe zi"></label>
+      <label>Mese pe zi<select class="select-box" id="nt_meals" aria-label="Mese pe zi"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
+      <label>Regim<select class="select-box" id="nt_regime" aria-label="Regim alimentar"><option value="none">Fără post</option><option value="if16">Post 16:8</option><option value="if19">Post 19:6</option><option value="omad">OMAD</option></select></label>
+    </div>
+    <div class="btn-row"><button class="btn btn-acc" onclick="saveNutTargets()">Salvează țintele</button><button class="btn btn-ghost" onclick="resetNutTargets()">Revino</button></div>
+    <p class="help">Apar în Nutriție, în obiectivul zilnic de proteine și în exportul pentru analiză.</p>
+  </div>
+  </div>
   <div id="nutOld" hidden>
   <div class="pl-days nt-days" id="nutDays"></div>
   <div id="nutDayHdr"></div>
@@ -2154,356 +2220,187 @@ body.on-nut .install-hint,body.nut-sub .hdr{display:none!important}
 </div>
 
 <div id="tab-setari" class="sec">
-  <input class="meas-in" type="search" id="setariSearch" aria-label="Caută în setări" placeholder="Caută în setări (timer, culori, backup...)" autocomplete="off" oninput="filterSetari(this.value)" style="font-size:14px;padding:10px 12px;margin-bottom:10px;border-radius:10px">
-  <div id="setariNoResults" class="help c" style="display:none">Nimic găsit — încearcă alt cuvânt (ex: notificări, sunet, nume, șterge)</div>
+  <div id="set-content"></div>
+  <input type="file" id="fileImport" accept="application/json" style="display:none" onchange="importJSON(event)">
 
-  <div class="sgroup open" id="sgProfil">
-    <div class="sgroup-hd" onclick="this.parentElement.classList.toggle('open')">
-      <div class="sgroup-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>
-      <div style="flex:1;min-width:0"><div class="sgroup-ttl">Profil & personalizare</div><div class="sgroup-sub">Nume, corp, culori</div></div>
-      <div class="sgroup-chev" aria-hidden="true"></div>
-    </div>
-    <div class="sgroup-bd">
-      <div class="stitle">Numele tău</div>
-      <input class="meas-in" type="text" id="profileName" aria-label="Numele tău" placeholder="ex: Robert" maxlength="20" autocomplete="off" onchange="saveProfile()" style="font-size:15px;padding:9px 10px">
-      <p class="help">Apare în header — jurnalul tău, cu numele tău.</p>
+  <div id="setCulori" class="set-sub" hidden>
+    <div class="rb-lab"><span>Culoare</span><span id="themeCur"></span></div>
+    <div class="thm-tiles" id="themeRow"></div>
+    <div class="rb-lab" style="padding-top:20px"><span>Luminozitate</span></div>
+    <div class="thm-lum" id="modeRow"></div>
+    <p class="rb-pnote">Contrast înseamnă alb și negru, pentru cine vede mai greu. Ca telefonul înseamnă deschis ziua și închis când telefonul trece pe închis.</p>
+  </div>
 
-      <div class="stitle">Corp</div>
-      <div class="meas-grid">
-        <div class="meas-field">
-          <div class="meas-lbl">Înălțime</div>
-          <div class="meas-input-row"><input class="meas-in" type="number" id="profileHeight" aria-label="Înălțime în cm" placeholder="cm" onchange="saveProfile()"><span class="meas-unit">cm</span></div>
-        </div>
-        <div class="meas-field">
-          <div class="meas-lbl">Vârstă</div>
-          <div class="meas-input-row"><input class="meas-in" type="number" id="profileAge" aria-label="Vârstă" placeholder="ani" onchange="saveProfile()"><span class="meas-unit">ani</span></div>
-        </div>
+  <div id="setPauza" class="set-sub" hidden>
+    <div class="notif-row">
+      <div style="flex:1">
+        <div class="notif-lbl">Cronometrul de pauză</div>
+        <div class="notif-sub" id="restTimerStatus">pornește singur după fiecare set</div>
       </div>
+      <label class="sw"><input type="checkbox" id="restTimerToggle" aria-label="Cronometrul de pauză" onchange="toggleRestTimer()"><span class="slider"></span></label>
+    </div>
+    <div class="notif-row" id="restTimerDurRow">
+      <div style="flex:1">
+        <div class="notif-lbl">Cât ține pauza</div>
+        <div class="notif-sub">un minut și jumătate ajunge la cele mai multe exerciții</div>
+      </div>
+      <select id="restTimerDur" aria-label="Cât ține pauza" class="time-input" style="width:auto" onchange="updateRestTimerDur()">
+        <option value="auto">Alege antrenorul</option>
+        <option value="60">60 s</option>
+        <option value="90">90 s</option>
+        <option value="120">120 s</option>
+        <option value="150">150 s</option>
+        <option value="180">180 s</option>
+      </select>
+    </div>
+    <div class="notif-row" id="restTimerSoundRow">
+      <div style="flex:1">
+        <div class="notif-lbl">Sunet la sfârșitul pauzei</div>
+        <div class="notif-sub">o melodie scurtă când pauza s-a terminat</div>
+      </div>
+      <label class="sw"><input type="checkbox" id="restTimerSound" aria-label="Sunet la sfârșitul pauzei" onchange="toggleRestTimerSound()"><span class="slider"></span></label>
+    </div>
+    <div class="notif-row" id="restTimerMelodyRow">
+      <div style="flex:1">
+        <div class="notif-lbl">Melodia</div>
+        <div class="notif-sub">o auzi pe loc când o schimbi</div>
+      </div>
+      <select id="restTimerMelody" aria-label="Melodia de final" class="time-input" style="width:auto" onchange="changeMelody()">
+        <option value="marimba">Marimba (cald)</option>
+        <option value="dingdong">Ding-dong (sonerie)</option>
+        <option value="clopotel">Clopoțel (blând)</option>
+        <option value="digital">Digital (discret)</option>
+        <option value="melodie">Alertă (sală zgomotoasă)</option>
+      </select>
+    </div>
+    <div class="notif-row" id="keepScreenRow">
+      <div style="flex:1">
+        <div class="notif-lbl">Ecranul rămâne aprins</div>
+        <div class="notif-sub">cât ține antrenamentul; sunetul vine sigur, iar muzica ta nu e atinsă</div>
+      </div>
+      <label class="sw"><input type="checkbox" id="keepScreen" aria-label="Ecranul rămâne aprins" onchange="toggleKeepScreen()"><span class="slider"></span></label>
+    </div>
+    <div class="notif-row" id="restTimerBgRow">
+      <div style="flex:1">
+        <div class="notif-lbl">Sună și cu ecranul stins</div>
+        <div class="notif-sub">cât ține pauza, telefonul oprește muzica din altă aplicație</div>
+      </div>
+      <label class="sw"><input type="checkbox" id="restTimerBg" aria-label="Sună și cu ecranul stins" onchange="toggleRestTimerBg()"><span class="slider"></span></label>
+    </div>
+    <button class="rb-pill set-wide rest-test" id="restTestBtn" onclick="testRestAlarm()">Încerc 10 secunde cu ecranul stins</button>
+    <details class="ss-more"><summary>Jurnalul alarmei</summary><pre class="rest-diag" id="restDiag" data-noi18n></pre></details>
+    <p class="rb-pnote">Sunetul merge pe volumul media al telefonului, nu pe cel de sonerie. Dacă la probă nu sună cu ecranul stins, fă o captură a jurnalului de mai sus.</p>
+  </div>
+
+  <div id="setMemento" class="set-sub" hidden>
+    <div class="notif-row">
+      <div style="flex:1">
+        <div class="notif-lbl">Memento de antrenament</div>
+        <div class="notif-sub" id="notifStatus">oprit</div>
+      </div>
+      <label class="sw"><input type="checkbox" id="notifToggle" aria-label="Memento de antrenament" onchange="toggleNotif()"><span class="slider"></span></label>
+    </div>
+    <div id="notifConfig" style="display:none">
       <div class="notif-row">
         <div style="flex:1">
-          <div class="notif-lbl">Sex</div>
-          <div class="notif-sub">Pentru formula BF% Navy (diferă M/F)</div>
+          <div class="notif-lbl">Ora</div>
+          <div class="notif-sub">când îți amintesc</div>
         </div>
-        <select id="profileSex" aria-label="Sex" class="time-input" style="width:auto" onchange="saveProfile()">
-          <option value="M">Masculin</option>
-          <option value="F">Feminin</option>
-          <option value="N">Nu spun</option>
+        <input type="time" class="time-input" id="notifTime" aria-label="Ora mementoului" value="19:00" onchange="updateNotifCfg()">
+      </div>
+      <div class="notif-row" style="flex-direction:column;align-items:stretch">
+        <div class="notif-lbl">Zile</div>
+        <div class="days-pick" id="notifDays"></div>
+      </div>
+      <div class="notif-row" style="flex-direction:column;align-items:stretch;gap:6px">
+        <div class="notif-lbl">Mesajul</div>
+        <div class="notif-sub" id="notifMsgPreview">—</div>
+        <button class="rb-pill set-wide" onclick="testNotif()">Trimit o notificare de probă</button>
+      </div>
+    </div>
+    <div class="notif-row">
+      <div style="flex:1">
+        <div class="notif-lbl">Memento pentru copia de siguranță</div>
+        <div class="notif-sub" id="backupReminderStatus">oprit</div>
+      </div>
+      <label class="sw"><input type="checkbox" id="backupReminderToggle" aria-label="Memento pentru copia de siguranță" onchange="toggleBackupReminder()"><span class="slider"></span></label>
+    </div>
+    <div id="backupReminderConfig" style="display:none">
+      <div class="notif-row">
+        <div style="flex:1">
+          <div class="notif-lbl">Cât de des</div>
+          <div class="notif-sub">o dată pe săptămână e destul</div>
+        </div>
+        <select id="backupReminderFreq" aria-label="Cât de des vine mementoul pentru copie" class="time-input" style="width:auto" onchange="updateBackupReminderCfg()">
+          <option value="weekly">Săptămânal, duminica</option>
+          <option value="daily">Zilnic</option>
+          <option value="monthly">Lunar, pe întâi</option>
         </select>
       </div>
-      <p class="help">Folosite pentru calcul BF% (Navy) și estimare TDEE.</p>
-
-      <div class="stitle">Culori <span id="themeCur"></span></div>
-      <div class="thm-tiles" id="themeRow"></div>
-      <p class="help">Alege culorile care te liniștesc. Contrast = alb și negru, pentru cine vede mai greu.</p>
-
-      <div class="stitle">Luminozitate</div>
-      <div class="thm-lum" id="modeRow"></div>
-      <p class="help">Ca telefonul = deschis ziua, închis când telefonul trece pe închis. Se păstrează pe acest telefon.</p>
-
-      <div class="stitle">Limba</div>
-      <div class="mode-row" data-noi18n>
-        <button class="mode-btn" id="langRo" onclick="setLang('ro')">Română</button>
-        <button class="mode-btn" id="langEn" onclick="setLang('en')">English</button>
-      </div>
-      <p class="help">Aplicația se reîncarcă în limba aleasă. Jurnalul și recordurile tale nu se schimbă.</p>
-    </div>
-  </div>
-
-  <div class="sgroup" id="sgProgram">
-    <div class="sgroup-hd" onclick="this.parentElement.classList.toggle('open')">
-      <div class="sgroup-ico"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></div>
-      <div style="flex:1;min-width:0"><div class="sgroup-ttl">Programul meu</div><div class="sgroup-sub" id="sgProgramSub">Plan antrenament & obiectiv</div></div>
-      <div class="sgroup-chev" aria-hidden="true"></div>
-    </div>
-    <div class="sgroup-bd">
-      <div class="rules-box" style="margin:12px 0 10px">
-        <div class="rule-row" id="myProgramInfo">—</div>
-        <div class="rule-row" id="myDaysInfo">—</div>
-      </div>
       <div class="notif-row">
-        <div><div class="notif-lbl">Rutina de dimineață</div><div class="notif-sub">Apare pe Azi. Dacă o ascunzi, programul, istoricul și seria rămân neschimbate.</div></div>
-        <label class="sw"><input type="checkbox" id="morningToggle" aria-label="Arată rutina de dimineață" onchange="toggleMorningShown(this.checked)"><span class="slider"></span></label>
-      </div>
-      <div class="notif-row">
-        <div><div class="notif-lbl">Obiectivele mele</div><div class="notif-sub">Lista ta de obiective zilnice, ca un bloc în plus pe Azi. Dacă o ascunzi, bifele de până acum rămân în jurnal.</div></div>
-        <label class="sw"><input type="checkbox" id="goalsToggle" aria-label="Arată obiectivele pe Azi" onchange="toggleGoalsShown(this.checked)"><span class="slider"></span></label>
-      </div>
-      <div class="notif-row">
-        <div><div class="notif-lbl">Sfaturile antrenorului</div><div class="notif-sub">Propunerile de pe Azi (antrenament nefăcut, stagnare, tras/împins, calorii), săptămâna ușoară propusă și memento-urile. Oprite, rămân jurnalul, țintele și durerea notată de tine.</div></div>
-        <label class="sw"><input type="checkbox" id="coachTipsToggle" aria-label="Sfaturile antrenorului" onchange="toggleCoachTips(this.checked)"><span class="slider"></span></label>
-      </div>
-      <div class="notif-row">
-        <div><div class="notif-lbl">Mod avansat</div><div class="notif-sub">Arată în Progres cifrele pentru cine le vrea: o repetare maximă estimată, procentul de grăsime, harta pe 20 de săptămâni și toate realizările.</div></div>
-        <label class="sw"><input type="checkbox" id="advToggle" aria-label="Mod avansat" onchange="toggleAdv(this.checked)"><span class="slider"></span></label>
-      </div>
-      <div class="nt-form" id="nutTargetsBox">
-        <div class="notif-lbl">Nutriție — țintele tale</div>
-        <div class="notif-sub" id="nutTargetsState">—</div>
-        <div class="nt-grid">
-          <label>Calorii minim<input class="meas-in" type="number" inputmode="numeric" id="nt_kcalMin" aria-label="Calorii minim pe zi"></label>
-          <label>Calorii maxim<input class="meas-in" type="number" inputmode="numeric" id="nt_kcalMax" aria-label="Calorii maxim pe zi"></label>
-          <label>Proteine minim (g)<input class="meas-in" type="number" inputmode="numeric" id="nt_protMin" aria-label="Proteine minim pe zi"></label>
-          <label>Proteine maxim (g)<input class="meas-in" type="number" inputmode="numeric" id="nt_protMax" aria-label="Proteine maxim pe zi"></label>
-          <label>Mese pe zi<select class="select-box" id="nt_meals" aria-label="Mese pe zi"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
-          <label>Regim<select class="select-box" id="nt_regime" aria-label="Regim alimentar"><option value="none">Fără post</option><option value="if16">Post 16:8</option><option value="if19">Post 19:6</option><option value="omad">OMAD</option></select></label>
+        <div style="flex:1">
+          <div class="notif-lbl">Ora</div>
+          <div class="notif-sub">cel mai bine seara</div>
         </div>
-        <div class="btn-row"><button class="btn btn-acc" onclick="saveNutTargets()">Salvează țintele</button><button class="btn btn-ghost" onclick="resetNutTargets()">Revino</button></div>
-        <p class="help">Apar în Nutriție, în obiectivul zilnic de proteine și în exportul pentru analiză.</p>
+        <input type="time" class="time-input" id="backupReminderTime" aria-label="Ora mementoului pentru copie" value="22:00" onchange="updateBackupReminderCfg()">
       </div>
-      <button class="btn btn-acc" onclick="openDayPlan()">Schimbă zilele de antrenament</button>
-      <p class="help">Nu poți lunea? Mută antrenamentele pe orice zile — sau pune o excepție temporară (o săptămână, o lună) după care revii singur la program.</p>
-      <button class="btn btn-ghost" onclick="openWizard(true)" id="myProgramBtn">Reia wizard-ul (modifică programul)</button>
-      <p class="help">
-        Istoricul și PR-urile tale rămân intacte la regenerare — se schimbă doar planul de exerciții/nutriție.
-      </p>
     </div>
+    <p class="rb-pnote">Notificările vin când aplicația e deschisă sau pusă pe ecranul principal. Pe iPhone merg doar dacă e pusă pe ecranul principal.</p>
   </div>
 
-  <div class="sgroup" id="sgTimer">
-    <div class="sgroup-hd" onclick="this.parentElement.classList.toggle('open')">
-      <div class="sgroup-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M12 2.5V6"/></svg></div>
-      <div style="flex:1;min-width:0"><div class="sgroup-ttl">Rest timer</div><div class="sgroup-sub" id="sgTimerSub">Pauză între seturi</div></div>
-      <div class="sgroup-chev" aria-hidden="true"></div>
+  <div id="setCopie" class="set-sub" hidden>
+    <div class="rb-lab"><span>Copia făcută de tine</span><span id="setLastBk"></span></div>
+    <p class="rb-pnote set-p0">Un fișier cu tot ce ai notat. Trimite-l pe Drive sau pe e-mail, ca să rămână și dacă pierzi telefonul.</p>
+    <button class="rb-primary c" style="margin-top:14px" onclick="shareBackup()">Fac o copie acum</button>
+    <div class="rb-two" style="margin-top:10px">
+      <button class="rb-pill" onclick="downloadJSON()">O salvez pe telefon</button>
+      <button class="rb-pill" onclick="emailBackup()">O trimit pe e-mail</button>
     </div>
-    <div class="sgroup-bd">
-      <div class="notif-row" style="margin-top:12px">
-        <div style="flex:1">
-          <div class="notif-lbl">Timer pauză după set</div>
-          <div class="notif-sub" id="restTimerStatus">Activ · 90s</div>
-        </div>
-        <label class="sw"><input type="checkbox" id="restTimerToggle" aria-label="Timer pauză după set" onchange="toggleRestTimer()"><span class="slider"></span></label>
+    <p class="rb-pnote" id="shareHint" style="display:none">Pe telefon, copia ține loc de sincronizare: o dată pe săptămână, trimite-o pe Drive.</p>
+    <div class="notif-row" style="margin-top:14px">
+      <div style="flex:1">
+        <div class="notif-lbl">Pozele de progres în copie</div>
+        <div class="notif-sub" id="backupPhotosStatus">Copia conține și pozele de progres.</div>
       </div>
-      <div class="notif-row" id="restTimerDurRow">
-        <div style="flex:1">
-          <div class="notif-lbl">Durată</div>
-          <div class="notif-sub">Recomandat: 90s hipertrofie</div>
-        </div>
-        <select id="restTimerDur" aria-label="Durata pauzei" class="time-input" style="width:auto" onchange="updateRestTimerDur()">
-          <option value="auto">Auto (90 s accesorii / 2½ min de bază)</option>
-          <option value="60">60s</option>
-          <option value="90">90s</option>
-          <option value="120">120s</option>
-          <option value="150">150s</option>
-          <option value="180">180s</option>
-        </select>
-      </div>
-      <div class="notif-row" id="restTimerSoundRow">
-        <div style="flex:1">
-          <div class="notif-lbl">Sunet la final</div>
-          <div class="notif-sub">Melodie când pauza s-a terminat</div>
-        </div>
-        <label class="sw"><input type="checkbox" id="restTimerSound" aria-label="Sunet la final" onchange="toggleRestTimerSound()"><span class="slider"></span></label>
-      </div>
-      <div class="notif-row" id="restTimerMelodyRow">
-        <div style="flex:1">
-          <div class="notif-lbl">Melodia</div>
-          <div class="notif-sub">La schimbare o auzi instant (preview)</div>
-        </div>
-        <select id="restTimerMelody" aria-label="Melodia de final" class="time-input" style="width:auto" onchange="changeMelody()">
-          <option value="marimba">Marimba (cald)</option>
-          <option value="dingdong">Ding-dong (sonerie)</option>
-          <option value="clopotel">Clopoțel (blând)</option>
-          <option value="digital">Digital (discret)</option>
-          <option value="melodie">Alertă (sală zgomotoasă)</option>
-        </select>
-      </div>
-      <div class="notif-row" id="keepScreenRow">
-        <div style="flex:1">
-          <div class="notif-lbl">Ține ecranul aprins în antrenament</div>
-          <div class="notif-sub">Opțional. Ecranul nu se stinge singur cât ești în antrenament, așa că alarma sună sigur și muzica ta nu e atinsă</div>
-        </div>
-        <label class="sw"><input type="checkbox" id="keepScreen" aria-label="Ține ecranul aprins în antrenament" onchange="toggleKeepScreen()"><span class="slider"></span></label>
-      </div>
-      <div class="notif-row" id="restTimerBgRow">
-        <div style="flex:1">
-          <div class="notif-lbl">Sună și cu ecranul stins</div>
-          <div class="notif-sub">Atenție: pe durata pauzei, telefonul oprește muzica din altă aplicație (altfel nu lasă alarma să sune cu ecranul stins)</div>
-        </div>
-        <label class="sw"><input type="checkbox" id="restTimerBg" aria-label="Sună și cu ecranul stins" onchange="toggleRestTimerBg()"><span class="slider"></span></label>
-      </div>
-      <button class="btn btn-ghost rest-test" id="restTestBtn" onclick="testRestAlarm()">Testează 10 s cu ecranul stins</button>
-      <details class="ss-more"><summary>Jurnalul alarmei</summary><pre class="rest-diag" id="restDiag" data-noi18n></pre></details>
-      <p class="help">Sunetul folosește <strong>volumul media</strong> al telefonului (nu pe cel de sonerie). Dacă la test nu sună cu ecranul stins, fă o captură a jurnalului de mai sus.</p>
+      <label class="sw"><input type="checkbox" id="backupPhotosToggle" aria-label="Pozele de progres în copie" checked onchange="toggleBackupPhotos()"><span class="slider"></span></label>
     </div>
+
+    <div class="rb-lab" style="padding-top:20px"><span>Copiile făcute singure</span><span>ultimele 7 zile</span></div>
+    <p class="rb-pnote set-p0">Aplicația păstrează singură, în fiecare zi, o copie pe telefonul ăsta. Dacă se strică ceva, te întorci la una dintre ele.</p>
+    <div id="snapList"><div class="help c">Se încarcă…</div></div>
+
+    <div id="fsaWrapper" style="display:none">
+      <div class="rb-lab" style="padding-top:20px"><span>Sincronizare cu un fișier</span><span>doar pe calculator</span></div>
+      <div class="drive-card" id="fsaCard">
+        <div class="drive-status" id="fsaStatus">Deconectat</div>
+        <div class="drive-sub" id="fsaSub">
+          Leagă aplicația de un fișier din Drive. Schimbările se scriu singure în fișier, iar Drive le duce pe celelalte dispozitive.
+        </div>
+        <div id="fsaActions"></div>
+        <a class="setup-link" onclick="document.getElementById('fsaSetupBox').classList.toggle('show')">Cum funcționează?</a>
+        <div class="setup-box" id="fsaSetupBox">
+          <ol>
+            <li><strong>Pe telefon</strong>, la sală: notezi ca de obicei. O dată pe săptămână faci o copie și o trimiți pe Drive.</li>
+            <li><strong>Pe calculator</strong>: apeși <strong>Alege fișier</strong> și alegi fișierul din dosarul tău Drive.</li>
+            <li>Aplicația citește fișierul și scrie singură orice schimbare, la două secunde după ea.</li>
+            <li>La fiecare jumătate de minut verifică dacă fișierul s-a schimbat din altă parte.</li>
+          </ol>
+          <p class="rb-pnote">Fără cont și fără parolă. Merge în Chrome și Edge, pe calculator.</p>
+        </div>
+      </div>
+    </div>
+    <button class="rb-textbtn" style="margin-top:8px" onclick="showShareDiag()">Starea copiei, pe larg</button>
+    <p class="rb-pnote c set-p0"><span id="storageInfo"></span></p>
   </div>
 
-  <div class="sgroup" id="sgNotif">
-    <div class="sgroup-hd" onclick="this.parentElement.classList.toggle('open')">
-      <div class="sgroup-ico"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></div>
-      <div style="flex:1;min-width:0"><div class="sgroup-ttl">Notificări</div><div class="sgroup-sub" id="sgNotifSub">Reminder antrenament & backup</div></div>
-      <div class="sgroup-chev" aria-hidden="true"></div>
-    </div>
-    <div class="sgroup-bd">
-      <div class="notif-row" style="margin-top:12px">
-        <div style="flex:1">
-          <div class="notif-lbl">Reminder zilnic</div>
-          <div class="notif-sub" id="notifStatus">Dezactivat</div>
-        </div>
-        <label class="sw"><input type="checkbox" id="notifToggle" aria-label="Reminder zilnic" onchange="toggleNotif()"><span class="slider"></span></label>
-      </div>
-      <div id="notifConfig" style="display:none">
-        <div class="notif-row">
-          <div style="flex:1">
-            <div class="notif-lbl">Oră</div>
-            <div class="notif-sub">Când îți amintim</div>
-          </div>
-          <input type="time" class="time-input" id="notifTime" aria-label="Ora reminderului" value="19:00" onchange="updateNotifCfg()">
-        </div>
-        <div class="notif-row" style="flex-direction:column;align-items:stretch">
-          <div class="notif-lbl">Zile</div>
-          <div class="days-pick" id="notifDays"></div>
-        </div>
-        <div class="notif-row" style="flex-direction:column;align-items:stretch;gap:6px">
-          <div class="notif-lbl">Mesaj</div>
-          <div class="notif-sub" id="notifMsgPreview">—</div>
-          <button class="btn btn-ghost" style="margin:4px 0 0" onclick="testNotif()">Trimite notificare test</button>
-        </div>
-      </div>
-      <p class="help">
-        Notificările merg când app-ul e deschis sau instalat ca PWA. Pe iOS trebuie neapărat instalat pe Home Screen.
-      </p>
-
-      <div class="notif-row" style="margin-top:12px">
-        <div style="flex:1">
-          <div class="notif-lbl">Reminder backup</div>
-          <div class="notif-sub" id="backupReminderStatus">Dezactivat</div>
-        </div>
-        <label class="sw"><input type="checkbox" id="backupReminderToggle" aria-label="Reminder backup" onchange="toggleBackupReminder()"><span class="slider"></span></label>
-      </div>
-      <div id="backupReminderConfig" style="display:none">
-        <div class="notif-row">
-          <div style="flex:1">
-            <div class="notif-lbl">Frecvență</div>
-            <div class="notif-sub">Săptămânal = recomandat (acumulează mai puține fișiere)</div>
-          </div>
-          <select id="backupReminderFreq" aria-label="Frecvența reminderului de backup" class="time-input" style="width:auto" onchange="updateBackupReminderCfg()">
-            <option value="weekly">Săptămânal (Duminică)</option>
-            <option value="daily">Zilnic</option>
-            <option value="monthly">Lunar (1 a lunii)</option>
-          </select>
-        </div>
-        <div class="notif-row">
-          <div style="flex:1">
-            <div class="notif-lbl">Oră</div>
-            <div class="notif-sub">Recomandat: după ce termini ziua</div>
-          </div>
-          <input type="time" class="time-input" id="backupReminderTime" aria-label="Ora reminderului de backup" value="22:00" onchange="updateBackupReminderCfg()">
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="sgroup" id="sgBackup">
-    <div class="sgroup-hd" onclick="this.parentElement.classList.toggle('open')">
-      <div class="sgroup-ico"><svg viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
-      <div style="flex:1;min-width:0"><div class="sgroup-ttl">Backup & sincronizare</div><div class="sgroup-sub">Plasă de siguranță, share, fișier local, sync</div></div>
-      <div class="sgroup-chev" aria-hidden="true"></div>
-    </div>
-    <div class="sgroup-bd">
-      <div class="stitle">Plasă de siguranță (automat)</div>
-      <p class="help">
-        App-ul salvează <strong style="color:var(--acc2)">singur</strong>, zilnic, un snapshot complet al datelor — ultimele 7 zile, doar pe acest device. Dacă ceva se pierde sau se strică, restaurezi de aici cu un tap.
-      </p>
-      <div id="snapList"><div class="help c">Se încarcă…</div></div>
-
-      <div class="notif-row" style="margin-top:12px">
-        <div style="flex:1">
-          <div class="notif-lbl">Pozele de progres în backup</div>
-          <div class="notif-sub" id="backupPhotosStatus">Backup-ul conține și pozele de progres.</div>
-        </div>
-        <label class="sw"><input type="checkbox" id="backupPhotosToggle" aria-label="Pozele de progres în backup" checked onchange="toggleBackupPhotos()"><span class="slider"></span></label>
-      </div>
-
-      <div class="stitle" id="shareTitle">Share backup rapid</div>
-      <p class="help" id="shareDesc">
-        Un tap → meniul de share al telefonului → trimite datele către Drive, Mail, Telegram, orice. Zero setup.
-      </p>
-      <button class="btn btn-acc" onclick="shareBackup()">Share backup (Drive / Mail / ...)</button>
-      <div class="btn-row" style="margin-top:6px">
-        <button class="btn btn-ghost" style="font-size:12px;padding:8px" onclick="emailBackup()">Trimite pe email</button>
-        <button class="btn btn-ghost" style="font-size:12px;padding:8px" onclick="showShareDiag()">Diagnostic</button>
-      </div>
-      <p style="font-size:11px;color:var(--acc2);margin:6px 0 0;line-height:1.5;text-align:center;display:none" id="shareHint">
-        <strong>Pe mobile = sincronizarea ta.</strong> Apasă Share o dată pe săptămână → salvează în Drive.
-      </p>
-
-      <div class="stitle">Backup local (fișier)</div>
-      <p class="help">
-        Fișier salvat cu numele <code style="background:var(--bg);padding:1px 4px;border-radius:3px;font-size:11px;color:var(--acc2)">fitness-data dd.mm.yyyy.json</code> (un fișier per zi, vezi data clar).
-      </p>
-      <div class="btn-row">
-        <button class="btn btn-ghost" onclick="downloadJSON()">Descarcă</button>
-        <button class="btn btn-ghost" onclick="document.getElementById('fileImport').click()">Importă</button>
-      </div>
-      <input type="file" id="fileImport" accept="application/json" style="display:none" onchange="importJSON(event)">
-
-      <div id="fsaWrapper" style="display:none">
-        <div class="stitle">Sincronizare fișier (desktop)</div>
-        <div class="drive-card" id="fsaCard">
-          <div class="drive-status" id="fsaStatus">Deconectat</div>
-          <div class="drive-sub" id="fsaSub">
-            Conectează app-ul la un fișier JSON din Drive. Schimbările se salvează automat în fișier și sync-ul între device-uri se face prin Drive.
-          </div>
-          <div id="fsaActions"></div>
-          <a class="setup-link" onclick="document.getElementById('fsaSetupBox').classList.toggle('show')">Cum funcționează? ▾</a>
-          <div class="setup-box" id="fsaSetupBox">
-            <strong>Workflow recomandat:</strong>
-            <ol>
-              <li><strong>Pe telefon</strong> (la sală): introduci datele → salvează local. Săptămânal: <code>Share backup</code> Drive</li>
-              <li><strong>Pe laptop</strong> (pentru analiză): apeși <strong>Alege fișier</strong> alegi <code>fitness-data.json</code> din folder-ul tău Drive (ex: <code>G:\My Drive\Fitness\</code>)</li>
-              <li>App-ul citește fișierul + scrie automat orice modificare (debounce 2s)</li>
-              <li>Drive-ul sincronizează fișierul între device-uri la nivel de OS</li>
-              <li>La fiecare 30 sec app-ul verifică schimbări externe → merge automat</li>
-            </ol>
-            <p style="margin-top:8px;color:var(--muted);font-size:11px">
-              Fără token, fără cont. Funcționează pe Chrome/Edge desktop.
-            </p>
-          </div>
-        </div>
-      </div>
-      <p class="help c">
-        <span id="storageInfo"></span>
-      </p>
-    </div>
-  </div>
-
-  <div class="sgroup" id="sgInfo">
-    <div class="sgroup-hd" onclick="this.parentElement.classList.toggle('open')">
-      <div class="sgroup-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.5"/></svg></div>
-      <div style="flex:1;min-width:0"><div class="sgroup-ttl">Despre aplicație</div><div class="sgroup-sub">Versiune, update, status</div></div>
-      <div class="sgroup-chev" aria-hidden="true"></div>
-    </div>
-    <div class="sgroup-bd">
-      <div class="rules-box" style="margin:12px 0 10px">
-        <div class="rule-row">Versiune curentă: <strong id="infoSw" style="color:var(--acc2)">—</strong></div>
-        <div class="rule-row" style="color:var(--muted);font-size:11px;line-height:1.4">
-          App-ul verifică automat update-uri când îl deschizi sau intri pe el. Dacă apare banner "Versiune nouă disponibilă" → apasă "Actualizează".
-        </div>
-      </div>
-      <button class="btn btn-ghost" onclick="manualUpdateCheck()">Verifică update acum</button>
-      <div class="rules-box">
-        <div class="rule-row">PWA instalat: <strong id="infoPwa" style="color:var(--text)">verific...</strong></div>
-        <div class="rule-row">Notificări: <strong id="infoNotif" style="color:var(--text)">verific...</strong></div>
-        <div class="rule-row">Sync: <strong id="infoSync" style="color:var(--text)">verific...</strong></div>
-        <div class="rule-row">Înregistrări: <strong id="infoRows" style="color:var(--text)">—</strong></div>
-        <div class="rule-row"><a href="./privacy.html" target="_blank" rel="noopener" style="color:var(--blue)">Politica de confidențialitate</a> — datele tale stau doar pe acest telefon</div>
-        <div class="rule-row"><a href="https://github.com/CRStefan-lab/fitness-jurnal" target="_blank" rel="noopener" style="color:var(--blue)">github.com/CRStefan-lab/fitness-jurnal</a></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="sgroup danger" id="sgDanger">
-    <div class="sgroup-hd" onclick="this.parentElement.classList.toggle('open')">
-      <div class="sgroup-ico"><svg viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5v.5"/></svg></div>
-      <div style="flex:1;min-width:0"><div class="sgroup-ttl">Zona periculoasă</div><div class="sgroup-sub">Ștergere definitivă a datelor</div></div>
-      <div class="sgroup-chev" aria-hidden="true"></div>
-    </div>
-    <div class="sgroup-bd">
-      <p class="help">
-        Șterge jurnalul de pe acest device (seturi, măsurători, ciclul de progresie). Programul, profilul și setările rămân. Fă un backup înainte. Singura scăpare după: snapshot-urile automate din „Backup & sincronizare → Plasă de siguranță" (ultimele 7 zile).
-      </p>
-      <button class="btn btn-danger" onclick="resetAll()">Șterge toate datele</button>
-    </div>
+  <div id="setDespre" class="set-sub" hidden>
+    <div class="rb-setrow first"><span>Versiune</span><span id="infoSw">—</span></div>
+    <div class="rb-setrow"><span>Pusă pe ecranul principal</span><span id="infoPwa">verific…</span></div>
+    <div class="rb-setrow"><span>Notificări</span><span id="infoNotif">verific…</span></div>
+    <div class="rb-setrow"><span>Sincronizare</span><span id="infoSync">verific…</span></div>
+    <div class="rb-setrow"><span>Rânduri în jurnal</span><span id="infoRows">—</span></div>
+    <p class="rb-pnote">Aplicația caută singură o versiune nouă de câte ori o deschizi. Când apare una, primești un buton „Actualizează”.</p>
+    <button class="rb-pill set-wide" style="margin-top:14px" onclick="manualUpdateCheck()">Caut o versiune nouă acum</button>
   </div>
 </div>
 
@@ -3435,7 +3332,7 @@ function morningShown(){try{return localStorage.getItem('show_morning')!=='0';}c
 function toggleMorningShown(on){
   try{localStorage.setItem('show_morning',on?'1':'0');}catch(e){}
   renderToday();
-  showToast(on?'Rutina de dimineață apare pe Azi':'Rutina de dimineață e ascunsă',null,true);
+  showToast(on?'Dimineața apare pe Azi.':'Dimineața nu mai apare pe Azi.',null,true);
 }
 function renderMyDaysRow(){
   var el=document.getElementById('myDaysInfo');
@@ -3465,7 +3362,7 @@ function loadStore(){
     return obj;
   }catch(e){
     console.error('Storage read error',e);
-    try{if(!localStorage.getItem(STORAGE_KEY+'_corupt')){localStorage.setItem(STORAGE_KEY+'_corupt',localStorage.getItem(STORAGE_KEY)||'');setTimeout(function(){showToast('Jurnalul salvat pare deteriorat. Am păstrat o copie; restaurează din Setări → Backup → Plasă de siguranță.','var(--red)');},1500);}}catch(x){}
+    try{if(!localStorage.getItem(STORAGE_KEY+'_corupt')){localStorage.setItem(STORAGE_KEY+'_corupt',localStorage.getItem(STORAGE_KEY)||'');setTimeout(function(){showToast('Jurnalul salvat pare deteriorat. Am păstrat o copie; te poți întoarce la una dintre copiile făcute singure, din Setări → Copie de siguranță.','var(--red)');},1500);}}catch(x){}
     return {version:1,rows:[]};
   }
 }
@@ -3767,6 +3664,7 @@ function showTab(name,btn){
   document.body.classList.toggle('in-session',sessionOpen);
   if(sessionOpen)wakeAcquire();else wakeRelease();
   sessDockMount(sessionOpen);
+  if(name==='setari'&&curTabName!=='setari')setSt.from=({lista:'azi',dimineata:'azi',sesiune:'azi',istoric:'progres',ghid:'program'})[curTabName]||curTabName||'azi';
   curTabName=name;
   var subScr=(name==='lista'||name==='dimineata');
   document.body.classList.toggle('on-azi',name==='azi');
@@ -3775,6 +3673,7 @@ function showTab(name,btn){
   document.body.classList.toggle('on-prog',name==='progres'||name==='istoric');
   document.body.classList.toggle('prog-sub',name==='istoric');
   document.body.classList.toggle('on-nut',name==='nutritie');
+  document.body.classList.toggle('on-set',name==='setari');
   if(name!=='nutritie')document.body.classList.remove('nut-sub');
   if(name!=='progres')document.body.classList.remove('rz-on');
   document.body.classList.toggle('sub-screen',subScr);
@@ -3785,7 +3684,7 @@ function showTab(name,btn){
   document.querySelectorAll('.sec').forEach(function(s){s.classList.remove('act');});
   document.querySelectorAll('.nb').forEach(function(b){b.classList.remove('act');});
   document.getElementById('tab-'+name).classList.add('act');
-  var ni=NAV_FOR[name],nbs=document.querySelectorAll('.nb');
+  var ni=NAV_FOR[name==='setari'?setSt.from:name],nbs=document.querySelectorAll('.nb');
   if(ni!==undefined&&nbs[ni])nbs[ni].classList.add('act');
   document.querySelectorAll('.subnav button').forEach(function(b){b.classList.toggle('act',b.getAttribute('data-tab')===name);});
   if(name==='istoric'){
@@ -3804,38 +3703,8 @@ function showTab(name,btn){
     initNutritie();
   }
   if(name==='setari'){
-    initNutTargetsUI();
-    var ctt=document.getElementById('coachTipsToggle');if(ctt)ctt.checked=coachTipsOn();
-    var adt=document.getElementById('advToggle');if(adt)adt.checked=advOn();
-    updateFsaUI();
-    initNotifUI();
-    initBackupReminderUI();
-    initRestTimerUI();
-    updateStorageInfo();
-    updateInfo();
-    renderSnapshots();
-    // Populez profilul
-    var p=getProfile();
-    var ph=document.getElementById('profileHeight');if(ph)ph.value=p.height;
-    var pa=document.getElementById('profileAge');if(pa)pa.value=p.age;
-    var pn=document.getElementById('profileName');if(pn)pn.value=p.name||'';
-    var ps=document.getElementById('profileSex');if(ps)ps.value=p.sex||'M';
-    renderThemeRow();
-    renderModeRow();
-    renderMyDaysRow();
-    var mtg=document.getElementById('morningToggle');if(mtg)mtg.checked=morningShown();
-    var gtg=document.getElementById('goalsToggle');if(gtg)gtg.checked=goalsShown();
-    // Programul meu
-    var mpi=document.getElementById('myProgramInfo');
-    if(mpi){
-      if(isCustomProgram){
-        var goalL={slabit:'Slăbit',recomp:'Recompoziție',masa:'Masă'}[p.goal]||p.goal||'—';
-        var eqL={bodyweight:'Bodyweight',home_min:'Gantere+bancă'+(p.hasBara?'+bară':''),gym:'Sală'}[p.equipment]||'—';
-        mpi.innerHTML='<strong>Program personalizat</strong> · '+goalL+' · '+eqL+' · '+(p.days||'?')+' zile/săpt · '+(p.experience==='incepator'?'Începător':'Intermediar')+(p.emphasis==='glute'?' · Accent fesieri':'');
-      }else{
-        mpi.innerHTML='<strong>Program standard</strong> (gantere+bancă+bară · 4 zile · recompoziție)';
-      }
-    }
+    setSt.view='main';
+    initSetari();
   }
   window.scrollTo(0,0);
 }
@@ -4825,7 +4694,7 @@ function aziMemItems(c){
   var mb=document.getElementById('measOverdueBanner');
   if((mb&&mb.classList.contains('show'))||(!c.dateOverride&&!c.dayOverride&&coachTipsOn()&&measReminderDue()))out.push({a:'Măsurători lunare',b:'e timpul · talie și gât',f:'goMeasure()'});
   var bb=document.getElementById('backupOverdueBanner');
-  if(bb&&bb.classList.contains('show'))out.push({a:'Copie de siguranță',b:'e timpul pentru una nouă',f:'showTab(\'setari\')'});
+  if(bb&&bb.classList.contains('show'))out.push({a:'Copie de siguranță',b:'e timpul pentru una nouă',f:'setOpen(\'copie\')'});
   return out;
 }
 function aziMemHtml(c){
@@ -4912,7 +4781,7 @@ function renderToday(){
   var capL=dateOverride?'Altă zi':(done?'Antrenamentul de azi':(!training?'Zi de recuperare':(picked?'Ai ales tu':'Antrenorul propune')));
   html+='<section class="rb-coach"><div class="rb-cap"><span>'+capL+'</span><span>'+SKY_LBL[skyMd]+' · '+TIME_LBL[time]+'</span></div>';
   html+='<p class="rb-say">'+aziSentence(c)+'</p>';
-  html+=aziDotsRow(RB_MOON,'Somn','sleep')+aziDotsRow(RB_BOLT,'Energie','energy');
+  if(askRateOn())html+=aziDotsRow(RB_MOON,'Somn','sleep')+aziDotsRow(RB_BOLT,'Energie','energy');
   if(training&&!dateOverride){
     html+='<div class="rb-two"><button class="rb-pill'+(aziWhy?' on':'')+'" onclick="aziToggle(\'why\')" aria-expanded="'+aziWhy+'">De ce așa?</button><button class="rb-pill'+(aziChoose?' on':'')+'" onclick="aziToggle(\'choose\')" aria-expanded="'+aziChoose+'">Aleg eu</button></div>';
     if(aziWhy)html+='<p class="rb-panel">'+aziWhyHtml(c)+'</p>';
@@ -5643,7 +5512,7 @@ function closeAziSheet(noRefresh){
   var f=aziSheetOnClose;aziSheetOnClose=null;
   if(f)try{f();}catch(x){}
   if(noRefresh)return;
-  if(sessionOpen)renderSession(sessionExIdx);else if(curTabName==='program')initProgram();else if(curTabName==='progres'||curTabName==='istoric'||curTabName==='nutritie'){}else renderToday();
+  if(sessionOpen)renderSession(sessionExIdx);else if(curTabName==='program')initProgram();else if(curTabName==='progres'||curTabName==='istoric'||curTabName==='nutritie'||curTabName==='setari'){}else renderToday();
 }
 function shItem(icon,title,sub,onclick){
   return '<button class="sh-item" onclick="'+onclick+'"><span class="gl-ico">'+svi(icon)+'</span><span class="sh-t"><b>'+title+'</b><small>'+sub+'</small></span></button>';
@@ -6375,7 +6244,7 @@ function toggleKeepScreen(){
 }
 function testRestAlarm(){
   var cfg=getRestTimerCfg();
-  if(!cfg.sound){showToast('Pornește întâi „Sunet la final".','var(--amber)');return;}
+  if(!cfg.sound){showToast('Pornește întâi „Sunet la sfârșitul pauzei”.','var(--amber)');return;}
   try{localStorage.setItem('rest_diag','[]');}catch(e){}
   restDiag('test pornit');
   startRestTimer(false,10);
@@ -6633,7 +6502,7 @@ function initRestTimerUI(){
   var ksRow=document.getElementById('keepScreenRow');if(ksRow)ksRow.style.display=('wakeLock' in navigator)?'':'none';
   var tb=document.getElementById('restTestBtn');if(tb)tb.style.display=cfg.sound?'':'none';
   renderRestDiag();
-  document.getElementById('restTimerStatus').textContent=cfg.enabled?('Activ · '+(cfg.auto?'auto 90s/150s la cele de bază':cfg.seconds+'s')+(cfg.sound?' · cu sunet':'')):'Dezactivat';
+  document.getElementById('restTimerStatus').textContent=cfg.enabled?'pornește singur după fiecare set':'oprit';
 }
 
 function toggleRestTimerSound(){
@@ -7583,7 +7452,7 @@ function nutOldRender(){
   if(!isCustomProgram&&!nutShowOldMeals){var lt=getNutTargets();if(lt){renderNutTargetsOnly(lt);return;}}
   if(isCustomProgram){ // program generat fără nutriție (vechi/corupt) — nu cădem pe mesele legacy
     document.getElementById('nutDays').style.display='none';
-    document.getElementById('nutDayHdr').innerHTML='<div class="chart-empty">Planul caloric lipsește din programul tău. Reia wizard-ul din Setări → Programul meu.</div>';
+    document.getElementById('nutDayHdr').innerHTML='<div class="chart-empty">Reperele de mâncare lipsesc din planul tău. Completează „Datele mele”, în Nutriție, și le refac.</div>';
     return;
   }
   // Programul standard: banda zilelor, fiecare zi cu tipul ei de masă (PUI / TON / OMAD)
@@ -7910,6 +7779,289 @@ function initNutritie(){
 }
 
 // ═══════════════════════════════════════════════════════════════
+// REGISTRU BLEUMARIN, lotul 10 (v150): SETĂRI ȘI PRIMA PORNIRE.
+// Setările sunt o listă scurtă în #set-content (setMainHtml); ce avea nevoie de mai mult loc e un ecran al lui:
+// Culori, Pauza dintre seturi, Memento-uri, Copie de siguranță, Starea aplicației (blocurile statice #setCulori…,
+// arătate pe rând de initSetari; motoarele lor sunt cele vechi, neatinse). Tot ce ținea de program stă în Plan,
+// datele de corp și țintele de mâncare în Nutriție. „Înapoi” duce la fila din care ai venit (setSt.from).
+// Prima pornire (ob*): aceleași întrebări ca rândurile din Plan + nivelul; programul îl face generatorul existent,
+// din Analytics.startProfile. Datele de corp nu se cer aici (bodySet = 0 → le cere Nutriția).
+// ═══════════════════════════════════════════════════════════════
+var setSt={view:'main',from:'azi'};
+var SET_SUB={culori:['setCulori','Alege culorile care te liniștesc.'],pauza:['setPauza','Pauza dintre seturi, cum îți vine bine.'],memento:['setMemento','Îți amintesc eu, dacă vrei.'],copie:['setCopie','Ce ai notat rămâne al tău.'],despre:['setDespre','Cum stă aplicația pe telefonul ăsta.']};
+function setLs(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function askRateOn(){return setLs('ask_rate')!=='0';}
+function setTog(fn,title,sub,on,last){return '<button class="rb-tog rb-tog2'+(last?' last':'')+'" onclick="'+fn+'" aria-pressed="'+!!on+'"><span>'+title+(sub?'<small>'+sub+'</small>':'')+'</span><span class="rb-chk'+(on?' on':'')+'"><i>'+(on?RB_CHECK:'')+'</i></span></button>';}
+function setBkTxt(){
+  var ts=parseInt(setLs('last_backup_ts')||'0',10);if(!ts)return 'încă n-ai făcut niciuna';
+  var a=new Date(ts),b=new Date();a.setHours(0,0,0,0);b.setHours(0,0,0,0);
+  var n=Math.round((b-a)/86400000);
+  return n<=0?'ultima: azi':(n===1?'ultima: ieri':'ultima: acum '+roCount(n,'zi','zile'));
+}
+function setMemTxt(){
+  var ok=('Notification' in window)&&Notification.permission==='granted',a=[];
+  try{var c=getNotifCfg(),b=getBackupCfg();
+    if(ok&&c.enabled)a.push('<span>antrenament, la</span> <span data-noi18n>'+escHtml(c.time)+'</span>');
+    if(ok&&b.enabled)a.push('<span>copia de siguranță</span>');
+  }catch(e){}
+  return a.length?a.join(', '):'oprite';
+}
+function setMainHtml(){
+  var cfg=getRestTimerCfg(),dk=document.documentElement.getAttribute('data-mode')==='dark',md=setLs('app_mode')||'light',adv=advOn();
+  var lab=function(a,b){return '<div class="rb-lab set-lab"><span>'+a+'</span>'+(b?'<span>'+b+'</span>':'')+'</div>';};
+  var h='<section class="rb-head rb-head0"><button class="rb-back" onclick="setBack()">'+RB_BACK+'Înapoi</button></section>';
+  h+='<p class="rb-say rb-say0" style="margin-top:16px">Aplicația, cum îți place ție.</p>';
+  h+=lab('Aspect')+'<div class="rb-prows">'+planRow('setGo(\'culori\')','Culori','<span>'+themeById(setLs('app_theme')||'').lbl+'</span> · <span>'+(md==='auto'?'ca telefonul':(dk?'închis':'deschis'))+'</span>');
+  h+=planRow('setLangSheet()','Limbă','<span data-noi18n>'+(window.APP_LANG==='en'?'English':'Română')+'</span>')+'</div>';
+  h+=lab('Antrenamentul');
+  var wl=('wakeLock' in navigator);
+  if(cfg.enabled){
+    h+=setTog('setRest(\'restTimerSound\')','Sunet la sfârșitul pauzei','',cfg.sound,!cfg.sound&&!wl);
+    if(cfg.sound)h+=setTog('setRest(\'restTimerBg\')','Sună și cu ecranul stins','cât ține pauza, oprește muzica din altă aplicație',cfg.bg,!wl);
+  }
+  if(wl)h+=setTog('setRest(\'keepScreen\')','Ecranul rămâne aprins','cât ține antrenamentul',wakeWanted(),true);
+  h+='<div class="rb-prows'+((cfg.enabled||wl)?' set-after':'')+'">'+planRow('setGo(\'pauza\')','Pauza dintre seturi',cfg.enabled?(cfg.auto?'durata o alege antrenorul':'<span>cronometru de</span> <span>'+cfg.seconds+' s</span>'):'cronometrul e oprit')+'</div>';
+  h+=lab('Antrenorul');
+  h+=setTog('setFlip(\'ask\')','Întreabă de somn și energie','pe Azi, în fiecare zi',askRateOn());
+  h+=setTog('setFlip(\'tips\')','Propunerile antrenorului','pe Azi și în antrenament',coachTipsOn());
+  h+=setTog('setFlip(\'morn\')','Dimineața','rutina scurtă, pe Azi',morningShown());
+  h+=setTog('setFlip(\'obj\')','Obiectivele mele','un bloc în plus pe Azi',goalsShown(),true);
+  h+='<div class="rb-prows set-after">'+planRow('setGo(\'memento\')','Memento-uri',setMemTxt())+'</div>';
+  h+=lab('Pentru avansați')+setTog('setFlip(\'adv\')','Mod avansat','forță maximă estimată, procent de grăsime, ținte de mâncare, realizări',adv,true);
+  if(adv)h+='<p class="rb-pnote">Le găsești în Progres, la „Pentru avansați”, și în Nutriție, jos.</p>';
+  h+=lab('Tot ce am notat','stă doar pe telefonul tău')+'<div class="rb-prows">';
+  h+=planRow('setGo(\'copie\')','Copie de siguranță',setBkTxt());
+  h+=planRow('document.getElementById(\'fileImport\').click()','Aduc datele înapoi','dintr-o copie făcută înainte');
+  h+=planRow('setResetSheet()','Iau totul de la capăt','șterge tot ce ai notat')+'</div>';
+  h+=lab('Despre')+'<div class="rb-prows">';
+  h+='<div class="rb-prow"><a class="rb-rowlink" href="./privacy.html" target="_blank" rel="noopener"><span>Confidențialitate<small>ce se păstrează și ce nu</small></span>'+RB_CHEV+'</a></div>';
+  h+=planRow('setGo(\'despre\')','Starea aplicației','versiune și actualizare')+'</div>';
+  h+='<div class="rb-setrow" hidden><span>Versiune</span><span id="setVer" data-noi18n></span></div>';
+  return h+'<div style="height:16px"></div>';
+}
+function setSubHtml(v){return '<section class="rb-head rb-head0"><button class="rb-back" onclick="setGo(\'main\')">'+RB_BACK+'Înapoi la Setări</button></section><p class="rb-say rb-say0" style="margin-top:16px">'+SET_SUB[v][1]+'</p>';}
+function setVerFill(){
+  try{
+    if(!window.caches)return;
+    caches.keys().then(function(keys){
+      var m=0;keys.forEach(function(k){var x=/^fitness-v(\d+)/.exec(k);if(x)m=Math.max(m,parseInt(x[1],10));});
+      var el=document.getElementById('setVer');if(el&&m){el.textContent='v'+m;el.parentNode.hidden=false;}
+    }).catch(function(){});
+  }catch(e){}
+}
+function initSetari(){
+  var c=document.getElementById('set-content');if(!c)return;
+  var v=setSt.view;if(v!=='main'&&!SET_SUB[v])v='main';
+  setSt.view=v;
+  safeRun(initRestTimerUI);
+  c.innerHTML=v==='main'?setMainHtml():setSubHtml(v);
+  Object.keys(SET_SUB).forEach(function(k){var el=document.getElementById(SET_SUB[k][0]);if(el)el.hidden=k!==v;});
+  if(v==='main')setVerFill();
+  if(v==='culori'){renderThemeRow();renderModeRow();}
+  if(v==='memento'){safeRun(initNotifUI);safeRun(initBackupReminderUI);}
+  if(v==='copie'){
+    safeRun(updateFsaUI);safeRun(updateStorageInfo);safeRun(renderSnapshots);safeRun(updateBackupPhotosUI);
+    var lb=document.getElementById('setLastBk');if(lb)lb.textContent=setBkTxt();
+  }
+  if(v==='despre')safeRun(updateInfo);
+}
+function setGo(v){setSt.view=v;initSetari();window.scrollTo(0,0);}
+function setBack(){showTab(setSt.from||'azi');}
+function setOpen(v){showTab('setari');if(v)setGo(v);}
+function setFlip(k){
+  var y=window.scrollY;
+  if(k==='ask'){
+    var on=!askRateOn();
+    try{localStorage.setItem('ask_rate',on?'1':'0');}catch(e){}
+    aziDirty=true;
+    showToast(on?'Te întreb de somn și energie, pe Azi.':'Nu te mai întreb de somn și energie.',null,true);
+  }
+  else if(k==='tips')toggleCoachTips(!coachTipsOn());
+  else if(k==='morn')toggleMorningShown(!morningShown());
+  else if(k==='obj')toggleGoalsShown(!goalsShown());
+  else if(k==='adv')toggleAdv(!advOn());
+  initSetari();window.scrollTo(0,y);
+}
+// Comutatoarele pauzei de pe lista scurtă apasă, de fapt, pe cele din ecranul „Pauza dintre seturi” (același motor)
+function setRest(id){
+  var el=document.getElementById(id);if(!el)return;
+  var y=window.scrollY;
+  el.checked=!el.checked;
+  if(typeof el.onchange==='function')el.onchange();
+  initSetari();window.scrollTo(0,y);
+}
+function setLangSheet(){
+  var en=window.APP_LANG==='en';
+  var h='<div class="rb-opts" data-noi18n>'+planOpt('setLangPick(\'ro\')','Română','',false,!en)+planOpt('setLangPick(\'en\')','English','',true,en)+'</div>';
+  h+='<p class="rb-pnote">Aplicația se reîncarcă în limba aleasă. Ce ai notat nu se schimbă.</p>';
+  openAziSheet('Limbă',h);
+}
+function setLangPick(l){if((window.APP_LANG==='en'?'en':'ro')===l){closeAziSheet(true);return;}setLang(l);}
+// „Iau totul de la capăt”: butonul plin e „Renunț”; ștergerea cere două atingeri și se face ca până acum (resetAllDo)
+function setResetSheet(step){
+  var h;
+  if(step===2){
+    h=careAnswerHtml('Ești sigur? De aici nu mai e cale de întoarcere.','Mai rămân doar copiile făcute singure de aplicație în ultimele 7 zile.');
+    h+='<button class="rb-primary c" style="margin-top:14px" onclick="closeAziSheet(true)">Renunț</button><button class="rb-textbtn" onclick="resetAllDo()">Da, șterg tot</button>';
+  }else{
+    h=careAnswerHtml('Se șterg antrenamentele, măsurătorile și ce țin eu minte despre tine.','Planul, setările și pozele rămân. Fără o copie de siguranță, ce ai notat nu se mai poate aduce înapoi.');
+    h+='<button class="rb-primary c" style="margin-top:14px" onclick="closeAziSheet(true)">Renunț</button><button class="rb-pill set-wide" style="margin-top:10px" onclick="shareBackup()">Fac întâi o copie</button><button class="rb-textbtn" onclick="setResetSheet(2)">Șterg tot</button>';
+  }
+  nutSheet('Iei totul de la capăt?',h);
+}
+
+// ── Prima pornire ──
+var obSt=null;
+var OB_EXP=[['incepator','Abia încep','sub șase luni de antrenament regulat'],['intermediar','Am mai făcut','peste șase luni; știu exercițiile de bază']];
+var OB_DAYNOTE={2:'Două zile: tot corpul, de fiecare dată. E destul ca să începi.',3:'Trei zile: tot corpul, de fiecare dată. Bun pentru început.',4:'Patru zile: împins, picioare, tras și tot corpul.',5:'Cinci zile: împins, picioare, tras, apoi sus și jos.',6:'Șase zile: împins, tras și picioare, de două ori. Doar dacă dormi bine.'};
+function obOpen(mode){
+  var plan=mode==='plan',p=getProfile(),days=[0,0,0,0,0,0,0];
+  (plan?getPermPlan().days:[0,2,4]).forEach(function(d){if(d>=0&&d<=6)days[d]=1;});
+  obSt={mode:plan?'plan':'first',step:plan?1:0,goal:plan?nutGoal():null,
+    gear:plan?(p.equipment||(isCustomProgram?null:'home_min')):null,bara:plan?(p.equipment?!!p.hasBara:!isCustomProgram):false,
+    days:days,exp:plan?(p.experience||null):null,time:plan?workoutTime():null,prof:null,res:null,full:0};
+  obRender();
+  document.getElementById('onboarding').classList.add('show');
+}
+function obClose(){obSt=null;document.getElementById('onboarding').classList.remove('show');}
+function obHead(n){return '<div class="ob-hd"><button class="rb-back" onclick="obBack()">'+RB_BACK+'Înapoi</button><span>'+n+' din 5</span></div>';}
+function obAllowed(){return (window.ProgramGenerator&&ProgramGenerator.allowedDays)?ProgramGenerator.allowedDays(obSt.gear||'gym'):[2,3,4,5,6];}
+function obDayList(){var a=[];obSt.days.forEach(function(v,i){if(v)a.push(i);});return a;}
+function obDayNote(){
+  var n=obDayList().length,ck=Analytics.startDaysCheck(n,obAllowed());
+  if(ck==='few')return 'Alege măcar două zile.';
+  if(ck==='many')return obSt.gear==='bodyweight'?'Doar cu corpul, cel mult patru zile: peste, ai repeta aceleași mișcări.':'Cel mult șase zile. O zi de pauză îți trebuie.';
+  return OB_DAYNOTE[n]||'';
+}
+// Programul din răspunsurile de până acum (nivelul lipsă = începător); null dacă generatorul îl respinge
+function obGen(){
+  var o=obSt,old={};
+  if(o.mode==='plan'){old=getProfile();if(!old.weight){var lw=nutLastW();if(lw)old=Object.assign({},old,{weight:lw});}}
+  var pr=Analytics.startProfile({goal:o.goal,equipment:o.gear,hasBara:o.bara,days:obDayList(),experience:o.exp},old);
+  var res=null;
+  try{res=ProgramGenerator.generateProgram({sex:pr.sex,age:pr.age,height:pr.height,weight:pr.weight,experience:pr.experience,equipment:pr.equipment,hasBara:pr.hasBara,days:pr.days,goal:pr.goal,emphasis:pr.emphasis,morningRoutine:pr.morningRoutine});}catch(e){res=null;}
+  if(!res||res.errors){o.prof=null;o.res=null;o.full=0;return false;}
+  o.prof=pr;o.res=res;
+  o.full=Analytics.planMinutes(obWorkKeys(res).map(function(k){return res.exercises[k].duration;}))||0;
+  return true;
+}
+function obWorkKeys(res){return res.schedule.filter(function(k){var d=res.exercises[k];return !!(d&&d.list&&d.list.some(function(e){return e.star;}));});}
+function obLabel(s){s=String(s||'');try{s=s.replace(EMO_ALL_RE,'');}catch(e){}return s.replace(/\s+/g,' ').trim();}
+function obRender(){
+  var c=document.getElementById('wizardContent'),o=obSt;if(!c||!o)return;
+  var s=o.step,h='',sky='<div class="rb-sky rb-bleed ob-sky" aria-hidden="true">'+skyHtml('dimineata','normal')+'</div>';
+  if(s===0){
+    h=sky+'<section class="rb-coach"><div class="rb-cap"><span>Bun venit</span><span></span></div><p class="rb-say rb-say0">Sunt antrenorul tău. Cinci întrebări scurte și îți fac planul.</p></section>';
+    h+='<p class="rb-pnote">Durează un minut. Orice răspuns se poate schimba mai târziu, din Plan.</p>';
+    h+='<p class="rb-pnote">Aplicația nu ține loc de sfatul medicului. Dacă ai o problemă de sănătate (inimă, articulații, tensiune), întreabă-l înainte să începi.</p>';
+    h+='<button class="rb-primary c" style="margin-top:20px" onclick="obNext()">Începem</button>';
+  }else if(s===1){
+    h=obHead(1)+'<p class="rb-say rb-say0 ob-q">Pentru ce te antrenezi?</p><div class="rb-opts">';
+    PLAN_GOALS.forEach(function(x,i){h+=planOpt('obSet(\'goal\',\''+x[0]+'\')',x[1],x[2],i===PLAN_GOALS.length-1,o.goal===x[0]);});
+    h+='</div><p class="rb-pnote">Nu ești sigur? Alege Tonifiere. Schimbi oricând.</p>';
+  }else if(s===2){
+    h=obHead(2)+'<p class="rb-say rb-say0 ob-q">Ce ai la îndemână?</p><div class="rb-opts">';
+    PLAN_GEAR.forEach(function(x,i){h+=planOpt('obSet(\'gear\',\''+x[0]+'\')',x[1],x[2],i===PLAN_GEAR.length-1&&o.gear!=='home_min',o.gear===x[0]);});
+    if(o.gear==='home_min')h+='<button class="rb-tog last" aria-pressed="'+!!o.bara+'" onclick="obSet(\'bara\','+(o.bara?0:1)+')"><span>Am și bară cu discuri</span><span class="rb-chk'+(o.bara?' on':'')+'"><i>'+(o.bara?RB_CHECK:'')+'</i></span></button>';
+    h+='</div><p class="rb-pnote">Aleg doar exerciții pe care le poți face cu ce ai.</p>';
+    h+='<button class="rb-primary c" style="margin-top:16px"'+(o.gear?'':' disabled')+' onclick="obNext()">Mai departe</button>';
+  }else if(s===3){
+    h=obHead(3)+'<p class="rb-say rb-say0 ob-q">În ce zile poți?</p>';
+    DP_LONG.forEach(function(d,i){h+='<button class="rb-tog'+(i===6?' last':'')+'" onclick="obDay('+i+')" aria-pressed="'+!!o.days[i]+'"><span>'+d+'</span><span class="rb-chk'+(o.days[i]?' on':'')+'"><i>'+(o.days[i]?RB_CHECK:'')+'</i></span></button>';});
+    var ok=Analytics.startDaysCheck(obDayList().length,obAllowed())==='ok';
+    h+='<p class="rb-pbox" style="margin-top:14px">'+obDayNote()+'</p><button class="rb-primary c" style="margin-top:6px"'+(ok?'':' disabled')+' onclick="obNext()">Mai departe</button>';
+  }else if(s===4){
+    h=obHead(4)+'<p class="rb-say rb-say0 ob-q">Ai mai făcut antrenamente cu greutăți?</p><div class="rb-opts">';
+    OB_EXP.forEach(function(x,i){h+=planOpt('obSet(\'exp\',\''+x[0]+'\')',x[1],x[2],i===OB_EXP.length-1,o.exp===x[0]);});
+    h+='</div><p class="rb-pnote">Cine abia începe primește mai puține exerciții pe zi și variante mai ușor de învățat.</p>';
+  }else if(s===5){
+    h=obHead(5)+'<p class="rb-say rb-say0 ob-q">Cât timp ai pentru un antrenament?</p><div class="rb-opts">';
+    h+=planOpt('obSet(\'time\',30)','Cam 30 de minute','doar exercițiile de bază',false,o.time===30);
+    h+=planOpt('obSet(\'time\',0)',o.full?'Cam '+roCount(o.full,'minut','minute'):'Cât ține programul','programul întreg',true,o.time===0);
+    h+='</div><p class="rb-pnote">Mai bine scurt și făcut decât lung și sărit.</p>';
+  }else{
+    var res=o.res,pr=o.prof,keys=obWorkKeys(res),list=pr.dayList,min=o.time===30?30:o.full;
+    h=sky+'<section class="rb-coach"><div class="rb-cap"><span>Planul tău</span><span></span></div>';
+    h+='<p class="rb-say rb-say0">Gata. '+planGoalLbl(pr.goal)+', '+pr.days+' zile pe săptămână'+(min?', cam '+roCount(min,'minut','minute'):'')+'.</p></section>';
+    h+='<div class="rb-lab" style="padding-top:14px"><span>O săptămână obișnuită</span><span>'+planNAntr(keys.length)+'</span></div>';
+    for(var i=0;i<7;i++){
+      var k=list.indexOf(i),day=k>=0?res.exercises[keys[k]]:null;
+      h+='<div class="rb-drow'+(day?'':' rest')+(i===6?' last':'')+'"><span>'+DP_LONG[i]+'</span><b>'+(day?escHtml(obLabel(day.label)):'pauză')+'</b><span></span></div>';
+    }
+    h+='<p class="rb-pnote">Tot ce ai ales găsești în Plan, la „Stabilești cu antrenorul”. Schimbi oricând.</p>';
+    if(pr.bodySet===0)h+='<p class="rb-pnote">Vârsta, înălțimea și greutatea ți le cer la Nutriție, când ajungi acolo.</p>';
+    h+='<div class="ob-foot"><button class="rb-primary c" onclick="obDone()">Încep</button><button class="rb-textbtn" onclick="obBack()">Mai schimb ceva</button></div>';
+  }
+  c.innerHTML=h;
+  var card=c.parentNode;if(card)card.scrollTop=0;
+  var ov=document.getElementById('onboarding');if(ov)ov.scrollTop=0;
+}
+function obSet(k,v){
+  var o=obSt;if(!o)return;
+  if(k==='bara'){o.bara=!!v;obRender();return;}
+  o[k]=v;
+  if(k==='gear'){if(v!=='home_min')o.bara=false;obRender();return;}
+  obNext();
+}
+function obDay(i){var o=obSt;if(!o)return;o.days[i]=o.days[i]?0:1;obRender();}
+function obNext(){
+  var o=obSt;if(!o)return;
+  if(o.step===2&&!o.gear)return;
+  if(o.step===3&&Analytics.startDaysCheck(obDayList().length,obAllowed())!=='ok'){showToast(obDayNote(),null,true);return;}
+  if(o.step===4||o.step===5){
+    if(!obGen()){showToast('Nu pot face planul din răspunsurile astea. Mai schimbă ceva.',null,true);return;}
+  }
+  o.step++;
+  obRender();
+}
+function obBack(){
+  var o=obSt;if(!o)return;
+  if(o.step===6){o.step=1;obRender();return;}
+  if(o.step<=1){if(o.mode==='plan'){obClose();return;}o.step=0;obRender();return;}
+  o.step--;obRender();
+}
+function obDone(){
+  var o=obSt;if(!o||!o.res||!o.prof)return;
+  var pr=o.prof,res=o.res,plan=o.mode==='plan',snap=plan?planRemember():null,raw={};
+  try{raw=JSON.parse(localStorage.getItem('user_profile')||'{}')||{};}catch(e){raw={};}
+  if(plan)raw=Object.assign({},getProfile(),raw);
+  res.meta=res.meta||{};res.meta.generatedAt=new Date().toISOString();
+  var np=Object.assign({},raw,{sex:pr.sex,age:pr.age,height:pr.height,weight:pr.weight,bodySet:pr.bodySet,experience:pr.experience,equipment:pr.equipment,hasBara:pr.hasBara,days:pr.days,goal:pr.goal,emphasis:pr.emphasis,morningRoutine:pr.morningRoutine});
+  delete np.goalPicked;
+  localStorage.setItem('custom_program',JSON.stringify(res));
+  localStorage.setItem('user_profile',JSON.stringify(np));
+  localStorage.setItem('onboarding_done','1');
+  localStorage.removeItem('legacy_program');
+  localStorage.setItem('training_days',JSON.stringify({days:pr.dayList.slice(),ts:Date.now()}));
+  localStorage.removeItem('training_days_temp');
+  if(o.time===30)localStorage.setItem('workout_time','30');else localStorage.removeItem('workout_time');
+  try{planDropFuturePlans();}catch(e){}
+  if(plan){
+    // plan refăcut din Plan: înlocuirile vechi nu se mai potrivesc, iar schimbarea se poate anula
+    localStorage.removeItem('exercise_swaps');
+    planSay('Plan nou, făcut din răspunsurile tale. Ce ai notat până acum rămâne.',snap);
+  }else{
+    planSay('Plan făcut din ce ai spus la început. Îl schimbi de aici, oricând.',null);
+  }
+  try{sessionStorage.setItem('rb_tab','program');}catch(e){}
+  location.reload(); // aplicare curată a programului nou
+}
+// Numele vechi, păstrate pentru locurile care le cheamă
+function maybeShowOnboarding(){
+  if(localStorage.getItem('custom_program'))return;      // deja configurat
+  if(localStorage.getItem('legacy_program'))return;      // programul standard, păstrat explicit
+  var store=loadStore();
+  if(store.rows.length>0){
+    // Date existente fără program făcut pe profil = cel care a făcut aplicația → programul standard
+    localStorage.setItem('legacy_program','1');
+    return;
+  }
+  setTimeout(function(){if(!obSt)obOpen('first');},600);
+}
+function openWizard(prefill){obOpen(prefill?'plan':'first');}
+function closeWizard(){obClose();}
+
+// ═══════════════════════════════════════════════════════════════
 // SĂPTĂMÂNA — overview săpt. curentă + Smart Coach + zile cu status
 // ═══════════════════════════════════════════════════════════════
 // ═══════════════════════════════════════════════════════════════
@@ -7968,7 +8120,6 @@ var PLAN_KEYS=['custom_program','user_profile','legacy_program','training_days',
 var PLAN_GOALS=[['slabit','Slăbit','păstrezi mușchiul cât dai jos'],['recomp','Tonifiere','mai puțină grăsime, mușchi la fel sau mai mult'],['masa','Masă musculară','mai mult mușchi, treptat']];
 var PLAN_GEAR=[['bodyweight','Doar corpul','fără niciun echipament'],['home_min','Gantere și bancă','acasă'],['gym','Sală completă','aparate, cabluri, bară']];
 var planSt={view:'main',week:null,day:0,swapAll:true};
-var wizFromPlan=false;
 function planLs(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function planUndoGet(){
   var u=null;try{u=JSON.parse(planLs('plan_undo')||'null');}catch(e){}
@@ -8320,7 +8471,7 @@ function planGearSheet(){
   h+='</div><p class="rb-pnote">Aleg doar exerciții pe care le poți face cu ce ai. Planul se reface; ce ai notat până acum rămâne.</p>';
   openAziSheet('Ce ai la îndemână?',h);
 }
-function planWizard(){wizFromPlan=true;openWizard(true);}
+function planWizard(){obOpen('plan');}
 function planSetGear(eq,bara){
   var p=getProfile();bara=!!bara;
   if(eq===p.equipment&&(eq!=='home_min'||bara===!!p.hasBara)){closeAziSheet(true);return;}
@@ -8600,7 +8751,7 @@ var PROG_TTL={masuratori:['Măsurători','o dată pe lună e destul'],poze:['Poz
 function advOn(){try{return localStorage.getItem('adv_mode')==='1';}catch(e){return false;}}
 function toggleAdv(on){
   try{localStorage.setItem('adv_mode',on?'1':'0');}catch(e){}
-  showToast(on?'Modul avansat e pornit. Găsești cifrele în Progres.':'Modul avansat e oprit.',null,true);
+  showToast(on?'Modul avansat e pornit. Găsești cifrele în Progres și în Nutriție.':'Modul avansat e oprit.',null,true);
 }
 var _progMap=null,_progMapVer=-1;
 function progMap(){if(!_progMap||_progMapVer!==_storeVer){_progMap=exSessionsMap(loadStore().rows);_progMapVer=_storeVer;}return _progMap;}
@@ -9924,7 +10075,7 @@ function buildBodyCompTable(measurements,profile){
   var t=Analytics.bodyCompTable(measurements.filter(function(m){return m.weight||m.waist;}),h,profile.sex);
   if(!t.length)return '';
   var out='\n📊 COMPOZIȚIE CORPORALĂ — EVOLUȚIE (US Navy'+(h?', înălțime '+h+' cm':'')+')\n';
-  if(!h)out+='  NECESAR: înălțimea în profil (Setări → Profil) — fără ea nu se pot calcula procentul de grăsime și talie/înălțime\n';
+  if(!h)out+='  NECESAR: înălțimea în profil (Nutriție → Datele mele) — fără ea nu se pot calcula procentul de grăsime și talie/înălțime\n';
   out+='  Data       | Greutate | Talie   | Grăsime | Masă slabă | Talie/înălțime\n';
   var missingNeck=0;
   t.forEach(function(r){
@@ -10029,7 +10180,7 @@ function buildWeekSummary(){
     else out+='  Prea puține cântăriri pentru medie și trend: '+wtrE.count14+' în ultimele 14 zile (minim 4). Ultima: '+wtrE.last.w+' kg.\n';
     var kaE=kcalAdviceNow(true),kr=nutKcalRange();
     if(kaE)out+='  Trend pe 21 de zile: '+kaE.perWeek+' kg/săpt. ('+kaE.ratePct+'%/săpt.), zona bună pentru obiectiv: '+kaE.zone[0]+'…'+kaE.zone[1]+'%/săpt. → '+(kaE.dir?'propunere '+(kaE.delta>0?'+':'')+kaE.delta+' kcal ('+kaE.kcalMin+'–'+kaE.kcalMax+')':(kaE.atFloor?'în afara zonei, dar caloriile sunt deja la limita de jos':'în zonă, caloriile rămân'))+(kr?' · ținte acum '+kr.min+'–'+kr.max+' kcal':'')+'\n';
-    else if(!kr)out+='  Trend pe 21 de zile: fără ținte de calorii (Setări → Programul meu), deci fără propunere.\n';
+    else if(!kr)out+='  Trend pe 21 de zile: fără ținte de calorii (Nutriție → Țintele mele, în modul avansat), deci fără propunere.\n';
     else out+='  Trend pe 21 de zile: prea puține cântăriri (minim 6 pe cel puțin 14 zile) pentru o propunere de calorii.\n';
     out+='\n';
   }
@@ -10286,7 +10437,7 @@ function todayDateForFile(){
 }
 
 // Backup complet: jurnalul + ce face programul utilizabil pe alt telefon (program, profil, zile, înlocuiri, ciclu)
-var BACKUP_KEYS=['scale_days','kcal_advice_last','rez_read','adv_mode','coach_care','backup_photos','week_plans','workout_time','show_goals','coach_tips','kcal_advice_until','target_overrides','stag_dismiss','nutrition_targets','custom_program','user_profile','legacy_program','training_days','training_days_temp','exercise_swaps','morning_swaps','program_cycle_start','cycles_completed','first_cycle_done','manual_deload_until','bar_weight','show_morning','app_theme','app_mode','app_lang'];
+var BACKUP_KEYS=['ask_rate','scale_days','kcal_advice_last','rez_read','adv_mode','coach_care','backup_photos','week_plans','workout_time','show_goals','coach_tips','kcal_advice_until','target_overrides','stag_dismiss','nutrition_targets','custom_program','user_profile','legacy_program','training_days','training_days_temp','exercise_swaps','morning_swaps','program_cycle_start','cycles_completed','first_cycle_done','manual_deload_until','bar_weight','show_morning','app_theme','app_mode','app_lang'];
 function buildBackup(){
   var s=loadStore(),set={};
   BACKUP_KEYS.forEach(function(k){var v=localStorage.getItem(k);if(v!==null)set[k]=v;});
@@ -10310,12 +10461,12 @@ function updateBackupPhotosUI(){
   if(!t||!el)return;
   var on=backupPhotosOn(),st=_photoStats,txt;
   t.checked=on;
-  if(!on)txt='Oprit: pozele nu intră în backup și rămân doar pe acest telefon.';
-  else if(!st)txt='Backup-ul conține și pozele de progres.';
-  else if(!st.n)txt='Backup-ul va conține și pozele de progres (încă nu ai niciuna).';
+  if(!on)txt='Oprit: pozele nu intră în copie și rămân doar pe telefonul ăsta.';
+  else if(!st)txt='Copia conține și pozele de progres.';
+  else if(!st.n)txt='Copia va conține și pozele de progres (încă nu ai niciuna).';
   else{
     var kb=st.bytes*4/3/1024; // în fișier, poza e text base64: cu o treime mai mare
-    txt='Poze: '+st.n+' · cam '+(kb>=1000?String(Math.round(kb/102.4)/10).replace('.',',')+' MB':Math.max(1,Math.round(kb))+' KB')+' în fișierul de backup';
+    txt='Poze: '+st.n+' · cam '+(kb>=1000?String(Math.round(kb/102.4)/10).replace('.',',')+' MB':Math.max(1,Math.round(kb))+' KB')+' în fișierul copiei';
   }
   el.textContent=txt;
 }
@@ -10420,13 +10571,13 @@ function importJSON(ev){
   ev.target.value='';
 }
 
-function resetAll(){
-  if(!confirm('Ștergi jurnalul (seturi, măsurători, ciclul de progresie)? Programul, setările și pozele de progres rămân. Acțiunea nu poate fi anulată.'))return;
-  if(!confirm('Sigur? Ultima confirmare.'))return;
+function resetAll(){setResetSheet();}
+function resetAllDo(){
   localStorage.removeItem(STORAGE_KEY);
-  // Starea derivată din jurnal (ciclu, deload, digest, backup) — altfel Smart Coach ar crede că ești în săpt. 6
-  ['program_cycle_start','manual_deload_until','deload_dismissed_until','digest_shown_week','last_backup_ts','cycles_completed','first_cycle_done','coach_care'].forEach(function(k){localStorage.removeItem(k);});
-  showToast('Date șterse');
+  // Starea derivată din jurnal (ciclu, deload, digest, backup) — altfel antrenorul ar crede că ești în săpt. 6
+  ['program_cycle_start','manual_deload_until','deload_dismissed_until','digest_shown_week','last_backup_ts','cycles_completed','first_cycle_done','coach_care','plan_undo','rez_read','kcal_advice_last','kcal_advice_until','custom_extras'].forEach(function(k){localStorage.removeItem(k);});
+  closeAziSheet(true);
+  showToast('Am șters ce era notat.');
   fsaAfterReplace().then(function(){setTimeout(function(){location.reload();},500);});
 }
 
@@ -10576,34 +10727,34 @@ function updateStorageInfo(){
   var size=new Blob([JSON.stringify(s)]).size;
   var kb=(size/1024).toFixed(1);
   var el=document.getElementById('storageInfo');
-  if(el)el.textContent=s.rows.length+' înregistrări · '+kb+' KB';
+  if(el)el.innerHTML='<span>'+roCount(s.rows.length,'rând','rânduri')+' în jurnal</span> · <span data-noi18n>'+rbNum(kb)+' KB</span>';
 }
 
 function updateInfo(){
   var isPwa=window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
   var set=function(id,val){var el=document.getElementById(id);if(el)el.innerHTML=val;};
-  set('infoPwa',isPwa?'<span style="color:var(--green)">DA</span>':'<span style="color:var(--acc2)">NU (deschide din browser)</span>');
-  var notifState='Browser nu suportă';
+  set('infoPwa',isPwa?'da':'nu, o deschizi din browser');
+  var notifState='telefonul nu le poate trimite';
   if('Notification' in window){
     var cfg=getNotifCfg();
     notifState=Notification.permission==='granted'
-      ?(cfg.enabled?'<span style="color:var(--green)">Activ</span>':'Permise, dar OFF')
-      :Notification.permission==='denied'?'<span style="color:var(--red)">Blocate</span>':'Neautorizate';
+      ?(cfg.enabled?'pornite':'ai dat voie, dar sunt oprite')
+      :Notification.permission==='denied'?'telefonul nu dă voie':'încă n-ai dat voie';
   }
   set('infoNotif',notifState);
-  var syncTxt=!fsaSupported()?'<span style="color:var(--muted)">Doar local (mobile)</span>':
-    fsaState.handle?'<span style="color:var(--green)">Fișier: '+fsaState.fileName+'</span>':
-    '<span style="color:var(--muted)">Doar local</span>';
+  var syncTxt=!fsaSupported()?'doar pe telefonul ăsta':
+    fsaState.handle?'<span>cu fișierul</span> <span data-noi18n>'+escHtml(fsaState.fileName)+'</span>':
+    'doar pe dispozitivul ăsta';
   set('infoSync',syncTxt);
   var rows=loadStore().rows.length;
   set('infoRows',rows);
   if('serviceWorker' in navigator){
     caches.keys().then(function(keys){
       var fk=keys.filter(function(k){return k.indexOf('fitness-v')===0;}).sort(function(a,b){return (parseInt(b.slice(9))||0)-(parseInt(a.slice(9))||0);});
-      var v=fk[0]||'nicio versiune';
-      set('infoSw',v);
+      var v=fk[0]?'v'+(parseInt(fk[0].slice(9),10)||'?'):'—';
+      set('infoSw','<span data-noi18n>'+v+'</span>');
     });
-  }else{set('infoSw','SW nu e disponibil');}
+  }else{set('infoSw','—');}
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -10949,8 +11100,6 @@ function updateFsaUI(needReconnect){
     if(wrapper)wrapper.style.display='none';
     if(shareHint){
       shareHint.style.display='block';
-      shareHint.removeAttribute('style');
-      shareHint.style.cssText='font-size:11px;color:var(--acc2);margin:8px 0 0;line-height:1.5;text-align:center;padding:8px 12px;background:rgba(var(--acc2-rgb),.08);border:1px solid rgba(var(--acc2-rgb),.25);border-radius:10px';
     }
     return;
   }
@@ -11478,7 +11627,7 @@ var _recOtherDay=false; // true cât calculăm recomandări pentru altă zi dec�
 function coachTipsOn(){try{return localStorage.getItem('coach_tips')!=='0';}catch(e){return true;}}
 function toggleCoachTips(on){
   try{localStorage.setItem('coach_tips',on?'1':'0');}catch(e){}
-  showToast(on?'Sfaturile antrenorului sunt pornite':'Sfaturile antrenorului sunt oprite. Țintele și durerea rămân.',null,true);
+  showToast(on?'Propunerile antrenorului sunt pornite.':'Propunerile antrenorului sunt oprite. Țintele și durerea notată rămân.',null,true);
   renderToday();
 }
 // v140: FELUL ZILEI. Din somn și energie iese propunerea (Analytics.dayModeAuto: una ≤ 4 → menții, amândouă → ușor);
@@ -12691,10 +12840,9 @@ function initNotifUI(){
 
 function renderNotifDays(cfg){
   var daysPick=document.getElementById('notifDays');
-  var names=['D','L','M','M','J','V','S'];
-  daysPick.innerHTML=names.map(function(n,i){
-    var dow=i; // 0=Duminică în JS
-    return '<div class="day-pill'+(cfg.days.indexOf(dow)>=0?' on':'')+'" data-dow="'+dow+'">'+n+'</div>';
+  var names=['D','L','Ma','Mi','J','V','S'];
+  daysPick.innerHTML=[1,2,3,4,5,6,0].map(function(dow){ // 0 = duminică în JS; săptămâna începe lunea
+    return '<div class="day-pill'+(cfg.days.indexOf(dow)>=0?' on':'')+'" data-dow="'+dow+'">'+names[dow]+'</div>';
   }).join('');
   daysPick.querySelectorAll('.day-pill').forEach(function(el){
     el.onclick=function(){
@@ -12713,12 +12861,11 @@ function renderNotifDays(cfg){
 
 function updateNotifStatus(cfg){
   var el=document.getElementById('notifStatus');
-  if(!cfg.enabled){el.textContent='Dezactivat';return;}
-  if(Notification.permission==='denied'){el.textContent='Permisiune refuzată din browser';return;}
-  if(Notification.permission!=='granted'){el.textContent='Așteaptă permisiunea...';return;}
-  var dayNames=['Dum','Lun','Mar','Mie','Joi','Vin','Sâm'];
-  var days=cfg.days.map(function(d){return dayNames[d];}).join(', ');
-  el.textContent='Activ · '+cfg.time+' · '+(days||'niciunde');
+  if(!cfg.enabled){el.textContent='oprit';return;}
+  if(!('Notification' in window)){el.textContent='telefonul nu poate trimite notificări';return;}
+  if(Notification.permission==='denied'){el.textContent='telefonul nu dă voie la notificări';return;}
+  if(Notification.permission!=='granted'){el.textContent='aștept să dai voie la notificări';return;}
+  el.textContent=cfg.days.length?'pornit, la '+cfg.time:'pornit, dar fără nicio zi aleasă';
 }
 
 function toggleNotif(){
@@ -12759,11 +12906,11 @@ function updateNotifCfg(){
 function updateNotifPreview(){
   var el=document.getElementById('notifMsgPreview');
   if(!el)return;
-  var idx=todayIdx();var sch=schedule[idx];var ex=exercises[sch.exDay];
-  var isRecovery=!isTrainingExDay(sch.exDay);
-  el.textContent=isRecovery
-    ?'Azi e zi recovery. Nu uita să bifezi obiectivele zilnice!'
-    :''+ex.label+' azi. Nu ai bifat antrenamentul!';
+  el.textContent=notifBody();
+}
+function notifBody(){
+  var sch=schedule[todayIdx()],ex=exercises[sch.exDay];
+  return isTrainingExDay(sch.exDay)?ex.label+' te așteaptă azi.':'Azi e zi de recuperare. O plimbare ajunge.';
 }
 
 function nextReminderTime(cfg){
@@ -12800,8 +12947,7 @@ function fireReminder(){
   var todayRows=getRowsForDate(today());
   var antrenamentDone=todayRows.some(function(r){return r.type==='checklist'&&r.exercise==='antrenament'&&r.note==='DA';});
   if(antrenamentDone)return; // nu deranja dacă a bifat
-  var idx=todayIdx();var sch=schedule[idx];var ex=exercises[sch.exDay];
-  var body=isTrainingExDay(sch.exDay)?''+ex.label+' azi. Deschide app-ul și bifează antrenamentul!':'Zi de recuperare — bifează obiectivele zilnice.';
+  var body=notifBody();
   // via service worker pentru PWA
   if(navigator.serviceWorker){
     navigator.serviceWorker.getRegistration().then(function(reg){
@@ -12818,10 +12964,10 @@ function fireReminder(){
 }
 
 function testNotif(){
-  if(Notification.permission!=='granted'){showToast('Activează mai întâi notificările','var(--acc2)');return;}
+  if(Notification.permission!=='granted'){showToast('Pornește întâi mementoul de antrenament.','var(--acc2)');return;}
   if(navigator.serviceWorker){
     navigator.serviceWorker.getRegistration().then(function(reg){
-      if(reg) reg.showNotification('Fitness Jurnal',{body:'Test notificare OK! Așa va arăta reminder-ul zilnic.',icon:'./icons/icon-192.png',tag:'test',vibrate:[200,100,200]});
+      if(reg) reg.showNotification('Fitness Jurnal',{body:'Notificarea de probă a ajuns. Așa arată mementoul de antrenament.',icon:'./icons/icon-192.png',tag:'test',vibrate:[200,100,200]});
       else new Notification('Fitness Jurnal',{body:'Test OK!'});
     });
   }else{new Notification('Fitness Jurnal',{body:'Test OK!'});}
@@ -12853,11 +12999,11 @@ function initBackupReminderUI(){
   if(fs)fs.value=cfg.freq;
   c.style.display=cfg.enabled?'block':'none';
   if(s){
-    if(!cfg.enabled){s.textContent='Dezactivat';}
-    else if(Notification.permission!=='granted'){s.textContent='Așteaptă permisiunea';}
+    if(!cfg.enabled){s.textContent='oprit';}
+    else if(!('Notification' in window)||Notification.permission!=='granted'){s.textContent='aștept să dai voie la notificări';}
     else{
-      var freqText=cfg.freq==='daily'?'zilnic':cfg.freq==='monthly'?'lunar (1 a lunii)':'duminică';
-      s.textContent='Activ · '+freqText+' la '+cfg.time;
+      var freqText=cfg.freq==='daily'?'zilnic':cfg.freq==='monthly'?'lunar, pe întâi':'duminica';
+      s.textContent='pornit: '+freqText+', la '+cfg.time;
     }
   }
 }
@@ -13405,277 +13551,6 @@ function dismissInstallHint(){
   localStorage.setItem('installHintDismissed','1');
 }
 
-// ═══════════════════════════════════════════════════════════════
-// ONBOARDING WIZARD — generează program personalizat
-// ═══════════════════════════════════════════════════════════════
-var wizState={step:0,data:{sex:null,age:'',height:'',weight:'',experience:null,equipment:null,hasBara:false,days:null,goal:null,emphasis:'echilibrat',morningRoutine:true},generated:null};
-var WIZ_STEPS=7;
-
-function maybeShowOnboarding(){
-  if(localStorage.getItem('custom_program'))return;      // deja configurat
-  if(localStorage.getItem('legacy_program'))return;      // grandfathered explicit
-  var store=loadStore();
-  if(store.rows.length>0){
-    // Date existente fără program custom = creatorul app-ului → program standard
-    localStorage.setItem('legacy_program','1');
-    return;
-  }
-  setTimeout(function(){openWizard();},600);
-}
-
-function openWizard(prefill){
-  if(prefill){
-    var p=getProfile();
-    wizState.data.sex=p.sex||null;
-    wizState.data.age=p.age||'';
-    wizState.data.height=p.height||'';
-    wizState.data.weight=p.weight||'';
-    wizState.data.experience=p.experience||null;
-    wizState.data.equipment=p.equipment||null;
-    wizState.data.hasBara=!!p.hasBara;
-    wizState.data.days=p.days||null;
-    wizState.data.goal=p.goal||null;
-    wizState.data.emphasis=p.emphasis||'echilibrat';
-    wizState.data.morningRoutine=p.morningRoutine!==false;
-  }
-  wizState.step=0;
-  renderWizard();
-  document.getElementById('onboarding').classList.add('show');
-}
-
-function closeWizard(){
-  wizFromPlan=false;
-  document.getElementById('onboarding').classList.remove('show');
-}
-
-function wizChoiceBtn(field,value,title,sub,extraOnclick){
-  // String() pe ambele — altfel days (număr 3) !== '3' și selecția nu se evidențiază
-  var sel=String(wizState.data[field])===String(value)?' sel':'';
-  return '<button class="wiz-choice'+sel+'" onclick="wizSet(\''+field+'\',\''+value+'\')'+(extraOnclick||'')+'">'+
-    '<div class="wiz-choice-title">'+String(title).replace(EMO_EDGE_RE,'')+'</div>'+(sub?'<div class="wiz-choice-sub">'+sub+'</div>':'')+'</button>';
-}
-
-function wizSet(field,value){
-  if(field==='days')value=parseInt(value);
-  // schimbarea echipamentului poate invalida numărul de zile ales anterior
-  if(field==='equipment'&&wizState.data.days&&window.ProgramGenerator&&ProgramGenerator.allowedDays){
-    if(ProgramGenerator.allowedDays(value).indexOf(wizState.data.days)<0)wizState.data.days=null;
-  }
-  if(field==='hasBara'||field==='morningRoutine')value=(value==='true');
-  wizState.data[field]=value;
-  renderWizard();
-}
-
-function wizErr(msg){
-  var el=document.getElementById('wizErr');
-  if(el){el.textContent=msg;el.style.display='block';}
-}
-
-function wizNext(){
-  var d=wizState.data;
-  // Validare pas curent
-  if(wizState.step===1){
-    d.age=parseInt(document.getElementById('wizAge').value)||0;
-    d.height=parseFloat(document.getElementById('wizHeight').value)||0;
-    d.weight=parseFloat(document.getElementById('wizWeight').value)||0;
-    if(!d.sex){wizErr('Alege sexul');return;}
-    if(!(d.age>=16&&d.age<=80)){wizErr('Vârstă între 16 și 80');return;}
-    if(!(d.height>=120&&d.height<=230)){wizErr('Înălțime în cm (ex: 175)');return;}
-    if(!(d.weight>=35&&d.weight<=250)){wizErr('Greutate în kg (ex: 80)');return;}
-  }
-  if(wizState.step===2&&!d.experience){wizErr('Alege nivelul');return;}
-  if(wizState.step===3&&!d.equipment){wizErr('Alege echipamentul');return;}
-  if(wizState.step===4){
-    if(!d.days){wizErr('Alege câte zile');return;}
-    var okD=(window.ProgramGenerator&&ProgramGenerator.allowedDays)?ProgramGenerator.allowedDays(d.equipment):[2,3,4,5,6];
-    if(okD.indexOf(d.days)<0){wizErr('Cu echipamentul ales poți '+okD.join('/')+' zile');return;}
-    if(!d.goal){wizErr('Alege obiectivul');return;}
-  }
-  if(wizState.step===5){
-    // Generare
-    var res=ProgramGenerator.generateProgram({
-      sex:d.sex,age:d.age,height:d.height,weight:d.weight,
-      experience:d.experience,equipment:d.equipment,hasBara:d.hasBara,
-      days:d.days,goal:d.goal,emphasis:d.emphasis||'echilibrat',morningRoutine:d.morningRoutine
-    });
-    if(res.errors){wizErr('Eroare: '+res.errors.join(', '));return;}
-    wizState.generated=res;
-  }
-  wizState.step++;
-  renderWizard();
-}
-
-function wizBack(){
-  if(wizState.step===1){
-    var d=wizState.data;
-    [['wizAge','age'],['wizHeight','height'],['wizWeight','weight']].forEach(function(f){
-      var el=document.getElementById(f[0]);if(el&&el.value)d[f[1]]=parseFloat(el.value);
-    });
-  }
-  if(wizState.step>0){wizState.step--;renderWizard();}
-}
-
-function wizFinish(){
-  var res=wizState.generated;
-  if(!res)return;
-  var planSnap=wizFromPlan?planRemember():null;
-  if(res.meta)res.meta.generatedAt=new Date().toISOString();
-  localStorage.setItem('custom_program',JSON.stringify(res));
-  // Profil complet (folosit de BF%, TDEE, Setări)
-  var d=wizState.data;
-  localStorage.setItem('user_profile',JSON.stringify(Object.assign({},getProfile(),{
-    sex:d.sex,age:d.age,height:d.height,weight:d.weight,
-    experience:d.experience,equipment:d.equipment,hasBara:d.hasBara,
-    days:d.days,goal:d.goal,emphasis:d.emphasis||'echilibrat',morningRoutine:d.morningRoutine
-  })));
-  localStorage.setItem('onboarding_done','1');
-  localStorage.removeItem('legacy_program');
-  try{planDropFuturePlans();}catch(e){}
-  if(planSnap){
-    // plan refăcut din Plan: înlocuirile vechi nu se mai potrivesc, iar schimbarea se poate anula
-    localStorage.removeItem('exercise_swaps');
-    planSay('Plan nou, făcut din răspunsurile tale. Ce ai notat până acum rămâne.',planSnap);
-    try{sessionStorage.setItem('rb_tab','program');}catch(e){}
-  }
-  location.reload(); // aplicare curată a programului nou
-}
-
-function wizSkip(){
-  // Folosește programul standard (al creatorului) fără personalizare
-  if(!confirm('Sari peste personalizare? Vei folosi programul standard (gantere + bancă + bară, 4 zile, recompoziție). Poți genera oricând programul tău din Setări.'))return;
-  localStorage.setItem('legacy_program','1');
-  localStorage.setItem('onboarding_done','1');
-  closeWizard();
-}
-
-function renderWizard(){
-  var c=document.getElementById('wizardContent');
-  if(!c)return;
-  var d=wizState.data;
-  var s=wizState.step;
-  var html='';
-  // X de închidere — doar dacă app-ul e deja configurat (reconfigurare din Setări);
-  // userii noi au "Sar peste" la pasul 0
-  var isReconfigure=!!(localStorage.getItem('custom_program')||localStorage.getItem('legacy_program'));
-  if(isReconfigure){
-    html+='<button class="wiz-x" onclick="closeWizard()" aria-label="Închide">×</button>';
-  }
-  // Indicator de pași — „PASUL X/7" + segmente (stunning pass)
-  html+='<div class="wiz-steps"><span>Pasul '+(s+1)+' din '+WIZ_STEPS+'</span><div>';
-  for(var i=0;i<WIZ_STEPS;i++)html+='<i'+(i<s?' class="d"':(i===s?' class="c"':''))+'></i>';
-  html+='</div></div>';
-
-  if(s===0){
-    html+='<div class="wiz-title">Bine ai venit!</div>';
-    html+='<div class="wiz-sub">Programul tău de <strong style="color:var(--text)">8 săptămâni</strong>, personalizat pe corpul, echipamentul și obiectivul tău. Progresie săptămânală ghidată automat — tu doar te antrenezi.</div>';
-    html+='<div class="wiz-sub">6 întrebări rapide · sub 1 minut</div>';
-    html+='<p class="help">Aplicația nu înlocuiește sfatul medical. Dacă ai afecțiuni (cardiace, articulare, tensiune), consultă medicul înainte de a începe un program de forță.</p>';
-    html+='<div class="wiz-nav"><button class="btn btn-acc" onclick="wizNext()">Începe</button></div>';
-    html+='<button class="btn btn-ghost wiz-skip" onclick="wizSkip()">Sar peste — folosesc programul standard</button>';
-  }
-  else if(s===1){
-    html+='<div class="wiz-title">Despre tine</div>';
-    html+='<div class="wiz-label">Sex (pentru calcule calorii + BF%)</div>';
-    html+='<div class="wiz-row">'+wizChoiceBtn('sex','M','Bărbat','')+wizChoiceBtn('sex','F','Femeie','')+'</div>';
-    html+='<div class="wiz-label">Corp</div>';
-    html+='<div class="wiz-input-grid">';
-    html+='<div class="wiz-input-box"><label>Vârstă</label><input type="number" id="wizAge" inputmode="numeric" placeholder="ani" value="'+(d.age||'')+'"></div>';
-    html+='<div class="wiz-input-box"><label>Înălțime</label><input type="number" id="wizHeight" inputmode="numeric" placeholder="cm" value="'+(d.height||'')+'"></div>';
-    html+='<div class="wiz-input-box" style="grid-column:1/3"><label>Greutate actuală</label><input type="number" id="wizWeight" inputmode="decimal" step="0.1" placeholder="kg" value="'+(d.weight||'')+'"></div>';
-    html+='</div>';
-    html+='<div class="wiz-err" id="wizErr"></div>';
-    html+='<div class="wiz-nav"><button class="btn btn-ghost btn-back" onclick="wizBack()">←</button><button class="btn btn-acc" onclick="wizNext()">Continuă</button></div>';
-  }
-  else if(s===2){
-    html+='<div class="wiz-title">Experiența ta</div>';
-    html+=wizChoiceBtn('experience','incepator','Începător','Sub 6 luni de antrenament constant cu greutăți. Primești exerciții sigure, tehnică întâi.');
-    html+=wizChoiceBtn('experience','intermediar','Intermediar','6+ luni constant. Cunoști squat, împins, ramat. Primești volum complet.');
-    html+='<div class="wiz-err" id="wizErr"></div>';
-    html+='<div class="wiz-nav"><button class="btn btn-ghost btn-back" onclick="wizBack()">←</button><button class="btn btn-acc" onclick="wizNext()">Continuă</button></div>';
-  }
-  else if(s===3){
-    html+='<div class="wiz-title">Ce echipament ai?</div>';
-    html+=wizChoiceBtn('equipment','bodyweight','Doar corpul','Acasă, fără echipament. Flotări, genuflexiuni, ramat cu prosop — totul funcționează.');
-    html+=wizChoiceBtn('equipment','home_min','Gantere + bancă','Acasă cu gantere (ideal reglabile) și o bancă înclinabilă.');
-    html+=wizChoiceBtn('equipment','gym','Sală completă','Acces la aparate, cabluri, bare — programul folosește tot.');
-    if(d.equipment==='home_min'){
-      html+='<button class="wiz-choice'+(d.hasBara?' sel':'')+'" onclick="wizSet(\'hasBara\',\''+(!d.hasBara)+'\')">';
-      html+='<div class="wiz-choice-title"><span class="wiz-box'+(d.hasBara?' on':'')+'"></span>Am și bară cu discuri</div>';
-      html+='<div class="wiz-choice-sub">Deblochează hip thrust cu bara, bent-over row, deadlift</div></button>';
-    }
-    html+='<div class="wiz-err" id="wizErr"></div>';
-    html+='<div class="wiz-nav"><button class="btn btn-ghost btn-back" onclick="wizBack()">←</button><button class="btn btn-acc" onclick="wizNext()">Continuă</button></div>';
-  }
-  else if(s===4){
-    html+='<div class="wiz-title">Timp și obiectiv</div>';
-    html+='<div class="wiz-label">Câte zile pe săptămână te poți antrena?</div>';
-    var eqDays=(window.ProgramGenerator&&ProgramGenerator.allowedDays)?ProgramGenerator.allowedDays(d.equipment):[2,3,4,5,6];
-    html+='<div class="dp-row">';
-    eqDays.forEach(function(c){
-      html+='<button class="dpl-day'+(parseInt(d.days)===c?' on':'')+'" onclick="wizSet(\'days\','+c+')">'+c+'</button>';
-    });
-    html+='</div>';
-    if(d.days){
-      html+='<div class="wiz-split">'+(DP_SPLIT_NAME[d.days]||'')+'</div>';
-      html+='<p class="help">'+(DP_SPLIT_NOTE[d.days]||'')+'</p>';
-    }
-    if(d.equipment==='bodyweight'){
-      html+='<p class="help">Fără echipament, peste 4 zile ai repeta aceleași mișcări fără câștig real — de-asta lista se oprește la 4.</p>';
-    }
-    html+='<p class="help"><strong>Care</strong> zile alegi se stabilește după, din Setări — și poți pune oricând o excepție temporară.</p>';
-    html+='<div class="wiz-label">Obiectivul principal</div>';
-    html+=wizChoiceBtn('goal','slabit','Slăbit','Vrei în primul rând să dai jos kilograme. Antrenamentul greu îți apără mușchii cât slăbești.');
-    html+=wizChoiceBtn('goal','recomp','Tonifiere / Recompoziție','Vrei să fii ferm(ă) și definit(ă): mai puțină grăsime + mușchi conturat. Alegerea potrivită pentru majoritatea. Fără grijă: antrenamentul greu nu te face masiv(ă) — asta ar cere ani de surplus caloric intenționat.');
-    html+=wizChoiceBtn('goal','masa','Masă musculară','Vrei să fii vizibil mai mare și mai puternic(ă). Mănânci puțin peste necesar.');
-    html+='<p class="help c">Nu ești sigur(ă)? Alege Tonifiere — poți schimba oricând din Setări.</p>';
-    html+='<div class="wiz-err" id="wizErr"></div>';
-    html+='<div class="wiz-nav"><button class="btn btn-ghost btn-back" onclick="wizBack()">←</button><button class="btn btn-acc" onclick="wizNext()">Continuă</button></div>';
-  }
-  else if(s===5){
-    html+='<div class="wiz-title">Ultimele preferințe</div>';
-    html+='<div class="wiz-label">Accent antrenament</div>';
-    html+=wizChoiceBtn('emphasis','echilibrat','Echilibrat','Tot corpul în proporții egale — alegerea potrivită pentru majoritatea.');
-    html+=wizChoiceBtn('emphasis','glute','Picioare & fesieri','Mai mult volum pe fesieri și picioare (hip thrust în plus), restul corpului menținut. Preferință, nu obligație — mușchii cresc la fel.');
-    html+='<div class="wiz-label">Rutina de dimineață</div>';
-    html+='<div class="wiz-sub">10 minute dimineața: înveți tiparul mișcării pe care o încarci seara + mobilitate. Diferențiatorul acestui program — recomandat.</div>';
-    html+='<div class="wiz-row">';
-    html+='<button class="wiz-choice'+(d.morningRoutine?' sel':'')+'" onclick="wizSet(\'morningRoutine\',\'true\')"><div class="wiz-choice-title">Da</div><div class="wiz-choice-sub">recomandat</div></button>';
-    html+='<button class="wiz-choice'+(!d.morningRoutine?' sel':'')+'" onclick="wizSet(\'morningRoutine\',\'false\')"><div class="wiz-choice-title">Nu</div><div class="wiz-choice-sub">doar seara</div></button>';
-    html+='</div>';
-    html+='<div class="wiz-err" id="wizErr"></div>';
-    html+='<div class="wiz-nav"><button class="btn btn-ghost btn-back" onclick="wizBack()">←</button><button class="btn btn-acc" onclick="wizNext()">Generează programul</button></div>';
-  }
-  else if(s===6){
-    var g=wizState.generated;
-    if(!g){html+='<div class="wiz-sub">Eroare — reia pasul anterior.</div>';}
-    else{
-      var n=g.nutrition;
-      html+='<div class="wiz-title">Programul tău e gata!</div>';
-      html+='<div class="wiz-label">Săptămâna ta</div>';
-      var DAY_N=['Luni','Marți','Miercuri','Joi','Vineri','Sâmbătă','Duminică'];
-      var seen={};
-      g.schedule.forEach(function(k,i){
-        if(seen[k]&&i>4)return;seen[k]=true;
-        var day=g.exercises[k];
-        if(!day)return;
-        var isRec=day.label.toLowerCase().indexOf('recovery')>=0;
-        html+='<div class="wiz-preview-stat"><span>'+DAY_N[i]+'</span><b class="'+(isRec?'muted':'wiz-split')+'">'+escHtml(day.label)+'</b></div>';
-      });
-      html+='<p class="help">Nu-ți convin zilele? Le muți oricând din <strong>Setări → Programul meu</strong> (sau temporar, pe o perioadă).</p>';
-      if(g.warnings&&g.warnings.length){
-        html+='<div class="note-box">Cu echipamentul ales, câteva sloturi n-au avut exercițiu potrivit — programul e complet, dar puțin mai scurt în acele zile.</div>';
-      }
-      html+='<div class="wiz-label">Nutriția ta</div>';
-      html+='<div class="wiz-preview-stat"><span>Calorii/zi</span><strong class="wiz-split">'+n.kcal+' kcal</strong></div>';
-      html+='<div class="wiz-preview-stat"><span>Proteine · Carbo · Grăsimi</span><strong>'+n.protein+'g · '+n.carbs+'g · '+n.fat+'g</strong></div>';
-      html+='<div class="wiz-preview-stat"><span>Apă · Pași</span><strong>'+n.waterL+'L · '+n.stepsTarget+'</strong></div>';
-      html+='<div class="wiz-sub">Progresie automată: săpt. 1-2 înveți · 3-4 +repetări · 5-6 +kg · 7 +set · 8 recuperare — apoi ciclu nou. Smart Coach îți spune zilnic exact ce să faci.</div>';
-      html+='<div class="wiz-nav"><button class="btn btn-ghost btn-back" onclick="wizBack()">←</button><button class="btn btn-acc" onclick="wizFinish()">Începe programul</button></div>';
-    }
-  }
-  c.innerHTML=html;
-}
-
 function checkBackupOverdue(){
   var banner=document.getElementById('backupOverdueBanner');
   if(!banner)return;
@@ -13786,7 +13661,7 @@ function renderSnapshots(){
   var el=document.getElementById('snapList');if(!el)return;
   snapGetAll().then(function(all){
     if(!all.length){
-      el.innerHTML='<div style="font-size:11px;color:var(--muted);text-align:center;padding:8px">Primul snapshot se creează automat la deschiderea aplicației.</div>';
+      el.innerHTML='<p class="rb-pnote set-p0">Prima copie se face singură, la următoarea deschidere a aplicației.</p>';
       return;
     }
     all.sort(function(a,b){return a.date<b.date?1:-1;});
@@ -13798,9 +13673,9 @@ function renderSnapshots(){
       var hh=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
       var isToday=s.date===todayISO();
       html+='<div class="snap-row'+(isToday?' today':'')+'">';
-      html+='<div><div class="snap-date">'+snapDateLabel(s.date)+(isToday?'<span class="snap-badge">AUTO</span>':'')+'</div>';
-      html+='<div class="snap-meta">'+n+' înregistrări · '+kb+' KB · salvat la '+hh+'</div></div>';
-      html+='<button class="snap-btn" onclick="restoreSnapshot(\''+s.date+'\')">↩ Restaurează</button>';
+      html+='<div><div class="snap-date">'+snapDateLabel(s.date)+''+'</div>';
+      html+='<div class="snap-meta"><span>'+roCount(n,'rând','rânduri')+'</span> · <span>făcută la</span> <span data-noi18n>'+hh+'</span></div></div>';
+      html+='<button class="snap-btn" onclick="restoreSnapshot(\''+s.date+'\')">Mă întorc la ea</button>';
       html+='</div>';
     });
     el.innerHTML=html;
