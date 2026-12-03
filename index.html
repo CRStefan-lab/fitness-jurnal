@@ -1563,6 +1563,7 @@ a.rb-rowlink{box-sizing:border-box;text-decoration:none}
 .rz-dots button::before{content:"";position:absolute;left:8px;top:16px;width:8px;height:8px;border-radius:50%;background:var(--line)}
 .rz-p.warm .rz-dots button::before{background:var(--bd2)}
 .rz-dots button.on::before,.rz-p.warm .rz-dots button.on::before{background:var(--text)}
+.rb-day i.moved{background:currentColor;opacity:.4} /* v155: antrenamentul zilei făcut în altă zi */
 </style>
 </head>
 <body class="on-azi">
@@ -3551,6 +3552,7 @@ function aziSentence(c){
   var setsTxt=roCount(c.setsToday,'set','seturi')+(rc?(rc===1?', un record':', '+rc+' recorduri'):'')+'.';
   if(c.dateOverride){
     if(c.setsToday>0)return 'În ziua asta: '+setsTxt;
+    var mvT=aziMovedTo();if(mvT)return '<span>Antrenamentul ăsta l-ai făcut</span> '+movedDayTxt(mvT.j,mvT.d)+'.';
     return 'Nimic notat în ziua asta. Poți adăuga acum.';
   }
   if(aziDayDone(c)){
@@ -4184,11 +4186,14 @@ function aziWeekHtml(c){
     html+='<button class="ag-wk-btn" onclick="agWeek(1)" aria-label="Săptămâna următoare"'+(agWeekOff>=4?' disabled':'')+'>'+svi('chr')+'</button></div>';
   }
   html+='<div class="ag-week rb-week" role="group" aria-label="Zilele săptămânii">';
+  var wMon=new Date();wMon.setHours(0,0,0,0);wMon.setDate(wMon.getDate()-c.realIdx+agWeekOff*7);
+  var wMv={from:{},to:{}};try{wMv=weekMovesFor(wMon,schedule);}catch(e){}
   for(var wi=0;wi<7;wi++){
     var wTrain=isTrainingExDay(schedule[wi].exDay);
-    var wDone=c.wkFlag[wi].tr||(!wTrain&&c.wkFlag[wi].other);
+    var wDone=c.wkFlag[wi].tr||(!wTrain&&c.wkFlag[wi].other),wMoved=!wDone&&wMv.from[wi]!=null;
     var isT=agWeekOff===0&&wi===c.realIdx,isSel=wi===c.selDi&&!isT;
-    html+='<button class="rb-day'+(isT?' today':'')+(isSel?' sel':'')+'" onclick="pickWeekDay('+wi+')" aria-label="'+DP_LONG[wi]+' '+c.wkFlag[wi].day+(wDone?', făcut':(wTrain?', antrenament':', pauză'))+(isT?', azi':'')+'"'+(isT?' aria-current="date"':'')+'>'+DP_SHORT[wi]+'<i class="'+(wDone?'done':(wTrain?'plan':''))+'"></i></button>';
+    var wLbl=wDone?(wMv.to[wi]!=null?', făcut, antrenamentul de '+DP_LONG[wMv.to[wi]].toLowerCase():', făcut'):(wMoved?', făcut '+DP_LONG[wMv.from[wi]].toLowerCase():(wTrain?', antrenament':', pauză'));
+    html+='<button class="rb-day'+(isT?' today':'')+(isSel?' sel':'')+'" onclick="pickWeekDay('+wi+')" aria-label="'+DP_LONG[wi]+' '+c.wkFlag[wi].day+wLbl+(isT?', azi':'')+'"'+(isT?' aria-current="date"':'')+'>'+DP_SHORT[wi]+'<i class="'+(wDone?'done':(wMoved?'moved':(wTrain?'plan':'')))+'"></i></button>';
   }
   return html+'</div>';
 }
@@ -4245,12 +4250,14 @@ function renderToday(){
   }
   var paused=training&&m==='pauza'&&!dateOverride,started=c.setsToday>0||c.doneEx>0;
   var rc=aziRecordCount(),wsub;
-  if(paused)wsub='rămâne pentru zilele următoare';
+  var mvB=dateOverride&&!c.setsToday?aziMovedTo():null;
+  if(mvB)wsub='<span>făcut</span> '+movedDayTxt(mvB.j,mvB.d);
+  else if(paused)wsub='rămâne pentru zilele următoare';
   else if(done)wsub=c.totalSetsExpected===0?'sărit azi':(roCount(c.setsToday,'set','seturi')+(rc?' · '+(rc===1?'un record':rc+' recorduri'):(c.isRecovery?'':' făcute')));
   else if(started)wsub=(c.isRecovery?'activitatea ':'exercițiul ')+Math.min(c.nEx,c.doneEx+1)+' din '+c.nEx;
   else wsub=c.isRecovery?roCount(c.nEx,'activitate ușoară','activități ușoare'):(escHtml(ex.label)+' · '+roCount(c.nEx,'exercițiu','exerciții')+(/\d/.test(c.durTxt)?' · '+escHtml(c.durTxt):''));
   if(ex.list.length){
-    html+='<section class="rb-block cool rb-bleed">'+RB_DB+'<span><b>'+(c.isRecovery?'Recuperarea':'Antrenamentul')+'</b><small>'+wsub+'</small>'+rbSegs(Math.max(1,c.nEx),done?c.nEx:c.doneEx)+'</span><button class="rb-pill'+(done||paused?'':' on')+'" onclick="showTab(\'lista\')">'+(done||paused?'Văd':(started?'Continui':'Încep'))+'</button></section>';
+    html+='<section class="rb-block cool rb-bleed">'+RB_DB+'<span><b>'+(c.isRecovery?'Recuperarea':'Antrenamentul')+'</b><small>'+wsub+'</small>'+rbSegs(Math.max(1,c.nEx),done?c.nEx:c.doneEx)+'</span>'+(mvB?'<button class="rb-pill" onclick="aziGoDate(\''+mvB.iso+'\')">Văd</button>':'<button class="rb-pill'+(done||paused?'':' on')+'" onclick="showTab(\'lista\')">'+(done||paused?'Văd':(started?'Continui':'Încep'))+'</button>')+'</section>';
   }
   if(goalsShown()&&checkItems.length){
     html+='<section class="rb-block rb-bleed">'+RB_LIST+'<span><b>Obiectivele mele</b><small>'+(c.checkDone>=checkItems.length?'toate bifate':c.checkDone+' din '+checkItems.length+' bifate')+'</small>'+rbSegs(checkItems.length,c.checkDone)+'</span><button class="rb-pill" onclick="aziChip(\'obiective\')">'+(c.checkDone?'Văd':'Bifez')+'</button></section>';
@@ -5094,8 +5101,9 @@ function setWorkoutDate(iso){
   workoutDateAuto=false;
   if(iso===todayISO()){currentWorkoutDate=null;}
   else{currentWorkoutDate=iso;}
-  // Reset override ziua (se derivă din noua dată)
+  // Reset override ziua (se derivă din noua dată); dacă în ziua aceea s-a făcut antrenamentul altei zile, îl arătăm pe acela (v155)
   currentWorkoutDay=null;
+  if(currentWorkoutDate){try{var ad=autoDayFor(currentWorkoutDate);if(ad!==null)currentWorkoutDay=ad;}catch(e){}}
   // Încarcă datele pentru data selectată
   preloadToday();
   renderToday();
@@ -7538,6 +7546,36 @@ function planDoneInfo(dateRo){
   var strength=order.some(function(b){return isRIRRelevant(b.name);});
   return {list:order,exDay:best,training:best?isTrainingExDay(best):strength,label:(best&&exercises[best].label)||'Antrenament'};
 }
+// v155: ANTRENAMENTUL MUTAT. Un antrenament făcut în altă zi a aceleiași săptămâni (o zi nefăcută recuperată)
+// e recunoscut după exerciții; regula e Analytics.weekMoves. mon = lunea (Date), sch = programul pe 7 zile.
+function weekMovesFor(mon,sch){
+  var plan=[],done=[],dates=[];
+  for(var i=0;i<7;i++){
+    var d=new Date(mon);d.setHours(0,0,0,0);d.setDate(mon.getDate()+i);dates.push(d);
+    var x=planDoneInfo(d.toLocaleDateString('ro-RO'));
+    plan.push(sch[i]?sch[i].exDay:null);done.push(x&&x.training?x.exDay:null);
+  }
+  var mv=Analytics.weekMoves(plan,done,isTrainingExDay);mv.dates=dates;return mv;
+}
+function mondayOf(dt){var d=new Date(dt);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d;}
+function movedDayTxt(i,d){return '<span>'+DP_LONG[i].toLowerCase()+'</span> <span data-noi18n>'+String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'</span>';}
+// O zi trecută aleasă pe Azi: dacă în ea s-a făcut antrenamentul altei zile, îl arătăm pe acela, nu programul zilei
+function autoDayFor(iso){
+  var dRo=isoToRo(iso),info=planDoneInfo(dRo);if(!info||!info.training||!info.exDay)return null;
+  var di=getDayIdxFromDate(iso);if(schedule[di]&&schedule[di].exDay===info.exDay)return null;
+  var mv=weekMovesFor(mondayOf(parseRoDate(dRo)),schedule);if(mv.to[di]!=null)return mv.to[di];
+  for(var i=0;i<7;i++)if(schedule[i].exDay===info.exDay)return i;
+  return null;
+}
+// Ziua aleasă pe Azi e una al cărei antrenament s-a făcut în altă zi: {j, iso, d}
+function aziMovedTo(){
+  if(!currentWorkoutDate||currentWorkoutDay!==null)return null;
+  var d0=parseRoDate(isoToRo(currentWorkoutDate));if(!d0)return null;
+  var mv=weekMovesFor(mondayOf(d0),schedule),i=getDayIdxFromDate(currentWorkoutDate),j=mv.from[i];
+  if(j==null)return null;
+  return {j:j,d:mv.dates[j],iso:planIso(mv.dates[j])};
+}
+function aziGoDate(iso){if(iso===todayISO())resetWorkoutDay();else setWorkoutDate(iso);window.scrollTo(0,0);}
 function planTodayDone(){
   if(currentWorkoutDate)return false;
   try{return aziDayDone(aziCtx());}catch(e){return false;}
@@ -7577,13 +7615,15 @@ function planMainHtml(){
   }
   // săptămâna pe zile
   var mon=monW,log=Analytics.weekLog(loadStore().rows,mon),sch=planScheduleFor(w),real=todayIdx();
-  var rowsH='',done=0,todayDone=isCur&&planTodayDone();
+  var rowsH='',done=0,todayDone=isCur&&planTodayDone(),mv={from:{},to:{}};
+  try{mv=weekMovesFor(mon,sch);}catch(e){}
   for(var i=0;i<7;i++){
     var exd=sch[i].exDay,tr=isTrainingExDay(exd),isToday=isCur&&i===real,past=w<cur||(isCur&&i<real);
     var info=log[i].sets>0?planDoneInfo(log[i].date):null,did=!!(info&&info.training);
     if(did&&(!isToday||todayDone))done++;
     var lbl,sub='',st='',cls='rb-drow'+(isToday?' today':'')+(i===6?' last':''),tap=true;
-    if(did&&(!isToday||!tr)){lbl=escHtml(info.label);st='<em>'+RB_CHECK+(isToday?'azi':'făcut')+'</em>';}
+    if(did&&(!isToday||!tr)){lbl=escHtml(info.label);st='<em>'+RB_CHECK+(isToday?'azi':'făcut')+'</em>';if(mv.to[i]!=null)sub='antrenamentul de '+DP_LONG[mv.to[i]].toLowerCase();}
+    else if(!did&&mv.from[i]!=null){lbl=escHtml(exercises[exd].label);st=RB_CHEV;sub='<span>făcut</span> '+movedDayTxt(mv.from[i],mv.dates[mv.from[i]]);}
     else if(tr){lbl=escHtml(exercises[exd].label);st=isToday?'<em>'+(todayDone?RB_CHECK:'')+'azi</em>':RB_CHEV;if(past)cls+=' open';if(exercises[exd].synth&&exercises[exd].synth!=='bw')sub=planDurTxt(exd);}
     else{
       lbl='pauză';cls+=' rest';
@@ -7634,12 +7674,17 @@ function planDayHtml(){
   var cur=getProgramWeek(),w=planSt.week||cur,i=planSt.day,isCur=w===cur,real=todayIdx();
   var sch=planScheduleFor(w),exd=sch[i].exDay,ex=exercises[exd]||{label:'',list:[]},tr=isTrainingExDay(exd);
   var d=planDateOf(w,i),dateRo=d.toLocaleDateString('ro-RO'),isToday=isCur&&i===real,past=w<cur||(isCur&&i<real);
-  var info=planDoneInfo(dateRo),did=!!info&&(!isToday||planTodayDone());
+  var info=planDoneInfo(dateRo),did=!!info&&(!isToday||planTodayDone()),mvD={from:{},to:{}};
+  try{mvD=weekMovesFor(planMonday(w),sch);}catch(e){}
+  var movedJ=!did&&mvD.from[i]!=null?mvD.from[i]:null,movedI=did&&mvD.to[i]!=null?mvD.to[i]:null;
+  if(movedJ!==null){var mInfo=planDoneInfo(mvD.dates[movedJ].toLocaleDateString('ro-RO'));if(mInfo){info=mInfo;did=true;d=mvD.dates[movedJ];}else movedJ=null;}
   var dn=DP_LONG[i].toLowerCase(),list=did?info.list:ex.list,title=did?info.label:(tr?ex.label:'Recuperarea');
   var dur=planDurTxt(exd);
   var h='<section class="rb-head cool rb-bleed"><button class="rb-back" onclick="planGo(\'main\')">'+RB_BACK+'Înapoi la Plan</button><div class="rb-ttl">'+(tr||did?RB_DB:RB_LIST)+'<span><h1>'+escHtml(title)+'</h1><small><span>'+dn+'</span>'+(isCur?'':', <span>săptămâna '+w+'</span>')+' · <span>'+roCount(list.length,'exercițiu','exerciții')+'</span>'+(did||!tr||!dur?'':' · <span>'+dur+'</span>')+'</small></span></div></section>';
   var lead,oldWeek=w<cur;
-  if(did)lead='Făcut. Uite ce ai lucrat.';
+  if(movedJ!==null)lead='<span>Făcut</span> '+movedDayTxt(movedJ,d)+'. <span>Uite ce ai lucrat.</span>';
+  else if(movedI!==null)lead='<span>Făcut aici antrenamentul de '+DP_LONG[movedI].toLowerCase()+'.</span> <span>Uite ce ai lucrat.</span>';
+  else if(did)lead='Făcut. Uite ce ai lucrat.';
   else if(isToday)lead=tr?'Antrenamentul de azi.':'Azi, mișcare ușoară.';
   else if(oldWeek)lead='Nimic notat în ziua asta.';
   else if(past)lead=tr?'Încă nefăcut. Îl poți face azi.':'Zi de pauză.';

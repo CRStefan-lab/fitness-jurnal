@@ -649,6 +649,26 @@ function weekLog(rows,monday){
   return out;
 }
 
+// ── v155 — Antrenamentul mutat: făcut în altă zi din aceeași săptămână ──
+// plan = 7 chei (antrenamentul plănuit pe fiecare zi, luni–duminică) · done = 7 × null sau cheia antrenamentului
+// recunoscut în jurnal în ziua aceea · train(cheie) = e antrenament de forță (implicit: orice cheie).
+// Ziua j a făcut antrenamentul altei zile i (i ≠ j, plan[i] = done[j], plan[j] ≠ done[j], iar ziua i nu l-a făcut chiar ea).
+// Se caută întâi înapoi (zi recuperată), apoi înainte (făcut mai devreme). Rezultat: {from:{i:j}, to:{j:i}}.
+function weekMoves(plan,done,train){
+  var out={from:{},to:{}},i,j,k,x;
+  plan=plan||[];done=done||[];
+  for(j=0;j<7;j++){
+    x=done[j];if(!x||plan[j]===x||(train&&!train(x)))continue;
+    var order=[];for(k=j-1;k>=0;k--)order.push(k);for(k=j+1;k<7;k++)order.push(k);
+    for(k=0;k<order.length;k++){
+      i=order[k];
+      if(out.from[i]!=null||plan[i]!==x||done[i]===x)continue;
+      out.from[i]=j;out.to[j]=i;break;
+    }
+  }
+  return out;
+}
+
 // ── v145 — Plan, partea 2: săptămâna schimbată ──
 // Fiecare zi are o stare: 0 = pauză, 1 = antrenament, 2 = fără echipament. Antrenorul așază ce a rămas din săptămână:
 // ce e făcut rămâne pe loc; dacă zilele nu ajung, unul devine „Tot corpul", scurt; cu cel mult două zile în toată
@@ -1127,7 +1147,7 @@ var API={
   deloadEnd:deloadEnd,isoOf:isoOf,extendOverride:extendOverride,lowEnergy:lowEnergy,dayModeAuto:dayModeAuto,easyDays:easyDays,kcalAdvice:kcalAdvice,KCAL_ZONES:KCAL_ZONES,
   navyBF:navyBF,bodyCompTable:bodyCompTable,
   weightTrend:weightTrend,pullPush:pullPush,
-  PLAN_UNDO_HOURS:PLAN_UNDO_HOURS,planSnapshot:planSnapshot,planUndoValid:planUndoValid,planRestoreOps:planRestoreOps,planMinutes:planMinutes,weekLog:weekLog,
+  PLAN_UNDO_HOURS:PLAN_UNDO_HOURS,planSnapshot:planSnapshot,planUndoValid:planUndoValid,planRestoreOps:planRestoreOps,planMinutes:planMinutes,weekLog:weekLog,weekMoves:weekMoves,
   WEEK_SHORT:WEEK_SHORT,arrangeWeek:arrangeWeek,weekDayKey:weekDayKey,weekBaseKey:weekBaseKey,weekPlanValid:weekPlanValid,shortWorkout:shortWorkout,trimWorkout:trimWorkout,
   bodyweightList:bodyweightList,bwRankOf:bwRankOf,cyclePos:cyclePos,cycleMonday:cycleMonday,
   CARE_DURS:CARE_DURS,CARE_SINCE:CARE_SINCE,isoOfNum:isoOfNum,painLvl5:painLvl5,painFromLvl5:painFromLvl5,careIsPain:careIsPain,careId:careId,careValid:careValid,

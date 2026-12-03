@@ -952,6 +952,19 @@ eq(s.top.join(','),'0','cel mai des: lunea');
 
 // ═══════════ v150 — Prima pornire ═══════════
 (function(){
+  console.log('\n── Antrenamentul mutat în altă zi a săptămânii ──');
+  var PL=['luni','marti','miercuri','joi','vineri','sambata','sambata'],TR=function(k){return k!=='miercuri'&&k!=='sambata';};
+  var mv=A.weekMoves(PL,['luni',null,'marti',null,null,null,null],TR);
+  eq(mv.from[1],2,'marțea făcută miercuri');eq(mv.to[2],1,'miercuri a ținut locul marții');eq(Object.keys(mv.from).length,1,'doar o mutare');
+  mv=A.weekMoves(PL,['luni','marti',null,null,null,null,null],TR);eq(Object.keys(mv.from).length,0,'fiecare la ziua lui: nimic mutat');
+  mv=A.weekMoves(PL,['luni','marti','marti',null,null,null,null],TR);eq(Object.keys(mv.from).length,0,'marțea făcută și marți: a doua oară nu e o mutare');
+  mv=A.weekMoves(PL,['luni',null,null,null,null,'joi',null],TR);eq(mv.from[3],5,'joia făcută sâmbătă');
+  mv=A.weekMoves(PL,[null,'luni',null,null,null,null,null],TR);eq(mv.from[0],1,'lunea făcută marți');eq(mv.from[1],undefined,'marțea rămâne a ei');
+  mv=A.weekMoves(PL,[null,null,'vineri',null,null,null,null],TR);eq(mv.from[4],2,'vinerea făcută mai devreme, miercuri');
+  mv=A.weekMoves(PL,['luni',null,'sambata',null,null,null,null],TR);eq(Object.keys(mv.from).length,0,'mișcarea ușoară nu e un antrenament mutat');
+  mv=A.weekMoves(PL,[null,null,'luni',null,null,'luni',null],TR);eq(mv.from[0],2,'prima recuperare ia ziua');eq(mv.to[5],undefined,'a doua nu mai găsește zi');
+  mv=A.weekMoves(null,null);eq(Object.keys(mv.from).length,0,'fără date: nimic');
+
   console.log('\n── Prima pornire: profilul din răspunsuri ──');
   var G=require('./generator.js');
   var p=A.startProfile({goal:'masa',equipment:'home_min',hasBara:true,days:[4,0,2,2,'x',9],experience:'intermediar'},{});
