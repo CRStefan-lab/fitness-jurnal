@@ -195,7 +195,7 @@ function rir(name,daysAgo,v){return {type:'rir',date:ro(daysAgo),day:'LUNI',exer
     await setup({profile:GYM,rows:sets(BB.name,3,42.5,bm,BB.sets)});
     r=await page.evaluate(function(a){var x=getRecommendation(a[0],8,a[1],true);return {action:x.action,target:x.target,why:(x.whyList||[]).map(function(w){return w.text;}).join(' | ')};},[BB.name,BB.sets]);
     assert(r.action==='deload'&&r.target.indexOf('32.5 kg')===0,'săpt. 8 cu bara de 20: 80% din 42,5 = 34 kg nu se poate pune → 32,5 kg',r);
-    assert(/34 kg nu se poate pune: ținta devine 32,5 kg/.test(r.why),'„De ce așa?” spune de ce',r.why);
+    assert(/34 kg nu se poate pune\. Iei 32,5 kg, varianta mai ușoară/.test(r.why),'„De ce așa?” spune de ce și în ce parte',r.why);
     await setup({profile:GYM,rows:sets(BB.name,3,42.5,bm,BB.sets),keys:{gear_load:JSON.stringify({bars:[{id:'m',name:'Bara mare',kg:20}],plates:[20,10,5,2.5,1.25,1,0.5]})}});
     r=await rec(BB.name,8,BB.sets);assert(r&&r.target.indexOf('34 kg')===0,'cu discuri de 1 și 0,5: 34 kg rămâne',r);
     await setup({profile:GYM,rows:sets(BB.name,3,42.5,bm,BB.sets),keys:{gear_load:JSON.stringify({bars:[{id:'m',name:'Bara mare',kg:20},{id:'s',name:'Bara scurtă',kg:7.5}]}),ex_bar:JSON.stringify((function(){var o={};o[BB.name]='s';return o;})())}});
@@ -203,14 +203,25 @@ function rir(name,daysAgo,v){return {type:'rir',date:ro(daysAgo),day:'LUNI',exer
     r=await rec(BB.name,5,BB.sets);assert(r&&r.action==='add_kg'&&r.target.indexOf('45 kg')===0,'creșterea de 2,5 kg rămâne neatinsă când se poate pune',r);
     // v165: locurile — antrenorul folosește ce e în locul de azi
     var HOME=JSON.stringify({bars:[{id:'m',name:'Bara mare',kg:20}],plates:[20,10,5,2.5,1.25,1,0.5]});
-    await setup({profile:GYM,rows:sets(BB.name,3,42.5,bm,BB.sets),keys:{gear_load:HOME,gear_places:JSON.stringify({list:[{id:'sala'}],active:{id:'sala',until:'2026-12-03'}})}});
+    await setup({profile:GYM,rows:sets(BB.name,3,42.5,bm,BB.sets),keys:{gear_load:HOME,gear_places:JSON.stringify({list:[{id:'alt'}],active:{id:'alt',until:'2026-12-03'}})}});
     r=await rec(BB.name,8,BB.sets);assert(r&&r.target.indexOf('32.5 kg')===0,'azi la sală (fără discuri de 1 și 0,5): 34 → 32,5',r);
-    await setup({profile:GYM,rows:sets(BB.name,3,42.5,bm,BB.sets),keys:{gear_load:HOME,gear_places:JSON.stringify({list:[{id:'sala'}],active:{id:'sala',until:'2026-12-02'}})}});
+    await setup({profile:GYM,rows:sets(BB.name,3,42.5,bm,BB.sets),keys:{gear_load:HOME,gear_places:JSON.stringify({list:[{id:'alt'}],active:{id:'alt',until:'2026-12-02'}})}});
     r=await rec(BB.name,8,BB.sets);assert(r&&r.target.indexOf('34 kg')===0,'sala a fost ieri: azi ești din nou Acasă, 34 kg rămâne',r);
-    await setup({profile:GYM,rows:sets(BB.name,3,42.5,bm,BB.sets),keys:{gear_places:JSON.stringify({list:[{id:'sala'},{id:'l1',name:'La Ana',gear:{bars:[{id:'s',name:'Bara scurtă',kg:7.5}],plates:[10,5,2.5,1.25,1,0.5]}}],active:{id:'l1',until:'2026-12-05'}})}});
+    await setup({profile:GYM,rows:sets(BB.name,3,42.5,bm,BB.sets),keys:{gear_places:JSON.stringify({list:[{id:'alt'},{id:'l1',name:'La Ana',gear:{bars:[{id:'s',name:'Bara scurtă',kg:7.5}],plates:[10,5,2.5,1.25,1,0.5]}}],active:{id:'l1',until:'2026-12-05'}})}});
     r=await rec(BB.name,8,BB.sets);assert(r&&r.target.indexOf('34 kg')===0,'la Ana (bara de 7,5, discuri de 1 și 0,5): 34 kg se poate pune',r);
     r=await page.evaluate(function(){placePick('acasa');return {now:placeNowId(),active:placesGet().active};});
     assert(r.now==='acasa'&&r.active===null,'„Acasă” atins: locul ales se șterge',r);
+  }
+  // v165: ganterele fixe, din 2 în 2 kg
+  if(STAR){
+    var sm=+STAR.target.match(/(\d+)[–-](\d+)/)[1];
+    await setup({profile:GYM,rows:sets(STAR.name,3,17,sm,STAR.sets),keys:{gear_load:JSON.stringify({bars:[{id:'m',name:'Bara mare',kg:20}],handle:0,dbStep:2})}});
+    r=await page.evaluate(function(a){var x=getRecommendation(a[0],8,a[1],true);return {action:x.action,target:x.target,why:(x.whyList||[]).map(function(w){return w.text;}).join(' | ')};},[STAR.name,STAR.sets]);
+    var tk=parseFloat(String(r.target).replace(',','.'));
+    assert(tk%2===0,'gantere fixe din 2 în 2: ținta e o pereche care există ('+r.target+')',r);
+    assert(/Ganterele tale cresc cu câte 2 kg/.test(r.why),'„De ce așa?” spune că ganterele cresc cu câte 2 kg',r.why);
+    r=await page.evaluate(function(n){sessionExIdx=0;var lb=loadBaseOf(n);return lb&&{kind:lb.kind,next:Analytics.loadStep(17,lb.base,lb.plates,1)};},STAR.name);
+    assert(r&&r.kind==='fix'&&r.next===18,'+ de la 17 sare la 18 (următoarea pereche)',r);
   }
 
   assert(errors.length===0,'nicio eroare în aplicație',errors);

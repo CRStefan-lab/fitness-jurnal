@@ -1274,6 +1274,8 @@ function loadStep(kg,base,plates,dir){
   if(kg<=base+1e-9)return r2(base);
   return loadableNear(kg-0.01,base,plates).down;
 }
+// Ganterele fixe: din cât în cât cresc perechile (null = nu știm)
+var DB_STEPS=[0.5,1,2,2.5];
 function gearClean(raw,legacyBar){
   var g=raw&&typeof raw==='object'?raw:{},lb=parseFloat(legacyBar);
   var bars=(Array.isArray(g.bars)?g.bars:[]).filter(function(b){return b&&parseFloat(b.kg)>0&&parseFloat(b.kg)<=60;}).map(function(b,i){
@@ -1283,7 +1285,8 @@ function gearClean(raw,legacyBar){
   var pl=(Array.isArray(g.plates)?g.plates:PLATES_DEFAULT).map(parseFloat).filter(function(p){return PLATES_ALL.indexOf(p)>=0;});
   pl=pl.filter(function(p,i){return pl.indexOf(p)===i;}).sort(function(a,b){return b-a;});
   if(!pl.length)pl=PLATES_DEFAULT.slice();
-  return {bars:bars,handle:h,plates:pl};
+  var st=parseFloat(g.dbStep);if(DB_STEPS.indexOf(st)<0)st=null;
+  return {bars:bars,handle:h,plates:pl,dbStep:st};
 }
 // Bara unui exercițiu: cea aleasă pentru el, altfel bara EZ la exercițiile cu „EZ”, altfel prima
 function barFor(gear,exBar,name){
@@ -1293,30 +1296,35 @@ function barFor(gear,exBar,name){
   return b||gear.bars[0];
 }
 
-// ── Locurile (v165): Acasă = gear_load + ex_bar; La sală și locurile adăugate au echipamentul lor ──
-// gear_places = {list:[{id, name, gear:{bars,handle,plates}, exBar:{exercițiu: id bară}}], active:{id, until:'aaaa-ll-zz'} | null}
-var GYM_GEAR={bars:[{id:'mare',name:'Bara mare',kg:20},{id:'ez',name:'Bara EZ',kg:10}],handle:0,plates:PLATES_DEFAULT.slice()};
+// ── Locurile (v165): locul obișnuit = gear_load + ex_bar (Acasă, sau La sală când planul e pentru sală);
+// celălalt loc obișnuit („alt”: La sală, respectiv Acasă) și locurile adăugate au echipamentul lor.
+// gear_places = {list:[{id, name, gear:{bars,handle,plates,dbStep}, exBar:{exercițiu: id bară}}], active:{id, until:'aaaa-ll-zz'} | null}
+var GYM_GEAR={bars:[{id:'mare',name:'Bara mare',kg:20},{id:'ez',name:'Bara EZ',kg:10}],handle:0,plates:PLATES_DEFAULT.slice(),dbStep:null};
+// Echipamentul de pornire al locului obișnuit: sala are bara mare, bara EZ și ganterele fixe
+function gearDefault(gym){return gearClean(gym?GYM_GEAR:null,null);}
 function isoPlus(iso,n){var p=String(iso).split('-'),d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+n));return d.toISOString().slice(0,10);}
 function isIso(x){return typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x);}
-function placesClean(raw){
-  var o=raw&&typeof raw==='object'?raw:{},seen={},list=[];
+function placeNames(gym){return gym?{base:'La sală',alt:'Acasă'}:{base:'Acasă',alt:'La sală'};}
+function placesClean(raw,gym){
+  var o=raw&&typeof raw==='object'?raw:{},seen={},list=[],nm=placeNames(gym);
   (Array.isArray(o.list)?o.list:[]).forEach(function(p){
     if(!p||typeof p!=='object')return;var id=String(p.id||'').slice(0,24);
     if(!id||id==='acasa'||seen[id]||list.length>=8)return;seen[id]=1;
     var xb={};if(p.exBar&&typeof p.exBar==='object')Object.keys(p.exBar).forEach(function(k){if(typeof p.exBar[k]==='string')xb[k]=p.exBar[k].slice(0,24);});
-    list.push({id:id,name:id==='sala'?'La sală':(String(p.name||'').trim().slice(0,40)||'Alt loc'),gear:gearClean(p.gear||(id==='sala'?GYM_GEAR:null),null),exBar:xb});
+    list.push({id:id,name:id==='alt'?nm.alt:(String(p.name||'').trim().slice(0,40)||'Alt loc'),gear:p.gear?gearClean(p.gear,null):(id==='alt'?gearDefault(!gym):gearClean(null,null)),exBar:xb});
   });
-  if(!seen.sala)list.unshift({id:'sala',name:'La sală',gear:gearClean(GYM_GEAR,null),exBar:{}});
-  else list.sort(function(a,b){return (a.id==='sala'?0:1)-(b.id==='sala'?0:1);});
+  if(!seen.alt)list.unshift({id:'alt',name:nm.alt,gear:gearDefault(!gym),exBar:{}});
+  else list.sort(function(a,b){return (a.id==='alt'?0:1)-(b.id==='alt'?0:1);});
   var a=o.active&&typeof o.active==='object'&&seen[o.active.id]&&isIso(o.active.until)?{id:String(o.active.id),until:o.active.until}:null;
   return {list:list,active:a};
 }
+function plCopy(p){return p&&Array.isArray(p.list)?JSON.parse(JSON.stringify(p)):placesClean(p);}
 // Locul de azi: cel ales, cât ține; altfel Acasă
 function placeNow(places,today){var a=places&&places.active;return a&&a.until>=today&&placeById(places,a.id)?a.id:'acasa';}
 function placeById(places,id){var r=null;(places&&places.list||[]).forEach(function(p){if(p.id===id)r=p;});return r;}
 // Aleg un loc pentru „days” zile (1 = doar azi); Acasă = fără termen
 function placeChoose(places,id,today,days){
-  var p=placesClean(places);days=Math.max(1,Math.min(60,parseInt(days,10)||1));
+  var p=plCopy(places);days=Math.max(1,Math.min(60,parseInt(days,10)||1));
   p.active=id==='acasa'||!placeById(p,id)?null:{id:id,until:isoPlus(today,days-1)};return p;
 }
 // Câte zile mai ține locul ales, cu azi cu tot (0 = ești Acasă)
@@ -1325,12 +1333,12 @@ function placeDaysLeft(places,today){
   return Math.round((Date.parse(places.active.until)-Date.parse(today))/864e5)+1;
 }
 function placeAdd(places,name,gear){
-  var p=placesClean(places),n=1,id;do{id='l'+n++;}while(placeById(p,id));
+  var p=plCopy(places),n=1,id;do{id='l'+n++;}while(placeById(p,id));
   if(p.list.length>=8)return {places:p,id:null};
   p.list.push({id:id,name:String(name||'').trim().slice(0,40)||'Alt loc',gear:gearClean(gear,null),exBar:{}});return {places:p,id:id};
 }
 function placeDel(places,id){
-  var p=placesClean(places);if(id==='sala')return p;
+  var p=plCopy(places);if(id==='alt')return p;
   p.list=p.list.filter(function(x){return x.id!==id;});if(p.active&&p.active.id===id)p.active=null;return p;
 }
 
@@ -1359,7 +1367,7 @@ var API={
   startProfile:startProfile,startDaysCheck:startDaysCheck,
   chartGaps:chartGaps,rollingMean:rollingMean,weeklyPoints:weeklyPoints,chartTicks:chartTicks,chartRanges:chartRanges,
   PLATES_ALL:PLATES_ALL,PLATES_DEFAULT:PLATES_DEFAULT,plateLoad:plateLoad,loadableNear:loadableNear,loadStep:loadStep,gearClean:gearClean,barFor:barFor,
-  GYM_GEAR:GYM_GEAR,isoPlus:isoPlus,placesClean:placesClean,placeNow:placeNow,placeById:placeById,placeChoose:placeChoose,placeDaysLeft:placeDaysLeft,placeAdd:placeAdd,placeDel:placeDel
+  GYM_GEAR:GYM_GEAR,DB_STEPS:DB_STEPS,gearDefault:gearDefault,placeNames:placeNames,isoPlus:isoPlus,placesClean:placesClean,placeNow:placeNow,placeById:placeById,placeChoose:placeChoose,placeDaysLeft:placeDaysLeft,placeAdd:placeAdd,placeDel:placeDel
 };
 if(typeof module!=='undefined'&&module.exports){module.exports=API;}
 else{root.Analytics=API;}
