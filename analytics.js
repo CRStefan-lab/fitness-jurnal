@@ -1015,7 +1015,7 @@ function summaryList(rows,ref,isStrength,cycles){
     if(dayNum(due)<=rn)out.ready.push(it);
     else if(n<=12||!pend){out.next.push(it);pend++;}
   });
-  // v167: ciclurile de 8 săptămâni încheiate ([{n, from, to}], to = lunea ciclului următor), cu rezumatul lor
+  // v170: ciclurile de 8 săptămâni încheiate ([{n, from, to}], to = lunea ciclului următor), cu rezumatul lor
   (cycles||[]).forEach(function(c){
     var f=dayNum(c.from),t=dayNum(c.to);if(f==null||t==null||t<=f||!(c.n>0))return;
     var it={key:'c'+c.n,kind:'cycle',n:c.n,from:fromDayNum(f),to:fromDayNum(t),due:fromDayNum(t)};
@@ -1397,7 +1397,7 @@ function placeDel(places,id){
   p.list=p.list.filter(function(x){return x.id!==id;});if(p.active&&p.active.id===id)p.active=null;return p;
 }
 
-// ═══ v167 — MOTIVAȚIA: seria pe săptămâni, revenirea după pauză, ciclul încheiat, ora obișnuită, reperele personale ═══
+// ═══ v170 — MOTIVAȚIA: seria pe săptămâni, revenirea după pauză, ciclul încheiat, ora obișnuită, reperele personale ═══
 // Seria pe săptămâni. weeks = [{p: antrenamente plănuite, d: făcute, x: săptămână iertată (boală, durere spusă antrenorului),
 // cur: săptămâna de acum}], de la cea mai veche. O săptămână intră în serie când d ≥ p (sau d > 0 când nu era nimic plănuit);
 // cea iertată, cea fără nimic plănuit și cea de acum (încă neîncheiată) nu rup seria, doar nu o cresc.

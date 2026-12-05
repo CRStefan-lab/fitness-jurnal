@@ -295,7 +295,7 @@ console.log('▸ Invarianți');
   eq(bad,0,'invariant: rezultatul se poate pune, ușor ≤ ținta, creșterea ≥ ținta');
 })();
 
-// ── v167. Revenirea după o pauză lungă
+// ── v170. Revenirea după o pauză lungă
 console.log('▸ Revenirea după pauză');
 (function(){
   var pre=sets(BARA,30,60,8);

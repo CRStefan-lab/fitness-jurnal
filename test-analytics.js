@@ -1181,8 +1181,8 @@ console.log('▸ Graficele');
   eq(A.rotationPick([Object.assign(it('C',true,false,-3),{dismissed:true})],{week:8}).length,0,'amânat: nimic');
 })();
 
-// ── v167. Motivația
-console.log('▸ v167 — seria pe săptămâni');
+// ── v170. Motivația
+console.log('▸ v170 — seria pe săptămâni');
 (function(){
   var W=function(p,d,x,cur){return {p:p,d:d,x:x,cur:cur};};
   var r=A.weekStreak([W(3,3),W(3,4),W(3,2),W(3,3),W(3,3)]);
@@ -1194,7 +1194,7 @@ console.log('▸ v167 — seria pe săptămâni');
   r=A.weekStreak([W(0,2)]);eq(r.cur,1,'nimic plănuit, dar ai venit: intră');
   eq(A.weekStreak([]).cur,0,'fără săptămâni: 0');
 })();
-console.log('▸ v167 — revenirea după pauză');
+console.log('▸ v170 — revenirea după pauză');
 (function(){
   var rows=[set('02.11.2026','X',50,8),set('05.11.2026','X',50,8)];
   eq(A.returnInfo(rows,A.parseRo('12.11.2026')),null,'7 zile: nu e pauză lungă');
@@ -1208,7 +1208,7 @@ console.log('▸ v167 — revenirea după pauză');
   eq(A.returnInfo([],REF),null,'om nou: fără revenire');
   r=A.returnInfo([set('01.10.2026','Pași',0,5000)],A.parseRo('05.11.2026'),function(n){return n!=='Pași';});eq(r,null,'doar exercițiile de forță contează');
 })();
-console.log('▸ v167 — ciclul încheiat');
+console.log('▸ v170 — ciclul încheiat');
 (function(){
   var rows=[set('05.10.2026','A',40,8),set('07.10.2026','A',40,10),set('16.11.2026','A',50,8),set('23.11.2026','A',35,8)];
   rows[3].dl=1;
@@ -1220,7 +1220,7 @@ console.log('▸ v167 — ciclul încheiat');
   l=A.summaryList(rows,A.parseRo('25.11.2026'),null,[{n:1,from:A.parseRo('05.10.2026'),to:A.parseRo('30.11.2026')}]);
   eq(l.ready.filter(function(x){return x.kind==='cycle';}).length,0,'înainte de capăt: nu e gata');
 })();
-console.log('▸ v167 — ora obișnuită și reperele personale');
+console.log('▸ v170 — ora obișnuită și reperele personale');
 (function(){
   var rows=[];['02.11.2026','04.11.2026','06.11.2026','09.11.2026','11.11.2026'].forEach(function(d,i){
     var x=set(d,'A',40,8),p=A.parseRo(d);x.sts=new Date(p.getFullYear(),p.getMonth(),p.getDate(),18,[20,35,30,25,40][i]).getTime();rows.push(x);});

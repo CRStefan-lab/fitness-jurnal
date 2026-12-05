@@ -22,7 +22,7 @@ function parseRo(s){
 }
 
 // v139/v140: seturile din săptămâna ușoară (dl) și din ziua ușoară (lt) nu intră la ținte, stagnare și „cât de greu"
-// dl = săptămâna ușoară, lt = zi ușoară (v140), rv = revenirea după o pauză lungă (v167): nu intră în calcule
+// dl = săptămâna ușoară, lt = zi ușoară (v140), rv = revenirea după o pauză lungă (v170): nu intră în calcule
 function isDlRow(r){return r.dl===1||r.dl===true||r.lt===1||r.lt===true||r.rv===1||r.rv===true;}
 function normalRows(rows){var n=rows.filter(function(r){return !isDlRow(r);});return n.length?n:rows;}
 
@@ -401,7 +401,7 @@ function energyAdjustAcc(a,mode,picked){
   return {type:'hold',lastStr:a.lastStr,targetStr:lm[1]+' rep × '+lm[2]+' kg',why:picked?'ai ales să menții azi':'energie mică azi, menții',pain:a.pain};
 }
 
-// v167: revenirea după o pauză lungă (Analytics.returnInfo → ret = {factor, week, gap}). Pornește de la ultimul antrenament
+// v170: revenirea după o pauză lungă (Analytics.returnInfo → ret = {factor, week, gap}). Pornește de la ultimul antrenament
 // de dinainte de pauză (seturile din revenire poartă rv:1 și nu intră în calcule), cu factor din greutate; fără greutate,
 // din repetări. Săptămâna ușoară, prima dată și ziua ușoară rămân cum sunt (sunt deja mai ușoare).
 function returnAdjustRec(r,ret){
