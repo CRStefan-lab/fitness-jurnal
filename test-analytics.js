@@ -970,6 +970,13 @@ eq(s.top.join(','),'0','cel mai des: lunea');
   eq(mp.kind,'spread','nicio zi liberă la 48 h de alte picioare: exercițiile de bază se împart');
   eq(mp.adds.length,2,'ambele exerciții de bază');eq(mp.adds[0].n,'03.12.2026','primul azi, joi (spate: alți mușchi)');
   assert(mp.adds.every(function(a){return a.n!=='06.12.2026';}),'nu pe ziua care lucrează deja picioarele');
+  // lunea următoare: duminica nu se propune dacă lunea lucrează aceiași mușchi
+  mp=A.missedPlan({n:'01.12.2026',ref:'02.12.2026',week:WK([1]),missedGroups:LEG,stars:ST,todayTrained:true,next:{active:true,groups:['Piept','Umeri']}});
+  eq(mp.n,'06.12.2026','lunea următoare e piept: duminica rămâne');
+  mp=A.missedPlan({n:'01.12.2026',ref:'02.12.2026',week:WK([1]),missedGroups:LEG,stars:ST,todayTrained:true,next:{active:true,groups:['Cvadriceps','Piept']}});
+  eq(mp.kind,'spread','lunea următoare lucrează și picioarele: fără duminică, exercițiile de bază se împart');
+  mp=A.missedPlan({n:'01.12.2026',ref:'02.12.2026',week:WK([1]),missedGroups:LEG,stars:ST,todayTrained:true,next:{active:false,groups:['Cvadriceps']}});
+  eq(mp.n,'06.12.2026','lunea următoare e liberă: duminica rămâne');
   mp=A.missedPlan({n:'01.12.2026',ref:'02.12.2026',week:WK([1]),missedGroups:LEG,stars:ST,deload:true});
   eq(mp.kind,'skip','săptămâna de descărcare: mergi mai departe');eq(mp.why,'deload','motivul');
   var W3=WK([1,0,0,1,1]);W3[5]={active:true,done:false,groups:LEG};W3[6]={active:true,done:false,groups:['Spate']};

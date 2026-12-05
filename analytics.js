@@ -439,7 +439,8 @@ function missedPlan(o){
   if(o.deload)return {kind:'skip',why:'deload',adds:[]};
   function day(n){var x=week[n-mon];return (n<mon||n>mon+6||!x)?null:x;}
   function overlaps(groups,list){return (groups||[]).some(function(g){return list.indexOf(g)>=0;});}
-  function loads(n){if(n===miss)return false;var x=day(n);return !!x&&(x.active||x.done)&&overlaps(x.groups,mg);}
+  // lunea următoare (o.next = {active, groups}) contează și ea: duminica propusă nu are voie să fie lipită de aceiași mușchi
+  function loads(n){if(n===miss)return false;if(n===mon+7)return !!(o.next&&o.next.active&&overlaps(o.next.groups,mg));var x=day(n);return !!x&&(x.active||x.done)&&overlaps(x.groups,mg);}
   for(var f=ref;f<=mon+6;f++){
     var x=day(f);if(!x||x.active||x.done||f===miss)continue;
     if(f===ref&&o.todayTrained)continue;
