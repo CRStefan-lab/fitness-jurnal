@@ -224,6 +224,24 @@ function rir(name,daysAgo,v){return {type:'rir',date:ro(daysAgo),day:'LUNI',exer
     assert(r&&r.kind==='fix'&&r.next===18,'+ de la 17 sare la 18 (următoarea pereche)',r);
   }
 
+  // v167: revenirea după o pauză lungă
+  section('Revenirea după o pauză lungă (v167)');
+  if(BB){
+    var rb=+BB.target.match(/(\d+)[–-](\d+)/)[1];
+    await setup({profile:GYM,rows:sets(BB.name,20,60,rb,BB.sets)});
+    r=await page.evaluate(function(a){var x=getRecommendation(a[0],5,a[1],true);return {action:x.action,target:x.target,why:(x.whyList||[]).map(function(w){return w.text;}).join(' | ')};},[BB.name,BB.sets]);
+    assert(r.action==='return'&&r.target.indexOf('52.5 kg × '+rb)===0,'20 de zile fără antrenament: 90% din 60 = 54 → 52,5 kg (se poate pune), aceleași repetări',r);
+    assert(/Ultimul antrenament a fost acum 20 de zile/.test(r.why),'„De ce așa?” spune de câte zile',r.why);
+    r=await page.evaluate(function(){return aziSentence(aziCtx());});
+    assert(/pauză|recuperare|liberă/.test(r),'Azi spune de pauză (sau e zi liberă)',r);
+    await setup({profile:GYM,rows:sets(BB.name,20,60,rb,BB.sets).concat(sets(BB.name,1,52.5,rb,BB.sets,{rv:1}))});
+    r=await rec(BB.name,5,BB.sets);assert(r&&r.action==='return'&&r.target.indexOf('52.5 kg')===0,'a doua zi după pauză: tot de la 60 (setul din revenire nu contează)',r);
+    await setup({profile:GYM,rows:sets(BB.name,20,60,rb,BB.sets),keys:{return_skip:'2026-12-03'}});
+    r=await rec(BB.name,5,BB.sets);assert(r&&r.action!=='return','„Merg direct pe greutățile de dinainte”: fără revenire',r);
+    await setup({profile:GYM,rows:sets(BB.name,10,60,rb,BB.sets)});
+    r=await rec(BB.name,5,BB.sets);assert(r&&r.action!=='return','10 zile: nu e pauză lungă',r);
+  }
+
   assert(errors.length===0,'nicio eroare în aplicație',errors);
   await browser.close();
   console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
