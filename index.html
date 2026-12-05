@@ -4432,7 +4432,12 @@ function renderToday(){
   }
   if(!dateOverride)html+=careAziRowHtml();
   html+='</section>';
-  // Blocurile în care intri: întâi antrenamentul (butonul plin, la vedere fără derulare), apoi cartonașele, apoi Dimineața
+  // Blocurile în care intri, în ordinea zilei: Dimineața (opțională), apoi antrenamentul. Cât omul e nou (fără somn și energie),
+  // butonul plin al antrenamentului încape fără derulare pe 375×740. Cartonașele vin după.
+  if(c.morningTotal>0){
+    var md=c.morningDone,mt=c.morningTotal;
+    html+='<section class="rb-block warm rb-bleed">'+RB_SUN+'<span><b>Dimineața</b><small>'+(md>=mt?'făcută':(md?md+' din '+mt+' făcute':'<span>opțional</span> · '+roCount(mt,'mișcare','mișcări')+(c.morningR.duration?' · '+escHtml(String(c.morningR.duration).replace('~','')):'')))+'</small>'+rbSegs(mt,md)+'</span><button class="rb-pill" onclick="showTab(\'dimineata\')">'+(md>=mt?'Văd':(md?'Continui':'Încep'))+'</button></section>';
+  }
   var paused=training&&m==='pauza'&&!dateOverride,started=c.setsToday>0||c.doneEx>0;
   var rc=aziRecordCount(),wsub;
   var mvB=dateOverride&&!c.setsToday?aziMovedTo():null;
@@ -4445,10 +4450,6 @@ function renderToday(){
     html+='<section class="rb-block cool rb-bleed">'+RB_DB+'<span><b>'+(c.isRecovery?'Recuperarea':'Antrenamentul')+'</b><small>'+wsub+'</small>'+rbSegs(Math.max(1,c.nEx),done?c.nEx:c.doneEx)+'</span>'+(mvB?'<button class="rb-pill" onclick="aziGoDate(\''+mvB.iso+'\')">Văd</button>':'<button class="rb-pill'+(done||paused?'':' on')+'" onclick="showTab(\'lista\')">'+(done||paused?'Văd':(started?'Continui':'Încep'))+'</button>')+'</section>';
   }
   if(!over)html+=aziCardHtml(c);
-  if(c.morningTotal>0){
-    var md=c.morningDone,mt=c.morningTotal;
-    html+='<section class="rb-block warm rb-bleed">'+RB_SUN+'<span><b>Dimineața</b><small>'+(md>=mt?'făcută':(md?md+' din '+mt+' făcute':'<span>opțional</span> · '+roCount(mt,'mișcare','mișcări')+(c.morningR.duration?' · '+escHtml(String(c.morningR.duration).replace('~','')):'')))+'</small>'+rbSegs(mt,md)+'</span><button class="rb-pill" onclick="showTab(\'dimineata\')">'+(md>=mt?'Văd':(md?'Continui':'Încep'))+'</button></section>';
-  }
   if(goalsShown()&&checkItems.length){
     html+='<section class="rb-block rb-bleed">'+RB_LIST+'<span><b>Obiectivele mele</b><small>'+(c.checkDone>=checkItems.length?'toate bifate':c.checkDone+' din '+checkItems.length+' bifate')+'</small>'+rbSegs(checkItems.length,c.checkDone)+'</span><button class="rb-pill" onclick="aziChip(\'obiective\')">'+(c.checkDone?'Văd':'Bifez')+'</button></section>';
   }
