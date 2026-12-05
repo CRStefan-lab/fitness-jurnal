@@ -295,5 +295,24 @@ console.log('▸ Invarianți');
   eq(bad,0,'invariant: rezultatul se poate pune, ușor ≤ ținta, creșterea ≥ ținta');
 })();
 
+// ── v167. Revenirea după o pauză lungă
+console.log('▸ Revenirea după pauză');
+(function(){
+  var pre=sets(BARA,30,60,8);
+  var base=star(BARA,5,pre);
+  var r=C.returnAdjustRec(base,{factor:0.9,week:1});
+  eq(r.action,'return','revenire');eq(r.target,'54 kg × 8 rep','90 % din 60 kg, aceleași repetări');
+  eq(C.returnAdjustRec(base,{factor:0.8}).target,'48 kg × 8 rep','80 % după o pauză foarte lungă');
+  eq(C.returnAdjustRec(base,null),base,'fără pauză: neschimbat');
+  // seturile din revenire nu intră în calcule: ținta următoare pornește tot de la 60
+  var rows=pre.concat(sets(BARA,2,54,8,3,{rv:1}));
+  eq(star(BARA,5,rows).last.kg,60,'după revenire: ținta pornește de la greutatea de dinainte');
+  assert(C.isDlRow({rv:1}),'rândurile din revenire se recunosc');
+  var light={action:'light',last:{kg:60,reps:8},target:'54 kg × 8 rep'};eq(C.returnAdjustRec(light,{factor:0.9}),light,'ziua ușoară rămâne cum e');
+  var a=C.returnAdjustAcc({type:'add_rep',lastStr:'12×20',targetStr:'13 rep × 20 kg'},{factor:0.9});eq(a.targetStr,'12 rep × 18 kg','accesoriu: 90 % din greutate');
+  a=C.returnAdjustAcc({type:'add_rep',lastStr:'20×0',targetStr:'21 rep'},{factor:0.8});eq(a.targetStr,'16 rep','fără greutate: mai puține repetări');
+  eq(C.roundToLoad(54,{down:52.5,up:55},'return'),52.5,'revenirea se rotunjește în jos');
+})();
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);

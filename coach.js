@@ -22,7 +22,8 @@ function parseRo(s){
 }
 
 // v139/v140: seturile din săptămâna ușoară (dl) și din ziua ușoară (lt) nu intră la ținte, stagnare și „cât de greu"
-function isDlRow(r){return r.dl===1||r.dl===true||r.lt===1||r.lt===true;}
+// dl = săptămâna ușoară, lt = zi ușoară (v140), rv = revenirea după o pauză lungă (v167): nu intră în calcule
+function isDlRow(r){return r.dl===1||r.dl===true||r.lt===1||r.lt===true||r.rv===1||r.rv===true;}
 function normalRows(rows){var n=rows.filter(function(r){return !isDlRow(r);});return n.length?n:rows;}
 
 // Ultima ședință a exercițiului (fără ziua excludeDate și fără zilele de după ea): greutatea maximă și
@@ -400,6 +401,25 @@ function energyAdjustAcc(a,mode,picked){
   return {type:'hold',lastStr:a.lastStr,targetStr:lm[1]+' rep × '+lm[2]+' kg',why:picked?'ai ales să menții azi':'energie mică azi, menții',pain:a.pain};
 }
 
+// v167: revenirea după o pauză lungă (Analytics.returnInfo → ret = {factor, week, gap}). Pornește de la ultimul antrenament
+// de dinainte de pauză (seturile din revenire poartă rv:1 și nu intră în calcule), cu factor din greutate; fără greutate,
+// din repetări. Săptămâna ușoară, prima dată și ziua ușoară rămân cum sunt (sunt deja mai ușoare).
+function returnAdjustRec(r,ret){
+  if(!r||!r.last||!ret||!(ret.factor>0&&ret.factor<1))return r;
+  if(['deload','start','light'].indexOf(r.action)>=0)return r;
+  var hasKg=parseFloat(r.last.kg)>0,f=ret.factor;
+  var lk=hasKg?Math.round(r.last.kg*f*2)/2:0,lr=hasKg?r.last.reps:Math.max(1,Math.round((parseInt(r.last.reps)||0)*f));
+  return {action:'return',tag:'REVENIRE',last:r.last,pain:r.pain,target:(hasKg?lk+' kg × ':'')+lr+' rep',
+    tip:'După pauză: '+Math.round(f*100)+'% din '+(hasKg?'greutatea':'repetările')+' de dinainte, ca să nu te doară zile întregi. Nu se pune la socoteală.'};
+}
+function returnAdjustAcc(a,ret){
+  if(!a||!ret||!(ret.factor>0&&ret.factor<1)||a.type==='deload'||a.type==='light')return a;
+  var lm=String(a.lastStr||'').match(/(\d+)×([\d.]+)/);if(!lm)return a;
+  var kg=parseFloat(lm[2]),f=ret.factor;
+  if(kg>0)return {type:'return',lastStr:a.lastStr,targetStr:lm[1]+' rep × '+(Math.round(kg*f*2)/2)+' kg',why:'după pauză: '+Math.round(f*100)+'% din greutate',pain:a.pain};
+  return {type:'return',lastStr:a.lastStr,targetStr:Math.max(1,Math.round(+lm[1]*f))+' rep',why:'după pauză: mai puține repetări',pain:a.pain};
+}
+
 // Stagnare pe termen scurt: ultimele două ședințe normale, kg ≤ și repetări ≤, într-o săptămână care cerea progres.
 // weekOf(date) → săptămâna programului la data aceea; laterOf(date) → true din ciclul 2
 function stagnation(rows,exerciseName,todayRo,weekOf,laterOf){
@@ -430,7 +450,7 @@ function stagnation(rows,exerciseName,todayRo,weekOf,laterOf){
 // v162: ținta se pune doar în greutăți care se pot încărca (bara sau mânerul + discurile omului).
 // near = {down, up}: cele mai apropiate greutăți care se pot pune. Săptămâna și ziua ușoară → în jos (nu mai greu decât
 // s-a cerut), creșterea de greutate → în sus (să fie o creștere adevărată), altfel cea mai apropiată (la egalitate, în jos).
-var LOAD_DOWN=['deload','light'],LOAD_UP=['add_kg','harder','at_max'];
+var LOAD_DOWN=['deload','light','return'],LOAD_UP=['add_kg','harder','at_max'];
 function roundToLoad(kg,near,action){
   kg=parseFloat(kg);if(!(kg>0)||!near)return kg;
   var d=near.down,u=near.up;
@@ -457,7 +477,7 @@ return {
   bwRec:bwRec,starRec:starRec,accessoryRec:accessoryRec,
   rirValue:rirValue,rirNote:rirNote,lastRIRNum:lastRIRNum,e1rm:e1rm,repsAt:repsAt,jumpPlan:jumpPlan,repStep:repStep,OVER_TOP:OVER_TOP,
   DELOAD:DELOAD,deloadSets:deloadSets,deloadKg:deloadKg,
-  painAdjustRec:painAdjustRec,painAdjustAcc:painAdjustAcc,energyAdjustRec:energyAdjustRec,energyAdjustAcc:energyAdjustAcc,
+  painAdjustRec:painAdjustRec,painAdjustAcc:painAdjustAcc,energyAdjustRec:energyAdjustRec,energyAdjustAcc:energyAdjustAcc,returnAdjustRec:returnAdjustRec,returnAdjustAcc:returnAdjustAcc,
   stagnation:stagnation
 };
 });
