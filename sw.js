@@ -1,6 +1,6 @@
-// Service Worker — rețea-întâi pentru HTML și pentru scripturile proprii (index.html, generator.js, analytics.js, coach.js și i18n-en.js
-// rămân mereu din aceeași versiune), cu limită de 3 s pe semnal slab; cache-first pentru fonturi și imagini.
-const CACHE = 'fitness-v166-saptamana-pe-azi';
+// Service Worker — toată aplicația pornește din copia de pe telefon, a versiunii instalate întregi (vezi „PORNIREA DIN
+// TELEFON" mai jos); atingerea notificărilor deschide aplicația.
+const CACHE = 'fitness-v167-pornire-din-telefon';
 const PRECACHE = ['./', './index.html', './manifest.json', './generator.js', './analytics.js', './coach.js', './privacy.html', './i18n-en.js',
   './fonts/atkinson-next-latin-ext.woff2',
   './fonts/atkinson-next-latin.woff2',
@@ -27,23 +27,23 @@ self.addEventListener('message', e => {
   if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
-// Rețea întâi; dacă rețeaua nu răspunde în 3 s, copia din cache (dacă există). Răspunsurile bune se pun în cache.
-function netFirst(req, cacheMode, fallbackUrl) {
-  return new Promise(resolve => {
-    let done = false;
-    const fromCache = () => caches.match(req).then(r => r || (fallbackUrl ? caches.match(fallbackUrl) : undefined));
-    const timer = setTimeout(() => { fromCache().then(r => { if (r && !done) { done = true; resolve(r); } }); }, 3000);
-    fetch(req, { cache: cacheMode })
-      .then(resp => {
-        // cache doar răspunsuri bune (nu 404/5xx sau pagina unui portal WiFi)
-        if (resp.ok && resp.type === 'basic') {
-          const copy = resp.clone();
-          caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
-        }
-        if (!done) { done = true; clearTimeout(timer); resolve(resp); }
-      })
-      .catch(() => fromCache().then(r => { if (!done) { done = true; clearTimeout(timer); resolve(r || Response.error()); } }));
-  });
+// PORNIREA DIN TELEFON (v167). Fișierele aplicației se iau din copia de pe telefon, pusă toată odată la instalarea
+// versiunii (PRECACHE: dacă lipsește un singur fișier, versiunea nu se instalează și rămâne cea veche, întreagă).
+// Așa aplicația pornește imediat și cu semnal slab, și nu se poate amesteca o pagină nouă cu scripturi vechi.
+// Versiunea nouă vine când se schimbă acest fișier (CACHE): browserul îl verifică la fiecare deschidere, iar aplicația
+// și la fiecare revenire; se instalează în spate și se arată prin „Versiune nouă".
+// Ce nu e în copie (alte pagini, fișiere noi) se ia de pe internet și se păstrează; fără internet, pagina aplicației.
+function fromCache(req, fallbackUrl) {
+  // doar copia versiunii de acum: cât se instalează una nouă, cea veche nu ia nimic din copia celei noi
+  const mine = u => caches.open(CACHE).then(c => c.match(u, { ignoreSearch: req.mode === 'navigate', ignoreVary: true }));
+  return mine(req).then(r => r || fetch(req).then(resp => {
+    // doar răspunsuri bune (nu 404/5xx sau pagina unui portal WiFi)
+    if (resp.ok && resp.type === 'basic') {
+      const copy = resp.clone();
+      caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+    }
+    return resp;
+  }).catch(() => (fallbackUrl ? mine(fallbackUrl) : Promise.resolve()).then(r2 => r2 || Response.error())));
 }
 
 self.addEventListener('fetch', e => {
@@ -51,24 +51,28 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   // Doar resursele proprii — nimic cross-origin în cache (răspunsuri opace)
   if (url.origin !== self.location.origin) return;
-
-  // Network-first pentru HTML și navigation requests — updates vizibile imediat când ești online
+  // sw.js nu trece niciodată prin copie (altfel n-ar mai veni versiunea nouă)
+  if (url.pathname.endsWith('/sw.js')) return;
   const isHtml = e.request.mode === 'navigate'
-    || url.pathname === '/' || url.pathname.endsWith('/')
-    || url.pathname.endsWith('.html')
-    || e.request.headers.get('accept')?.includes('text/html');
-
-  if (isHtml) { e.respondWith(netFirst(e.request, 'no-store', './index.html')); return; }
-  if (url.pathname.endsWith('.js')) { e.respondWith(netFirst(e.request, 'no-cache', null)); return; }
-
-  // Cache-first pentru manifest, fonturi, imagini
-  e.respondWith(
-    caches.match(e.request).then(r => r || fetch(e.request).then(resp => {
-      if (resp.ok && resp.type === 'basic') {
-        const copy = resp.clone();
-        caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
-      }
-      return resp;
-    }).catch(() => Response.error()))
-  );
+    || url.pathname.endsWith('/') || url.pathname.endsWith('.html')
+    || (e.request.headers.get('accept') || '').includes('text/html');
+  e.respondWith(fromCache(e.request, isHtml ? './index.html' : null));
 });
+
+// ATINGEREA UNEI NOTIFICĂRI (v167): aduce aplicația în față (sau o deschide). Mementoul de copie
+// (data.action = 'backup') duce direct la Setări → Copie de siguranță: aplicația deschisă primește un mesaj,
+// cea închisă se deschide cu #copie.
+self.notifOpen = function (n) {
+  try { n.close(); } catch (err) {}
+  const act = (n && n.data && n.data.action) || '';
+  const scope = self.registration.scope;
+  return self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    const c = list.filter(x => x.url.indexOf(scope) === 0)[0];
+    if (c) {
+      if (act) c.postMessage({ type: 'NOTIF_OPEN', action: act });
+      return c.focus ? c.focus().catch(() => {}) : undefined;
+    }
+    return self.clients.openWindow(scope + 'index.html' + (act === 'backup' ? '#copie' : ''));
+  });
+};
+self.addEventListener('notificationclick', e => { e.waitUntil(self.notifOpen(e.notification)); });
