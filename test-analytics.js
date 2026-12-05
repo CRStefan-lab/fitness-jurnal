@@ -1156,5 +1156,30 @@ console.log('▸ Graficele');
   d=A.deloadSignal([rt('04.11.2026','energy',9)],{ref:ref,stagnant:3});eq(d&&d.reasons.length,0,'trei pe loc: propunem oricum');
 })();
 
+// ── v167: începător → intermediar, accesoriile care stau pe loc
+(function(){
+  console.log('\n▸ v167 — nivelul și accesoriile la sfârșit de ciclu');
+  var ref=A.parseRo('05.11.2026');
+  var base={experience:'incepator',custom:true,first:'01.05.2026',sessions:60,cycles:3,week:8,later:true,ref:ref};
+  function lv(x){return A.levelUpDue(Object.assign({},base,x));}
+  assert(!!lv({}),'6 luni, 60 de antrenamente, 3 cicluri, săptămâna ușoară: propunem');
+  eq(lv({}).months,6,'de cât timp (luni)');
+  assert(!!lv({week:1}),'și în prima săptămână a ciclului următor');
+  eq(lv({week:4}),null,'la mijloc de ciclu: nu');
+  eq(lv({experience:'intermediar'}),null,'deja intermediar: nu');
+  eq(lv({custom:false}),null,'programul standard: nu se atinge');
+  eq(lv({first:'01.06.2026'}),null,'sub 24 de săptămâni: nu');
+  eq(lv({sessions:40}),null,'sub 48 de antrenamente: nu');
+  eq(lv({cycles:2}),null,'sub 3 cicluri: nu');
+  eq(lv({dismissedUntil:'2026-11-20'}),null,'amânat: nu');
+  assert(!!lv({dismissedUntil:'2026-11-04'}),'amânarea a trecut: da');
+  function it(n,st,idle,ch){return {name:n,dk:'luni',stag:{stagnant:st,idle:!!idle,changePct:ch}};}
+  var items=[it('A',true,false,1.5),it('B',false),it('C',true,false,-3),it('D',true,true,0),it('E',true,false,0.2),it('C',true,false,-3)];
+  eq(A.rotationPick(items,{week:8}).map(function(x){return x.name;}).join(','),'C,E','cel mult 2, cele mai plate întâi; fără cele nefăcute de mult și fără dubluri');
+  eq(A.rotationPick(items,{week:5}).length,0,'la mijloc de ciclu: nimic');
+  eq(A.rotationPick(items,{week:1,later:false}).length,0,'săpt. 1 a primului ciclu: nimic');
+  eq(A.rotationPick([Object.assign(it('C',true,false,-3),{dismissed:true})],{week:8}).length,0,'amânat: nimic');
+})();
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);

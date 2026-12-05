@@ -554,6 +554,33 @@ function deloadSignal(rows,opts){
   if(!reasons.length&&st<3)return null;
   return {stagnant:st,energy:e?e.avg:null,sleep:sl?sl.avg:null,limitShare:limitShare,reasons:reasons};
 }
+// v167: SFÂRȘITUL CICLULUI = săptămâna ușoară (8) sau prima săptămână a ciclului următor. Aici se propun schimbările mari.
+function cycleEdge(week,later){return week>=8||(week===1&&!!later);}
+// v167: DE LA ÎNCEPĂTOR LA INTERMEDIAR. o: {experience, custom (program făcut de aplicație), first (prima zi cu seturi),
+// sessions (zile cu seturi), cycles (cicluri încheiate), week, later, ref, dismissedUntil ('aaaa-ll-zz' | null)}.
+// Propunem după ≥ 24 de săptămâni de la primul antrenament, ≥ 48 de antrenamente și ≥ 3 cicluri, doar la sfârșit de ciclu.
+var LEVEL_UP={days:168,sessions:48,cycles:3};
+function levelUpDue(o){
+  o=o||{};
+  if(o.experience!=='incepator'||!o.custom||!o.first)return null;
+  if(!cycleEdge(o.week,o.later))return null;
+  var refN=dayNum(o.ref||new Date()),f=dayNum(o.first);if(f==null)return null;
+  if(o.dismissedUntil&&isoOf(fromDayNum(refN))<=o.dismissedUntil)return null;
+  var days=refN-f;
+  if(days<LEVEL_UP.days||(o.sessions||0)<LEVEL_UP.sessions||(o.cycles||0)<LEVEL_UP.cycles)return null;
+  return {days:days,months:Math.floor(days/30.4),sessions:o.sessions,cycles:o.cycles};
+}
+// v167: ACCESORIILE CARE STAU PE LOC. items: [{name, dk, stag (Analytics.longStagnation), dismissed}] = accesoriile din plan.
+// La sfârșit de ciclu propunem schimbarea a cel mult `max` (2), cele mai „plate” întâi (schimbarea cea mai mică a 1RM-ului).
+// Exercițiile de bază nu se propun: pe ele se vede progresul (Kassiano 2022: puțină variație ajută, schimbatul des nu).
+function rotationPick(items,o){
+  o=o||{};if(!cycleEdge(o.week,o.later))return [];
+  var seen={};
+  return (items||[]).filter(function(x){
+    if(!x||!x.stag||x.dismissed||seen[x.name])return false;seen[x.name]=1;
+    return x.stag.stagnant===true&&!x.stag.idle;
+  }).sort(function(a,b){return (a.stag.changePct||0)-(b.stag.changePct||0);}).slice(0,o.max||2);
+}
 // Cauzele probabile ale unei stagnări: somn/energie mici (media < 5,5 din ≥ 4 note pe 14 zile),
 // slăbit prea repede (kcalDir = +1 la recompoziție/slăbit), o durere activă pe zonă
 function stagnationCauses(opts){
@@ -1371,7 +1398,7 @@ var API={
   PAIN_ZONES:PAIN_ZONES,painZoneLabel:painZoneLabel,painFromText:painFromText,validRating:validRating,migrateDayNotes:migrateDayNotes,
   painAffects:painAffects,zonesFor:zonesFor,painLevel:painLevel,activePains:activePains,painFor:painFor,
   stagnationAdvice:stagnationAdvice,missedDays:missedDays,missedPlan:missedPlan,
-  ratingAvg:ratingAvg,deloadSignal:deloadSignal,stagnationCauses:stagnationCauses,measurementDue:measurementDue,energyVsTraining:energyVsTraining,weeklyVerdict:weeklyVerdict,
+  ratingAvg:ratingAvg,deloadSignal:deloadSignal,cycleEdge:cycleEdge,levelUpDue:levelUpDue,LEVEL_UP:LEVEL_UP,rotationPick:rotationPick,stagnationCauses:stagnationCauses,measurementDue:measurementDue,energyVsTraining:energyVsTraining,weeklyVerdict:weeklyVerdict,
   deloadEnd:deloadEnd,isoOf:isoOf,extendOverride:extendOverride,lowEnergy:lowEnergy,dayModeAuto:dayModeAuto,easyDays:easyDays,kcalAdvice:kcalAdvice,KCAL_ZONES:KCAL_ZONES,
   navyBF:navyBF,bodyCompTable:bodyCompTable,
   weightTrend:weightTrend,pullPush:pullPush,
