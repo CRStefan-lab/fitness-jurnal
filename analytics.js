@@ -943,7 +943,7 @@ function addMonths(d,n){
 function sumKey(y,m){return y+'-'+String(m+1).padStart(2,'0');}
 // → {first:Date|null, ready:[cele mai noi primele], next:[cele mai apropiate primele]}
 // element: {key, kind:'month'|'period', y, m, months, from, to (exclusiv), due}
-function summaryList(rows,ref,isStrength){
+function summaryList(rows,ref,isStrength,cycles){
   var rn=dayNum(ref||new Date()),months={},firstN=null,out={first:null,ready:[],next:[]};
   (rows||[]).forEach(function(r){
     if(!r||r.type!=='antrenament'||(isStrength&&!isStrength(r.exercise)))return;
@@ -966,6 +966,12 @@ function summaryList(rows,ref,isStrength){
     var due=addMonths(first,n),it={key:'p'+n,kind:'period',months:n,from:first,to:due,due:due};
     if(dayNum(due)<=rn)out.ready.push(it);
     else if(n<=12||!pend){out.next.push(it);pend++;}
+  });
+  // v167: ciclurile de 8 săptămâni încheiate ([{n, from, to}], to = lunea ciclului următor), cu rezumatul lor
+  (cycles||[]).forEach(function(c){
+    var f=dayNum(c.from),t=dayNum(c.to);if(f==null||t==null||t<=f||!(c.n>0))return;
+    var it={key:'c'+c.n,kind:'cycle',n:c.n,from:fromDayNum(f),to:fromDayNum(t),due:fromDayNum(t)};
+    if(t<=rn)out.ready.push(it);
   });
   out.ready.sort(function(a,b){return (dayNum(b.due)-dayNum(a.due))||((b.kind==='period')-(a.kind==='period'));});
   out.next.sort(function(a,b){return (dayNum(a.due)-dayNum(b.due))||((a.kind==='period')-(b.kind==='period'));});
@@ -1039,6 +1045,7 @@ function periodSummary(rows,from,to,opts){
 }
 // Ce spune antrenorul la sfârșit (ecranul are propoziția pentru fiecare cod)
 function summaryVerdict(s,item){
+  if(item&&item.kind==='cycle')return 'cycle';
   if(item&&item.kind==='period')return item.months===3?'p3':(item.months===6?'p6':(item.months===12?'p12':'py'));
   if(!s)return 'ok';
   if(s.first)return s.days<4?'start':'first';
@@ -1342,6 +1349,118 @@ function placeDel(places,id){
   p.list=p.list.filter(function(x){return x.id!==id;});if(p.active&&p.active.id===id)p.active=null;return p;
 }
 
+// ═══ v167 — MOTIVAȚIA: seria pe săptămâni, revenirea după pauză, ciclul încheiat, ora obișnuită, reperele personale ═══
+// Seria pe săptămâni. weeks = [{p: antrenamente plănuite, d: făcute, x: săptămână iertată (boală, durere spusă antrenorului),
+// cur: săptămâna de acum}], de la cea mai veche. O săptămână intră în serie când d ≥ p (sau d > 0 când nu era nimic plănuit);
+// cea iertată, cea fără nimic plănuit și cea de acum (încă neîncheiată) nu rup seria, doar nu o cresc.
+// → {cur, best, run:[seria după fiecare săptămână]}
+function weekStreak(weeks){
+  var run=0,best=0,out=[];
+  (weeks||[]).forEach(function(w){
+    var p=Math.max(0,+w.p||0),d=Math.max(0,+w.d||0),kept=p>0?d>=p:d>0;
+    if(kept)run++;
+    else if(!(w.x||p===0||w.cur))run=0;
+    if(run>best)best=run;
+    out.push(run);
+  });
+  return {cur:run,best:best,run:out};
+}
+// Revenirea după o pauză lungă. Dacă între două antrenamente (sau între ultimul și azi) au trecut ≥ 14 zile, primele două
+// săptămâni de după pauză sunt de revenire: săptămâna 1 cu 90 % din greutatea de dinainte (80 % după ≥ 28 de zile),
+// săptămâna 2 cu 95 % (90 %). skip = data ISO a revenirii la care omul a spus „merg direct pe greutățile vechi".
+// → {gap: zilele de pauză, back: Date (prima zi de după pauză), day: a câta zi de la ea, week: 1|2, factor} sau null
+var RETURN_GAP=14,RETURN_DAYS=14;
+function returnInfo(rows,ref,isStrength,skip){
+  var rn=dayNum(ref||new Date()),set={};if(rn==null)return null;
+  (rows||[]).forEach(function(r){
+    if(!r||r.type!=='antrenament'||(isStrength&&!isStrength(r.exercise)))return;
+    var n=dayNum(r.date);if(n!=null&&n<=rn)set[n]=1;
+  });
+  var ds=Object.keys(set).map(Number).sort(function(a,b){return a-b;});
+  if(!ds.length)return null;
+  if(ds[ds.length-1]!==rn)ds.push(rn);
+  for(var i=ds.length-1;i>0;i--){
+    if(rn-ds[i]>=RETURN_DAYS)break;
+    var gap=ds[i]-ds[i-1];
+    if(gap>=RETURN_GAP){
+      if(skip&&isoOfNum(ds[i])===skip)return null;
+      var day=rn-ds[i],long=gap>=28,w=day<7?1:2;
+      return {gap:gap,back:fromDayNum(ds[i]),backIso:isoOfNum(ds[i]),day:day,week:w,factor:w===1?(long?0.8:0.9):(long?0.9:0.95)};
+    }
+  }
+  return null;
+}
+// Ciclul încheiat: primul și ultimul antrenament obișnuit (fără săptămâna ușoară) din [from, to), la fiecare exercițiu din names.
+// isDl(r) → true la seturile care nu intră în calcule. → [{name, a:{kg,reps}, z:{kg,reps}, pct, up}]
+function cycleCompare(rows,from,to,names,isDl){
+  var a=dayNum(from),z=dayNum(to),by={},want={};
+  (names||[]).forEach(function(n){want[n]=1;});
+  (rows||[]).forEach(function(r){
+    if(!r||r.type!=='antrenament'||!want[r.exercise]||(isDl&&isDl(r)))return;
+    var n=dayNum(r.date);if(n==null||n<a||n>=z)return;
+    var s={kg:parseFloat(r.kg)||0,reps:parseFloat(r.reps)||0},m=by[r.exercise]||(by[r.exercise]={});
+    if(!m[n]||exScore(s)>exScore(m[n]))m[n]=s;
+  });
+  var out=[];
+  (names||[]).forEach(function(name){
+    var m=by[name];if(!m)return;
+    var ks=Object.keys(m).map(Number).sort(function(x,y){return x-y;});if(ks.length<2)return;
+    var f=m[ks[0]],l=m[ks[ks.length-1]],sf=exScore(f);if(!(sf>0))return;
+    var pct=(exScore(l)-sf)/sf;
+    out.push({name:name,a:f,z:l,pct:pct,up:pct>0.001});
+  });
+  return out;
+}
+// Ora la care începi de obicei: mediana orei primului set, în ultimele `weeks` săptămâni (cel puțin 4 zile).
+// → {min: minutul din zi, rotunjit la 5, days} sau null
+function usualStart(rows,ref,weeks){
+  var rn=dayNum(ref||new Date()),lim=rn-7*(weeks||8),first={};
+  (rows||[]).forEach(function(r){
+    if(!r||r.type!=='antrenament')return;
+    var n=dayNum(r.date),ts=+(r.sts||r.ts);if(n==null||n<=lim||n>rn||!(ts>0))return;
+    var t=new Date(ts);if(dayNum(t)!==n)return;
+    var m=t.getHours()*60+t.getMinutes();
+    if(first[n]==null||m<first[n])first[n]=m;
+  });
+  var v=Object.keys(first).map(function(k){return first[k];}).sort(function(x,y){return x-y;});
+  if(v.length<4)return null;
+  var md=v.length%2?v[(v.length-1)/2]:(v[v.length/2-1]+v[v.length/2])/2;
+  return {min:Math.round(md/5)*5,days:v.length};
+}
+// Reperele cu sens personal. o = {pairs:[{easy, hard}] (varianta ușoară → cea grea), months:[3,6,12…]}
+// → [{kind:'dbl', name, kg (true = greutatea, false = repetările), from, to, date} | {kind:'var', name, from, date}
+//    | {kind:'time', months, date}], fiecare cu data în care s-a întâmplat
+function personalMilestones(rows,o){
+  o=o||{};
+  var tr=(rows||[]).filter(function(r){return r&&r.type==='antrenament'&&dayNum(r.date)!=null;})
+    .map(function(r){return {n:dayNum(r.date),ex:r.exercise,kg:parseFloat(r.kg)||0,reps:parseFloat(r.reps)||0};})
+    .sort(function(a,b){return a.n-b.n;});
+  var out=[];if(!tr.length)return out;
+  // dublat: greutatea (sau, fără greutate, repetările) din prima zi, dublată mai târziu
+  var by={};tr.forEach(function(r){(by[r.ex]=by[r.ex]||[]).push(r);});
+  Object.keys(by).forEach(function(ex){
+    var l=by[ex],n0=l[0].n,kgEx=l.some(function(r){return r.kg>0;}),base=0;
+    l.forEach(function(r){if(r.n===n0)base=Math.max(base,kgEx?r.kg:r.reps);});
+    if(!(base>=(kgEx?2:3)))return;
+    for(var i=0;i<l.length;i++){var v=kgEx?l[i].kg:l[i].reps;if(l[i].n>n0&&v>=2*base){out.push({kind:'dbl',name:ex,kg:kgEx,from:base,to:v,date:fromDayNum(l[i].n)});break;}}
+  });
+  // varianta grea, după cea ușoară
+  (o.pairs||[]).forEach(function(p){
+    var e=by[p.easy],h=by[p.hard];if(!e||!h)return;
+    var hf=null;h.forEach(function(r){if(r.n>e[0].n&&hf===null)hf=r.n;});
+    if(hf!==null)out.push({kind:'var',name:p.hard,from:p.easy,date:fromDayNum(hf)});
+  });
+  // de câte luni ești aici: primul antrenament de după aniversare
+  var f=fromDayNum(tr[0].n);
+  (o.months||[3,6,12,24]).forEach(function(m){
+    var due=dayNum(addMonths(f,m)),hit=null;
+    for(var i=0;i<tr.length&&hit===null;i++)if(tr[i].n>=due)hit=tr[i].n;
+    if(hit!==null)out.push({kind:'time',months:m,date:fromDayNum(hit)});
+  });
+  return out;
+}
+
+
 var API={
   parseRo:parseRo,dayNum:dayNum,fromDayNum:fromDayNum,weekdayOf:weekdayOf,mondayOf:mondayOf,roDate:roDate,
   adherence:adherence,
@@ -1367,7 +1486,8 @@ var API={
   startProfile:startProfile,startDaysCheck:startDaysCheck,
   chartGaps:chartGaps,rollingMean:rollingMean,weeklyPoints:weeklyPoints,chartTicks:chartTicks,chartRanges:chartRanges,
   PLATES_ALL:PLATES_ALL,PLATES_DEFAULT:PLATES_DEFAULT,plateLoad:plateLoad,loadableNear:loadableNear,loadStep:loadStep,gearClean:gearClean,barFor:barFor,
-  GYM_GEAR:GYM_GEAR,DB_STEPS:DB_STEPS,gearDefault:gearDefault,placeNames:placeNames,isoPlus:isoPlus,placesClean:placesClean,placeNow:placeNow,placeById:placeById,placeChoose:placeChoose,placeDaysLeft:placeDaysLeft,placeAdd:placeAdd,placeDel:placeDel
+  GYM_GEAR:GYM_GEAR,DB_STEPS:DB_STEPS,gearDefault:gearDefault,placeNames:placeNames,isoPlus:isoPlus,placesClean:placesClean,placeNow:placeNow,placeById:placeById,placeChoose:placeChoose,placeDaysLeft:placeDaysLeft,placeAdd:placeAdd,placeDel:placeDel,
+  weekStreak:weekStreak,returnInfo:returnInfo,RETURN_GAP:RETURN_GAP,cycleCompare:cycleCompare,usualStart:usualStart,personalMilestones:personalMilestones
 };
 if(typeof module!=='undefined'&&module.exports){module.exports=API;}
 else{root.Analytics=API;}

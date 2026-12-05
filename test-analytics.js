@@ -1138,5 +1138,60 @@ console.log('▸ Graficele');
   eq(A.loadableNear(18.5,2,[5,2.5,1,0.5]).down,18,'mâner 2, discuri de 5, 2,5, 1, 0,5: 18,5 → 18');eq(A.loadableNear(18.5,2,[5,2.5,1,0.5]).up,19,'… sau 19');
 })();
 
+// ── v167. Motivația
+console.log('▸ v167 — seria pe săptămâni');
+(function(){
+  var W=function(p,d,x,cur){return {p:p,d:d,x:x,cur:cur};};
+  var r=A.weekStreak([W(3,3),W(3,4),W(3,2),W(3,3),W(3,3)]);
+  eq(r.cur,2,'o săptămână cu mai puțin rupe seria: 2 după ea');eq(r.best,2,'cea mai lungă: 2');eq(r.run.join(','),'1,2,0,1,2','seria pe săptămâni');
+  r=A.weekStreak([W(3,3),W(3,0,1),W(3,3)]);eq(r.cur,2,'săptămâna iertată (boală) nu rupe seria');
+  r=A.weekStreak([W(3,3),W(0,0),W(3,3)]);eq(r.cur,2,'săptămâna fără nimic plănuit nu rupe seria');
+  r=A.weekStreak([W(3,3),W(3,3),W(3,1,0,1)]);eq(r.cur,2,'săptămâna de acum, neterminată, nu rupe seria');
+  r=A.weekStreak([W(3,3),W(3,3),W(3,3,0,1)]);eq(r.cur,3,'săptămâna de acum, făcută, crește seria');
+  r=A.weekStreak([W(0,2)]);eq(r.cur,1,'nimic plănuit, dar ai venit: intră');
+  eq(A.weekStreak([]).cur,0,'fără săptămâni: 0');
+})();
+console.log('▸ v167 — revenirea după pauză');
+(function(){
+  var rows=[set('02.11.2026','X',50,8),set('05.11.2026','X',50,8)];
+  eq(A.returnInfo(rows,A.parseRo('12.11.2026')),null,'7 zile: nu e pauză lungă');
+  var r=A.returnInfo(rows,A.parseRo('19.11.2026'));
+  eq(r&&r.gap,14,'14 zile: pauză lungă');eq(r&&r.day,0,'azi e prima zi de după pauză');eq(r&&r.week,1,'săptămâna 1');eq(r&&r.factor,0.9,'90 %');
+  rows.push(set('19.11.2026','X',45,8));
+  r=A.returnInfo(rows,A.parseRo('27.11.2026'));eq(r&&r.week,2,'a doua săptămână');eq(r&&r.factor,0.95,'95 %');eq(r&&r.backIso,'2026-11-19','revenirea pe 19.11');
+  rows.push(set('26.11.2026','X',48,8));eq(A.returnInfo(rows,A.parseRo('03.12.2026')),null,'după două săptămâni: gata');
+  r=A.returnInfo([set('01.10.2026','X',50,8)],A.parseRo('05.11.2026'));eq(r&&r.factor,0.8,'după ≥ 28 de zile: 80 %');
+  eq(A.returnInfo(rows,A.parseRo('20.11.2026'),null,'2026-11-19'),null,'„merg direct pe greutățile vechi”: fără revenire');
+  eq(A.returnInfo([],REF),null,'om nou: fără revenire');
+  r=A.returnInfo([set('01.10.2026','Pași',0,5000)],A.parseRo('05.11.2026'),function(n){return n!=='Pași';});eq(r,null,'doar exercițiile de forță contează');
+})();
+console.log('▸ v167 — ciclul încheiat');
+(function(){
+  var rows=[set('05.10.2026','A',40,8),set('07.10.2026','A',40,10),set('16.11.2026','A',50,8),set('23.11.2026','A',35,8)];
+  rows[3].dl=1;
+  var c=A.cycleCompare(rows,A.parseRo('05.10.2026'),A.parseRo('30.11.2026'),['A','B'],function(r){return !!r.dl;});
+  eq(c.length,1,'doar exercițiile cu două zile');eq(c[0].a.kg,40,'pornit de la 40');eq(c[0].z.kg,50,'ajuns la 50 (săptămâna ușoară nu se ia)');eq(c[0].up,true,'a urcat');
+  var l=A.summaryList(rows,A.parseRo('05.12.2026'),null,[{n:1,from:A.parseRo('05.10.2026'),to:A.parseRo('30.11.2026')}]);
+  var it=l.ready.filter(function(x){return x.kind==='cycle';})[0];
+  eq(it&&it.key,'c1','rezumatul ciclului 1 e gata');eq(A.summaryVerdict({},it),'cycle','vorba antrenorului pentru ciclu');
+  l=A.summaryList(rows,A.parseRo('25.11.2026'),null,[{n:1,from:A.parseRo('05.10.2026'),to:A.parseRo('30.11.2026')}]);
+  eq(l.ready.filter(function(x){return x.kind==='cycle';}).length,0,'înainte de capăt: nu e gata');
+})();
+console.log('▸ v167 — ora obișnuită și reperele personale');
+(function(){
+  var rows=[];['02.11.2026','04.11.2026','06.11.2026','09.11.2026','11.11.2026'].forEach(function(d,i){
+    var x=set(d,'A',40,8),p=A.parseRo(d);x.sts=new Date(p.getFullYear(),p.getMonth(),p.getDate(),18,[20,35,30,25,40][i]).getTime();rows.push(x);});
+  var u=A.usualStart(rows,A.parseRo('12.11.2026'));eq(u&&u.min,18*60+30,'de obicei pe la 18:30');eq(u&&u.days,5,'din 5 zile');
+  eq(A.usualStart(rows.slice(0,3),A.parseRo('12.11.2026')),null,'sub 4 zile: nu știu');
+  var m=A.personalMilestones([set('01.03.2026','A',10,8),set('01.05.2026','A',18,8),set('01.06.2026','A',20,8),set('01.06.2026','F',0,4),set('01.07.2026','F',0,8),
+    set('01.03.2026','Pike pe genunchi',0,8),set('01.08.2026','Pike',0,5),set('03.06.2026','A',20,8),set('05.03.2027','A',20,8)],
+    {pairs:[{easy:'Pike pe genunchi',hard:'Pike'}],months:[3,6,12]});
+  var k=function(kind){return m.filter(function(x){return x.kind===kind;});};
+  eq(k('dbl').length,2,'dublat: greutatea la A și repetările la F');
+  eq(A.roDate(A.dayNum(k('dbl').filter(function(x){return x.name==='A';})[0].date)),'01.06.2026','A dublat pe 1.06 (de la 10 la 20)');
+  eq(k('var').length,1,'varianta grea, după cea ușoară');
+  eq(k('time').map(function(x){return x.months+':'+A.roDate(A.dayNum(x.date));}).join(','),'3:01.06.2026,6:05.03.2027,12:05.03.2027','3, 6 și 12 luni: primul antrenament de după');
+})();
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);
