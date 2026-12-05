@@ -1179,6 +1179,8 @@ console.log('▸ Graficele');
   eq(A.rotationPick(items,{week:5}).length,0,'la mijloc de ciclu: nimic');
   eq(A.rotationPick(items,{week:1,later:false}).length,0,'săpt. 1 a primului ciclu: nimic');
   eq(A.rotationPick([Object.assign(it('C',true,false,-3),{dismissed:true})],{week:8}).length,0,'amânat: nimic');
+})();
+
 // ── Prima dată la un exercițiu: „Cum a fost setul?”
 console.log('▸ Cum a fost setul (prima dată)');
 (function(){
