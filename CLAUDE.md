@@ -67,7 +67,8 @@ Navigarea: patru file jos (Azi / Plan / Progres / Nutriție); Setările se desch
 | `test-coach.js` | Teste antrenor — `node test-coach.js` (fiecare regulă pe rând + invarianți pe toate combinațiile: greutatea nu scade în afara săptămânii ușoare, nu crește sub minimul de repetări, crește doar cu pasul exercițiului; trebuie 0 FAIL) |
 | `test-antrenor.js` | Verificările antrenorului — `node test-antrenor.js` (Playwright + Chromium; aplicația adevărată cu jurnale fixe, ziua fixată pe 3.12.2026: săptămânile 1–8, „cât de greu a fost”, săptămâna ușoară, ciclul 2, durere, energie, accesorii, fără greutate, sub minimul de repetări, aparate și cablu; trebuie 0 FAIL) |
 | `test-seturi.js` | Verificările seturilor — `node test-seturi.js` (Playwright + Chromium; „+ set” / „− set”, ștergerea unui set salvat, „Pune-l la loc”, în română și engleză; `SHOTS=dosar` salvează și capturi; trebuie 0 FAIL) |
-| `sw.js` | Service worker — HTML-ul și scripturile proprii rețea-întâi (limită 3 s), fonturile și imaginile cache-first |
+| `sw.js` | Service worker — din v167 TOTUL din copia de pe telefon a versiunii instalate (pornire imediată, fără versiuni amestecate); atingerea notificărilor (`notifOpen`) |
+| `test-fiabilitate.js` | Verificările de fiabilitate — `node test-fiabilitate.js` (Playwright + server local pe 127.0.0.1, ca service worker-ul să meargă: pornirea cu semnal slab și fără internet, versiunea nouă întreagă, atingerea notificărilor, importul cu „Înainte de ultima schimbare”, importul pe telefon plin, întoarcerea la o copie, setările pauzei în copie; trebuie 0 FAIL) |
 | `i18n-en.js` | Dicționarul RO→EN (`window.I18N_EN`, ~4 500 de intrări), încărcat doar când limba e engleza |
 | `fonts/` | Atkinson Hyperlegible Next (SIL OFL), pus în aplicație ca să meargă fără internet |
 | `icons/` | Iconițele PNG (192/512/maskable/apple-touch/favicon) |
@@ -165,6 +166,8 @@ Navigarea: patru file jos (Azi / Plan / Progres / Nutriție); Setările se desch
 - Un rând nou înlocuiește rândul cu aceeași cheie (`addRow`, `rowKey`); ștergerile lasă urme pentru sincronizare (`markDeleted`, `store.deleted`, curățate după 90 de zile).
 - Copia (`buildBackup`): jurnalul + setările din `BACKUP_KEYS` (importul restaurează doar din această listă) + pozele de progres (`photos`, dacă `backup_photos` ≠ '0'; la import se ADAUGĂ, niciodată nu șterg). Android blochează partajarea de fișiere din PWA → se descarcă `fitness-data dd.mm.yyyy.json`.
 - Plasa de siguranță: o copie pe zi, 7 zile, în IndexedDB `fitness-snapshots` (`maybeAutoSnapshot`); supraviețuiește „Iau totul de la capăt". `requestPersistentStorage()` cere păstrarea permanentă a datelor.
+- **„Înainte de ultima schimbare” (v167):** înainte de orice înlocuire a datelor (import, întoarcerea la o copie, „Iau totul de la capăt”) starea de acum intră în același IndexedDB la cheia `SNAP_BEFORE` = 'inainte' (`snapSaveBefore(why)`, `why` = import / copie / reset), în afara rotației de 7 zile și fără să atingă copia zilei. Întoarcerea la o copie (`restoreSnapshot`) spune ce se pierde (rândurile cu `ts` de după copie). Importul (`importJSON`) spune dacă fișierul se oprește înaintea a ce ai notat (`importNewer`), scrie întâi jurnalul și, dacă telefonul n-are loc, pune totul la loc și NU spune „reușit”.
+- `BACKUP_KEYS` duce din v167 și setările pauzei (`rest_timer_*`, `keep_screen`), `rez_mode`, propunerile refuzate (`missed_dismiss`, `pp_dismiss`, `deload_dismissed_until`) și `kp_used`.
 - Sincronizarea prin fișier (FSA) e doar pe desktop și nu duce pozele.
 - Sesiunea începută înainte de miezul nopții rămâne pe ziua de ieri.
 
@@ -178,8 +181,9 @@ Navigarea: patru file jos (Azi / Plan / Progres / Nutriție); Setările se desch
 
 ### Actualizarea și service worker-ul
 
-- `sw.js` servește HTML-ul ȘI scripturile proprii rețea-întâi (`netFirst`, limită 3 s), ca toate să fie din aceeași versiune; șterge doar cache-urile `fitness-*`.
-- Versiunea nouă se anunță prin butonul plutitor `#updateBanner`; dacă omul revine în aplicație după ≥ 1 minut, fără antrenament și fără fereastră deschisă, se aplică singură.
+- **Din v167 `sw.js` servește TOT din copia versiunii instalate** (`fromCache`, doar din cache-ul `CACHE` de acum, navigările cu `ignoreSearch`): pornire imediată și cu semnal slab, iar o pagină nouă nu se poate amesteca cu scripturi vechi. `PRECACHE` se pune întreg la instalare (un fișier lipsă = versiunea nu se instalează). Un fișier NOU pe care aplicația îl încarcă la pornire trebuie pus în `PRECACHE`. `sw.js` însuși nu trece prin cache. Șterge doar cache-urile `fitness-*`.
+- Versiunea nouă vine doar când se schimbă `sw.js` (de-asta bump-ul `CACHE` e obligatoriu): se instalează în spate și se anunță prin butonul plutitor `#updateBanner`; dacă omul revine în aplicație după ≥ 1 minut, fără antrenament și fără fereastră deschisă, se aplică singură. Deci după o publicare, omul vede versiunea nouă la a doua deschidere (sau prin buton).
+- Atingerea unei notificări (`notificationclick` → `notifOpen`): aduce aplicația în față sau o deschide; mementoul de copie (`data.action` = 'backup') duce la Setări → Copie de siguranță (mesajul `NOTIF_OPEN` sau `#copie` la deschidere).
 
 ### Accesibilitate
 
