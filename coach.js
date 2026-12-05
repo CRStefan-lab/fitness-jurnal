@@ -59,7 +59,7 @@ function lastRIR(rows,exerciseName,todayRo){
   return rirRows.length?rirRows[0].note:null;
 }
 
-// v167: „Câte mai puteai?" cu cifre. Rândul `rir` păstrează note = 'easy' | 'ok' | 'hard' (versiunile vechi îl citesc așa)
+// v168: „Câte mai puteai?" cu cifre. Rândul `rir` păstrează note = 'easy' | 'ok' | 'hard' (versiunile vechi îl citesc așa)
 // și, de acum, reps = 0..4 (repetări în rezervă la ultimul set; 4 = „4 sau mai multe"). Răspunsurile vechi au doar note.
 var RIR_OF_NOTE={easy:4,ok:2,hard:0};
 function rirNote(v){v=parseInt(v,10);return v>=4?'easy':v<=0?'hard':'ok';}
@@ -82,7 +82,7 @@ function lastRIRNum(rows,exerciseName,todayRo){
   return best?rirValue(best):null;
 }
 
-// v167: SALTUL DE GREUTATE. Câte repetări ies cu greutatea următoare la același efort (Epley: 1RM ≈ kg × (1 + rep/30)).
+// v168: SALTUL DE GREUTATE. Câte repetări ies cu greutatea următoare la același efort (Epley: 1RM ≈ kg × (1 + rep/30)).
 // Dacă ar ieși sub minimul intervalului (salt mare: gantere fixe 6 → 8 kg = +33%), rămâi la greutatea de acum și
 // urci repetările peste interval, cel mult OVER_TOP în plus; apoi urci oricum. Când urci, ținta pornește de la
 // repetările care ies, nu automat de la capătul de jos. nearOf(kg) → {down, up} = greutățile care se pot pune (sau null).
@@ -101,7 +101,7 @@ function jumpPlan(lastKg,lastReps,inc,minRep,maxRep,nearOf){
 // Câte repetări în plus la aceeași greutate, după „câte mai puteai" (null = nu s-a răspuns)
 function repStep(rv,def){if(rv==null)return def;if(rv<=1)return 1;if(rv>=4)return def+1;return def;}
 
-// v167: SĂPTĂMÂNA UȘOARĂ = jumătate din seturi, 90% din greutate (Bell 2023: întâi scade volumul, greutatea doar puțin)
+// v168: SĂPTĂMÂNA UȘOARĂ = jumătate din seturi, 90% din greutate (Bell 2023: întâi scade volumul, greutatea doar puțin)
 var DELOAD={kg:0.9,sets:0.5,bwReps:0.8};
 function deloadSets(n){n=parseInt(n,10)||0;return n>1?Math.max(1,Math.round(n*DELOAD.sets)):n;}
 function deloadKg(kg){return Math.round(kg*DELOAD.kg*2)/2;}
@@ -170,7 +170,7 @@ function bwRec(o){
 }
 
 // Exercițiile de bază (⭐): programul de 8 săptămâni.
-// v167: săpt. 1–2 tehnica (ciclul 1), 7 = +1 set, 8 = săptămâna ușoară, ca înainte. În 3–6 (din ciclul 2: 2–6) crești după
+// v168: săpt. 1–2 tehnica (ciclul 1), 7 = +1 set, 8 = săptămâna ușoară, ca înainte. În 3–6 (din ciclul 2: 2–6) crești după
 // cum îți merge, nu după calendar: repetări până la capătul de sus al intervalului, apoi greutate (jumpPlan). „Câte mai
 // puteai" (0–4) mărește sau micșorează pasul; „la limită" (0) cu repetările făcute = o repetare în plus, nu pe loc.
 // o: {rows, name, target, week, plannedSets, today (dd.mm.yyyy), later, manualDeload, equip, nearOf}
@@ -312,7 +312,7 @@ function accessoryRec(o){
   }
 
   var inc=accessoryIncrement(exerciseName,maxRep,o.equip);
-  // v167: „la limită" nu mai ține pe loc; contează repetările. „Câte mai puteai" doar mărește sau micșorează pasul.
+  // v168: „la limită" nu mai ține pe loc; contează repetările. „Câte mai puteai" doar mărește sau micșorează pasul.
   var rv=lastRIRNum(rows,exerciseName,o.today);
   if(last.reps>=maxRep){
     var jp=jumpPlan(last.kg,last.reps,inc,minRep,maxRep,o.nearOf);

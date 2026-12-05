@@ -79,7 +79,7 @@ function rir(name,daysAgo,v){return {type:'rir',date:ro(daysAgo),day:'LUNI',exer
   r=await rec(N,1,S);assert(r&&r.action==='stabilize'&&r.target.indexOf('20 kg × '+mid)===0,'săpt. 1: aceeași greutate și repetări',r);
   r=await rec(N,2,S);assert(r&&r.action==='stabilize'&&r.target.indexOf('20 kg × '+mid)===0,'săpt. 2: aceeași greutate și repetări',r);
 
-  section('Săptămânile 3–6: repetări până la capătul de sus, apoi greutate (v167: după cum îți merge)');
+  section('Săptămânile 3–6: repetări până la capătul de sus, apoi greutate (v168: după cum îți merge)');
   function rirN(name,daysAgo,v){return {type:'rir',date:ro(daysAgo),day:'LUNI',exercise:name,set:'',reps:v,kg:'',note:v>=4?'easy':v<=0?'hard':'ok'};}
   var exp=await page.evaluate(function(a){return Coach.jumpPlan(20,a[1],1,a[0],a[1],null);},[MIN,MAX]);
   for(var wk=3;wk<=6;wk++){

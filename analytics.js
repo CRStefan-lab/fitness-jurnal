@@ -533,7 +533,7 @@ function ratingAvg(rows,kind,ref,days,minN){
   if(v.length<(minN||1))return null;
   return {avg:Math.round(v.reduce(function(a,b){return a+b;},0)/v.length*10)/10,n:v.length};
 }
-// v167: SĂPTĂMÂNA UȘOARĂ DUPĂ SEMNALE. stagnant = câte exerciții de bază stau pe loc (ultimele două ședințe).
+// v168: SĂPTĂMÂNA UȘOARĂ DUPĂ SEMNALE. stagnant = câte exerciții de bază stau pe loc (ultimele două ședințe).
 // Oboseala = energia sau somnul în medie ≤ 5,5 în ultimele 7 zile, sau „la limită" (0 în rezervă) la cel puțin jumătate
 // din răspunsurile „câte mai puteai" din ultimele 14 zile (minim 4). Propunem: ≥ 2 pe loc + oboseală, sau ≥ 3 pe loc.
 function rirNum(r){var v=parseInt(r&&r.reps,10);if(isFinite(v)&&String(r.reps).trim()!==''&&v>=0)return Math.min(4,v);return {easy:4,ok:2,hard:0}.hasOwnProperty(r&&r.note)?{easy:4,ok:2,hard:0}[r.note]:null;}
@@ -554,12 +554,12 @@ function deloadSignal(rows,opts){
   if(!reasons.length&&st<3)return null;
   return {stagnant:st,energy:e?e.avg:null,sleep:sl?sl.avg:null,limitShare:limitShare,reasons:reasons};
 }
-// v167: SFÂRȘITUL CICLULUI = săptămâna ușoară (8) sau prima săptămână a ciclului următor. Aici se propun schimbările mari.
+// v168: SFÂRȘITUL CICLULUI = săptămâna ușoară (8) sau prima săptămână a ciclului următor. Aici se propun schimbările mari.
 function cycleEdge(week,later){return week>=8||(week===1&&!!later);}
-// v167: DE LA ÎNCEPĂTOR LA INTERMEDIAR. o: {experience, custom (program făcut de aplicație), first (prima zi cu seturi),
+// v168: DE LA ÎNCEPĂTOR LA INTERMEDIAR. o: {experience, custom (program făcut de aplicație), first (prima zi cu seturi),
 // sessions (zile cu seturi), cycles (cicluri încheiate), week, later, ref, dismissedUntil ('aaaa-ll-zz' | null)}.
-// Propunem după ≥ 24 de săptămâni de la primul antrenament, ≥ 48 de antrenamente și ≥ 3 cicluri, doar la sfârșit de ciclu.
-var LEVEL_UP={days:168,sessions:48,cycles:3};
+// Propunem după ≥ 26 de săptămâni (6 luni) de la primul antrenament, ≥ 48 de antrenamente și ≥ 3 cicluri, doar la sfârșit de ciclu.
+var LEVEL_UP={days:182,sessions:48,cycles:3};
 function levelUpDue(o){
   o=o||{};
   if(o.experience!=='incepator'||!o.custom||!o.first)return null;
@@ -568,9 +568,9 @@ function levelUpDue(o){
   if(o.dismissedUntil&&isoOf(fromDayNum(refN))<=o.dismissedUntil)return null;
   var days=refN-f;
   if(days<LEVEL_UP.days||(o.sessions||0)<LEVEL_UP.sessions||(o.cycles||0)<LEVEL_UP.cycles)return null;
-  return {days:days,months:Math.floor(days/30.4),sessions:o.sessions,cycles:o.cycles};
+  return {days:days,months:Math.round(days/30.44),sessions:o.sessions,cycles:o.cycles};
 }
-// v167: ACCESORIILE CARE STAU PE LOC. items: [{name, dk, stag (Analytics.longStagnation), dismissed}] = accesoriile din plan.
+// v168: ACCESORIILE CARE STAU PE LOC. items: [{name, dk, stag (Analytics.longStagnation), dismissed}] = accesoriile din plan.
 // La sfârșit de ciclu propunem schimbarea a cel mult `max` (2), cele mai „plate” întâi (schimbarea cea mai mică a 1RM-ului).
 // Exercițiile de bază nu se propun: pe ele se vede progresul (Kassiano 2022: puțină variație ajută, schimbatul des nu).
 function rotationPick(items,o){

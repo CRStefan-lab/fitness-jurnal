@@ -90,7 +90,7 @@ eq(C.accessoryIncrement('Flexii biceps cu gantere',12,['gantere']),1,'biceps cu 
 })();
 
 // ── 3. Exercițiile de bază, săptămână cu săptămână (6–10 repetări)
-// v167: în săpt. 3–6 crești după cum îți merge: repetări până la capătul de sus, apoi greutate (cu repetările care ies)
+// v168: în săpt. 3–6 crești după cum îți merge: repetări până la capătul de sus, apoi greutate (cu repetările care ies)
 console.log('▸ Exercițiile de bază');
 function rirN(ex,daysAgo,v){return {date:ro(daysAgo),type:'rir',exercise:ex,note:C.rirNote(v),reps:v};}
 (function(){
@@ -123,7 +123,7 @@ function rirN(ex,daysAgo,v){return {date:ro(daysAgo),type:'rir',exercise:ex,note
   r=star(APARAT,5,sets(APARAT,3,40,8));eq(r.target,'40 kg × 10 rep','aparat în interval: repetări');
 })();
 
-// ── 3b. Saltul de greutate (v167): când pasul e mare față de greutate
+// ── 3b. Saltul de greutate (v168): când pasul e mare față de greutate
 console.log('▸ Saltul de greutate');
 (function(){
   var fix2=function(k){return {down:Math.floor(k/2+1e-9)*2,up:Math.ceil(k/2-1e-9)*2};};
@@ -150,7 +150,7 @@ console.log('▸ Saltul de greutate');
   eq(r.loadFrom,9,'9 kg rotunjit în sus la 10 (spus la „De ce așa?”)');
 })();
 
-// ── 3c. „Câte mai puteai?” (v167)
+// ── 3c. „Câte mai puteai?” (v168)
 console.log('▸ Câte mai puteai');
 (function(){
   eq(C.rirValue({note:'easy'}),4,'răspuns vechi „ușor” = 4');eq(C.rirValue({note:'ok'}),2,'„potrivit” = 2');eq(C.rirValue({note:'hard'}),0,'„la limită” = 0');

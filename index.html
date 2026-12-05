@@ -1679,7 +1679,7 @@ html[data-theme="contrast"] .pg-tile.dg-gold{background:none;border-color:var(--
 }
 @media (max-height:700px){body.ss-full .rb-clock{margin-top:8px}body.ss-full .rb-clock b{font-size:76px}}
 @media (max-height:620px){.rb-restch{display:none}}
-/* v167: „Câte mai puteai?" — cinci butoane pe un rând (0 … 4+) */
+/* v168: „Câte mai puteai?" — cinci butoane pe un rând (0 … 4+) */
 .rb-rir{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
 .rb-rir button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:84px;padding:6px 2px;border:1.5px solid var(--acc);border-radius:12px;background:none;color:var(--acc);font:inherit}
 .rb-rir button b{font-size:26px;line-height:1}
@@ -3332,7 +3332,7 @@ function initHeader(){
 
 // Săpt. 7 (+1 set): exercițiile de bază din ziua curentă care primesc setul extra (v139: toate, nu doar primul)
 var aziAddSetIdx={};
-var aziDeloadDay=false; // deload (săpt. 8 sau acceptat): jumătate din seturi (v167), ca în ținta antrenorului
+var aziDeloadDay=false; // deload (săpt. 8 sau acceptat): jumătate din seturi (v168), ca în ținta antrenorului
 var aziLightDay=false; // v140: zi ușoară (felul zilei): 90% din greutate, un set mai puțin la exercițiile de bază
 // Seturi adăugate azi din meniul ședinței: totalul dorit, per dată+exercițiu (doar în memorie;
 // seturile deja salvate rămân vizibile oricum, prin maxSavedSet)
@@ -6381,7 +6381,7 @@ function dismissRIR(){
   showToast('Sărit. Data viitoare primești ținta programului, fără potrivire.',null,true);
 }
 
-// v167: răspunsul e un număr 0–4 (repetări în rezervă); note rămâne easy/ok/hard pentru versiunile vechi
+// v168: răspunsul e un număr 0–4 (repetări în rezervă); note rămâne easy/ok/hard pentru versiunile vechi
 function saveRIR(val){
   if(!rirPromptEx)return;
   var idx=getEffectiveDayIdx(),num=typeof val==='number'?Math.max(0,Math.min(4,val)):null;
@@ -7122,7 +7122,7 @@ function aziCoachCardHtml(deloadShown){
   }
   return '';
 }
-// ═══ v167: LA SFÂRȘITUL CICLULUI (săptămâna ușoară sau prima săptămână a ciclului următor) ═══
+// ═══ v168: LA SFÂRȘITUL CICLULUI (săptămâna ușoară sau prima săptămână a ciclului următor) ═══
 function cyclesDoneNow(){var ci=getCycleInfo(),n=0;try{n=parseInt(localStorage.getItem('cycles_completed'),10)||0;}catch(e){}return Math.max(ci.cycle-1,n);}
 // De la începător la intermediar (Analytics.levelUpDue): doar la programele făcute de aplicație
 function levelUpCandidate(){
@@ -7161,8 +7161,8 @@ function rotationCandidate(){
   return Analytics.rotationPick(items,{week:getProgramWeek(),later:laterCycle()});
 }
 function rotCardHtml(c){
-  var two=c.length>1,a=c[0],nm=two?escHtml(a.name)+' și '+escHtml(c[1].name):escHtml(a.name);
-  var h='<div class="note coach-card"><strong>'+nm+(two?' stau':' stă')+' pe loc de 6 săptămâni.</strong> Pentru ciclul nou '+(two?'le poți schimba cu alte exerciții':'îl poți schimba cu alt exercițiu')+' pentru aceiași mușchi. Cele de bază rămân, ca să-ți vezi progresul.';
+  var two=c.length>1,a=c[0],nm=two?'<span>'+escHtml(a.name)+'</span> <span>și</span> <span>'+escHtml(c[1].name)+'</span>':'<span>'+escHtml(a.name)+'</span>';
+  var h='<div class="note coach-card"><strong>'+nm+' <span>'+(two?'stau':'stă')+' pe loc de 6 săptămâni.</span></strong> Pentru ciclul nou '+(two?'le poți schimba cu alte exerciții':'îl poți schimba cu alt exercițiu')+' pentru aceiași mușchi. Cele de bază rămân, ca să-ți vezi progresul.';
   return h+'<div class="btn-row note-btns"><button class="btn btn-acc" onclick="rotSwap(\''+encKey(a.name)+'\',\''+a.dk+'\')">'+(two?'Schimb primul':'Îl schimb')+'</button><button class="btn btn-ghost" onclick="rotDismiss()">Nu acum</button></div></div>';
 }
 function rotSwap(nameEnc,dk){planSt.swapAll=true;planExSheet(dk,nameEnc);}
@@ -11731,7 +11731,7 @@ getAccessoryRec=function(n,m){
   a3.whyList=why;return a3;
 };
 // v162: ținta doar în greutăți care se pot pune cu bara (sau mânerul) și discurile omului
-// v167: greutățile care se pot pune, pentru saltul de greutate socotit de antrenor (null = fără echipament cunoscut)
+// v168: greutățile care se pot pune, pentru saltul de greutate socotit de antrenor (null = fără echipament cunoscut)
 function loadNearOf(name){
   var lb=null;try{lb=loadBaseOf(name);}catch(e){}
   return lb?function(k){return Analytics.loadableNear(k,lb.base,lb.plates);}:null;
@@ -11926,11 +11926,11 @@ function dismissDeloadSuggest(){
   renderToday();
 }
 
-// v167: de ce propunem săptămâna ușoară, ca o continuare a propoziției „Stagnezi la N exerciții de bază”
+// v168: de ce propunem săptămâna ușoară, ca o continuare a propoziției „Stagnezi la N exerciții de bază”
 function deloadWhyTxt(d){
   var p=[];(d.reasons||[]).forEach(function(x){
     if(x.kind==='energy')p.push('energia ta medie e '+rbNum(x.avg)+' din 10');
-    else if(x.kind==='sleep')p.push('dormi în medie '+rbNum(x.avg)+' din 10');
+    else if(x.kind==='sleep')p.push('somnul tău mediu e '+rbNum(x.avg)+' din 10');
     else if(x.kind==='limit')p.push('la '+Math.round(x.share*100)+'% din exerciții ai terminat la limită');
   });
   return p.length?', iar '+p.join(', ')+'':'';
@@ -11946,7 +11946,7 @@ function checkAutoDeloadSuggest(){
   var stagnant=0;
   stars.forEach(function(s){if(detectStagnation(s.name))stagnant++;});
   if(stagnant<2)return null;
-  // v167: oboseala = energie sau somn mici, sau multe seturi „la limită” (Analytics.deloadSignal)
+  // v168: oboseala = energie sau somn mici, sau multe seturi „la limită” (Analytics.deloadSignal)
   return Analytics.deloadSignal(loadStore().rows,{ref:new Date(),stagnant:stagnant});
 }
 

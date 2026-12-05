@@ -1138,9 +1138,9 @@ console.log('▸ Graficele');
   eq(A.loadableNear(18.5,2,[5,2.5,1,0.5]).down,18,'mâner 2, discuri de 5, 2,5, 1, 0,5: 18,5 → 18');eq(A.loadableNear(18.5,2,[5,2.5,1,0.5]).up,19,'… sau 19');
 })();
 
-// ── v167: săptămâna ușoară după semnale
+// ── v168: săptămâna ușoară după semnale
 (function(){
-  console.log('\n▸ v167 — săptămâna ușoară după semnale');
+  console.log('\n▸ v168 — săptămâna ușoară după semnale');
   var ref=A.parseRo('05.11.2026');
   function rt(d,k,v){return {date:d,type:'rating',exercise:k,note:String(v)};}
   function rq(d,ex,v,note){return {date:d,type:'rir',exercise:ex,reps:v,note:note||(v>=4?'easy':v<=0?'hard':'ok')};}
@@ -1156,9 +1156,9 @@ console.log('▸ Graficele');
   d=A.deloadSignal([rt('04.11.2026','energy',9)],{ref:ref,stagnant:3});eq(d&&d.reasons.length,0,'trei pe loc: propunem oricum');
 })();
 
-// ── v167: începător → intermediar, accesoriile care stau pe loc
+// ── v168: începător → intermediar, accesoriile care stau pe loc
 (function(){
-  console.log('\n▸ v167 — nivelul și accesoriile la sfârșit de ciclu');
+  console.log('\n▸ v168 — nivelul și accesoriile la sfârșit de ciclu');
   var ref=A.parseRo('05.11.2026');
   var base={experience:'incepator',custom:true,first:'01.05.2026',sessions:60,cycles:3,week:8,later:true,ref:ref};
   function lv(x){return A.levelUpDue(Object.assign({},base,x));}
@@ -1168,7 +1168,7 @@ console.log('▸ Graficele');
   eq(lv({week:4}),null,'la mijloc de ciclu: nu');
   eq(lv({experience:'intermediar'}),null,'deja intermediar: nu');
   eq(lv({custom:false}),null,'programul standard: nu se atinge');
-  eq(lv({first:'01.06.2026'}),null,'sub 24 de săptămâni: nu');
+  eq(lv({first:'01.06.2026'}),null,'sub 6 luni: nu');
   eq(lv({sessions:40}),null,'sub 48 de antrenamente: nu');
   eq(lv({cycles:2}),null,'sub 3 cicluri: nu');
   eq(lv({dismissedUntil:'2026-11-20'}),null,'amânat: nu');
