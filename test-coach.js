@@ -90,29 +90,78 @@ eq(C.accessoryIncrement('Flexii biceps cu gantere',12,['gantere']),1,'biceps cu 
 })();
 
 // ── 3. Exercițiile de bază, săptămână cu săptămână (6–10 repetări)
+// v167: în săpt. 3–6 crești după cum îți merge: repetări până la capătul de sus, apoi greutate (cu repetările care ies)
 console.log('▸ Exercițiile de bază');
+function rirN(ex,daysAgo,v){return {date:ro(daysAgo),type:'rir',exercise:ex,note:C.rirNote(v),reps:v};}
 (function(){
   var r=star(GANT,1,[]);eq(r.action,'start','prima dată: găsești greutatea');
   var h=sets(GANT,3,20,8);
   r=star(GANT,1,h);eq(r.action+'|'+r.target,'stabilize|20 kg × 8 rep (consolidează)','săpt. 1: aceeași greutate');
   r=star(GANT,2,h);eq(r.action,'stabilize','săpt. 2: aceeași greutate');
-  r=star(GANT,3,h);eq(r.action+'|'+r.target,'add_rep|20 kg × 10 rep','săpt. 3: +2 repetări');
-  r=star(GANT,4,sets(GANT,3,20,10));eq(r.target,'21 kg × 6 rep','săpt. 4 la maxim: +1 kg la gantere, înapoi la minim');
-  r=star(GANT,5,h);eq(r.target,'21 kg × 6-8 rep','săpt. 5: +1 kg');
-  r=star(GANT,6,h.concat([rir(GANT,3,'easy')]));eq(r.target,'22 kg × 6-8 rep','săpt. 6 ușor data trecută: +2 kg');
-  r=star(GANT,4,h.concat([rir(GANT,3,'easy')]));eq(r.target,'21 kg × 6 rep','săpt. 4 ușor data trecută: urcă în greutate');
-  r=star(GANT,5,h.concat([rir(GANT,3,'hard')]));eq(r.action+'|'+r.target,'stabilize|20 kg × 8 rep (repetă)','la limită data trecută: repeți');
+  [3,4,5,6].forEach(function(w){
+    r=star(GANT,w,h);eq(r.action+'|'+r.target,'add_rep|20 kg × 10 rep','săpt. '+w+': +2 repetări până la capătul de sus (nu după calendar)');
+    r=star(GANT,w,sets(GANT,3,20,10));eq(r.action+'|'+r.target,'add_kg|21 kg × 8 rep','săpt. '+w+' la capătul de sus: +1 kg, cu repetările care ies (Epley), nu automat 6');
+  });
+  r=star(GANT,4,sets(GANT,3,20,9));eq(r.target,'20 kg × 10 rep','aproape de capăt: doar până la 10');
+  r=star(GANT,5,h.concat([rir(GANT,3,'easy')]));eq(r.target,'20 kg × 10 rep','„ușor” vechi (4+): +3, dar nu peste capătul de sus');
+  r=star(GANT,5,sets(GANT,3,20,6).concat([rirN(GANT,3,4)]));eq(r.target,'20 kg × 9 rep','4+ în rezervă: +3 repetări');
+  r=star(GANT,5,h.concat([rir(GANT,3,'hard')]));eq(r.action+'|'+r.target,'add_rep|20 kg × 9 rep','la limită, cu repetările în interval: o repetare în plus, nu pe loc');
+  r=star(GANT,5,h.concat([rirN(GANT,3,1)]));eq(r.target,'20 kg × 9 rep','1 în rezervă: +1');
+  r=star(GANT,5,h.concat([rirN(GANT,3,2)]));eq(r.target,'20 kg × 10 rep','2 în rezervă: +2');
+  r=star(GANT,5,sets(GANT,3,20,10).concat([rirN(GANT,3,0)]));eq(r.action,'add_kg','la limită la capătul de sus: urci în greutate');
   r=star(GANT,7,h);eq(r.action+'|'+r.target,'add_set|se adaugă 1 set → 8 rep × 20 kg × 5 seturi','săpt. 7: un set în plus');
   r=star(GANT,7,h,{sets:0});eq(r.action,'hold','săpt. 7 fără numărul de seturi: menții');
-  r=star(GANT,8,h);eq(r.action+'|'+r.target,'deload|16 kg × 8 rep · fă doar 3 din 4 seturi','săpt. 8: 80% și mai puține seturi');
-  r=star(GANT,4,h,{manual:true});eq(r.action,'deload','săptămâna ușoară cerută are prioritate');
+  r=star(GANT,8,h);eq(r.action+'|'+r.target,'deload|18 kg × 8 rep · fă doar 2 din 4 seturi','săpt. 8: jumătate din seturi, 90% din greutate');
+  r=star(GANT,8,h,{sets:3});eq(r.target,'18 kg × 8 rep · fă doar 2 din 3 seturi','săpt. 8 cu 3 seturi: 2');
+  r=star(GANT,4,h,{manual:true});eq(r.action+'|'+r.target,'deload|18 kg × 8 rep · fă doar 2 din 4 seturi','săptămâna ușoară cerută are prioritate');
   r=star(GANT,1,h,{later:true});eq(r.action+'|'+r.tag,'stabilize|REVENIRE','ciclul 2, săpt. 1: revenire');
   r=star(GANT,2,h,{later:true});eq(r.action,'add_rep','ciclul 2, săpt. 2: crește deja');
-  // aparat și cablu: pașii de 2,5 kg
-  r=star(APARAT,5,sets(APARAT,3,40,8));eq(r.target,'42.5 kg × 6-8 rep','aparat, săpt. 5: +2,5 kg');
-  r=star(CABLU,4,sets(CABLU,3,45,10));eq(r.target,'47.5 kg × 6 rep','cablu la maxim: +2,5 kg');
-  r=star(APARAT,6,sets(APARAT,3,40,8).concat([rir(APARAT,3,'easy')]));eq(r.target,'45 kg × 6-8 rep','aparat, ușor data trecută: +5 kg');
-  r=star(BARA,5,sets(BARA,3,60,8));eq(r.target,'62.5 kg × 6-8 rep','bară, săpt. 5: +2,5 kg (neschimbat)');
+  // aparat, cablu, bară: pașii de 2,5 kg; repetările după saltul mic
+  r=star(APARAT,5,sets(APARAT,3,40,10));eq(r.target,'42.5 kg × 8 rep','aparat la capăt: +2,5 kg');
+  r=star(CABLU,4,sets(CABLU,3,45,10));eq(r.target,'47.5 kg × 8 rep','cablu la capăt: +2,5 kg');
+  r=star(BARA,5,sets(BARA,3,60,10));eq(r.target,'62.5 kg × 8 rep','bară la capăt: +2,5 kg');
+  r=star(APARAT,5,sets(APARAT,3,40,8));eq(r.target,'40 kg × 10 rep','aparat în interval: repetări');
+})();
+
+// ── 3b. Saltul de greutate (v167): când pasul e mare față de greutate
+console.log('▸ Saltul de greutate');
+(function(){
+  var fix2=function(k){return {down:Math.floor(k/2+1e-9)*2,up:Math.ceil(k/2-1e-9)*2};};
+  var jp=C.jumpPlan(20,10,1,6,10,null);eq(jp.jump+'|'+jp.kg+'|'+jp.reps,'true|21|8','salt mic (5%): urci, cu 8 repetări');
+  jp=C.jumpPlan(6,15,0.5,12,15,fix2);eq(jp.jump+'|'+jp.kg+'|'+jp.reps+'|'+jp.pct,'false|8|16|33','gantere fixe 6 → 8 kg (+33%): rămâi la 6, o repetare peste interval');
+  jp=C.jumpPlan(6,19,0.5,12,15,fix2);eq(jp.jump,false,'tot peste interval la 19');
+  jp=C.jumpPlan(6,20,0.5,12,15,fix2);eq(jp.jump+'|'+jp.forced+'|'+jp.kg+'|'+jp.reps,'true|true|8|8','la capătul de sus + 5: urci oricum, cu repetările care ies');
+  jp=C.jumpPlan(40,12,2.5,8,12,null);eq(jp.jump+'|'+jp.reps,'true|10','40 → 42,5 kg la 12 repetări: cu ea ies 10');
+  jp=C.jumpPlan(10,12,2.5,8,12,null);eq(jp.jump+'|'+jp.reps,'false|13','10 → 12,5 kg (+25%) la 12 repetări: ar ieși 4, deci încă o repetare la 10');
+  jp=C.jumpPlan(20,10,1,6,10,function(){return {down:20,up:null};});eq(jp.jump+'|'+jp.top+'|'+jp.reps,'false|true|11','nicio greutate mai mare: repetări');
+  var a=acc(LAT_G,sets(LAT_G,2,6,15),{equip:['gantere'],target:'12-15'});
+  eq(a.type+'|'+a.targetStr,'at_max|12 rep × 6.5 kg','fără ganterele omului (pas 0,5 kg): urci, 12 repetări');
+  a=C.accessoryRec({rows:sets(LAT_G,2,6,15),name:LAT_G,target:'12-15',sets:3,today:TODAY,week:4,equip:['gantere'],nearOf:fix2});
+  eq(a.type+'|'+a.targetStr,'over_top|16 rep × 6 kg','gantere fixe din 2 în 2: 16 repetări la 6 kg, nu 8 kg × 12');
+  a=C.accessoryRec({rows:sets(LAT_G,2,6,20),name:LAT_G,target:'12-15',sets:3,today:TODAY,week:4,equip:['gantere'],nearOf:fix2});
+  eq(a.type+'|'+a.targetStr+'|'+a.loadFrom,'at_max|8 rep × 8 kg|6.5','după 20 de repetări: 8 kg × 8, cu greutatea rotunjită spusă');
+  a=C.accessoryRec({rows:sets(LAT_G,2,8,8),name:LAT_G,target:'12-15',sets:3,today:TODAY,week:4,equip:['gantere'],nearOf:fix2});
+  eq(a.type+'|'+a.targetStr,'below_min|10 rep × 8 kg','după salt, sub minim: urci câte 2 spre 12, nu direct 12');
+  var r=star(GANT,5,sets(GANT,3,8,10),{equip:['gantere']});
+  r=C.starRec({rows:sets(GANT,3,8,10),name:GANT,target:'6-10',week:5,plannedSets:4,today:TODAY,equip:['gantere'],nearOf:fix2});
+  eq(r.action+'|'+r.target,'over_top|8 kg × 11 rep','de bază, 8 → 10 kg (+25%): o repetare peste interval');
+  r=C.starRec({rows:sets(GANT,3,8,15),name:GANT,target:'6-10',week:5,plannedSets:4,today:TODAY,equip:['gantere'],nearOf:fix2});
+  eq(r.action+'|'+r.target,'add_kg|10 kg × 6 rep','la 15 repetări: 10 kg × 6');
+  eq(r.loadFrom,9,'9 kg rotunjit în sus la 10 (spus la „De ce așa?”)');
+})();
+
+// ── 3c. „Câte mai puteai?” (v167)
+console.log('▸ Câte mai puteai');
+(function(){
+  eq(C.rirValue({note:'easy'}),4,'răspuns vechi „ușor” = 4');eq(C.rirValue({note:'ok'}),2,'„potrivit” = 2');eq(C.rirValue({note:'hard'}),0,'„la limită” = 0');
+  eq(C.rirValue({note:'hard',reps:1}),1,'cifra are prioritate');eq(C.rirValue({note:'easy',reps:'7'}),4,'peste 4 = 4');
+  eq(C.rirValue({note:'ok',reps:''}),2,'fără cifră: din notă');eq(C.rirValue({note:'x'}),null,'necunoscut: nimic');
+  eq([0,1,2,3,4].map(C.rirNote).join(','),'hard,ok,ok,ok,easy','nota pentru versiunile vechi');
+  var rows=[rirN(GANT,9,4),rir(GANT,5,'hard'),rirN(GANT,0,3)];
+  eq(C.lastRIRNum(rows,GANT,TODAY),0,'ultimul răspuns, fără azi');
+  eq(C.lastRIRNum([],GANT,TODAY),null,'fără răspuns: nimic');
+  eq(C.repStep(null,2)+','+C.repStep(0,2)+','+C.repStep(1,2)+','+C.repStep(2,2)+','+C.repStep(4,2),'2,1,1,2,3','pasul de repetări');
+  eq([1,2,3,4,5,6].map(C.deloadSets).join(','),'1,1,2,2,3,3','săptămâna ușoară: jumătate din seturi');
 })();
 
 // ── 4. Sub minimul de repetări: aceeași greutate până îl atingi
@@ -121,21 +170,19 @@ console.log('▸ Sub minimul de repetări');
   var low=sets(APARAT,3,40,3);   // 40 kg × 3 la 6–10
   [3,4,5,6].forEach(function(w){
     var r=star(APARAT,w,low);
-    eq(r.action+'|'+r.target,'below_min|40 kg × 6 rep','săpt. '+w+': 40 × 3 → rămâi la 40 kg, ținta 6 repetări');
+    eq(r.action+'|'+r.target,'below_min|40 kg × 5 rep','săpt. '+w+': 40 × 3 → rămâi la 40 kg, +2 repetări spre minim');
   });
   var r=star(APARAT,5,low);
   eq(r.tag,'MINIM','eticheta');
   eq(r.tip,'Data trecută ai făcut 3 repetări, sub minimul de 6. Rămâi la 40 kg până ajungi la 6 repetări, apoi crești.','textul pentru om');
   r=star(APARAT,5,low.concat([rir(APARAT,3,'easy')]));eq(r.action,'below_min','„ușor" nu urcă greutatea dacă repetările au fost sub minim');
-  r=star(APARAT,5,low.concat([rir(APARAT,3,'hard')]));eq(r.action,'stabilize','„la limită" rămâne „repeți exact"');
+  r=star(APARAT,5,low.concat([rir(APARAT,3,'hard')]));eq(r.action+'|'+r.target,'below_min|40 kg × 4 rep','„la limită" sub minim: aceeași greutate, o repetare în plus');
+  r=star(APARAT,5,sets(APARAT,3,40,5));eq(r.target,'40 kg × 6 rep','la 5 repetări: ținta e minimul');
   r=star(APARAT,2,low,{later:true});eq(r.action,'below_min','ciclul 2, săpt. 2');
   r=star(APARAT,1,low);eq(r.action,'stabilize','săpt. 1–2 rămân „consolidează"');
   r=star(APARAT,7,low);eq(r.action,'add_set','săpt. 7 rămâne setul în plus');
   r=star(APARAT,8,low);eq(r.action,'deload','săpt. 8 rămâne săptămâna ușoară');
-  r=star(APARAT,5,sets(APARAT,3,40,6));eq(r.action,'add_kg','fix la minim (6): crește');
-  r=star(APARAT,4,sets(APARAT,3,40,5));eq(r.target,'40 kg × 6 rep','săpt. 4 la 5 repetări: ținta e minimul');
-  // după ce ajunge la minim, programul merge mai departe
-  r=star(APARAT,5,low.concat(sets(APARAT,1,40,6)));eq(r.target,'42.5 kg × 6-8 rep','după ce atinge minimul: crește iar');
+  r=star(APARAT,5,sets(APARAT,3,40,6));eq(r.action+'|'+r.target,'add_rep|40 kg × 8 rep','fix la minim (6): repetări');
 })();
 
 // ── 5. Fără greutate (repetări)
@@ -146,8 +193,9 @@ console.log('▸ Fără greutate');
   var h=sets(bw,3,0,10);
   eq(b(3,h).target,'12 rep','+2 repetări');
   eq(b(3,h.concat([rir(bw,3,'easy')])).target,'13 rep','ușor: +3 repetări');
+  eq(b(3,h.concat([rir(bw,3,'hard')])).action+'|'+b(3,h.concat([rir(bw,3,'hard')])).target,'add_rep|11 rep','la limită: +1, nu pe loc');
   eq(b(5,sets(bw,3,0,15)).action,'harder','peste interval: varianta mai grea');
-  eq(b(8,h).target,'7 rep · fă doar 2 din 3 seturi','săpt. 8: 70%');
+  eq(b(8,h).target,'8 rep · fă doar 2 din 3 seturi','săpt. 8: jumătate din seturi');
   eq(b(1,h).action,'stabilize','săpt. 1: consolidezi');
 })();
 
@@ -155,25 +203,30 @@ console.log('▸ Fără greutate');
 console.log('▸ Accesoriile');
 (function(){
   var a=acc(LAT_G,sets(LAT_G,2,6,12),{equip:['gantere']});eq(a.type+'|'+a.targetStr,'in_range|13 rep × 6 kg','în interval: +1 repetare');
-  a=acc(LAT_G,sets(LAT_G,2,6,15),{equip:['gantere']});eq(a.targetStr,'10 rep × 6.5 kg','la maxim, gantere: +0,5 kg');
-  a=acc(LAT_C,sets(LAT_C,2,5,15));eq(a.type+'|'+a.targetStr,'at_max|10 rep × 7.5 kg','la maxim, cablu: +2,5 kg');
+  a=acc(LAT_G,sets(LAT_G,2,6,15),{equip:['gantere']});eq(a.targetStr,'12 rep × 6.5 kg','la maxim, gantere: +0,5 kg, cu repetările care ies');
+  a=acc(LAT_C,sets(LAT_C,2,20,15));eq(a.type+'|'+a.targetStr,'at_max|10 rep × 22.5 kg','la maxim, cablu 20 kg: +2,5 kg');
+  a=acc(LAT_C,sets(LAT_C,2,5,15));eq(a.type+'|'+a.targetStr,'over_top|16 rep × 5 kg','la maxim, cablu 5 kg: +2,5 kg ar fi +50%, deci încă o repetare');
   a=acc(LAT_C,sets(LAT_C,2,5,8));eq(a.type+'|'+a.targetStr,'below_min|10 rep × 5 kg','sub minim: aceeași greutate');
-  a=acc(LAT_C,sets(LAT_C,2,5,12).concat([rir(LAT_C,2,'hard')]));eq(a.type,'hold','la limită: repeți');
+  a=acc(LAT_C,sets(LAT_C,2,5,12).concat([rir(LAT_C,2,'hard')]));eq(a.type+'|'+a.targetStr,'in_range|13 rep × 5 kg','la limită: tot +1 repetare, nu pe loc');
+  a=acc(LAT_C,sets(LAT_C,2,20,15).concat([rir(LAT_C,2,'hard')]));eq(a.type,'at_max','la limită la capăt: urci');
   a=acc(LAT_C,sets(LAT_C,2,5,12).concat([rir(LAT_C,2,'easy')]));eq(a.targetStr,'14 rep × 5 kg','ușor: +2 repetări');
-  a=acc(LAT_C,sets(LAT_C,2,5,12),{week:8});eq(a.type+'|'+a.targetStr,'deload|12 rep × 4 kg · 2 din 3 seturi','săpt. 8');
+  a=acc(LAT_C,sets(LAT_C,2,5,12),{week:8});eq(a.type+'|'+a.targetStr,'deload|12 rep × 4.5 kg · 2 din 3 seturi','săpt. 8: 90%, jumătate din seturi');
   eq(acc(LAT_C,[]),null,'fără istoric: nimic');
   eq(acc('Plank',sets('Plank',2,0,30)),null,'plank: fără țintă');
+  a=C.accessoryRec({rows:sets('Fandări bulgărești',2,20,11),name:'Fandări bulgărești',target:'8/picior',sets:3,today:TODAY,week:4,equip:['gantere']});
+  eq(a.type+'|'+a.targetStr,'at_max|8 rep × 21.5 kg','un singur număr = repetări fixe; după câteva repetări peste, urci');
   a=C.accessoryRec({rows:sets('Fandări bulgărești',2,10,8),name:'Fandări bulgărești',target:'8/picior',sets:3,today:TODAY,week:4,equip:['gantere']});
-  eq(a.type,'at_max','un singur număr = repetări fixe');
+  eq(a.type+'|'+a.targetStr,'over_top|9 rep × 10 kg','repetări fixe, pas de 10%: întâi repetări');
+  eq(C.energyAdjustAcc(acc(LAT_C,sets(LAT_C,2,5,15)),'mentii',false).type,'hold','menții: și peste interval rămâi la fel');
 })();
 
 // ── 7. Durerea și felul zilei, peste recomandare
 console.log('▸ Durerea și felul zilei');
 (function(){
-  var h=sets(GANT,3,20,8),r=star(GANT,5,h);
-  var p=C.painAdjustRec(r,{level:'hold',zone:'umar_dr'},'tip');eq(p.action+'|'+p.target,'pain_hold|20 kg × 8 rep (fără progresie)','durere: fără progresie');
+  var h=sets(GANT,3,20,10),r=star(GANT,5,h);
+  var p=C.painAdjustRec(r,{level:'hold',zone:'umar_dr'},'tip');eq(p.action+'|'+p.target,'pain_hold|20 kg × 10 rep (fără progresie)','durere: fără progresie');
   p=C.painAdjustRec(star(GANT,5,h),{level:'watch'},'tip');eq(p.action,'add_kg','durere ușoară: nimic schimbat');
-  var e=C.energyAdjustRec(star(GANT,5,h),4,'usor',true);eq(e.action+'|'+e.target,'light|18 kg × 8 rep · fă doar 3 din 4 seturi','zi ușoară: 90%');
+  var e=C.energyAdjustRec(star(GANT,5,h),4,'usor',true);eq(e.action+'|'+e.target,'light|18 kg × 10 rep · fă doar 3 din 4 seturi','zi ușoară: 90%');
   e=C.energyAdjustRec(star(GANT,5,h),4,'mentii',false);eq(e.action,'energy_hold','energie mică: menții');
   e=C.energyAdjustRec(star(GANT,5,h),4,'normal',false);eq(e.action,'add_kg','zi obișnuită: nimic schimbat');
   var a=acc(LAT_C,sets(LAT_C,2,5,15));
@@ -208,7 +261,11 @@ console.log('▸ Invarianți');
               if(r.action==='deload'){if(!(kg<40))bad.push('deload fără scădere '+name+' s'+w);continue;}
               if(kg<40)bad.push('scade greutatea '+name+' s'+w+' '+reps);
               if(reps<mn&&w<=6&&kg>40)bad.push('crește sub minim '+name+' s'+w+' '+reps+' '+t+' '+note+' '+later);
-              if(kg>40){var step=kg-40,inc=C.kgIncrement(name,equipOf(name));if(step!==inc&&step!==inc*2)bad.push('pas ciudat '+name+' '+step);}
+              if(kg>40){var step=kg-40,inc=C.kgIncrement(name,equipOf(name));if(step!==inc)bad.push('pas ciudat '+name+' '+step);}
+              if(r.action==='add_kg'){var tr=parseInt(String(r.target).match(/(\d+)\s*rep/)[1],10),mx=parseInt(t.split('-')[1],10);
+                if(tr<mn||tr>mx)bad.push('după salt, repetările în afara intervalului '+name+' '+t+' '+tr);
+                if(reps<mx)bad.push('urcă înainte de capătul de sus '+name+' '+reps+' '+t);}
+              if(w>=3&&w<=6&&!(r.action==='add_kg'||r.action==='add_rep'||r.action==='below_min'||r.action==='over_top'||(w===2&&later)))bad.push('fără progres în 3–6 '+name+' s'+w+' '+r.action);
               if(!r.tip||!r.tag)bad.push('fără text '+name+' s'+w);
             }
           });

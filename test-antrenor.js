@@ -79,33 +79,32 @@ function rir(name,daysAgo,v){return {type:'rir',date:ro(daysAgo),day:'LUNI',exer
   r=await rec(N,1,S);assert(r&&r.action==='stabilize'&&r.target.indexOf('20 kg × '+mid)===0,'săpt. 1: aceeași greutate și repetări',r);
   r=await rec(N,2,S);assert(r&&r.action==='stabilize'&&r.target.indexOf('20 kg × '+mid)===0,'săpt. 2: aceeași greutate și repetări',r);
 
-  section('Săptămânile 3–4: repetări în plus, apoi greutate');
-  r=await rec(N,3,S);assert(r&&r.action==='add_rep'&&r.target==='20 kg × '+Math.min(mid+2,MAX)+' rep','săpt. 3: +2 repetări la aceeași greutate (cel mult maximul)',r);
-  await setup({profile:GYM,rows:sets(N,3,20,MAX,S)});
-  r=await rec(N,4,S);assert(r&&r.action==='add_kg'&&r.target==='21 kg × '+MIN+' rep','săpt. 4: la maximul intervalului → +1 kg, de la minimul de repetări',r);
-  await setup({profile:GYM,rows:sets(N,3,20,mid,S).concat([rir(N,3,'easy')])});
-  r=await rec(N,3,S);assert(r&&r.action==='add_kg'&&r.target==='21 kg × '+MIN+' rep','săpt. 3, „a fost ușor" → urcă direct în greutate',r);
+  section('Săptămânile 3–6: repetări până la capătul de sus, apoi greutate (v167: după cum îți merge)');
+  function rirN(name,daysAgo,v){return {type:'rir',date:ro(daysAgo),day:'LUNI',exercise:name,set:'',reps:v,kg:'',note:v>=4?'easy':v<=0?'hard':'ok'};}
+  var exp=await page.evaluate(function(a){return Coach.jumpPlan(20,a[1],1,a[0],a[1],null);},[MIN,MAX]);
+  for(var wk=3;wk<=6;wk++){
+    await setup({profile:GYM,rows:sets(N,3,20,mid,S)});
+    r=await rec(N,wk,S);assert(r&&r.action==='add_rep'&&r.target==='20 kg × '+Math.min(mid+2,MAX)+' rep','săpt. '+wk+': +2 repetări la aceeași greutate (cel mult maximul)',r);
+    await setup({profile:GYM,rows:sets(N,3,20,MAX,S)});
+    r=await rec(N,wk,S);assert(r&&r.action==='add_kg'&&r.target==='21 kg × '+exp.reps+' rep','săpt. '+wk+': la capătul de sus → +1 kg, cu repetările care ies ('+exp.reps+')',r);
+  }
   await setup({profile:GYM,rows:sets(N,3,20,mid,S).concat([rir(N,3,'hard')])});
-  r=await rec(N,4,S);assert(r&&r.action==='stabilize'&&r.target.indexOf('20 kg × '+mid)===0,'săpt. 4, „la limită" → repetă exact',r);
-
-  section('Săptămânile 5–6: greutate');
-  await setup({profile:GYM,rows:sets(N,3,20,mid,S)});
-  r=await rec(N,5,S);assert(r&&r.action==='add_kg'&&r.target==='21 kg × '+MIN+'-'+(MIN+2)+' rep','săpt. 5: +1 kg',r);
-  await setup({profile:GYM,rows:sets(N,3,20,mid,S).concat([rir(N,3,'easy')])});
-  r=await rec(N,6,S);assert(r&&r.action==='add_kg'&&r.target.indexOf('22 kg')===0,'săpt. 6, „a fost ușor" → +2 kg',r);
-  await setup({profile:GYM,rows:sets(N,3,20,mid,S).concat([rir(N,3,'hard')])});
-  r=await rec(N,6,S);assert(r&&r.action==='stabilize','săpt. 6, „la limită" → repetă',r);
+  r=await rec(N,4,S);assert(r&&r.action==='add_rep'&&r.target==='20 kg × '+(mid+1)+' rep','„la limită" (răspuns vechi) cu repetările făcute → o repetare în plus, nu pe loc',r);
+  await setup({profile:GYM,rows:sets(N,3,20,mid,S).concat([rirN(N,3,4)])});
+  r=await rec(N,5,S);assert(r&&r.action==='add_rep'&&r.target==='20 kg × '+Math.min(mid+3,MAX)+' rep','4+ în rezervă → +3 repetări',r);
+  await setup({profile:GYM,rows:sets(N,3,20,mid,S).concat([rirN(N,3,1)])});
+  r=await rec(N,6,S);assert(r&&r.action==='add_rep'&&r.target==='20 kg × '+(mid+1)+' rep','1 în rezervă → +1 repetare',r);
 
   section('Săptămâna 7: un set în plus; săptămâna 8: săptămâna ușoară');
   await setup({profile:GYM,rows:sets(N,3,20,mid,S)});
   r=await rec(N,7,S);assert(r&&r.action==='add_set'&&r.target.indexOf((S+1)+' seturi')>0,'săpt. 7: '+(S+1)+' seturi, aceleași greutăți',r);
   r=await rec(N,8,S);
-  var dlS=Math.max(1,Math.round(S*0.7));
-  assert(r&&r.action==='deload'&&r.target.indexOf('16 kg × '+mid+' rep')===0&&r.target.indexOf('fă doar '+dlS+' din '+S)>0,'săpt. 8: 80% din greutate (16 kg), '+dlS+' din '+S+' seturi',r);
+  var dlS=Math.max(1,Math.round(S*0.5));
+  assert(r&&r.action==='deload'&&r.target.indexOf('18 kg × '+mid+' rep')===0&&r.target.indexOf('fă doar '+dlS+' din '+S)>0,'săpt. 8: 90% din greutate (18 kg), '+dlS+' din '+S+' seturi',r);
 
   section('Săptămâna ușoară cerută și ciclul 2');
   await setup({profile:GYM,rows:sets(N,3,20,mid,S),keys:{manual_deload_until:iso(-4)}});
-  r=await rec(N,4,S);assert(r&&r.action==='deload'&&r.target.indexOf('16 kg')===0,'săptămâna ușoară acceptată bate săptămâna din program',r);
+  r=await rec(N,4,S);assert(r&&r.action==='deload'&&r.target.indexOf('18 kg')===0,'săptămâna ușoară acceptată bate săptămâna din program',r);
   // ciclul 2: ultima ședință normală 20 kg, apoi o ședință de deload la 16 kg (dl:1) — revenirea pornește de la 20
   await setup({profile:GYM,rows:sets(N,10,20,mid,S).concat(sets(N,3,16,mid,S,{dl:1})),keys:{cycles_completed:'1'}});
   r=await rec(N,1,S);assert(r&&r.action==='stabilize'&&r.target.indexOf('20 kg')===0,'ciclul 2, săpt. 1: revii la greutatea dinainte de deload (20 kg, nu 16)',r);
@@ -133,13 +132,16 @@ function rir(name,daysAgo,v){return {type:'rir',date:ro(daysAgo),day:'LUNI',exer
   await setup({profile:GYM,rows:sets(ACC.name,3,6,AMIN+1,3)});
   var a=await acc(ACC.name);assert(a&&a.type==='in_range'&&a.target===(AMIN+2)+' rep × 6 kg','în interval → +1 repetare',a);
   await setup({profile:GYM,rows:sets(ACC.name,3,6,AMAX,3)});
-  a=await acc(ACC.name);assert(a&&a.type==='at_max'&&a.target===AMIN+' rep × 6.5 kg','la maxim → +0,5 kg (mușchi mic), de la minim',a);
+  a=await acc(ACC.name);var ar=a&&parseInt(a.target,10);
+  assert(a&&a.type==='at_max'&&/× 6\.5 kg$/.test(a.target)&&ar>=AMIN&&ar<=AMAX,'la maxim → +0,5 kg (mușchi mic), cu repetările care ies',a);
+  await setup({profile:GYM,rows:sets(ACC.name,3,6,AMAX,3),keys:{gear_load:JSON.stringify({bars:[{id:'m',name:'Bara mare',kg:20}],handle:0,dbStep:2})}});
+  a=await acc(ACC.name);assert(a&&a.type==='over_top'&&a.target===(AMAX+1)+' rep × 6 kg','gantere fixe din 2 în 2: 6 → 8 kg e prea mult, deci încă o repetare la 6 kg',a);
   await setup({profile:GYM,rows:sets(ACC.name,3,6,AMIN-3,3)});
-  a=await acc(ACC.name);assert(a&&a.type==='below_min'&&a.target===AMIN+' rep × 6 kg','sub minim → întâi atingi minimul',a);
+  a=await acc(ACC.name);assert(a&&a.type==='below_min'&&a.target===(AMIN-1)+' rep × 6 kg','sub minim → aceeași greutate, +2 repetări spre minim',a);
   await setup({profile:GYM,rows:sets(ACC.name,3,6,AMIN+1,3).concat([rir(ACC.name,3,'hard')])});
-  a=await acc(ACC.name);assert(a&&a.type==='hold','„la limită" → repeți',a);
+  a=await acc(ACC.name);assert(a&&a.type==='in_range'&&a.target===(AMIN+2)+' rep × 6 kg','„la limită" → tot o repetare în plus',a);
   await setup({profile:GYM,rows:sets(ACC.name,3,6,AMIN+1,3),keys:{manual_deload_until:iso(-4)}});
-  a=await acc(ACC.name);assert(a&&a.type==='deload'&&a.target.indexOf('× 5 kg')>0,'săptămâna ușoară → 80% (5 kg)',a);
+  a=await acc(ACC.name);assert(a&&a.type==='deload'&&a.target.indexOf('× 5.5 kg')>0,'săptămâna ușoară → 90% (5,5 kg)',a);
 
   section('Exerciții fără greutate');
   await setup({profile:BW});
@@ -163,7 +165,7 @@ function rir(name,daysAgo,v){return {type:'rir',date:ro(daysAgo),day:'LUNI',exer
 
   section('Sub minimul de repetări: aceeași greutate');
   await setup({profile:GYM,rows:sets(N,3,20,MIN-2,S),keys:{program_cycle_start:iso(17)}});
-  r=await rec(N,3,S);assert(r&&r.action==='below_min'&&r.target==='20 kg × '+MIN+' rep','săpt. 3, sub minim → 20 kg, ținta '+MIN+' repetări',r);
+  r=await rec(N,3,S);assert(r&&r.action==='below_min'&&r.target==='20 kg × '+MIN+' rep','săpt. 3, cu 2 sub minim → 20 kg, ținta '+MIN+' repetări',r);
   r=await rec(N,5,S);assert(r&&r.action==='below_min'&&r.target==='20 kg × '+MIN+' rep','săpt. 5, sub minim → nu crește greutatea',r);
   shown=await page.evaluate(function(a){return sessTargetNums({name:a[0],star:true,sets:a[1]});},[N,S]);
   assert(shown&&shown.kg===20&&shown.reps===MIN,'antrenamentul precompletează 20 kg × '+MIN,shown);
@@ -177,13 +179,13 @@ function rir(name,daysAgo,v){return {type:'rir',date:ro(daysAgo),day:'LUNI',exer
   assert(!!MS&&!!MA,'programul de sală are exerciții la aparat sau cablu (de bază și accesorii)',mach.map(function(e){return e.name;}));
   if(MS){
     var msm=MS.target.match(/(\d+)[–-](\d+)/);
-    await setup({profile:GYM,rows:sets(MS.name,3,40,+msm[1],MS.sets)});
-    r=await rec(MS.name,5,MS.sets);assert(r&&r.action==='add_kg'&&r.target.indexOf('42.5 kg')===0,MS.name+', săpt. 5 → +2,5 kg',r);
+    await setup({profile:GYM,rows:sets(MS.name,3,40,+msm[2],MS.sets)});
+    r=await rec(MS.name,5,MS.sets);assert(r&&r.action==='add_kg'&&r.target.indexOf('42.5 kg')===0,MS.name+', la capătul de sus → +2,5 kg',r);
   }
   if(MA){
     var mam=MA.target.match(/(\d+)[–-](\d+)/);
-    await setup({profile:GYM,rows:sets(MA.name,3,20,+mam[2],3)});
-    a=await acc(MA.name);assert(a&&a.type==='at_max'&&a.target===mam[1]+' rep × 22.5 kg',MA.name+', la maxim → +2,5 kg',a);
+    await setup({profile:GYM,rows:sets(MA.name,3,40,+mam[2],3)});
+    a=await acc(MA.name);assert(a&&a.type==='at_max'&&/× 42\.5 kg$/.test(a.target),MA.name+', la maxim → +2,5 kg',a);
   }
 
   section('Bara și discurile: ținta se poate pune (v162)');
@@ -194,21 +196,23 @@ function rir(name,daysAgo,v){return {type:'rir',date:ro(daysAgo),day:'LUNI',exer
     var bm=+BB.target.match(/(\d+)[–-](\d+)/)[1];
     await setup({profile:GYM,rows:sets(BB.name,3,42.5,bm,BB.sets)});
     r=await page.evaluate(function(a){var x=getRecommendation(a[0],8,a[1],true);return {action:x.action,target:x.target,why:(x.whyList||[]).map(function(w){return w.text;}).join(' | ')};},[BB.name,BB.sets]);
-    assert(r.action==='deload'&&r.target.indexOf('32.5 kg')===0,'săpt. 8 cu bara de 20: 80% din 42,5 = 34 kg nu se poate pune → 32,5 kg',r);
-    assert(/34 kg nu se poate pune\. Iei 32,5 kg, varianta mai ușoară/.test(r.why),'„De ce așa?” spune de ce și în ce parte',r.why);
+    assert(r.action==='deload'&&r.target.indexOf('37.5 kg')===0,'săpt. 8 cu bara de 20: 90% din 42,5 = 38,5 kg nu se poate pune → 37,5 kg',r);
+    assert(/38,5 kg nu se poate pune\. Iei 37,5 kg, varianta mai ușoară/.test(r.why),'„De ce așa?” spune de ce și în ce parte',r.why);
     await setup({profile:GYM,rows:sets(BB.name,3,42.5,bm,BB.sets),keys:{gear_load:JSON.stringify({bars:[{id:'m',name:'Bara mare',kg:20}],plates:[20,10,5,2.5,1.25,1,0.5]})}});
-    r=await rec(BB.name,8,BB.sets);assert(r&&r.target.indexOf('34 kg')===0,'cu discuri de 1 și 0,5: 34 kg rămâne',r);
+    r=await rec(BB.name,8,BB.sets);assert(r&&r.target.indexOf('38.5 kg')===0,'cu discuri de 1 și 0,5: 38,5 kg rămâne',r);
     await setup({profile:GYM,rows:sets(BB.name,3,42.5,bm,BB.sets),keys:{gear_load:JSON.stringify({bars:[{id:'m',name:'Bara mare',kg:20},{id:'s',name:'Bara scurtă',kg:7.5}]}),ex_bar:JSON.stringify((function(){var o={};o[BB.name]='s';return o;})())}});
-    r=await rec(BB.name,8,BB.sets);assert(r&&r.target.indexOf('32.5 kg')===0,'pe bara scurtă de 7,5: 34 → 32,5 (7,5 + 2 × 12,5)',r);
+    r=await rec(BB.name,8,BB.sets);assert(r&&r.target.indexOf('37.5 kg')===0,'pe bara scurtă de 7,5: 38,5 → 37,5 (7,5 + 2 × 15)',r);
+    var bmax=+BB.target.match(/(\d+)[–-](\d+)/)[2];
+    await setup({profile:GYM,rows:sets(BB.name,3,42.5,bmax,BB.sets),keys:{gear_load:JSON.stringify({bars:[{id:'m',name:'Bara mare',kg:20},{id:'s',name:'Bara scurtă',kg:7.5}]}),ex_bar:JSON.stringify((function(){var o={};o[BB.name]='s';return o;})())}});
     r=await rec(BB.name,5,BB.sets);assert(r&&r.action==='add_kg'&&r.target.indexOf('45 kg')===0,'creșterea de 2,5 kg rămâne neatinsă când se poate pune',r);
     // v165: locurile — antrenorul folosește ce e în locul de azi
     var HOME=JSON.stringify({bars:[{id:'m',name:'Bara mare',kg:20}],plates:[20,10,5,2.5,1.25,1,0.5]});
     await setup({profile:GYM,rows:sets(BB.name,3,42.5,bm,BB.sets),keys:{gear_load:HOME,gear_places:JSON.stringify({list:[{id:'alt'}],active:{id:'alt',until:'2026-12-03'}})}});
-    r=await rec(BB.name,8,BB.sets);assert(r&&r.target.indexOf('32.5 kg')===0,'azi la sală (fără discuri de 1 și 0,5): 34 → 32,5',r);
+    r=await rec(BB.name,8,BB.sets);assert(r&&r.target.indexOf('37.5 kg')===0,'azi la sală (fără discuri de 1 și 0,5): 38,5 → 37,5',r);
     await setup({profile:GYM,rows:sets(BB.name,3,42.5,bm,BB.sets),keys:{gear_load:HOME,gear_places:JSON.stringify({list:[{id:'alt'}],active:{id:'alt',until:'2026-12-02'}})}});
-    r=await rec(BB.name,8,BB.sets);assert(r&&r.target.indexOf('34 kg')===0,'sala a fost ieri: azi ești din nou Acasă, 34 kg rămâne',r);
+    r=await rec(BB.name,8,BB.sets);assert(r&&r.target.indexOf('38.5 kg')===0,'sala a fost ieri: azi ești din nou Acasă, 38,5 kg rămâne',r);
     await setup({profile:GYM,rows:sets(BB.name,3,42.5,bm,BB.sets),keys:{gear_places:JSON.stringify({list:[{id:'alt'},{id:'l1',name:'La Ana',gear:{bars:[{id:'s',name:'Bara scurtă',kg:7.5}],plates:[10,5,2.5,1.25,1,0.5]}}],active:{id:'l1',until:'2026-12-05'}})}});
-    r=await rec(BB.name,8,BB.sets);assert(r&&r.target.indexOf('34 kg')===0,'la Ana (bara de 7,5, discuri de 1 și 0,5): 34 kg se poate pune',r);
+    r=await rec(BB.name,8,BB.sets);assert(r&&r.target.indexOf('38.5 kg')===0,'la Ana (bara de 7,5, discuri de 1 și 0,5): 38,5 kg se poate pune',r);
     r=await page.evaluate(function(){placePick('acasa');return {now:placeNowId(),active:placesGet().active};});
     assert(r.now==='acasa'&&r.active===null,'„Acasă” atins: locul ales se șterge',r);
   }

@@ -1679,6 +1679,12 @@ html[data-theme="contrast"] .pg-tile.dg-gold{background:none;border-color:var(--
 }
 @media (max-height:700px){body.ss-full .rb-clock{margin-top:8px}body.ss-full .rb-clock b{font-size:76px}}
 @media (max-height:620px){.rb-restch{display:none}}
+/* v167: „Câte mai puteai?" — cinci butoane pe un rând (0 … 4+) */
+.rb-rir{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
+.rb-rir button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:84px;padding:6px 2px;border:1.5px solid var(--acc);border-radius:12px;background:none;color:var(--acc);font:inherit}
+.rb-rir button b{font-size:26px;line-height:1}
+.rb-rir button small{font-size:12px;line-height:1.2;color:var(--muted);text-align:center}
+.rir-btns.n5 .rest-timer-btn{min-width:0;flex:1;padding-left:0;padding-right:0}
 </style>
 </head>
 <body class="on-azi">
@@ -2269,13 +2275,15 @@ html[data-theme="contrast"] .pg-tile.dg-gold{background:none;border-color:var(--
 
 <div class="rest-timer" id="rirPrompt">
   <div class="rest-timer-info">
-    <div id="rirPromptTitle">Cât de greu a fost?</div>
-    <div class="rest-timer-lbl">1 tap → ținta săpt. viitoare se ajustează la tine</div>
+    <div id="rirPromptTitle">Câte mai puteai?</div>
+    <div class="rest-timer-lbl">Repetări rămase la ultimul set: 0 = ultima abia a ieșit</div>
   </div>
-  <div class="rir-btns">
-    <button class="rest-timer-btn" onclick="saveRIR('easy')">Ușor</button>
-    <button class="rest-timer-btn" onclick="saveRIR('ok')">Potrivit</button>
-    <button class="rest-timer-btn" onclick="saveRIR('hard')">La limită</button>
+  <div class="rir-btns n5">
+    <button class="rest-timer-btn" onclick="saveRIR(0)">0</button>
+    <button class="rest-timer-btn" onclick="saveRIR(1)">1</button>
+    <button class="rest-timer-btn" onclick="saveRIR(2)">2</button>
+    <button class="rest-timer-btn" onclick="saveRIR(3)">3</button>
+    <button class="rest-timer-btn" onclick="saveRIR(4)" aria-label="4 sau mai multe">4+</button>
     <button class="rest-timer-btn rir-x" onclick="dismissRIR()" title="Sar peste" aria-label="Sar peste">✕</button>
   </div>
 </div>
@@ -3324,7 +3332,7 @@ function initHeader(){
 
 // Săpt. 7 (+1 set): exercițiile de bază din ziua curentă care primesc setul extra (v139: toate, nu doar primul)
 var aziAddSetIdx={};
-var aziDeloadDay=false; // deload (săpt. 8 sau acceptat): ~70% din seturi, ca în ținta antrenorului
+var aziDeloadDay=false; // deload (săpt. 8 sau acceptat): jumătate din seturi (v167), ca în ținta antrenorului
 var aziLightDay=false; // v140: zi ușoară (felul zilei): 90% din greutate, un set mai puțin la exercițiile de bază
 // Seturi adăugate azi din meniul ședinței: totalul dorit, per dată+exercițiu (doar în memorie;
 // seturile deja salvate rămân vizibile oricum, prin maxSavedSet)
@@ -3332,7 +3340,7 @@ var extraSets={};
 function maxSavedSet(name){var d=setData[name],m=0;if(d){for(var k in d){if(d[k]&&d[k].savedOnServer&&+k>m)m=+k;}}return m;}
 // Seturile din plan pentru azi (fără cele adăugate cu „+ set")
 function plannedSets(e,ei){
-  var base=(aziDeloadDay&&e.sets>1)?Math.max(1,Math.round(e.sets*0.7)):((aziLightDay&&e.star&&e.sets>1)?e.sets-1:e.sets);
+  var base=(aziDeloadDay&&e.sets>1)?Coach.deloadSets(e.sets):((aziLightDay&&e.star&&e.sets>1)?e.sets-1:e.sets);
   return base+(aziAddSetIdx[ei]?1:0);
 }
 function effectiveSets(e,ei){
@@ -3407,7 +3415,7 @@ function aziTarget(e,firstStar,week){
     m=String(rec.target).match(/([\d.]+)\s*kg/);r=String(rec.target).match(/(\d+)\s*rep/);
     var base=String(rec.tag||'').replace(/\s*⚡/,'').trim();
     lbl=AZI_TAG[base]||base.toLowerCase();
-    up=/^add_/.test(rec.action);
+    up=/^add_|^over_top$/.test(rec.action);
   }else{
     var a=getAccessoryRec(e.name,e);if(!a)return null;
     m=a.targetStr.match(/([\d.]+)\s*kg/);r=a.targetStr.match(/(\d+)\s*rep/);
@@ -3415,7 +3423,7 @@ function aziTarget(e,firstStar,week){
     lbl={deload:'deload',hold:'repeți',below_min:'atinge minimul',light:'zi ușoară'}[a.type];
     if(!lbl&&lm&&m&&r)lbl=a.type==='at_max'?'+'+Math.round((parseFloat(m[1])-parseFloat(lm[2]))*100)/100+' kg':'+'+(parseInt(r[1],10)-parseInt(lm[1],10))+' rep';
     if(!lbl)lbl='ca data trecută';
-    up=a.type==='at_max'||a.type==='in_range';
+    up=a.type==='at_max'||a.type==='in_range'||a.type==='over_top';
   }
   if(!m&&!r)return null;
   return {v:m?parseFloat(m[1]):r[1],u:m?'kg':'rep',lbl:'azi: '+(up?'<em class="ag-up">'+lbl+'</em>':lbl)};
@@ -3714,7 +3722,7 @@ function aziSentence(c){
 function aziDot5(v){return v===undefined||v===null?0:Math.max(1,Math.min(5,Math.round(v/2)));}
 function aziWhyHtml(c){
   var picked=dayModePicked(),auto=dayModeAuto(),nm={normal:'normal',mentii:'mențin',usor:'ușor',pauza:'pauză'};
-  if(deloadNow()&&dayMode()!=='pauza')return rbSp(['E săptămâna ușoară din program: mai puține seturi și greutăți la 80%.','Nu schimbă țintele: după ea revii la greutățile de dinainte.']);
+  if(deloadNow()&&dayMode()!=='pauza')return rbSp(['E săptămâna ușoară din program: jumătate din seturi, greutăți puțin mai mici.','Nu schimbă țintele: după ea revii la greutățile de dinainte.']);
   if(!picked&&auto==='pauza')return rbSp(['Mi-ai spus că ești răcit sau bolnav.','Până te faci bine, zilele de antrenament sunt de pauză.','Dacă te simți în stare, alegi tu o zi ușoară.']);
   if(picked)return rbSp([picked===auto?'Ai ales la fel cum propusesem și eu.':'Eu propusesem „'+nm[auto]+'”.',picked===auto?'':'Ai ales tu altfel și așa rămâne notat.']);
   var s=aziDot5(ratingData.sleep),e=aziDot5(ratingData.energy),a=[];
@@ -4269,7 +4277,7 @@ function aziMemItems(c){
   rows.forEach(function(r){
     var d=parseRoDate(r.date);if(!d||d.getTime()<lim||d>ref)return;
     if(r.type==='antrenament'&&r.note&&r.note.indexOf('PR:')===0){if(!seenPr[r.exercise]||d>seenPr[r.exercise].d)seenPr[r.exercise]={d:d,date:r.date};}
-    else if(r.type==='rir'&&r.note==='hard'){if(!seenRir[r.exercise]||d>seenRir[r.exercise].d)seenRir[r.exercise]={d:d,date:r.date};}
+    else if(r.type==='rir'&&Coach.rirValue(r)===0){if(!seenRir[r.exercise]||d>seenRir[r.exercise].d)seenRir[r.exercise]={d:d,date:r.date};}
   });
   Object.keys(seenPr).forEach(function(k){prs.push({a:escHtml(k),b:'record · '+when(seenPr[k].date),d:seenPr[k].d});});
   Object.keys(seenRir).forEach(function(k){rirs.push({a:escHtml(k),b:'la limită · '+when(seenRir[k].date),d:seenRir[k].d});});
@@ -4443,7 +4451,7 @@ function renderLista(){
   var lead;
   if(dateOverride||dayOverride)lead='Notezi pentru '+(dateOverride?dayNice(schedule[c.dateDayIdx].day).toLowerCase()+', '+isoToRo(currentWorkoutDate).slice(0,5):'azi')+(dayOverride?', cu antrenamentul de '+dayNice(schedule[idx].day).toLowerCase():'')+'.';
   else if(isRecovery)lead='Mișcare ușoară. Bifezi ce ai făcut.';
-  else if(deloadNow())lead='Săptămâna ușoară din program: mai puține seturi, greutăți la 80%.';
+  else if(deloadNow())lead='Săptămâna ușoară din program: jumătate din seturi, greutăți puțin mai mici.';
   else lead={normal:aziFocusLine(coachWeek),mentii:'Azi păstrăm greutățile.',usor:'Azi ușor: 90% din greutate.'}[m]||'';
   html+='<p class="rb-lead">'+lead+'</p>';
   if(!isRecovery)html+=placeBlockHtml(ex.list.concat(customFor()));
@@ -4708,12 +4716,13 @@ function rbPlanOf(e,ei){
   o.nums=sessTargetNums(e);
   var act='';
   try{
-    if(e.star){var r=getRecommendation(key,rbCoachWeek(),e.sets,!!aziAddSetIdx[ei]);o.rec=r;if(r){act=r.action;o.why=r.whyList||[];}}
+    if(e.star){var r=getRecommendation(key,rbCoachWeek(),e.sets,!!aziAddSetIdx[ei]);o.rec=r;if(r){act=r.action==='over_top'?'more_reps':r.action;o.why=r.whyList||[];}}
     else{
       var a=getAccessoryRec(key,e);o.acc=a;
       if(a){
         act=a.type;o.why=a.whyList||[];
         if(act==='at_max')act='add_kg';
+        else if(act==='over_top')act='more_reps';
         else if(act==='in_range'){var lpa=getLastPerformance(key,getEffectiveDateRo());act=(o.nums&&lpa&&o.nums.reps-lpa.reps===1)?'add_rep':'more_reps';}
       }
     }
@@ -4955,9 +4964,9 @@ function renderSession(ei){
   if(rirPromptEx){
     var fe=null,fi=-1;list.forEach(function(x,i){if(x.name===rirPromptEx){fe=x;fi=i;}});
     html+='<p class="rb-pnote big">'+escHtml(rirPromptEx)+(fe?' · '+roCount(exDoneCount(fe,fi),'set făcut','seturi făcute'):'')+'</p>';
-    html+='<p class="rb-say" style="margin-top:10px;min-height:0">Cât de greu a fost ultimul set?</p><div style="height:14px"></div>';
-    [['easy','Ușor','mai puteam 4 sau mai multe'],['ok','Potrivit','mai puteam 2 sau 3'],['hard','La limită','ultima abia a ieșit']].forEach(function(x){html+='<button class="rb-felt" onclick="saveRIR(\''+x[0]+'\')"><b>'+x[1]+'</b><small>'+x[2]+'</small></button>';});
-    html+='<p class="rb-pnote">Din răspuns iese ținta de data viitoare: ușor înseamnă mai mult, la limită înseamnă la fel.</p>';
+    html+='<p class="rb-say" style="margin-top:10px;min-height:0">Câte repetări mai puteai face la ultimul set?</p><div style="height:14px"></div><div class="rb-rir" role="group" aria-label="Repetări rămase">';
+    [[0,'0','abia a ieșit'],[1,'1',''],[2,'2',''],[3,'3',''],[4,'4+','sau mai multe']].forEach(function(x){html+='<button onclick="saveRIR('+x[0]+')"'+(x[0]===4?' aria-label="4 sau mai multe"':'')+'><b>'+x[1]+'</b>'+(x[2]?'<small>'+x[2]+'</small>':'<small>&nbsp;</small>')+'</button>';});
+    html+='</div><p class="rb-pnote">Din răspuns iese ținta de data viitoare: aproape de limită urci puțin, cu mai multe în rezervă urci mai mult.</p>';
     html+='<button class="rb-textbtn" onclick="dismissRIR()">Sar întrebarea</button>';
     document.body.classList.add('ss-full');cont.innerHTML=html;return;
   }
@@ -5484,10 +5493,9 @@ function rirHistoryBadge(name){
   var rows=loadStore().rows.filter(function(r){return r.type==='rir'&&r.exercise===name;})
     .sort(function(a,b){return (parseRoDate(a.date)||0)-(parseRoDate(b.date)||0);});
   if(!rows.length)return '';
-  var em={easy:'ușor',ok:'potrivit',hard:'la limită'};
-  var last=rows.slice(-3).map(function(r){return em[r.note]||'';}).filter(Boolean).join(' · ');
+  var last=rows.slice(-3).map(function(r){var v=Coach.rirValue(r);return v==null?'':v>=4?'4+':String(v);}).filter(Boolean).join(' · ');
   if(!last)return '';
-  return ' <span class="rir-hist" title="Cât de greu a fost în ultimele sesiuni (de la vechi la recent)">'+last+'</span>';
+  return ' <span class="rir-hist" title="Câte repetări mai puteai la ultimul set, ultimele dăți (de la vechi la recent)">mai puteai: '+last+'</span>';
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -6357,7 +6365,7 @@ function showRIRPrompt(exName){
   rirPromptEx=exName;
   if(sessionOpen){renderSession(sessionExIdx);window.scrollTo(0,0);return;} // în antrenament întrebarea e un ecran, nu o bandă
   var el=document.getElementById('rirPrompt');
-  document.getElementById('rirPromptTitle').textContent='Cât de greu: '+exName.slice(0,28)+(exName.length>28?'…':'');
+  document.getElementById('rirPromptTitle').textContent='Câte mai puteai: '+exName.slice(0,28)+(exName.length>28?'…':'');
   el.classList.add('show');
   // Fără auto-hide: rămâne până răspunzi sau închizi cu ✕ — altfel calibrarea se pierdea din greșeală
   clearTimeout(el._t);
@@ -6373,16 +6381,19 @@ function dismissRIR(){
   showToast('Sărit. Data viitoare primești ținta programului, fără potrivire.',null,true);
 }
 
+// v167: răspunsul e un număr 0–4 (repetări în rezervă); note rămâne easy/ok/hard pentru versiunile vechi
 function saveRIR(val){
   if(!rirPromptEx)return;
-  var idx=getEffectiveDayIdx();
-  addRow({date:getEffectiveDateRo(),day:schedule[idx].day,type:'rir',exercise:rirPromptEx,set:'',reps:'',kg:'',note:val});
+  var idx=getEffectiveDayIdx(),num=typeof val==='number'?Math.max(0,Math.min(4,val)):null;
+  var note=num!=null?Coach.rirNote(num):val;
+  addRow({date:getEffectiveDateRo(),day:schedule[idx].day,type:'rir',exercise:rirPromptEx,set:'',reps:num!=null?num:'',kg:'',note:note});
   var el=document.getElementById('rirPrompt');
   el.classList.remove('show');
   clearTimeout(el._t);
   rirPromptEx=null;
   if(sessionOpen){sessAfterFelt();return;}
-  showToast(val==='easy'?'Notat. Data viitoare îți propun puțin mai mult.':val==='hard'?'Notat. Data viitoare rămâi la aceeași greutate.':'Notat. Mergi mai departe pe program.',null,true);
+  var rv=num!=null?num:Coach.rirValue({note:note});
+  showToast(rv>=4?'Notat. Data viitoare îți propun mai mult.':rv<=1?'Notat. Data viitoare urci doar puțin.':'Notat. Mergi mai departe pe program.',null,true);
 }
 
 function showWorkoutComplete(){
@@ -8315,7 +8326,7 @@ function planExHtml(){
 }
 // v158: ce înseamnă „de bază" și „accesoriu" (cum crește fiecare)
 function planKindsHtml(){
-  return '<div class="rb-kinds"><p><b>De bază</b><span>Exercițiile principale ale antrenamentului. Cresc după programul de 8 săptămâni: repetări, apoi greutate, apoi un set în plus, apoi o săptămână ușoară.</span></p>'+
+  return '<div class="rb-kinds"><p><b>De bază</b><span>Exercițiile principale ale antrenamentului. În primele două săptămâni îți fixezi tehnica, apoi crești după cum îți merge: repetări, iar când ajungi la capătul de sus, greutate. În săptămâna 7 faci un set în plus, în săptămâna 8 te odihnești.</span></p>'+
     '<p><b>Accesorii</b><span>Exercițiile care le completează. Cresc la fiecare antrenament: o repetare în plus, iar când ajungi la capătul de sus, puțin mai greu.</span></p></div>';
 }
 // Zilele (antrenamentele) în care stă același exercițiu din program, după numele lui original
@@ -9993,7 +10004,7 @@ function plannedRemainingEntries(){
     });
     ((exercises[sc.exDay].list||[]).concat(n===todayN?customFor():[])).forEach(function(e){
       if(skipped[e.name])return;
-      var pl=(deload&&e.sets>1)?Math.max(1,Math.round(e.sets*0.7)):e.sets;
+      var pl=(deload&&e.sets>1)?Coach.deloadSets(e.sets):e.sets;
       pl=Math.max(0,pl-(doneBy[e.name]||0));
       if(pl>0)out.push({name:e.name,sets:pl});
     });
@@ -10543,7 +10554,7 @@ function buildWeekSummary(){
     out+='  Program GENERAT pe profil: '+goalL+'\n';
     out+='  Echipament: '+eqL+' · '+(profile.days||'?')+' zile antrenament/săpt · nivel '+(profile.experience||'?')+'\n';
     out+='  Tempo: 2-1-2 strict pe toate exercițiile\n';
-    out+='  Progresie la exercițiile de bază: săpt 1-2 baseline (din ciclul 2: revenire, apoi +rep) · 3-4 +rep · 5-6 +kg · 7 +set · 8 deload\n';
+    out+='  Progresie la exercițiile de bază: săpt 1-2 baseline (din ciclul 2: revenire, apoi crește) · 3-6 +rep până la capătul intervalului, apoi +kg (după performanță) · 7 +set · 8 deload (1/2 din seturi, ~90% kg)\n';
     out+='  Nutriție calculată: '+customNutrition.kcal+' kcal/zi (TDEE '+customNutrition.tdee+') · P'+customNutrition.protein+' C'+customNutrition.carbs+' F'+customNutrition.fat+'\n';
     if(localStorage.getItem('nutrition_targets'))out+='  Nutriție setată de utilizator (are prioritate): '+nutTargetsText(getNutTargets())+'\n';
     if(customMeta&&customMeta.goalNotes)out+='  Notă obiectiv: '+customMeta.goalNotes+'\n';
@@ -10551,7 +10562,7 @@ function buildWeekSummary(){
     out+='  Obiectiv: hipertrofie + recompoziție (92→85 kg)\n';
     out+='  Echipament: bancă înclinabilă, gantere rotunde, bară, bloc friendly\n';
     out+='  Tempo: 2-1-2 strict pe toate exercițiile\n';
-    out+='  Progresie săptămânală la exercițiile de bază: săpt 1-2 baseline (din ciclul 2: revenire, apoi +rep) · 3-4 +rep · 5-6 +kg · 7 +set · 8 deload\n';
+    out+='  Progresie la exercițiile de bază: săpt 1-2 baseline (din ciclul 2: revenire, apoi crește) · 3-6 +rep până la capătul intervalului, apoi +kg (după performanță) · 7 +set · 8 deload (1/2 din seturi, ~90% kg)\n';
     out+='  Zile de antrenament: '+dayPlanSummaryText()+'\n';
     var ntL=getNutTargets();
     out+='  Nutriție'+(localStorage.getItem('nutrition_targets')?' (setată de utilizator)':'')+': '+(ntL?nutTargetsText(ntL):'—')+'\n';
@@ -11489,15 +11500,15 @@ function preloadToday(){
 var WEEK_FOCUS=[
   {label:'Găsește greutatea de start',short:'Baseline'},
   {label:'Consolidează tehnica',short:'Tehnică'},
-  {label:'+1-2 repetări la exercițiile de bază',short:'+rep'},
-  {label:'+1-2 repetări la exercițiile de bază',short:'+rep'},
-  {label:'+1-2 kg la exercițiile de bază',short:'+kg'},
-  {label:'+1-2 kg la exercițiile de bază',short:'+kg'},
+  {label:'Crești: repetări, apoi greutate',short:'Crești'},
+  {label:'Crești: repetări, apoi greutate',short:'Crești'},
+  {label:'Crești: repetări, apoi greutate',short:'Crești'},
+  {label:'Crești: repetări, apoi greutate',short:'Crești'},
   {label:'+1 set la exercițiile de bază',short:'+set'},
-  {label:'Săptămâna ușoară: greutăți la 80%, mai puține seturi',short:'Ușoară'}
+  {label:'Săptămâna ușoară: jumătate din seturi, greutăți la 90%',short:'Ușoară'}
 ];
 // v139: din ciclul 2, primele două săptămâni nu mai sunt „găsește greutatea": o știi deja
-var WEEK_FOCUS_LATER={0:{label:'Revenire: greutățile de dinainte de săptămâna ușoară',short:'Revenire'},1:{label:'+1-2 repetări la exercițiile de bază',short:'+rep'}};
+var WEEK_FOCUS_LATER={0:{label:'Revenire: greutățile de dinainte de săptămâna ușoară',short:'Revenire'},1:{label:'Crești: repetări, apoi greutate',short:'Crești'}};
 function weekFocus(week,later){var i=Math.max(1,Math.min(8,week||1))-1;return (later&&WEEK_FOCUS_LATER[i])||WEEK_FOCUS[i];}
 function ddmm(d){return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0');}
 
@@ -11664,10 +11675,16 @@ getAccessoryRec=function(n,m){
   a3.whyList=why;return a3;
 };
 // v162: ținta doar în greutăți care se pot pune cu bara (sau mânerul) și discurile omului
+// v167: greutățile care se pot pune, pentru saltul de greutate socotit de antrenor (null = fără echipament cunoscut)
+function loadNearOf(name){
+  var lb=null;try{lb=loadBaseOf(name);}catch(e){}
+  return lb?function(k){return Analytics.loadableNear(k,lb.base,lb.plates);}:null;
+}
 function loadAdjust(r,field,action,name,why){
   if(!r||!r[field])return r;
   var lb=loadBaseOf(name);if(!lb)return r;
   var la=Coach.loadAdjustTarget(r[field],function(k){return Analytics.loadableNear(k,lb.base,lb.plates);},action);
+  if(!la&&r.loadFrom){var mk=String(r[field]).match(/([\d.]+)\s*kg/);if(mk&&parseFloat(mk[1])>r.loadFrom)la={target:r[field],from:r.loadFrom,to:parseFloat(mk[1])};}
   if(!la)return r;
   var o=Object.assign({},r);o[field]=la.target;
   // v165: spune și de ce în sus sau în jos (18,5 → 19 la creștere, → 18 în ziua ușoară)
@@ -11681,8 +11698,8 @@ function loadAdjust(r,field,action,name,why){
 function stripEmo(t){return String(t||'').replace(EMO_EDGE_RE,'').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?/gu,'').replace(/\s{2,}/g,' ').trim();}
 function baseWhyRec(r,week){
   if(r.action==='deload'){
-    if(isManualDeload())return {text:'Săptămână ușoară până pe '+isoToRo(localStorage.getItem('manual_deload_until')||'').slice(0,5)+': greutăți la ~80%, mai puține seturi.',undo:{label:'Oprește săptămâna ușoară',fn:'deloadStop()'}};
-    return {text:'Săptămâna 8 din 8: săptămâna ușoară din program, greutăți la ~80% și mai puține seturi. Ținta pornește de la ultimul antrenament obișnuit; ce faci în săptămâna ușoară nu schimbă țintele și recordurile.'};
+    if(isManualDeload())return {text:'Săptămână ușoară până pe '+isoToRo(localStorage.getItem('manual_deload_until')||'').slice(0,5)+': jumătate din seturi, greutăți la ~90%.',undo:{label:'Oprește săptămâna ușoară',fn:'deloadStop()'}};
+    return {text:'Săptămâna 8 din 8: săptămâna ușoară din program, jumătate din seturi și greutăți la ~90%. Ținta pornește de la ultimul antrenament obișnuit; ce faci în săptămâna ușoară nu schimbă țintele și recordurile.'};
   }
   if(r.action==='start')return {text:'Prima dată la acest exercițiu: găsești greutatea de lucru.'};
   return {text:'Programul, săptămâna '+week+' din 8: '+stripEmo(r.tip||r.tag).replace(/^Săpt\.\s*\d+\s*:\s*/,'')};
@@ -11828,7 +11845,7 @@ function acceptManualDeload(){
   var end=Analytics.deloadEnd(new Date()),iso=Analytics.isoOf(end);
   localStorage.setItem('manual_deload_until',iso);
   pauseOverridesInDeload();
-  showToast('Săptămână ușoară până duminică, '+isoToRo(iso).slice(0,5)+' · ținte la 80%','var(--purple)');
+  showToast('Săptămână ușoară până duminică, '+isoToRo(iso).slice(0,5)+' · jumătate din seturi','var(--purple)');
   renderToday();
 }
 // v135: PLAN 4. Intervalul temporar de repetări stă pe pauză în deload (se prelungește cu fiecare zi de deload)
@@ -12113,7 +12130,7 @@ function buildWarmupHint(exerciseName,e){
 
 // Exerciții fără greutate (kg=0): progresia se face pe repetări, nu pe kg
 function bwRecommendation(name,week,plannedSets,firstStar,last,minRep,maxRep){
-  return Coach.bwRec({week:week,plannedSets:plannedSets,last:last,minRep:minRep,maxRep:maxRep,later:laterCycle(effRefDate()),manualDeload:isManualDeload(),rir:week<=6?getLastRIR(name):null});
+  return Coach.bwRec({week:week,plannedSets:plannedSets,last:last,minRep:minRep,maxRep:maxRep,later:laterCycle(effRefDate()),manualDeload:isManualDeload(),rv:week<=6?Coach.lastRIRNum(loadStore().rows,name,getEffectiveDateRo()):null});
 }
 
 // v157: regulile stau în coach.js (Coach.starRec); aici se adună starea: programul, jurnalul, ziua, ciclul, săptămâna ușoară
@@ -12121,7 +12138,7 @@ function getRecommendation(exerciseName,week,plannedSets,firstStar){
   var meta=findExerciseMeta(exerciseName);
   if(!meta)return null;
   return Coach.starRec({rows:loadStore().rows,name:exerciseName,target:meta.ex.target,week:week,plannedSets:plannedSets,
-    today:getEffectiveDateRo(),later:laterCycle(effRefDate()),manualDeload:isManualDeload(),equip:exEquip(exerciseName)});
+    today:getEffectiveDateRo(),later:laterCycle(effRefDate()),manualDeload:isManualDeload(),equip:exEquip(exerciseName),nearOf:loadNearOf(exerciseName)});
 }
 
 
@@ -12146,7 +12163,7 @@ function getAccessoryIncrement(name,maxRep){return Coach.accessoryIncrement(name
 // v157: progresia dublă stă în coach.js (Coach.accessoryRec)
 function getAccessoryRec(exerciseName,exMeta){
   return Coach.accessoryRec({rows:loadStore().rows,name:exerciseName,target:exMeta.target,sets:exMeta.sets,today:getEffectiveDateRo(),
-    week:getProgramWeek(currentWorkoutDate?parseRoDate(currentWorkoutDate):null),manualDeload:isManualDeload(),equip:exEquip(exerciseName)});
+    week:getProgramWeek(currentWorkoutDate?parseRoDate(currentWorkoutDate):null),manualDeload:isManualDeload(),equip:exEquip(exerciseName),nearOf:loadNearOf(exerciseName)});
 }
 
 
