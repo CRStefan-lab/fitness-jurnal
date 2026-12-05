@@ -1329,6 +1329,21 @@ function loadStep(kg,base,plates,dir){
   if(kg<=base+1e-9)return r2(base);
   return loadableNear(kg-0.01,base,plates).down;
 }
+// Prima dată la un exercițiu, după un set: „Prea ușor” / „Bun” / „Prea greu” → greutatea setului următor.
+// step(kg, dir) = următoarea greutate care se poate pune (sau kg, dacă nu mai e alta). Ușor: cam +20 %, greu: cam −15 %,
+// cea mai apropiată greutate de țintă, mereu cel puțin un pas; „Bun” = la fel. Fără greutate (0) nu se schimbă nimic.
+function findWeightNext(kg,ans,step){
+  kg=parseFloat(kg)||0;
+  if(!(kg>0)||(ans!=='easy'&&ans!=='hard'))return r2(kg);
+  var up=ans==='easy',goal=up?kg*1.2:kg*0.85,cur=kg;
+  for(var i=0;i<40;i++){
+    var nx=r2(step(cur,up?1:-1));
+    if(!(nx>=0)||nx===cur)break;
+    if(i>0&&Math.abs(nx-goal)>=Math.abs(cur-goal)-1e-9)break; // după primul pas, doar cât ne apropiem de țintă
+    cur=nx;
+  }
+  return r2(cur);
+}
 // Ganterele fixe: din cât în cât cresc perechile (null = nu știm)
 var DB_STEPS=[0.5,1,2,2.5];
 function gearClean(raw,legacyBar){
@@ -1535,7 +1550,7 @@ var API={
   protPortions:protPortions,waterGlasses:waterGlasses,scaleDays:scaleDays,scaleNext:scaleNext,weightPath:weightPath,weightVerdict:weightVerdict,
   startProfile:startProfile,startDaysCheck:startDaysCheck,
   chartGaps:chartGaps,rollingMean:rollingMean,weeklyPoints:weeklyPoints,chartTicks:chartTicks,chartRanges:chartRanges,
-  PLATES_ALL:PLATES_ALL,PLATES_DEFAULT:PLATES_DEFAULT,plateLoad:plateLoad,loadableNear:loadableNear,loadStep:loadStep,gearClean:gearClean,barFor:barFor,
+  PLATES_ALL:PLATES_ALL,PLATES_DEFAULT:PLATES_DEFAULT,plateLoad:plateLoad,loadableNear:loadableNear,loadStep:loadStep,findWeightNext:findWeightNext,gearClean:gearClean,barFor:barFor,
   GYM_GEAR:GYM_GEAR,DB_STEPS:DB_STEPS,gearDefault:gearDefault,placeNames:placeNames,isoPlus:isoPlus,placesClean:placesClean,placeNow:placeNow,placeById:placeById,placeChoose:placeChoose,placeDaysLeft:placeDaysLeft,placeAdd:placeAdd,placeDel:placeDel,
   weekStreak:weekStreak,returnInfo:returnInfo,RETURN_GAP:RETURN_GAP,RETURN_RESTART:RETURN_RESTART,cycleCompare:cycleCompare,usualStart:usualStart,personalMilestones:personalMilestones
 };

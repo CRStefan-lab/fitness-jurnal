@@ -1179,6 +1179,20 @@ console.log('▸ Graficele');
   eq(A.rotationPick(items,{week:5}).length,0,'la mijloc de ciclu: nimic');
   eq(A.rotationPick(items,{week:1,later:false}).length,0,'săpt. 1 a primului ciclu: nimic');
   eq(A.rotationPick([Object.assign(it('C',true,false,-3),{dismissed:true})],{week:8}).length,0,'amânat: nimic');
+// ── Prima dată la un exercițiu: „Cum a fost setul?”
+console.log('▸ Cum a fost setul (prima dată)');
+(function(){
+  var STD=[25,20,15,10,5,2.5,1.25],bar=function(k,d){return A.loadStep(k,20,STD,d);},one=function(k,d){return Math.max(0,k+d);};
+  eq(A.findWeightNext(8,'ok',one),8,'Bun: rămâne');
+  eq(A.findWeightNext(8,'easy',one),10,'gantere din 1 în 1: 8 ușor → 10 (≈ +20 %)');
+  eq(A.findWeightNext(8,'hard',one),7,'8 greu → 7 (cel mai aproape de −15 %)');
+  eq(A.findWeightNext(4,'easy',one),5,'4 ușor → 5');eq(A.findWeightNext(2,'hard',one),1,'2 greu → 1');
+  eq(A.findWeightNext(1,'hard',one),0,'1 greu → 0 (nu sub zero)');eq(A.findWeightNext(0,'easy',one),0,'fără greutate: nu se schimbă');
+  eq(A.findWeightNext(20,'hard',bar),20,'bara goală greu → tot bara (nu se poate mai puțin)');
+  eq(A.findWeightNext(20,'easy',bar),25,'bara goală ușor → 25');eq(A.findWeightNext(40,'hard',bar),35,'40 greu → 35');
+  eq(A.findWeightNext(40,'easy',bar),47.5,'40 ușor → 47,5');
+  eq(A.findWeightNext(12,'easy',function(k,d){return A.loadStep(k,0,[1],d);}),14,'gantere fixe din 2 în 2: 12 ușor → 14');
+  eq(A.findWeightNext(5,'easy',function(k){return k;}),5,'niciun pas posibil → rămâne');
 })();
 
 // ── v170. Motivația
