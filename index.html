@@ -10609,7 +10609,9 @@ function todayDateForFile(){
 }
 
 // Backup complet: jurnalul + ce face programul utilizabil pe alt telefon (program, profil, zile, înlocuiri, ciclu)
-var BACKUP_KEYS=['ask_rate','scale_days','kcal_advice_last','rez_read','adv_mode','coach_care','backup_photos','week_plans','workout_time','show_goals','coach_tips','kcal_advice_until','target_overrides','stag_dismiss','nutrition_targets','custom_program','user_profile','legacy_program','training_days','training_days_temp','exercise_swaps','morning_swaps','program_cycle_start','cycles_completed','first_cycle_done','manual_deload_until','bar_weight','gear_load','ex_bar','gear_places','show_morning','app_theme','app_mode','app_lang'];
+var BACKUP_KEYS=['ask_rate','scale_days','kcal_advice_last','rez_read','adv_mode','coach_care','backup_photos','week_plans','workout_time','show_goals','coach_tips','kcal_advice_until','target_overrides','stag_dismiss','nutrition_targets','custom_program','user_profile','legacy_program','training_days','training_days_temp','exercise_swaps','morning_swaps','program_cycle_start','cycles_completed','first_cycle_done','manual_deload_until','bar_weight','gear_load','ex_bar','gear_places','show_morning','app_theme','app_mode','app_lang',
+  // v167: și setările pauzei dintre seturi, felul rezumatului și propunerile refuzate (altfel pe telefonul nou le puneai din nou)
+  'rest_timer_enabled','rest_timer_sec','rest_timer_sound','rest_timer_melody','rest_timer_bg','keep_screen','rez_mode','missed_dismiss','pp_dismiss','deload_dismissed_until','kp_used'];
 function buildBackup(){
   var s=loadStore(),set={};
   BACKUP_KEYS.forEach(function(k){var v=localStorage.getItem(k);if(v!==null)set[k]=v;});
@@ -10713,41 +10715,83 @@ function downloadJSON(){
 }
 
 
+// IMPORTUL (v167): ce e pe telefon se păstrează întâi în „Înainte de ultima schimbare” (Copie de siguranță), ca să te poți
+// întoarce; dacă fișierul se oprește înaintea a ce ai notat pe telefon, întrebarea spune ce se pierde; dacă telefonul nu
+// poate scrie jurnalul (spațiu plin), nu se pune nimic din fișier și nu se mai spune „reușit”.
+function roDateNum(d){var m=RO_DATE_RX.exec(String(d||''));if(!m)return 0;var a=String(d).split('.');return (+a[2])*10000+(+a[1])*100+(+a[0]);}
+function importNewer(fileRows){
+  var last=0;fileRows.forEach(function(r){var n=roDateNum(r.date);if(n>last)last=n;});
+  var sets=0,other=0,lastRo='';
+  fileRows.forEach(function(r){if(roDateNum(r.date)===last)lastRo=r.date;});
+  if(!last)return null;
+  loadStore().rows.forEach(function(r){if(roDateNum(r.date)>last){if(r.type==='antrenament')sets++;else other++;}});
+  return (sets||other)?{date:lastRo,sets:sets,other:other}:null;
+}
+// „3 seturi și alte notițe”: ca text tradus (pentru întrebarea de import) sau ca bucăți <span> (traduse pe ecran)
+function lostWhat(sets,other,html){
+  var a=sets?[roCount(sets,'set','seturi')].concat(other?['și alte notițe']:[]):[roCount(other,'notiță','notițe')];
+  return html?a.map(function(x){return '<span>'+x+'</span>';}).join(' '):a.map(function(x){return I18N.T(x);}).join(' ');
+}
 function importJSON(ev){
   var f=ev.target.files[0];if(!f)return;
   var reader=new FileReader();
   reader.onload=function(e){
+    var obj,settings,photos;
     try{
-      var obj=JSON.parse(e.target.result);
+      obj=JSON.parse(e.target.result);
       if(!obj||!obj.rows||!Array.isArray(obj.rows)) throw new Error('Fișier invalid');
       // Normalizare: rânduri fără tip/dată aruncate, set/reps/kg numerice (altfel dedup-ul și editarea eșuează)
       obj.rows=sanitizeRows(obj.rows);
       if(!obj.version)obj.version=1;
-      var settings=(obj.settings&&typeof obj.settings==='object')?obj.settings:null;delete obj.settings;
-      var photos=sanitizePhotos(obj.photos);delete obj.photos; // pozele merg în IndexedDB, nu în jurnal
-      if(!confirm('Suprascrie datele curente cu '+obj.rows.length+' înregistrări din backup'+(settings?', plus programul, zilele și setările':'')+'?'+(photos.length?'\n\nPozele de progres din backup ('+photos.length+') se adaugă la cele de pe telefon; nu se șterge nicio poză.':'')))return;
-      saveStore(obj);
-      if(settings){
-        BACKUP_KEYS.forEach(function(k){if(typeof settings[k]==='string')localStorage.setItem(k,settings[k]);});
-        if(settings.custom_program&&!settings.legacy_program)localStorage.removeItem('legacy_program');
-        localStorage.setItem('onboarding_done','1');
+      settings=(obj.settings&&typeof obj.settings==='object')?obj.settings:null;delete obj.settings;
+      photos=sanitizePhotos(obj.photos);delete obj.photos; // pozele merg în IndexedDB, nu în jurnal
+    }catch(err){showToast('Eroare import: '+err.message,'var(--red)');return;}
+    var T=I18N.T,msg=[T('Suprascrie datele curente cu '+obj.rows.length+' înregistrări din backup'+(settings?', plus programul, zilele și setările':'')+'?')];
+    var nw=importNewer(obj.rows);
+    if(nw)msg.push(T('Fișierul se oprește la')+' '+nw.date+'. '+T('Pe telefon ai notat și după:')+' '+lostWhat(nw.sets,nw.other)+'. '+T('Nu sunt în fișier și pleacă din jurnal.'));
+    if(photos.length)msg.push(T('Pozele de progres din backup ('+photos.length+') se adaugă la cele de pe telefon; nu se șterge nicio poză.'));
+    msg.push(T('Ce ai acum păstrez separat: te poți întoarce la el din Setări → Copie de siguranță.'));
+    if(!confirm(msg.join('\n\n')))return;
+    snapSaveBefore('import').then(function(){
+      // întâi jurnalul (cel mare): dacă nu încape, nu s-a schimbat nimic
+      var keys=[STORAGE_KEY],old={},done=[];
+      if(settings){BACKUP_KEYS.forEach(function(k){if(typeof settings[k]==='string')keys.push(k);});keys.push('legacy_program','onboarding_done');}
+      keys.forEach(function(k){old[k]=localStorage.getItem(k);});
+      try{
+        localStorage.setItem(STORAGE_KEY,JSON.stringify(obj));done.push(STORAGE_KEY);
+        if(settings){
+          BACKUP_KEYS.forEach(function(k){if(typeof settings[k]==='string'){localStorage.setItem(k,settings[k]);done.push(k);}});
+          if(settings.custom_program&&!settings.legacy_program)localStorage.removeItem('legacy_program');
+          localStorage.setItem('onboarding_done','1');
+        }
+      }catch(err){
+        console.error('Import: scrierea a eșuat',err);
+        var back=true;
+        done.concat(['legacy_program','onboarding_done']).forEach(function(k){try{if(old[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,old[k]);}catch(x){back=false;}});
+        _storeObj=null;_storeVer++;
+        showToast(back?'Nu am putut importa: telefonul n-a avut loc să scrie jurnalul. Ce aveai a rămas neschimbat.':'Nu am putut importa tot: telefonul n-a avut loc. Te întorci la ce aveai din Copie de siguranță, la „Înainte de ultima schimbare”.','var(--amber)');
+        return;
       }
+      _storeObj=null;_storeVer++;
       showToast('Import reușit: '+obj.rows.length+' rânduri');
       restorePhotos(photos).then(function(r){
         if(r.failed)alert('Jurnalul a fost importat, dar pozele din backup nu au putut fi salvate (spațiu plin?).');
         return fsaAfterReplace();
       }).then(function(){location.reload();});
-    }catch(err){showToast('Eroare import: '+err.message,'var(--red)');}
+    });
   };
   reader.readAsText(f);
   ev.target.value='';
 }
 
 function resetAllDo(){
+  closeAziSheet(true);
+  snapSaveBefore('reset').then(resetAllGo);
+}
+function resetAllGo(){
   localStorage.removeItem(STORAGE_KEY);
   // Starea derivată din jurnal (ciclu, deload, digest, backup) — altfel antrenorul ar crede că ești în săpt. 6
   ['program_cycle_start','manual_deload_until','deload_dismissed_until','digest_shown_week','last_backup_ts','cycles_completed','first_cycle_done','coach_care','plan_undo','rez_read','kcal_advice_last','kcal_advice_until','custom_extras'].forEach(function(k){localStorage.removeItem(k);});
-  closeAziSheet(true);
   showToast('Am șters ce era notat.');
   fsaAfterReplace().then(function(){setTimeout(function(){location.reload();},500);});
 }
@@ -13236,6 +13280,21 @@ function snapCollect(){
   for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);data[k]=localStorage.getItem(k);}
   return data;
 }
+// „ÎNAINTE DE ULTIMA SCHIMBARE” (v167): înainte de orice înlocuire a datelor (import, întoarcerea la o copie, „Iau totul
+// de la capăt”), tot ce e pe telefon se pune într-un loc separat din aceeași bază (cheia SNAP_BEFORE, cu `why`). Nu intră
+// în rotația celor 7 zile și nu atinge copia zilei; o nouă înlocuire îl suprascrie.
+var SNAP_BEFORE='inainte';
+var SNAP_WHY={import:'înainte de import',copie:'înainte de întoarcerea la o copie',reset:'înainte să iei totul de la capăt'};
+function snapSaveBefore(why){
+  return snapDb().then(function(db){
+    return new Promise(function(resolve){
+      var tx=db.transaction('snaps','readwrite');
+      tx.objectStore('snaps').put({date:SNAP_BEFORE,ts:Date.now(),why:why,data:snapCollect()});
+      tx.oncomplete=function(){resolve(true);};
+      tx.onerror=tx.onabort=function(){resolve(false);};
+    });
+  }).catch(function(){return false;});
+}
 function snapRowsCount(data){
   try{var s=JSON.parse(data[STORAGE_KEY]||'{}');return (s.rows||[]).length;}catch(e){return 0;}
 }
@@ -13266,7 +13325,7 @@ function maybeAutoSnapshot(){
       if(!ok)return;
       // Rotație: păstrează doar ultimele SNAP_KEEP zile
       snapGetAll().then(function(all2){
-        var dates=all2.map(function(s){return s.date;}).sort();
+        var dates=all2.map(function(s){return s.date;}).filter(function(d){return d!==SNAP_BEFORE;}).sort();
         var extra=dates.slice(0,Math.max(0,dates.length-SNAP_KEEP));
         if(!extra.length)return;
         snapDb().then(function(db){
@@ -13278,6 +13337,7 @@ function maybeAutoSnapshot(){
   });
 }
 function snapDateLabel(dateIso){
+  if(dateIso===SNAP_BEFORE)return 'Înainte de ultima schimbare';
   var todayI=todayISO();
   if(dateIso===todayI)return 'Azi';
   var d=new Date(dateIso+'T12:00:00');
@@ -13303,18 +13363,34 @@ function renderSnapshots(){
       var isToday=s.date===todayISO();
       html+='<div class="snap-row'+(isToday?' today':'')+'">';
       html+='<div><div class="snap-date">'+snapDateLabel(s.date)+''+'</div>';
-      html+='<div class="snap-meta"><span>'+roCount(n,'rând','rânduri')+'</span> · <span>făcută la</span> <span data-noi18n>'+hh+'</span></div></div>';
+      if(s.date===SNAP_BEFORE)html+='<div class="snap-meta"><span>'+(SNAP_WHY[s.why]||SNAP_WHY.copie)+'</span> · <span data-noi18n>'+snapWhen(s.ts)+'</span></div></div>';
+      else html+='<div class="snap-meta"><span>'+roCount(n,'rând','rânduri')+'</span> · <span>făcută la</span> <span data-noi18n>'+hh+'</span></div></div>';
       html+='<button class="snap-btn" onclick="restoreSnapshot(\''+s.date+'\')">Mă întorc la ea</button>';
       html+='</div>';
     });
     el.innerHTML=html;
   });
 }
+function snapWhen(ts){
+  var t=new Date(ts),hh=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
+  return t.toLocaleDateString('ro-RO')===today()?hh:t.toLocaleDateString('ro-RO').slice(0,5)+', '+hh;
+}
+// Întoarcerea la o copie (v167): foaia spune ce se pierde (ce ai notat sau schimbat după ce s-a făcut copia), iar ce e
+// acum pe telefon se păstrează întâi în „Înainte de ultima schimbare”, ca să te poți întoarce la el.
 function restoreSnapshot(dateIso){
-  var h='<div class="rb-lab"><span>Copia făcută singură</span><span>'+snapDateLabel(dateIso)+'</span></div>';
-  h+=careAnswerHtml('Tot ce e acum pe telefon se înlocuiește cu ce era atunci.',dateIso!==todayISO()?'Ce ai acum rămâne în copia de azi: te poți întoarce la ea oricând azi.':'');
-  h+='<button class="rb-primary c" style="margin-top:14px" onclick="closeAziSheet(true)">Renunț</button><button class="rb-textbtn" onclick="restoreSnapshotDo(\''+dateIso+'\')">Mă întorc la ea</button>';
-  nutSheet('Te întorci la copia asta?',h);
+  snapGetAll().then(function(all){
+    var snap=all.filter(function(s){return s.date===dateIso;})[0];
+    if(!snap){showToast('Nu mai găsesc copia aceea.','var(--amber)');return;}
+    var sets=0,other=0;
+    loadStore().rows.forEach(function(r){if((r.ts||0)>snap.ts){if(r.type==='antrenament')sets++;else other++;}});
+    var h='<div class="rb-lab"><span>'+(dateIso===SNAP_BEFORE?'Copia păstrată':'Copia făcută singură')+'</span><span>'+snapDateLabel(dateIso)+'</span></div>';
+    var txt=(sets||other)
+      ?'<span>Ce ai notat sau schimbat după</span> <span data-noi18n>'+snapWhen(snap.ts)+'</span> <span>nu e în copie și pleacă din jurnal:</span> '+lostWhat(sets,other,true)+'.'
+      :'Tot ce e acum pe telefon se înlocuiește cu ce era atunci.';
+    h+=careAnswerHtml(txt,'Ce ai acum păstrez separat, la „Înainte de ultima schimbare”: te poți întoarce la el.');
+    h+='<button class="rb-primary c" style="margin-top:14px" onclick="closeAziSheet(true)">Renunț</button><button class="rb-textbtn" onclick="restoreSnapshotDo(\''+dateIso+'\')">Mă întorc la ea</button>';
+    nutSheet('Te întorci la copia asta?',h);
+  });
 }
 function restoreSnapshotDo(dateIso){
   closeAziSheet(true);
@@ -13335,9 +13411,8 @@ function restoreSnapshotDo(dateIso){
       showToast('M-am întors la copia aceea. Reîncarc…','var(--green)');
       fsaAfterReplace().then(function(){setTimeout(function(){location.reload();},600);});
     };
-    // Siguranță dublă: starea curentă intră în copia de azi înainte de întoarcere
-    if(dateIso!==todayISO()){snapSave(todayISO()).then(doRestore);}
-    else{doRestore();}
+    // Siguranță dublă: starea de acum intră în „Înainte de ultima schimbare” (la copia aceea, ce era în ea e deja citit)
+    snapSaveBefore('copie').then(doRestore);
   });
 }
 
@@ -13512,6 +13587,11 @@ window.addEventListener('load',function(){
   // Service Worker cu auto-update
   if('serviceWorker' in navigator){
     _hadSWController=!!navigator.serviceWorker.controller;
+    // Atingerea mementoului de copie (v167): service worker-ul aduce aplicația în față și cere „Copie de siguranță”
+    navigator.serviceWorker.addEventListener('message',function(ev){
+      var d=ev.data||{};
+      if(d.type==='NOTIF_OPEN'&&d.action==='backup'&&!sessionOpen&&!document.querySelector('.onboarding.show'))setOpen('copie');
+    });
     navigator.serviceWorker.register('./sw.js').then(function(reg){
       // La fiecare revenire în app, caută update-uri
       function checkForUpdate(){reg.update().catch(function(){});}
@@ -13582,6 +13662,12 @@ window.addEventListener('load',function(){
   // Accesibilitate: rol de buton pe elementele clicabile + dialoguri cu fundal inert
   a11yModalWatch();
   var lb=document.getElementById(window.APP_LANG==='en'?'langEn':'langRo');if(lb)lb.classList.add('sel');
+
+  // Deschisă de mementoul de copie cât era închisă (v167): sw.js o deschide cu #copie
+  if(location.hash==='#copie'){
+    try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+    if(localStorage.getItem('onboarding_done'))safeRun(function(){setOpen('copie');});
+  }
 
   // File System Access sync (desktop Chrome/Edge) — restaurează handle-ul salvat
   fsaInit();
