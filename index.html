@@ -3739,7 +3739,7 @@ function aziWhyHtml(c){
   if(deloadNow()&&dayMode()!=='pauza')return rbSp(['E săptămâna ușoară din program: jumătate din seturi, greutăți puțin mai mici.','Nu schimbă țintele: după ea revii la greutățile de dinainte.']);
   if(!picked&&auto==='pauza')return rbSp(['Mi-ai spus că ești răcit sau bolnav.','Până te faci bine, zilele de antrenament sunt de pauză.','Dacă te simți în stare, alegi tu o zi ușoară.']);
   var ret=returnNow();
-  if(ret&&dayMode()!=='usor'){var pc=returnPcts(ret);return rbSp(['Ultimul antrenament a fost acum '+roCount(ret.gap,'zi','zile')+'.',ret.week===1?'Săptămâna asta faci '+pc[0]+'% din greutățile de dinainte, săptămâna viitoare '+pc[1]+'%.':'Săptămâna asta faci '+pc[1]+'% din greutățile de dinainte.','Așa nu te doare totul a doua zi. Apoi revii la ce făceai.','Dacă vrei direct greutățile vechi, apasă „De ce așa?” la un exercițiu.']);}
+  if(ret&&dayMode()!=='usor'){var pc=returnPcts(ret);return rbSp(['Ultimul antrenament a fost acum '+roCount(ret.gap,'zi','zile')+'.',ret.week===1?'Săptămâna asta faci '+pc[0]+'% din greutățile de dinainte, săptămâna viitoare '+pc[1]+'%.':'Săptămâna asta faci '+pc[1]+'% din greutățile de dinainte.',ret.restart?'Așa nu te doare totul a doua zi. Apoi crești de la ce faci acum: după mai mult de trei luni, o parte din forță se reface.':'Așa nu te doare totul a doua zi. Apoi revii la ce făceai.','Dacă vrei direct greutățile vechi, apasă „De ce așa?” la un exercițiu.']);}
   if(picked)return rbSp([picked===auto?'Ai ales la fel cum propusesem și eu.':'Eu propusesem „'+nm[auto]+'”.',picked===auto?'':'Ai ales tu altfel și așa rămâne notat.']);
   var s=aziDot5(ratingData.sleep),e=aziDot5(ratingData.energy),a=[];
   if(!s&&!e)a.push('Nu mi-ai spus încă de somn și energie, așa că merg pe program.');
@@ -5517,7 +5517,8 @@ function saveSet(keyEnc,setNum,ei,isEdit){
   var newRow={date:dateRo,day:schedule[idx].day,type:'antrenament',exercise:key,set:setNum,reps:reps,kg:kg,note:pr?'PR:'+pr.type:'',sts:prevRow?(prevRow.sts||prevRow.ts||Date.now()):Date.now()};
   if(aziDeloadDay||(prevRow&&(prevRow.dl===1||prevRow.dl===true)))newRow.dl=1; // v139: ședință de deload, nu intră în calculele antrenorului
   else if(aziLightDay||(prevRow&&prevRow.lt))newRow.lt=1; // v140: zi ușoară, la fel
-  else if(aziReturn||(prevRow&&prevRow.rv))newRow.rv=1; // v170: revenirea după pauză, la fel
+  else if(prevRow&&prevRow.rv)newRow.rv=prevRow.rv;
+  else if(aziReturn){var _rt=returnNow();newRow.rv=_rt&&_rt.restart?2:1;} // v170: revenirea după pauză, la fel (rv:2 = după peste 3 luni, intră în calcule)
   var ok=addRow(newRow);
   if(!ok)return;
   setData[key][setNum].savedOnServer=true;
@@ -11880,7 +11881,7 @@ getRecommendation=function(n,w,p,f){
   if(it)why.push(rangeWhy(it));
   var r1=painAdjustRec(r0,n);if(r1.action==='pain_hold')why.push(painWhy(r1.pain));
   var r2=energyAdjustRec(r1,p);if(r2.action==='energy_hold'||r2.action==='light')why.push(energyWhy());
-  var ret=returnNow(),r2b=Coach.returnAdjustRec(r2,ret);if(r2b!==r2){why.push(returnWhy(ret));r2=r2b;}
+  var ret=returnFor(n),r2b=Coach.returnAdjustRec(r2,ret);if(r2b!==r2){why.push(returnWhy(ret));r2=r2b;}
   var r3=loadAdjust(r2,'target',r2.action,n,why);
   r3.whyList=why;return r3;
 };
@@ -11890,13 +11891,15 @@ getAccessoryRec=function(n,m){
   if(it)why.push(rangeWhy(it));
   var a1=painAdjustAcc(a0,n);if(a1!==a0&&a1.pain)why.push(painWhy(a1.pain));
   var a2=energyAdjustAcc(a1);if(a2!==a1)why.push(energyWhy());
-  var aret=returnNow(),a2b=Coach.returnAdjustAcc(a2,aret);if(a2b!==a2){why.push(returnWhy(aret));a2=a2b;}
+  var aret=returnFor(n),a2b=Coach.returnAdjustAcc(a2,aret);if(a2b!==a2){why.push(returnWhy(aret));a2=a2b;}
   var a3=loadAdjust(a2,'targetStr',a2.type,n,why);
   a3.whyList=why;return a3;
 };
 // v170: REVENIREA DUPĂ O PAUZĂ LUNGĂ (≥ 14 zile fără antrenament): două săptămâni cu 90 % și 95 % din greutățile de
 // dinainte (80 % și 90 % după ≥ 28 de zile); seturile poartă rv:1 și nu intră în calcule, deci după ele ținta pornește
 // din nou de la greutățile de dinainte de pauză. „Merg direct pe greutățile de dinainte" = return_skip (data revenirii).
+// După o pauză de peste 3 luni (ret.restart) seturile poartă rv:2 și INTRĂ în calcule: după revenire crești de la ce ai
+// făcut în ea; procentul din revenire se ia tot din ultima ședință de dinainte de pauză (ret.prev, returnFor).
 var _retC={k:'',v:null};
 function returnNow(){
   if(_recOtherDay||currentWorkoutDate)return null;
@@ -11905,10 +11908,14 @@ function returnNow(){
   if(_retC.k!==k)_retC={k:k,v:Analytics.returnInfo(loadStore().rows,new Date(),isRIRRelevant,sk||null)};
   return _retC.v;
 }
+function returnFor(n){
+  var ret=returnNow();if(!ret||!ret.restart)return ret;
+  return Object.assign({},ret,{prev:Coach.lastPerformance(loadStore().rows,n,ret.backRo)});
+}
 function returnPcts(ret){var long=ret.gap>=28;return [long?80:90,long?90:95];}
 function returnWhy(ret){
   var pc=returnPcts(ret);
-  return {text:'Ultimul antrenament a fost acum '+roCount(ret.gap,'zi','zile')+'. '+(ret.week===1?'Săptămâna asta faci '+pc[0]+'% din greutățile de dinainte, săptămâna viitoare '+pc[1]+'%.':'Săptămâna asta faci '+pc[1]+'% din greutățile de dinainte.')+' Apoi revii la ce făceai. Ce faci acum nu schimbă țintele de după.',
+  return {text:'Ultimul antrenament a fost acum '+roCount(ret.gap,'zi','zile')+'. '+(ret.week===1?'Săptămâna asta faci '+pc[0]+'% din greutățile de dinainte, săptămâna viitoare '+pc[1]+'%.':'Săptămâna asta faci '+pc[1]+'% din greutățile de dinainte.')+(ret.restart?' După mai mult de trei luni, o parte din forță se reface, așa că apoi crești de la ce faci acum, nu de la greutățile vechi.':' Apoi revii la ce făceai. Ce faci acum nu schimbă țintele de după.'),
     undo:{label:'Merg direct pe greutățile de dinainte',fn:'returnSkip()'}};
 }
 function returnSkip(){

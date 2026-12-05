@@ -404,17 +404,20 @@ function energyAdjustAcc(a,mode,picked){
 // v170: revenirea după o pauză lungă (Analytics.returnInfo → ret = {factor, week, gap}). Pornește de la ultimul antrenament
 // de dinainte de pauză (seturile din revenire poartă rv:1 și nu intră în calcule), cu factor din greutate; fără greutate,
 // din repetări. Săptămâna ușoară, prima dată și ziua ușoară rămân cum sunt (sunt deja mai ușoare).
+// ret.prev = ultima ședință de dinainte de pauză, dată când seturile revenirii intră în calcule (pauză de peste 3 luni):
+// atunci r.last poate fi deja o ședință din revenire, iar procentul se ia tot din greutățile de dinainte
 function returnAdjustRec(r,ret){
-  if(!r||!r.last||!ret||!(ret.factor>0&&ret.factor<1))return r;
+  var last=ret&&ret.prev||r&&r.last;
+  if(!r||!last||!ret||!(ret.factor>0&&ret.factor<1))return r;
   if(['deload','start','light'].indexOf(r.action)>=0)return r;
-  var hasKg=parseFloat(r.last.kg)>0,f=ret.factor;
-  var lk=hasKg?Math.round(r.last.kg*f*2)/2:0,lr=hasKg?r.last.reps:Math.max(1,Math.round((parseInt(r.last.reps)||0)*f));
+  var hasKg=parseFloat(last.kg)>0,f=ret.factor;
+  var lk=hasKg?Math.round(last.kg*f*2)/2:0,lr=hasKg?last.reps:Math.max(1,Math.round((parseInt(last.reps)||0)*f));
   return {action:'return',tag:'REVENIRE',last:r.last,pain:r.pain,target:(hasKg?lk+' kg × ':'')+lr+' rep',
     tip:'După pauză: '+Math.round(f*100)+'% din '+(hasKg?'greutatea':'repetările')+' de dinainte, ca să nu te doară zile întregi. Nu se pune la socoteală.'};
 }
 function returnAdjustAcc(a,ret){
   if(!a||!ret||!(ret.factor>0&&ret.factor<1)||a.type==='deload'||a.type==='light')return a;
-  var lm=String(a.lastStr||'').match(/(\d+)×([\d.]+)/);if(!lm)return a;
+  var lm=ret.prev?[0,String(ret.prev.reps),String(ret.prev.kg)]:String(a.lastStr||'').match(/(\d+)×([\d.]+)/);if(!lm)return a;
   var kg=parseFloat(lm[2]),f=ret.factor;
   if(kg>0)return {type:'return',lastStr:a.lastStr,targetStr:lm[1]+' rep × '+(Math.round(kg*f*2)/2)+' kg',why:'după pauză: '+Math.round(f*100)+'% din greutate',pain:a.pain};
   return {type:'return',lastStr:a.lastStr,targetStr:Math.max(1,Math.round(+lm[1]*f))+' rep',why:'după pauză: mai puține repetări',pain:a.pain};

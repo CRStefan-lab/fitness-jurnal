@@ -1417,7 +1417,9 @@ function weekStreak(weeks){
 // săptămâni de după pauză sunt de revenire: săptămâna 1 cu 90 % din greutatea de dinainte (80 % după ≥ 28 de zile),
 // săptămâna 2 cu 95 % (90 %). skip = data ISO a revenirii la care omul a spus „merg direct pe greutățile vechi".
 // → {gap: zilele de pauză, back: Date (prima zi de după pauză), day: a câta zi de la ea, week: 1|2, factor} sau null
-var RETURN_GAP=14,RETURN_DAYS=14;
+// RETURN_RESTART: după o pauză de peste 3 luni o parte din forță s-a pierdut de-a binelea (Encarnação 2022), deci după
+// revenire antrenorul pornește de la ce ai făcut în ea, nu de la greutățile de dinainte (restart)
+var RETURN_GAP=14,RETURN_DAYS=14,RETURN_RESTART=90;
 function returnInfo(rows,ref,isStrength,skip){
   var rn=dayNum(ref||new Date()),set={};if(rn==null)return null;
   (rows||[]).forEach(function(r){
@@ -1433,7 +1435,7 @@ function returnInfo(rows,ref,isStrength,skip){
     if(gap>=RETURN_GAP){
       if(skip&&isoOfNum(ds[i])===skip)return null;
       var day=rn-ds[i],long=gap>=28,w=day<7?1:2;
-      return {gap:gap,back:fromDayNum(ds[i]),backIso:isoOfNum(ds[i]),day:day,week:w,factor:w===1?(long?0.8:0.9):(long?0.9:0.95)};
+      return {gap:gap,back:fromDayNum(ds[i]),backIso:isoOfNum(ds[i]),backRo:roDate(ds[i]),restart:gap>=RETURN_RESTART,day:day,week:w,factor:w===1?(long?0.8:0.9):(long?0.9:0.95)};
     }
   }
   return null;
@@ -1535,7 +1537,7 @@ var API={
   chartGaps:chartGaps,rollingMean:rollingMean,weeklyPoints:weeklyPoints,chartTicks:chartTicks,chartRanges:chartRanges,
   PLATES_ALL:PLATES_ALL,PLATES_DEFAULT:PLATES_DEFAULT,plateLoad:plateLoad,loadableNear:loadableNear,loadStep:loadStep,gearClean:gearClean,barFor:barFor,
   GYM_GEAR:GYM_GEAR,DB_STEPS:DB_STEPS,gearDefault:gearDefault,placeNames:placeNames,isoPlus:isoPlus,placesClean:placesClean,placeNow:placeNow,placeById:placeById,placeChoose:placeChoose,placeDaysLeft:placeDaysLeft,placeAdd:placeAdd,placeDel:placeDel,
-  weekStreak:weekStreak,returnInfo:returnInfo,RETURN_GAP:RETURN_GAP,cycleCompare:cycleCompare,usualStart:usualStart,personalMilestones:personalMilestones
+  weekStreak:weekStreak,returnInfo:returnInfo,RETURN_GAP:RETURN_GAP,RETURN_RESTART:RETURN_RESTART,cycleCompare:cycleCompare,usualStart:usualStart,personalMilestones:personalMilestones
 };
 if(typeof module!=='undefined'&&module.exports){module.exports=API;}
 else{root.Analytics=API;}

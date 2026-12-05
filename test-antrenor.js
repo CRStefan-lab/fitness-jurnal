@@ -244,6 +244,15 @@ function rir(name,daysAgo,v){return {type:'rir',date:ro(daysAgo),day:'LUNI',exer
     r=await rec(BB.name,5,BB.sets);assert(r&&r.action!=='return','„Merg direct pe greutățile de dinainte”: fără revenire',r);
     await setup({profile:GYM,rows:sets(BB.name,10,60,rb,BB.sets)});
     r=await rec(BB.name,5,BB.sets);assert(r&&r.action!=='return','10 zile: nu e pauză lungă',r);
+    // peste 3 luni: procentul din greutățile de dinainte, iar după revenire crești de la ce ai făcut în ea
+    await setup({profile:GYM,rows:sets(BB.name,105,60,rb,BB.sets).concat(sets(BB.name,5,47.5,rb,BB.sets,{rv:2}))});
+    r=await page.evaluate(function(a){var x=getRecommendation(a[0],5,a[1],true);return {action:x.action,target:x.target,why:(x.whyList||[]).map(function(w){return w.text;}).join(' | '),restart:returnNow()&&returnNow().restart};},[BB.name,BB.sets]);
+    assert(r.restart&&r.action==='return'&&r.target.indexOf('47.5 kg')===0,'100 de zile: tot 80% din 60 (nu din 47,5)',r);
+    assert(/crești de la ce faci acum/.test(r.why),'„De ce așa?” spune că apoi crești de la ce faci acum',r.why);
+    await setup({profile:GYM,rows:sets(BB.name,120,60,rb,BB.sets).concat(sets(BB.name,22,47.5,rb,BB.sets,{rv:2}),sets(BB.name,10,52.5,rb,BB.sets,{rv:2}))});
+    r=await rec(BB.name,5,BB.sets);assert(r&&r.action!=='return'&&parseFloat(r.target)>=52.5&&parseFloat(r.target)<60,'după revenire: de la 52,5, nu de la 60',r);
+    await setup({profile:GYM,rows:sets(BB.name,40,60,rb,BB.sets).concat(sets(BB.name,22,52.5,rb,BB.sets,{rv:1}),sets(BB.name,10,52.5,rb,BB.sets,{rv:1}))});
+    r=await rec(BB.name,5,BB.sets);assert(r&&parseFloat(r.target)>=60,'după o pauză de o lună: înapoi la greutățile de dinainte',r);
   }
 
   assert(errors.length===0,'nicio eroare în aplicație',errors);

@@ -312,6 +312,12 @@ console.log('▸ Revenirea după pauză');
   var a=C.returnAdjustAcc({type:'add_rep',lastStr:'12×20',targetStr:'13 rep × 20 kg'},{factor:0.9});eq(a.targetStr,'12 rep × 18 kg','accesoriu: 90 % din greutate');
   a=C.returnAdjustAcc({type:'add_rep',lastStr:'20×0',targetStr:'21 rep'},{factor:0.8});eq(a.targetStr,'16 rep','fără greutate: mai puține repetări');
   eq(C.roundToLoad(54,{down:52.5,up:55},'return'),52.5,'revenirea se rotunjește în jos');
+  // după peste 3 luni seturile din revenire (rv:2) intră în calcule; procentul se ia tot din ședința de dinainte (prev)
+  rows=pre.concat(sets(BARA,2,48,8,3,{rv:2}));
+  assert(!C.isDlRow({rv:2}),'rv:2 intră în calcule');
+  var b2=star(BARA,5,rows);eq(b2.last.kg,48,'ultima ședință = cea din revenire');
+  eq(C.returnAdjustRec(b2,{factor:0.9,prev:{kg:60,reps:8}}).target,'54 kg × 8 rep','săptămâna 2: 90 % din 60, nu din 48');
+  eq(C.returnAdjustAcc({type:'add_rep',lastStr:'12×16',targetStr:'13 rep × 16 kg'},{factor:0.9,prev:{kg:20,reps:12}}).targetStr,'12 rep × 18 kg','accesoriu: tot din greutatea de dinainte');
 })();
 
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
