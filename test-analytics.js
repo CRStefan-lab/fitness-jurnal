@@ -1138,5 +1138,23 @@ console.log('▸ Graficele');
   eq(A.loadableNear(18.5,2,[5,2.5,1,0.5]).down,18,'mâner 2, discuri de 5, 2,5, 1, 0,5: 18,5 → 18');eq(A.loadableNear(18.5,2,[5,2.5,1,0.5]).up,19,'… sau 19');
 })();
 
+// ── v167: săptămâna ușoară după semnale
+(function(){
+  console.log('\n▸ v167 — săptămâna ușoară după semnale');
+  var ref=A.parseRo('05.11.2026');
+  function rt(d,k,v){return {date:d,type:'rating',exercise:k,note:String(v)};}
+  function rq(d,ex,v,note){return {date:d,type:'rir',exercise:ex,reps:v,note:note||(v>=4?'easy':v<=0?'hard':'ok')};}
+  eq(A.deloadSignal([],{ref:ref,stagnant:1}),null,'un singur exercițiu pe loc: nimic');
+  eq(A.deloadSignal([rt('04.11.2026','energy',8)],{ref:ref,stagnant:2}),null,'două pe loc, energie bună: nimic');
+  var d=A.deloadSignal([rt('04.11.2026','energy',5),rt('03.11.2026','energy',5)],{ref:ref,stagnant:2});
+  eq(d&&d.reasons[0].kind,'energy','două pe loc + energie 5: propunem');
+  d=A.deloadSignal([rt('04.11.2026','sleep',4)],{ref:ref,stagnant:2});eq(d&&d.reasons[0].kind,'sleep','… sau somn mic');
+  var lim=[rq('04.11.2026','A',0),rq('03.11.2026','B',0),rq('02.11.2026','C',2),rq('30.10.2026','D',null,'hard')];
+  d=A.deloadSignal(lim,{ref:ref,stagnant:2});eq(d&&d.reasons[0].kind+'|'+d.limitShare,'limit|0.75','… sau 3 din 4 răspunsuri „la limită” (și cele vechi, fără cifră)');
+  eq(A.deloadSignal(lim.slice(0,3),{ref:ref,stagnant:2}),null,'sub 4 răspunsuri nu socotim');
+  eq(A.deloadSignal([rq('10.10.2026','A',0),rq('11.10.2026','A',0),rq('12.10.2026','A',0),rq('13.10.2026','A',0)],{ref:ref,stagnant:2}),null,'răspunsurile mai vechi de 14 zile nu contează');
+  d=A.deloadSignal([rt('04.11.2026','energy',9)],{ref:ref,stagnant:3});eq(d&&d.reasons.length,0,'trei pe loc: propunem oricum');
+})();
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);

@@ -4314,7 +4314,7 @@ function openInstallTip(){
 function aziCardHtml(c){
   var deloadSuggest=coachTipsOn()?checkAutoDeloadSuggest():null,h='';
   if(deloadSuggest){
-    h='<div class="note"><strong>Corpul cere o pauză.</strong> Stagnezi la '+deloadSuggest.stagnant+' exerciții de bază'+(deloadSuggest.energy!==null?', iar energia ta medie e '+deloadSuggest.energy.toFixed(1)+' din 10':'')+'. O săptămână ușoară acum înseamnă progres mai rapid după.';
+    h='<div class="note"><strong>Corpul cere o pauză.</strong> Stagnezi la '+deloadSuggest.stagnant+' exerciții de bază'+deloadWhyTxt(deloadSuggest)+'. O săptămână ușoară acum înseamnă progres mai rapid după.';
     return h+'<div class="btn-row note-btns"><button class="btn btn-acc" onclick="acceptManualDeload()">Da, o săptămână ușoară</button><button class="btn btn-ghost" onclick="dismissDeloadSuggest()">Nu acum</button></div></div>';
   }
   var fatigueSuggest=coachTipsOn()?checkFatigueDeload():null;
@@ -11870,6 +11870,15 @@ function dismissDeloadSuggest(){
   renderToday();
 }
 
+// v167: de ce propunem săptămâna ușoară, ca o continuare a propoziției „Stagnezi la N exerciții de bază”
+function deloadWhyTxt(d){
+  var p=[];(d.reasons||[]).forEach(function(x){
+    if(x.kind==='energy')p.push('energia ta medie e '+rbNum(x.avg)+' din 10');
+    else if(x.kind==='sleep')p.push('dormi în medie '+rbNum(x.avg)+' din 10');
+    else if(x.kind==='limit')p.push('la '+Math.round(x.share*100)+'% din exerciții ai terminat la limită');
+  });
+  return p.length?', iar '+p.join(', ')+'':'';
+}
 function checkAutoDeloadSuggest(){
   if(isManualDeload())return null;
   var dismissed=localStorage.getItem('deload_dismissed_until');
@@ -11881,17 +11890,8 @@ function checkAutoDeloadSuggest(){
   var stagnant=0;
   stars.forEach(function(s){if(detectStagnation(s.name))stagnant++;});
   if(stagnant<2)return null;
-  // Energia medie pe ultimele 7 zile
-  var cutoff=Date.now()-7*86400000;
-  var energyVals=loadStore().rows.filter(function(r){
-    if(r.type!=='rating'||r.exercise!=='energy')return false;
-    var d=parseRoDate(r.date);return d&&d.getTime()>=cutoff;
-  }).map(function(r){return Analytics.validRating(r.note);}).filter(function(v){return v!==null;});
-  var avgEnergy=energyVals.length?energyVals.reduce(function(a,v){return a+v;},0)/energyVals.length:null;
-  // Condiție: 2+ stagnante și (energie ≤5.5 SAU fără date dar 3+ stagnante)
-  if(avgEnergy!==null&&avgEnergy<=5.5)return {stagnant:stagnant,energy:avgEnergy};
-  if(avgEnergy===null&&stagnant>=3)return {stagnant:stagnant,energy:null};
-  return null;
+  // v167: oboseala = energie sau somn mici, sau multe seturi „la limită” (Analytics.deloadSignal)
+  return Analytics.deloadSignal(loadStore().rows,{ref:new Date(),stagnant:stagnant});
 }
 
 // ── Streak de activitate (zile consecutive cu ceva bifat/salvat) ──

@@ -533,6 +533,27 @@ function ratingAvg(rows,kind,ref,days,minN){
   if(v.length<(minN||1))return null;
   return {avg:Math.round(v.reduce(function(a,b){return a+b;},0)/v.length*10)/10,n:v.length};
 }
+// v167: SĂPTĂMÂNA UȘOARĂ DUPĂ SEMNALE. stagnant = câte exerciții de bază stau pe loc (ultimele două ședințe).
+// Oboseala = energia sau somnul în medie ≤ 5,5 în ultimele 7 zile, sau „la limită" (0 în rezervă) la cel puțin jumătate
+// din răspunsurile „câte mai puteai" din ultimele 14 zile (minim 4). Propunem: ≥ 2 pe loc + oboseală, sau ≥ 3 pe loc.
+function rirNum(r){var v=parseInt(r&&r.reps,10);if(isFinite(v)&&String(r.reps).trim()!==''&&v>=0)return Math.min(4,v);return {easy:4,ok:2,hard:0}.hasOwnProperty(r&&r.note)?{easy:4,ok:2,hard:0}[r.note]:null;}
+function deloadSignal(rows,opts){
+  opts=opts||{};var st=opts.stagnant||0;if(st<2)return null;
+  var ref=opts.ref||new Date(),refN=dayNum(ref);
+  var e=ratingAvg(rows,'energy',ref,7,1),sl=ratingAvg(rows,'sleep',ref,7,1);
+  var lim=0,tot=0;
+  (rows||[]).forEach(function(r){
+    if(!r||r.type!=='rir')return;var n=dayNum(r.date);if(n==null||n>refN||n<=refN-14)return;
+    var v=rirNum(r);if(v==null)return;tot++;if(v===0)lim++;
+  });
+  var limitShare=tot>=4?Math.round(lim/tot*100)/100:null;
+  var reasons=[];
+  if(e&&e.avg<=5.5)reasons.push({kind:'energy',avg:e.avg});
+  if(sl&&sl.avg<=5.5)reasons.push({kind:'sleep',avg:sl.avg});
+  if(limitShare!=null&&limitShare>=0.5)reasons.push({kind:'limit',share:limitShare,n:tot});
+  if(!reasons.length&&st<3)return null;
+  return {stagnant:st,energy:e?e.avg:null,sleep:sl?sl.avg:null,limitShare:limitShare,reasons:reasons};
+}
 // Cauzele probabile ale unei stagnări: somn/energie mici (media < 5,5 din ≥ 4 note pe 14 zile),
 // slăbit prea repede (kcalDir = +1 la recompoziție/slăbit), o durere activă pe zonă
 function stagnationCauses(opts){
@@ -1350,7 +1371,7 @@ var API={
   PAIN_ZONES:PAIN_ZONES,painZoneLabel:painZoneLabel,painFromText:painFromText,validRating:validRating,migrateDayNotes:migrateDayNotes,
   painAffects:painAffects,zonesFor:zonesFor,painLevel:painLevel,activePains:activePains,painFor:painFor,
   stagnationAdvice:stagnationAdvice,missedDays:missedDays,missedPlan:missedPlan,
-  ratingAvg:ratingAvg,stagnationCauses:stagnationCauses,measurementDue:measurementDue,energyVsTraining:energyVsTraining,weeklyVerdict:weeklyVerdict,
+  ratingAvg:ratingAvg,deloadSignal:deloadSignal,stagnationCauses:stagnationCauses,measurementDue:measurementDue,energyVsTraining:energyVsTraining,weeklyVerdict:weeklyVerdict,
   deloadEnd:deloadEnd,isoOf:isoOf,extendOverride:extendOverride,lowEnergy:lowEnergy,dayModeAuto:dayModeAuto,easyDays:easyDays,kcalAdvice:kcalAdvice,KCAL_ZONES:KCAL_ZONES,
   navyBF:navyBF,bodyCompTable:bodyCompTable,
   weightTrend:weightTrend,pullPush:pullPush,
