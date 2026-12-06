@@ -499,8 +499,9 @@ function easyDays(rows,opts){
   return {count:out.length,days:out};
 }
 // Trendul pe 21 de zile față de zona bună a obiectivului (% din greutate pe săptămână) → ±150 kcal.
-// opts: {points:[{date,weight}], ref, goal:'slabit'|'recomp'|'masa', sex, kcalMin, kcalMax}
-var KCAL_ZONES={slabit:[-1.0,-0.5],recomp:[-0.5,-0.2],masa:[0.1,0.3]};
+// opts: {points:[{date,weight}], ref, goal:'fit'|'slabit'|'recomp'|'masa', sex, kcalMin, kcalMax}
+// v174: „Formă și sănătate" (fit) = menținere: greutatea rămâne cam pe loc (±0,25 % pe săptămână)
+var KCAL_ZONES={fit:[-0.25,0.25],slabit:[-1.0,-0.5],recomp:[-0.5,-0.2],masa:[0.1,0.3]};
 function kcalAdvice(opts){
   var refN=dayNum(opts.ref||new Date()),zone=KCAL_ZONES[opts.goal];if(!zone)return null;
   var pts=(opts.points||[]).map(function(m){return {n:dayNum(m.date),w:+m.weight||0};})
@@ -681,6 +682,43 @@ function energyVsTraining(rows,opts){
   var m=group(function(n){return !trained[n]&&!skipped[n]&&!!active[weekdayOf(n)];});
   if(t.days<5||m.days<5)return null;
   return {trained:t,missed:m};
+}
+// ═══ v174 — MĂSURA VOLUMULUI DUPĂ OBIECTIV ═══
+// „Masă musculară" = banda de 10–20 de seturi pe mușchi pe săptămână (Pelland 2025): măsura pentru creșterea mușchiului.
+// Celelalte obiective (formă și sănătate, slăbit, tonifiere) = măsura de sănătate: cel puțin 4 seturi pe săptămână
+// la împins, la tras și la picioare (Iversen 2021), în cel puțin două zile de forță (OMS 2020). Fără limită de sus
+// și fără verdict pe fiecare mușchi: aplicația nu împinge spre mai mult volum decât cere scopul omului.
+var VOL_FAMILIES=['push','pull','legs'];
+// Familia fiecărei mișcări din bibliotecă (`pattern`): împins, tras, picioare sau trunchi. Trunchiul nu are prag al lui.
+var MOVE_FAMILY={push_h:'push',push_v:'push',izo_piept:'push',izo_umeri:'push',triceps:'push',pull:'pull',spate_post:'pull',biceps:'pull',
+  squat:'legs',hinge:'legs',lunge:'legs',glute:'legs',gambe:'legs',core:'core',lombar:'core'};
+function volumeMeasure(goal){
+  return goal==='masa'?{mode:'growth',unit:'muscle',lo:10,hi:20,days:0}:{mode:'health',unit:'family',lo:4,hi:null,days:2};
+}
+function volumeStatus(v,m){
+  v=+v||0;m=m||volumeMeasure();
+  return v<m.lo?'low':(m.hi!=null&&v>m.hi?'high':'ok');
+}
+// Seturile pe familii de mișcări. entries = [{name, sets}], famOf(nume) → 'push' | 'pull' | 'legs' | 'core' | null
+function familyVolume(entries,famOf){
+  var out={push:0,pull:0,legs:0,core:0};
+  (entries||[]).forEach(function(e){
+    if(!e)return;var f=famOf(e.name),n=+e.sets||0;
+    if(f&&out.hasOwnProperty(f)&&n>0)out[f]+=n;
+  });
+  return out;
+}
+// Verdictul de sănătate al unei săptămâni. o = {done:{push,pull,legs}, proj: la fel sau null (săptămâna încheiată),
+// sessions: zile cu forță, easy: săptămâna ușoară}. Pe proiecție când există; zilele se judecă doar la săptămâna încheiată.
+// → {kind:'easy'} | {kind:'low', fam, v, gap, low:[familiile sub prag, cea mai în urmă întâi]} | {kind:'days', sessions} | {kind:'ok'}
+function healthVolumeVerdict(o){
+  o=o||{};var m=volumeMeasure('fit'),src=o.proj||o.done||{},low=[];
+  if(o.easy)return {kind:'easy'};
+  VOL_FAMILIES.forEach(function(f){var v=+src[f]||0;if(v<m.lo)low.push({fam:f,v:v,gap:m.lo-v});});
+  low.sort(function(a,b){return b.gap-a.gap;});
+  if(low.length)return {kind:'low',fam:low[0].fam,v:low[0].v,gap:low[0].gap,low:low.map(function(x){return x.fam;})};
+  if(!o.proj&&(+o.sessions||0)<m.days)return {kind:'days',sessions:+o.sessions||0};
+  return {kind:'ok'};
 }
 // O singură propunere pentru săptămâna care vine, în ordinea importanței
 function weeklyVerdict(o){
@@ -1245,11 +1283,13 @@ function weightPath(points,ref,days){
   return out;
 }
 // Ce spune antrenorul despre drum, după obiectiv: cod + dacă propune ceva
-// goal: 'slabit'|'recomp'|'masa'|alt ceva; advice = rezultatul kcalAdvice (sau null)
+// goal: 'fit'|'slabit'|'recomp'|'masa'|alt ceva; advice = rezultatul kcalAdvice (sau null)
 function weightVerdict(path,goal,advice){
   if(!path||!path.n)return {code:'none',ask:null};
   if(!path.enough)return {code:'few',ask:null};
   var ask=advice&&advice.dir?(advice.dir>0?'more':'less'):null,d=path.dir;
+  // v174: la menținere spun ceva doar când greutatea pleacă limpede într-o parte
+  if(goal==='fit')return ask==='more'?{code:'fit_down',ask:ask}:(ask==='less'?{code:'fit_up',ask:ask}:{code:'fine',ask:null});
   if(goal==='masa'){
     if(ask==='less')return {code:'masa_fast',ask:ask};
     if(ask==='more'||d<=0)return {code:'masa_more',ask:ask};
@@ -1268,9 +1308,11 @@ function weightVerdict(path,goal,advice){
 // Datele de corp nu se cer aici: cele vechi se păstrează dacă sunt întregi și bune; altfel intră valori de mijloc
 // și bodySet = 0, ca Nutriția să le ceară la prima deschidere.
 // ─────────────────────────────────────────────────────────────
+// v174: obiectivele pe care le poate alege omul; 'fit' = „Formă și sănătate" (mâncare de menținere)
+var GOALS=['fit','slabit','recomp','masa'];
 function startProfile(ans,old){
   ans=ans||{};old=old||{};
-  var goal=['slabit','recomp','masa'].indexOf(ans.goal)>=0?ans.goal:'recomp';
+  var goal=GOALS.indexOf(ans.goal)>=0?ans.goal:'recomp';
   var eq=['bodyweight','home_min','gym'].indexOf(ans.equipment)>=0?ans.equipment:'bodyweight';
   var seen={},list=[];
   (Array.isArray(ans.days)?ans.days:[]).forEach(function(d){d=parseInt(d,10);if(d>=0&&d<=6&&!seen[d]){seen[d]=1;list.push(d);}});
@@ -1598,7 +1640,8 @@ var API={
   painAffects:painAffects,zonesFor:zonesFor,painLevel:painLevel,activePains:activePains,painFor:painFor,
   stagnationAdvice:stagnationAdvice,missedDays:missedDays,missedPlan:missedPlan,
   ratingAvg:ratingAvg,deloadSignal:deloadSignal,cycleEdge:cycleEdge,levelUpDue:levelUpDue,LEVEL_UP:LEVEL_UP,rotationPick:rotationPick,rotationEdgeId:rotationEdgeId,rotationPlan:rotationPlan,rotationPending:rotationPending,swapAlternatives:swapAlternatives,swapStart:swapStart,stagnationCauses:stagnationCauses,measurementDue:measurementDue,energyVsTraining:energyVsTraining,weeklyVerdict:weeklyVerdict,
-  deloadEnd:deloadEnd,isoOf:isoOf,extendOverride:extendOverride,lowEnergy:lowEnergy,dayModeAuto:dayModeAuto,easyDays:easyDays,kcalAdvice:kcalAdvice,KCAL_ZONES:KCAL_ZONES,
+  deloadEnd:deloadEnd,isoOf:isoOf,extendOverride:extendOverride,lowEnergy:lowEnergy,dayModeAuto:dayModeAuto,easyDays:easyDays,kcalAdvice:kcalAdvice,KCAL_ZONES:KCAL_ZONES,GOALS:GOALS,
+  volumeMeasure:volumeMeasure,volumeStatus:volumeStatus,familyVolume:familyVolume,healthVolumeVerdict:healthVolumeVerdict,VOL_FAMILIES:VOL_FAMILIES,MOVE_FAMILY:MOVE_FAMILY,
   navyBF:navyBF,bodyCompTable:bodyCompTable,
   weightTrend:weightTrend,pullPush:pullPush,
   PLAN_UNDO_HOURS:PLAN_UNDO_HOURS,planSnapshot:planSnapshot,planUndoValid:planUndoValid,planRestoreOps:planRestoreOps,planMinutes:planMinutes,weekLog:weekLog,weekMoves:weekMoves,

@@ -595,6 +595,8 @@ function maxExercisesPerDay(profile){
 /* ───────────────────────────────────────────────────────────────
    NUTRIȚIE — Mifflin-St Jeor + obiectiv
    ─────────────────────────────────────────────────────────────── */
+var GOALS=['fit','slabit','recomp','masa'];
+var GOAL_KCAL={fit:0,slabit:-0.20,recomp:-0.12,masa:0.10};
 function calcNutrition(profile){
   var bmr;
   if(profile.sex==='F'){
@@ -608,13 +610,15 @@ function calcNutrition(profile){
   // factor activitate: sedentar + antrenament (3→1.4 și 4→1.5 rămân neschimbate)
   var activity={2:1.35,3:1.4,4:1.5,5:1.55,6:1.6}[profile.days]||(profile.days>=4?1.5:1.4);
   var tdee=bmr*activity;
-  var goalAdj={slabit:-0.20,recomp:-0.12,masa:0.10}[profile.goal]||-0.12;
+  // v174: 'fit' = „Formă și sănătate": menținere (0 %), nu deficit. hasOwnProperty, fiindcă 0 e o valoare bună.
+  var goalAdj=GOAL_KCAL.hasOwnProperty(profile.goal)?GOAL_KCAL[profile.goal]:-0.12;
   var kcal=Math.round(tdee*(1+goalAdj)/10)*10;
   // podea de siguranță
   var minKcal=profile.sex==='F'?1200:(profile.sex==='N'?1350:1500);
   if(kcal<minKcal)kcal=minKcal;
   var kcalAtFloor=kcal===minKcal;
-  var proteinPerKg={slabit:2.2,recomp:2.0,masa:1.8}[profile.goal]||2.0;
+  // la menținere ajung ~1,6 g/kg: de aici în sus proteina nu mai aduce forță sau mușchi în plus (Morton 2018)
+  var proteinPerKg={fit:1.6,slabit:2.2,recomp:2.0,masa:1.8}[profile.goal]||2.0;
   // Peste IMC 30, proteinele/grăsimile pe kg de corp total ar ieși absurde (ex. 286 g la 130 kg):
   // folosim greutatea corespunzătoare IMC 30 ca referință (masa slabă nu crește cu grăsimea)
   var hM=profile.height/100;
@@ -624,7 +628,9 @@ function calcNutrition(profile){
   var carbs=Math.max(50,Math.round((kcal-protein*4-fat*9)/4));
   var macroKcal=protein*4+carbs*4+fat*9;
   if(macroKcal>kcal+10)kcal=Math.round(macroKcal/10)*10; // podeaua de carbo a urcat totalul — rămânem consecvenți
-  var steps={slabit:'8.000–10.000',recomp:'6.000–8.000',masa:'6.000'}[profile.goal];
+  // pașii la „Formă și sănătate": acolo unde riscul nu mai scade (Paluch 2022: 8–10 mii sub 60 de ani, 6–8 mii de la 60)
+  var steps={fit:profile.age>=60?'6.000–8.000':'8.000–10.000',slabit:'8.000–10.000',recomp:'6.000–8.000',masa:'6.000'}[profile.goal];
+  var isFit=profile.goal==='fit';
   return {
     bmr:Math.round(bmr),tdee:Math.round(tdee),kcal:kcal,
     protein:protein,fat:fat,carbs:carbs,
@@ -632,14 +638,19 @@ function calcNutrition(profile){
     stepsTarget:steps,
     principles:[
       kcalAtFloor?'Caloriile sunt la pragul minim sigur ('+kcal+' kcal) — nu coborâm mai jos; progresul vine din pași și antrenament.':
+      isFit?'Menținere — mănânci cam cât consumi. Greutatea stă pe loc; forța și condiția cresc din antrenament.':
       profile.goal==='slabit'?'Deficit ~20% — pierdere ~0.5-0.8 kg/săpt. Mai rapid = pierzi mușchi.':
       profile.goal==='masa'?'Surplus ~10% — creștere lentă și curată. Mai mult = grăsime.':
       'Deficit moderat ~12% — recompoziție: pierzi grăsime, menții/crești mușchiul.',
-      'Proteine la fiecare masă — '+proteinPerKg+' g/kg'+(refW<profile.weight?' (pe greutatea de referință '+refW+' kg)':' corp')+' = '+protein+' g/zi.',
+      'Proteine la fiecare masă — '+proteinPerKg+' g/kg'+(refW<profile.weight?' (pe greutatea de referință '+refW+' kg)':' corp')+' = '+protein+' g/zi.'
+    ].concat(isFit?[
+      'Fără cântărit mâncarea: farfuria împărțită (jumătate legume, un sfert proteină, un sfert garnitură) ține echilibrul.',
+      'Mersul pe jos ține inima în formă: pașii de mai sus sunt ținta ta zilnică.'
+    ]:[
       'Post intermitent (ex. 19:6) = unealtă opțională pentru controlul caloriilor, nu magie.',
       'Cântărește mâncarea — estimările din ochi sunt greșite cu 30-50%.',
       'Zero calorii lichide (suc, alcool) — cea mai ușoară economie.'
-    ]
+    ])
   };
 }
 
@@ -662,7 +673,7 @@ function buildChecklist(profile,nutrition){
    profile: {sex:'M'|'F'|'N' (nespus), age, height(cm), weight(kg),
              experience:'incepator'|'intermediar',
              equipment:'bodyweight'|'home_min'|'gym', hasBara:bool,
-             days:2..6, goal:'slabit'|'recomp'|'masa',
+             days:2..6, goal:'fit'|'slabit'|'recomp'|'masa',
              morningRoutine:bool}
    ─────────────────────────────────────────────────────────────── */
 function generateProgram(profile){
@@ -675,7 +686,7 @@ function generateProgram(profile){
   if(!EQUIPMENT_PROFILES[profile.equipment])errors.push('profil echipament invalid');
   var okDays=EQUIPMENT_PROFILES[profile.equipment]?allowedDays(profile.equipment):[2,3,4,5,6];
   if(okDays.indexOf(profile.days)<0)errors.push('zile: '+okDays.join('/')+' pentru acest echipament');
-  if(['slabit','recomp','masa'].indexOf(profile.goal)<0)errors.push('obiectiv invalid');
+  if(GOALS.indexOf(profile.goal)<0)errors.push('obiectiv invalid');
   if(['incepator','intermediar'].indexOf(profile.experience)<0)errors.push('experiență invalidă');
   if(profile.emphasis!==undefined&&['echilibrat','glute'].indexOf(profile.emphasis)<0)errors.push('accent invalid');
   if(errors.length)return {errors:errors};
@@ -779,7 +790,9 @@ function generateProgram(profile){
     meta:{
       generatedAt:null, // se completează la integrare (Date interzis în workflow-uri de test)
       goal:profile.goal,
-      goalNotes:profile.goal==='slabit'
+      goalNotes:profile.goal==='fit'
+        ?'Formă și sănătate: vii regulat, greutățile urcă încet, greutatea corpului stă cam pe loc. Asta e reușita.'
+        :profile.goal==='slabit'
         ?'În deficit mare: MENȚINEREA greutăților la exercițiile de bază = succes. Stagnarea nu e alarmă — e mușchi apărat.'
         :profile.goal==='masa'
         ?'În surplus: progresul la exercițiile de bază ar trebui constant. Stagnare 2+ săpt. = verifică somn/calorii.'
@@ -847,6 +860,7 @@ var API={
   MORNING_TEMPLATES:MORNING_TEMPLATES,
   generateProgram:generateProgram,
   calcNutrition:calcNutrition,
+  GOALS:GOALS,
   allowedDays:allowedDays
 };
 

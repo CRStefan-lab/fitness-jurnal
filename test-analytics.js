@@ -1027,7 +1027,7 @@ eq(s.top.join(','),'0','cel mai des: lunea');
 
   console.log('\n── Prima pornire: generatorul primește orice combinație de răspunsuri ──');
   var bad=0,n=0,noBody=0;
-  ['slabit','recomp','masa'].forEach(function(goal){['bodyweight','home_min','gym'].forEach(function(eqp){[false,true].forEach(function(bara){['incepator','intermediar'].forEach(function(exp){
+  A.GOALS.forEach(function(goal){['bodyweight','home_min','gym'].forEach(function(eqp){[false,true].forEach(function(bara){['incepator','intermediar'].forEach(function(exp){
     G.allowedDays(eqp).forEach(function(cnt){
       [{},{sex:'F',age:41,height:160,weight:58},{sex:'M',age:38,height:178}].forEach(function(old){
         var days=[0,1,2,3,4,5,6].slice(0,cnt),pr=A.startProfile({goal:goal,equipment:eqp,hasBara:bara,days:days,experience:exp},old);
@@ -1039,7 +1039,7 @@ eq(s.top.join(','),'0','cel mai des: lunea');
       });
     });
   });});});});
-  eq(bad,0,'nicio combinație respinsă, iar antrenamentele sunt câte zile s-au ales');eq(n,3*(3+5+5)*2*2*3,'toate combinațiile încercate ('+n+')');
+  eq(bad,0,'nicio combinație respinsă, iar antrenamentele sunt câte zile s-au ales');eq(n,A.GOALS.length*(3+5+5)*2*2*3,'toate combinațiile încercate ('+n+')');
   assert(noBody>0&&noBody<n,'unele cu date de corp de cerut, altele cu cele vechi');
 })();
 
@@ -1330,6 +1330,61 @@ console.log('▸ v170 — ora obișnuită și reperele personale');
   eq(A.roDate(A.dayNum(k('dbl').filter(function(x){return x.name==='A';})[0].date)),'01.06.2026','A dublat pe 1.06 (de la 10 la 20)');
   eq(k('var').length,1,'varianta grea, după cea ușoară');
   eq(k('time').map(function(x){return x.months+':'+A.roDate(A.dayNum(x.date));}).join(','),'3:01.06.2026,6:05.03.2027,12:05.03.2027','3, 6 și 12 luni: primul antrenament de după');
+})();
+console.log('▸ v174 — obiectivul „Formă și sănătate” (menținere)');
+(function(){
+  eq(A.GOALS.join(','),'fit,slabit,recomp,masa','cele patru obiective');
+  eq(A.startProfile({goal:'fit',equipment:'gym',days:[0,2,4]},{}).goal,'fit','prima pornire primește obiectivul nou');
+  eq(A.startProfile({goal:'altul',equipment:'gym',days:[0,2,4]},{}).goal,'recomp','necunoscut: rămâne tonifiere, ca până acum');
+  var K=function(perDay){return A.kcalAdvice({points:wpts(80,perDay,8,3),ref:REF,goal:'fit',sex:'M',kcalMin:2400,kcalMax:2400});};
+  var flat=K(0),slow=K(-0.02),down=K(-0.06),up=K(0.05);
+  eq(flat&&flat.dir,0,'greutatea pe loc: nimic de schimbat');eq(slow&&slow.dir,0,'scade foarte încet (sub 0,25 % pe săptămână): tot nimic');
+  eq(down&&down.dir,1,'scade limpede: o gustare în plus');eq(down&&down.kcalMin,2550,'+150 kcal');
+  eq(up&&up.dir,-1,'urcă limpede: o gustare mai puțin');eq(up&&up.kcalMin,2250,'−150 kcal');
+  eq(A.kcalAdvice({points:wpts(80,-0.06,4,3),ref:REF,goal:'fit',sex:'M',kcalMin:2400,kcalMax:2400}),null,'prea puține cântăriri: fără propunere');
+  var upP={n:5,enough:true,dir:1,perWeek:0.3},dnP={n:5,enough:true,dir:-1,perWeek:-0.4},stP={n:5,enough:true,dir:0,perWeek:0.02},V=function(pp,ad){var r=A.weightVerdict(pp,'fit',ad);return r.code+'/'+r.ask;};
+  eq(V(stP,null),'fine/null','pe loc: în regulă');eq(V(stP,{dir:0}),'fine/null','în zona de menținere: în regulă');
+  eq(V(dnP,null),'fine/null','scade, dar fără destule date: nu propun nimic');eq(V(upP,{dir:0}),'fine/null','urcă puțin, în zonă: în regulă');
+  eq(V(dnP,{dir:1}),'fit_down/more','scade prea mult pentru menținere');eq(V(upP,{dir:-1}),'fit_up/less','urcă prea mult pentru menținere');
+  eq(V({n:2,enough:false},{dir:1}),'few/null','prea puține cântăriri');
+  eq(A.stagnationCauses({rows:[],ref:REF,goal:'fit',kcalDir:1}).length,1,'pe loc + slăbești: cauza „mâncare” rămâne și la menținere');
+})();
+console.log('▸ v174 — măsura volumului după obiectiv');
+(function(){
+  var g=A.volumeMeasure('masa'),h=A.volumeMeasure('fit');
+  eq(g.mode+'/'+g.lo+'/'+g.hi,'growth/10/20','masă musculară: banda 10–20 pe mușchi');
+  eq(h.mode+'/'+h.unit+'/'+h.lo+'/'+h.hi+'/'+h.days,'health/family/4/null/2','formă și sănătate: 4 seturi pe familie, două zile, fără limită de sus');
+  ['slabit','recomp',undefined,'altceva'].forEach(function(x){eq(A.volumeMeasure(x).mode,'health',String(x)+': măsura de sănătate');});
+  eq(A.volumeStatus(9.5,g),'low','creștere: 9,5 e sub bandă');eq(A.volumeStatus(10,g),'ok','creștere: 10 e în bandă');eq(A.volumeStatus(20,g),'ok','creștere: 20 e în bandă');eq(A.volumeStatus(20.5,g),'high','creștere: peste 20');
+  eq(A.volumeStatus(3.5,h),'low','sănătate: 3,5 e sub prag');eq(A.volumeStatus(4,h),'ok','sănătate: 4 e acoperit');eq(A.volumeStatus(31,h),'ok','sănătate: fără „peste”');eq(A.volumeStatus(null,h),'low','nimic = sub prag');
+  var fam={'Împins':'push','Ramat':'pull','Squat':'legs','Plank':'core','Flexii':'pull'},F=function(n){return fam[n]||null;};
+  var v=A.familyVolume([{name:'Împins',sets:3},{name:'Ramat',sets:1},{name:'Ramat',sets:1},{name:'Flexii',sets:2},{name:'Squat',sets:4},{name:'Plank',sets:2},{name:'Pași',sets:1},null,{name:'Squat',sets:'x'}],F);
+  eq(v.push+'/'+v.pull+'/'+v.legs+'/'+v.core,'3/4/4/2','seturile pe familii; ce nu e forță nu intră');
+  eq(A.familyVolume(null,F).push,0,'fără listă');
+  var H=function(o){var r=A.healthVolumeVerdict(o);return r.kind+(r.fam?':'+r.fam+':'+r.v+':'+r.gap:'')+(r.low?':'+r.low.join('+'):'')+(r.kind==='days'?':'+r.sessions:'');};
+  eq(H({done:{push:6,pull:6,legs:8},sessions:3}),'ok','săptămână încheiată, tot acoperit');
+  eq(H({done:{push:6,pull:2,legs:0},sessions:2}),'low:legs:0:4:legs+pull','cea mai în urmă familie întâi');
+  eq(H({done:{push:2,pull:0,legs:0},proj:{push:6,pull:5,legs:8},sessions:1}),'ok','săptămâna în curs: se judecă proiecția, nu zilele');
+  eq(H({done:{push:2,pull:0,legs:0},proj:{push:6,pull:3,legs:8},sessions:1}),'low:pull:3:1:pull','proiecția rămâne sub prag la tras');
+  eq(H({done:{push:4,pull:4,legs:4},sessions:1}),'days:1','încheiată, o singură zi de forță: ținta e două');
+  eq(H({done:{push:1,pull:0,legs:2},sessions:1,easy:true}),'easy','săptămâna ușoară nu se judecă');
+  eq(H({}),'low:push:0:4:push+pull+legs','nimic făcut');eq(H(null).split(':')[0],'low','fără date');
+  // Paza: niciun program făcut de aplicație nu e „sub țintă” pe măsura de sănătate (altfel panoul ar cere mereu ceva în plus)
+  var G=require('./generator.js'),byName={},noFam=[];
+  G.EXERCISE_DB.forEach(function(e){byName[e.name]=e;if(!A.MOVE_FAMILY[e.pattern])noFam.push(e.name);});
+  eq(noFam.join(', '),'','fiecare mișcare din bibliotecă are o familie');
+  var famOf=function(n){return byName[n]?A.MOVE_FAMILY[byName[n].pattern]:null;},n=0,under=[];
+  ['M','F','N'].forEach(function(sex){[22,47,60,78].forEach(function(age){['incepator','intermediar'].forEach(function(exp){
+    [['bodyweight',false],['home_min',false],['home_min',true],['gym',false]].forEach(function(e2){G.allowedDays(e2[0]).forEach(function(days){['echilibrat','glute'].forEach(function(em){
+      var r=G.generateProgram({sex:sex,age:age,height:170,weight:70,experience:exp,equipment:e2[0],hasBara:e2[1],days:days,goal:'fit',emphasis:em,morningRoutine:true});
+      n++;if(!r||r.errors){under.push('eroare');return;}
+      var ent=[],sess=0;
+      Object.keys(r.exercises).forEach(function(k){var l=(r.exercises[k].list||[]).filter(function(x){return byName[x.name];});if(l.length)sess++;l.forEach(function(x){ent.push({name:x.name,sets:x.sets});});});
+      var v=A.healthVolumeVerdict({done:A.familyVolume(ent,famOf),sessions:sess});
+      if(v.kind!=='ok')under.push([sex,age,exp,e2[0],days,em,v.kind,v.fam,v.v].join('/'));
+    });});});
+  });});});
+  eq(under.length,0,'toate cele '+n+' de programe generate trec măsura de sănătate'+(under.length?' ('+under.slice(0,5).join(' · ')+')':''));
 })();
 
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');

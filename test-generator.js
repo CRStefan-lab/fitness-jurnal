@@ -8,6 +8,7 @@ function assert(cond,msg){
 
 var PERSONAS=[
   {name:'Tu (referință)',p:{sex:'M',age:38,height:178,weight:90,experience:'intermediar',equipment:'home_min',hasBara:true,days:4,goal:'recomp',morningRoutine:true}},
+  {name:'Formă și sănătate (F, 3 zile, gantere)',p:{sex:'F',age:44,height:167,weight:64,experience:'incepator',equipment:'home_min',hasBara:false,days:3,goal:'fit',morningRoutine:true}},
   {name:'Iubita (slăbit, acasă gantere)',p:{sex:'F',age:32,height:165,weight:68,experience:'incepator',equipment:'home_min',hasBara:false,days:3,goal:'slabit',morningRoutine:true}},
   {name:'Prieten sală (masă)',p:{sex:'M',age:28,height:182,weight:75,experience:'intermediar',equipment:'gym',days:4,goal:'masa',morningRoutine:false}},
   {name:'Bodyweight begin (F, slăbit)',p:{sex:'F',age:45,height:170,weight:80,experience:'incepator',equipment:'bodyweight',days:3,goal:'slabit',morningRoutine:true}},
@@ -222,7 +223,7 @@ var combos=0,bad={};
 function flag(k,msg){if(!bad[k]){bad[k]=0;console.error('  ❌ '+k+': '+msg);}bad[k]++;}
 ['M','F'].forEach(function(sex){[25,47,60].forEach(function(age){['incepator','intermediar'].forEach(function(exp){
   [['bodyweight',false],['home_min',false],['home_min',true],['gym',false]].forEach(function(eq){
-    G.allowedDays(eq[0]).forEach(function(days){['slabit','recomp','masa'].forEach(function(goal){['echilibrat','glute'].forEach(function(emph){
+    G.allowedDays(eq[0]).forEach(function(days){G.GOALS.forEach(function(goal){['echilibrat','glute'].forEach(function(emph){
       var prof={sex:sex,age:age,height:sex==='M'?178:165,weight:sex==='M'?85:65,experience:exp,equipment:eq[0],hasBara:eq[1],days:days,goal:goal,emphasis:emph,morningRoutine:true};
       var r=G.generateProgram(prof);combos++;
       var tag=sex+'/'+age+'/'+exp+'/'+eq[0]+(eq[1]?'+bară':'')+'/'+days+'z/'+goal+'/'+emph;
@@ -256,6 +257,31 @@ assert(combos>1000,'combinații generate: '+combos);
 ['erori','warnings','fără ⭐','duplicat în zi','regresie+progresie','timp fără sec','/parte pe bilateral','2× glute în zi','nr. zile','macro≠kcal','apă'].forEach(function(k){
   assert(!bad[k],'invariant „'+k+'" ('+(bad[k]||0)+' cazuri)');
 });
+// v174: „Formă și sănătate" (fit) = mâncare de menținere; exercițiile nu depind de obiectiv
+(function(){
+  console.log('▸ v174 — obiectivul „Formă și sănătate”');
+  assert(G.GOALS.join(',')==='fit,slabit,recomp,masa','cele patru obiective ('+G.GOALS.join(',')+')');
+  var base={sex:'M',age:38,height:178,weight:80,days:3};
+  var f=G.calcNutrition(Object.assign({},base,{goal:'fit'})),rc=G.calcNutrition(Object.assign({},base,{goal:'recomp'})),ms=G.calcNutrition(Object.assign({},base,{goal:'masa'}));
+  assert(Math.abs(f.kcal-f.tdee)<=5,'fit: caloriile = consumul, fără deficit ('+f.kcal+' față de '+f.tdee+')');
+  assert(rc.kcal<f.kcal&&f.kcal<ms.kcal,'fit stă între tonifiere și masă ('+rc.kcal+' < '+f.kcal+' < '+ms.kcal+')');
+  assert(f.protein===Math.round(80*1.6),'fit: proteină 1,6 g/kg ('+f.protein+' g)');
+  assert(Math.abs(f.protein*4+f.carbs*4+f.fat*9-f.kcal)<=10,'fit: macro-urile = caloriile');
+  assert(f.stepsTarget==='8.000–10.000','fit sub 60 de ani: 8–10 mii de pași ('+f.stepsTarget+')');
+  assert(G.calcNutrition(Object.assign({},base,{goal:'fit',age:60})).stepsTarget==='6.000–8.000','fit de la 60 de ani: 6–8 mii de pași');
+  assert(/Menținere/.test(f.principles[0])&&!f.principles.some(function(x){return /Cântărește mâncarea|Deficit|Surplus/.test(x);}),'fit: principiile vorbesc de menținere, fără cântărit și fără deficit');
+  assert(/1\.6 g\/kg/.test(f.principles[1]),'fit: proteina din principii e 1,6 g/kg');
+  var prof={sex:'F',age:34,height:166,weight:63,experience:'incepator',equipment:'home_min',hasBara:false,days:3,morningRoutine:true};
+  var pf=G.generateProgram(Object.assign({},prof,{goal:'fit'})),pr=G.generateProgram(Object.assign({},prof,{goal:'recomp'}));
+  assert(pf&&!pf.errors,'fit: programul se generează');
+  assert(JSON.stringify(pf.exercises)===JSON.stringify(pr.exercises)&&JSON.stringify(pf.schedule)===JSON.stringify(pr.schedule),'obiectivul nu schimbă exercițiile sau zilele');
+  assert(pf.meta.goal==='fit'&&/Formă și sănătate/.test(pf.meta.goalNotes),'fit: nota obiectivului');
+  assert(pf.checklist[2].lbl.indexOf('8.000–10.000')>=0,'fit: pașii din lista zilnică');
+  var bad=G.generateProgram(Object.assign({},prof,{goal:'culturism'}));
+  assert(bad.errors&&bad.errors.indexOf('obiectiv invalid')>=0,'obiectiv necunoscut: respins');
+  var low=G.calcNutrition({sex:'F',age:75,height:150,weight:42,days:2,goal:'fit'});
+  assert(low.kcal>=1200,'fit: pragul minim rămâne ('+low.kcal+')');
+})();
 // Obezitate: macro-urile nu mai explodează, rămân consecvente cu caloriile
 var ob=G.calcNutrition({sex:'M',age:40,height:175,weight:150,days:3,goal:'slabit'});
 assert(ob.protein<=220,'150 kg: proteine pe greutatea de referință ('+ob.protein+' g)');
