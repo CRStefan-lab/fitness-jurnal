@@ -4687,7 +4687,8 @@ function swapStartCalc(fromName,toName,target){
   if(!window.ProgramGenerator||!fromName||!toName)return null;
   var lp=getLastPerformance(fromName,getEffectiveDateRo());if(!lp)return null;
   var R=ProgramGenerator.LOAD_REL||{},a=exDbOf(fromName),b=exDbOf(toName),m=String(target||'').match(/(\d+)/);
-  var r=Analytics.swapStart({last:lp,fromRel:a?R[a.id]:null,toRel:b?R[b.id]:null,toBw:isBodyweightEx(toName),min:m?parseInt(m[1],10):8});
+  var free=function(x){return !!x&&x.equipment.some(function(k){return k==='gantere'||k==='bara';})&&!x.equipment.some(function(k){return k==='cablu'||k==='aparate';});};
+  var r=Analytics.swapStart({last:lp,fromRel:a?R[a.id]:null,toRel:b?R[b.id]:null,toBw:isBodyweightEx(toName),min:m?parseInt(m[1],10):8,fromFree:free(a),toFree:free(b),sameMove:!(a&&b&&a.sub&&b.sub&&a.sub!==b.sub)});
   if(!r)return null;
   if(r.how==='kg'){var lb=null;try{lb=loadBaseOf(toName);}catch(x){}if(lb){var dn=Analytics.loadableNear(r.kg,lb.base,lb.plates).down;if(dn>0)r.kg=dn;}}
   r.last=lp;r.from=fromName;return r;
@@ -6851,6 +6852,8 @@ function altTargetOf(slot,db){
   if(db&&!db.unilateral&&per)return /\d/.test(core)?core:'10–15';
   return t;
 }
+// O variantă lucrează altfel decât exercițiul de acum (altă mișcare în grupă sau alți mușchi principali) → spunem cum
+function exMoveDiff(cur,a){return !!(cur&&a&&a.swapNote&&((a.sub&&cur.sub&&a.sub!==cur.sub)||String(a.muscle)!==String(cur.muscle)));}
 function exChip(t,on){return '<span class="rb-chip'+(on?' on':'')+'">'+t+'</span>';}
 // Varianta mai grea a unui exercițiu fără greutate
 function bwHarderOf(db){
@@ -6895,7 +6898,8 @@ function exFisaHtml(name,o){
   var slot=prev?prev.slot:it,star=!!(slot&&slot.star),rr=isRIRRelevant(name)||!!db;
   var bw=db?!db.equipment.length:isBodyweightEx(name),h='';
   function sec(t,b){return '<div class="rb-lab rb-fl2"><span>'+t+'</span></div><p class="rb-ftxt">'+b+'</p>';}
-  if(prev)h+='<p class="rb-pnote" style="padding-top:0"><span>În locul lui</span> <b class="rb-ink">'+escHtml(prev.cur)+'</b>'+(exDaysTxt(prev.cur)?', '+exDaysHtml(prev.cur):'')+'.</p>';
+  var pdb=prev?exDbOf(prev.cur):null,pnote=exMoveDiff(pdb,db)?' <span>'+db.swapNote+'</span>':'';
+  if(prev)h+='<p class="rb-pnote" style="padding-top:0"><span>În locul lui</span> <b class="rb-ink">'+escHtml(prev.cur)+'</b>'+(exDaysTxt(prev.cur)?', '+exDaysHtml(prev.cur):'')+'.'+pnote+'</p>';
   if(rr){
     h+='<div class="rb-chips">'+exChip(bw?'fără greutate':'cu greutate',1)+(db?exChip(escHtml(db.muscle.toLowerCase())):'')+(slot&&isRIRRelevant(slot.name)?exChip(star?'de bază':'accesoriu'):'')+'</div>';
   }
@@ -8691,9 +8695,10 @@ function planExSheet(dk,nameEnc,more){
     var curBw=!cur.equipment.length;
     o.alts.forEach(function(a,k){
       var bw=!a.equipment.length,last=k===o.alts.length-1&&!o.isSwapped&&!o.more;
+      var diff=exMoveDiff(cur,a)?' <span>'+a.swapNote+'</span>':'';
       var desc=bw?(curBw?'Tot fără greutate.':'Fără greutate: crești pe repetări, nu pe kilograme.'):(curBw?'<span>Cu greutate:</span> '+exEqShort(a)+'.':(a.equipment.join()===cur.equipment.join()?'<span>Același echipament, altă mișcare pentru aceiași mușchi.</span>':'<span>Cu</span> '+exEqShort(a)+'.'));
       var chips=exChip(bw?'fără greutate':'cu greutate',1)+(bw?'':exChip(exEqShort(a)))+(it?exChip(escHtml((parseInt(it.sets,10)||3)+' × '+altTargetOf(it,a))):'');
-      h+='<button class="rb-opt'+(last?' last':'')+'" onclick="planAltView(\''+dk+'\',\''+nameEnc+'\',\''+a.id+'\')"><span><b>'+escHtml(a.name)+'</b><small>'+desc+'</small><span class="rb-chips">'+chips+'</span></span>'+RB_CHEV+'</button>';
+      h+='<button class="rb-opt'+(last?' last':'')+'" onclick="planAltView(\''+dk+'\',\''+nameEnc+'\',\''+a.id+'\')"><span><b>'+escHtml(a.name)+'</b><small>'+desc+diff+'</small><span class="rb-chips">'+chips+'</span></span>'+RB_CHEV+'</button>';
     });
     if(o.isSwapped)h+=planOpt('planSwap(\''+dk+'\',\''+oe+'\',\'\')','<span>Înapoi la</span> '+planQ(o.origName),'cum era în plan',!o.more);
     if(o.more)h+=planOpt('planExSheet(\''+dk+'\',\''+nameEnc+'\',1)','Mai multe variante','tot pentru aceiași mușchi',true);
