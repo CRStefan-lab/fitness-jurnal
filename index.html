@@ -692,6 +692,7 @@ body.in-session .ss-dock:has(>.show),body.in-session .ss-dock.on{display:flex}
 .vol-axis .b{color:var(--green)}
 .vol-row .vol-fill.low,.vol-row .vol-fill.ok,.vol-row .vol-fill.high{background:var(--c,var(--acc))}
 .vol-proj{position:absolute;top:0;bottom:0;left:0;border-radius:4px;border:1.5px dashed var(--c,var(--acc));opacity:.75}
+.vol-band.open{border-right:0;border-radius:0 4px 4px 0}
 .vol-name::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c,var(--muted));margin-right:7px;vertical-align:1px}
 .vol-hint{background:var(--acc-soft);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:13.5px;line-height:1.5}
 .vol-hint b{font-weight:700}
@@ -1825,8 +1826,8 @@ body.on-azi .hdr-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   <div class="nt-rules">
     <div class="rule-row">Zero dulciuri — banană dacă ai poftă de dulce</div>
     <div class="rule-row" id="ruleApa">Minimum 3L apă pe zi</div>
-    <div class="rule-row">Cafea/ceai fără zahăr în fereastra de fasting</div>
-    <div class="rule-row">Cântărește mâncarea — estimările sunt greșite</div>
+    <div class="rule-row" data-cut="1">Cafea/ceai fără zahăr în fereastra de fasting</div>
+    <div class="rule-row" data-cut="1">Cântărește mâncarea — estimările sunt greșite</div>
     <div class="rule-row">Măsoară talia săptămânal, nu greutatea zilnic</div>
   </div>
   </div>
@@ -2232,7 +2233,7 @@ body.on-azi .hdr-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     <div class="card-bd"><div style="padding-top:10px;font-size:12px;line-height:1.6;color:var(--text)">
       <p><strong>Amplitudine completă, cu accent pe întindere.</strong> Mușchiul crește cel mai mult lucrat în poziția întinsă — coboară adânc și controlat la fiecare exercițiu. (Wolf 2023, Kassiano 2023)</p>
       <p><strong>Pauze: 90s la accesorii, 2-3 min la exercițiile de bază.</strong> Sub 60s pierzi creștere. Timerul "Auto" face asta pentru tine. (Singer 2024)</p>
-      <p><strong>10-20 seturi pe mușchi pe săptămână.</strong> Programul tău e calibrat în acest interval — mai mult nu înseamnă automat mai bine. (Pelland 2025, 67 studii)</p>
+      <p><strong>Cât e destul.</strong> Pentru sănătate și formă: două zile de forță pe săptămână, cu tot corpul lucrat și cel puțin 4 seturi la împins, la tras și la picioare. (OMS 2020, Iversen 2021) Pentru creșterea mușchiului: 10–20 de seturi pe mușchi pe săptămână; peste, fiecare set aduce tot mai puțin. (Pelland 2025, 67 de studii)</p>
       <p><strong>Aceleași exerciții 6-12 săptămâni.</strong> Variația nu crește mușchiul — progresia da. De-asta ciclul de 8 săptămâni păstrează exercițiile fixe. (Kassiano 2024)</p>
       <p><strong>Aproape de eșec, nu la eșec.</strong> Oprește-te cu 1-3 repetări "în rezervor" la majoritatea seturilor — crești la fel, recuperezi mai bine.</p>
       <p><strong>"Tonifierea" = mușchi + mai puțină grăsime.</strong> Nu există exerciții care "doar tonifică" — aceleași mișcări construiesc mușchiul care dă forma fermă. Să devii masiv(ă) cere ani de surplus caloric intenționat; nu se întâmplă din greșeală, cu atât mai puțin în deficit. Femeile au de 10-15× mai puțin testosteron — frica de "mă fac prea mare" e cel mai costisitor mit din sală.</p>
@@ -3351,7 +3352,7 @@ function initHeader(){
     if(isCustomProgram){
       var p=getProfile();
       var eqL={bodyweight:'Bodyweight',home_min:'Gantere + bancă'+(p.hasBara?' + bară':''),gym:'Sală'}[p.equipment]||'';
-      var goalL={slabit:'Slăbit',recomp:'Recomp',masa:'Masă'}[p.goal]||'';
+      var goalL={fit:'Formă și sănătate',slabit:'Slăbit',recomp:'Recomp',masa:'Masă'}[p.goal]||'';
       sub.textContent=eqL+(goalL?', '+goalL.toLowerCase():'')+', '+(p.days||4)+' zile pe săptămână';
     }else{
       sub.textContent='';
@@ -7553,7 +7554,7 @@ function renderNutritionAuto(){
   document.getElementById('nutDays').style.display='none';
   var vw=document.getElementById('nutVariationWrap');
   if(vw)vw.style.display='none';
-  var goalLabel={slabit:'Slăbit',recomp:'Recompoziție',masa:'Masă musculară'}[customMeta&&customMeta.goal]||'';
+  var goalLabel={fit:'Formă și sănătate',slabit:'Slăbit',recomp:'Recompoziție',masa:'Masă musculară'}[customMeta&&customMeta.goal]||'';
   document.getElementById('nutDayHdr').innerHTML='<div class="nt-head"><div class="nt-sub">'+(goalLabel?'<b>'+goalLabel+'</b> · ':'')+'necesar estimat '+n.tdee+' kcal</div>'+nutWeightChip()+'</div>';
   document.getElementById('nutMacros').innerHTML=macroVisualHtml(n.protein,n.carbs,n.fat,n.kcal,n.basedOn?'calculat pentru '+n.basedOn.weight+' kg':'calculat pe profilul tău');
   var html='<div class="ag-st">Ținte zilnice</div><div class="ag-rows">';
@@ -7572,6 +7573,9 @@ function renderNutritionAuto(){
   // Sincronizez regulile cu țintele calculate (o singură sursă de adevăr)
   var ruleApa=document.getElementById('ruleApa');
   if(ruleApa)ruleApa.textContent='Apă: '+n.waterL+'L pe zi (calculat pe corpul tău)';
+  // v174: la „Formă și sănătate" (menținere) regulile de slăbit, postul și cântăritul mâncării, nu se arată
+  var cutOff=nutGoal()==='fit';
+  Array.prototype.forEach.call(document.querySelectorAll('.nt-rules [data-cut]'),function(r){r.hidden=cutOff;});
 }
 
 // Recalculează caloriile/macro-urile pe ultima greutate măsurată (dacă diferă de cea din wizard)
@@ -7742,7 +7746,7 @@ function nutNums(){
   var o={goal:g,own:own,calc:false,t:null,kmin:0,kmax:0,prot:0,pmin:0,pmax:0,fat:null,carb:null,gkg:null,waterL:n?n.waterL:(w?Math.min(4.5,Math.round(w*0.035*10)/10):null)};
   if(t&&(own||!isCustomProgram)){o.t=t;o.kmin=t.kcalMin;o.kmax=t.kcalMax;o.pmin=t.protMin;o.pmax=t.protMax;o.prot=Math.round((t.protMin+t.protMax)/2);}
   if(o.t&&n){o.fat=n.fat;o.carb=Math.max(0,Math.round(((o.kmin+o.kmax)/2-o.prot*4-n.fat*9)/4));}
-  else if(n){o.calc=true;o.kmin=o.kmax=n.kcal;o.prot=o.pmin=o.pmax=n.protein;o.fat=n.fat;o.carb=n.carbs;o.gkg={slabit:2.2,recomp:2.0,masa:1.8}[g]||2.0;}
+  else if(n){o.calc=true;o.kmin=o.kmax=n.kcal;o.prot=o.pmin=o.pmax=n.protein;o.fat=n.fat;o.carb=n.carbs;o.gkg={fit:1.6,slabit:2.2,recomp:2.0,masa:1.8}[g]||2.0;}
   o.por=Analytics.protPortions(o.prot)||4;o.glasses=Analytics.waterGlasses(o.waterL);
   return o;
 }
@@ -7825,7 +7829,7 @@ function nutVerdict(){
   if(last)return {t:last.a==='da'?(last.dir>0?'Țin minte: o gustare în plus pe zi. Mă uit din nou peste două săptămâni.':'Țin minte: o gustare mai puțin pe zi. Mă uit din nou peste două săptămâni.'):'Rămâne cum e. Nu mai întreb două săptămâni.',ask:null};
   var adv=coachTipsOn()?kcalAdviceNow():null,v=Analytics.weightVerdict(path,g,adv);
   // cele două ferestre (28 și 21 de zile) pot spune lucruri diferite: atunci nu propun nimic
-  if((v.code==='masa_fast'&&path.dir<=0)||((v.code==='slab_fast'||v.code==='fine_fast')&&path.dir>=0))v={code:'fine',ask:null};
+  if(((v.code==='masa_fast'||v.code==='fit_up')&&path.dir<=0)||((v.code==='slab_fast'||v.code==='fine_fast'||v.code==='fit_down')&&path.dir>=0))v={code:'fine',ask:null};
   var how=path.dir<0?'scade ușor':(path.dir>0?'urcă ușor':'stă pe loc'),per='cam '+nutK1(Math.abs(path.perWeek||0))+' kg pe săptămână',t;
   if(v.code==='few')t='Încă două, trei cântăriri și îți spun încotro merge.';
   else if(v.code==='masa_ok')t='Urci '+per+', cum trebuie pentru masă musculară.';
@@ -7834,6 +7838,8 @@ function nutVerdict(){
   else if(v.code==='slab_ok')t='Scazi '+per+'. E ritmul bun, nu schimbăm nimic.';
   else if(v.code==='slab_less')t=v.ask?(path.dir<0?'Scazi, dar încet. Scoate o gustare pe zi și mai vedem două săptămâni.':'Greutatea '+how+'. Scoate o gustare pe zi și mai vedem două săptămâni.'):'Greutatea '+how+'. Pentru slăbit ar trebui să scadă puțin. Mă mai uit o săptămână, două.';
   else if(v.code==='slab_fast'||v.code==='fine_fast')t='Scazi '+per+'. E prea repede pentru mușchi: adaugă o gustare pe zi.';
+  else if(v.code==='fit_down')t='Scazi '+per+'. Ca să rămâi la greutatea de acum, adaugă o gustare pe zi.';
+  else if(v.code==='fit_up')t='Urci '+per+'. Ca să rămâi la greutatea de acum, scoate o gustare pe zi.';
   else t='Greutatea '+how+'. Pentru ce ți-ai propus, e în regulă.';
   return {t:t,ask:v.ask};
 }
@@ -8212,7 +8218,7 @@ function obRender(){
   }else if(s===1){
     h=obHead(1)+'<p class="rb-say rb-say0 ob-q">Pentru ce te antrenezi?</p><div class="rb-opts">';
     PLAN_GOALS.forEach(function(x,i){h+=planOpt('obSet(\'goal\',\''+x[0]+'\')',x[1],x[2],i===PLAN_GOALS.length-1,o.goal===x[0]);});
-    h+='</div><p class="rb-pnote">Nu ești sigur? Alege Tonifiere. Schimbi oricând.</p>';
+    h+='</div><p class="rb-pnote">Nu ești sigur? Alege Formă și sănătate. Schimbi oricând.</p>';
   }else if(s===2){
     h=obHead(2)+'<p class="rb-say rb-say0 ob-q">Ce ai la îndemână?</p><div class="rb-opts">';
     PLAN_GEAR.forEach(function(x,i){h+=planOpt('obSet(\'gear\',\''+x[0]+'\')',x[1],x[2],i===PLAN_GEAR.length-1&&o.gear!=='home_min',o.gear===x[0]);});
@@ -8354,7 +8360,8 @@ function trendBarsHtml(vals){
 // Programele nu se reinventează: obiectivul, echipamentul și numărul de zile trec prin generatorul existent.
 // ═══════════════════════════════════════════════════════════════
 var PLAN_KEYS=['custom_program','user_profile','legacy_program','training_days','training_days_temp','exercise_swaps','rot_plan','program_cycle_start','cycles_completed','first_cycle_done','week_plans','workout_time'];
-var PLAN_GOALS=[['slabit','Slăbit','păstrezi mușchiul cât dai jos'],['recomp','Tonifiere','mai puțină grăsime, mușchi la fel sau mai mult'],['masa','Masă musculară','mai mult mușchi, treptat']];
+// v174: 'fit' = „Formă și sănătate" (mâncare de menținere), prima din listă: e scopul aplicației și alegerea pentru cine nu e sigur
+var PLAN_GOALS=[['fit','Formă și sănătate','te ții în formă, la greutatea de acum'],['slabit','Slăbit','păstrezi mușchiul cât dai jos'],['recomp','Tonifiere','mai puțină grăsime, mușchi la fel sau mai mult'],['masa','Masă musculară','mai mult mușchi, treptat']];
 var PLAN_GEAR=[['bodyweight','Doar corpul','fără niciun echipament'],['home_min','Gantere și bancă','acasă'],['gym','Sală completă','aparate, cabluri, bară']];
 var planSt={view:'main',week:null,day:0,swapAll:true};
 function planLs(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -8400,7 +8407,7 @@ function planQ(x){return '<span>'+escHtml(x)+'</span>';}
 function planDaysHtml(days){return days.slice().sort(function(a,b){return a-b;}).map(function(d){return '<span>'+DP_LONG[d].toLowerCase()+'</span>';}).join(', ');}
 function planUntilHtml(iso){var d=parseRoDate(iso);return d?'<span>'+DP_LONG[(d.getDay()+6)%7].toLowerCase()+'</span>, '+isoToRo(iso).slice(0,5):escHtml(iso);}
 function planLc(s){s=String(s||'');return s.charAt(0).toLowerCase()+s.slice(1);}
-function planGoalLbl(g){for(var i=0;i<PLAN_GOALS.length;i++)if(PLAN_GOALS[i][0]===g)return PLAN_GOALS[i][1];return PLAN_GOALS[1][1];}
+function planGoalLbl(g){for(var i=0;i<PLAN_GOALS.length;i++)if(PLAN_GOALS[i][0]===g)return PLAN_GOALS[i][1];return 'Tonifiere';} // obiectiv lipsă sau necunoscut = tonifiere ('recomp'), ca în nutGoal()
 // „bara de 20 kg · gantere cu discuri, mânerul 2 kg · cel mai mic disc 1,25 kg”
 function gearSummaryHtml(g){
   var a=[];
@@ -8753,7 +8760,7 @@ function planSwap(dk,origEnc,newId){
 function planGoalSheet(){
   var g=nutGoal(),h='<div class="rb-opts">';
   PLAN_GOALS.forEach(function(x,i){h+=planOpt('planSetGoal(\''+x[0]+'\')',x[1],x[2],i===PLAN_GOALS.length-1,g===x[0]);});
-  h+='</div><p class="rb-pnote">'+(isCustomProgram?'Exercițiile rămân aceleași. Se schimbă reperele de mâncare și felul în care mă uit la greutatea ta.':'Antrenamentele rămân aceleași. Se schimbă felul în care mă uit la greutatea ta.')+'</p>';
+  h+='</div><p class="rb-pnote">'+(isCustomProgram?'Exercițiile rămân aceleași. Se schimbă reperele de mâncare și felul în care mă uit la greutatea ta.':'Antrenamentele rămân aceleași. Se schimbă felul în care mă uit la greutatea ta.')+'</p><p class="rb-pnote">Câte seturi ajung pe săptămână socotesc tot după obiectiv: mai multe doar la masă musculară.</p>';
   openAziSheet('Pentru ce te antrenezi?',h);
 }
 function planSetGoal(g){
@@ -10461,7 +10468,8 @@ function buildWeeklyVolume(weekOffset){
   var rows=getRowsForWeek(weekOffset).filter(function(r){return r.type==='antrenament';});
   if(!rows.length)return null;
   var inProgress=(weekOffset===0);
-  var proj=inProgress?Analytics.projectVolume(rows.map(function(r){return {name:r.exercise,sets:1};}),plannedRemainingEntries(),volumeInfoFor,PATTERN_SECONDARY).projected:null;
+  var planned=inProgress?plannedRemainingEntries():null;
+  var proj=inProgress?Analytics.projectVolume(rows.map(function(r){return {name:r.exercise,sets:1};}),planned,volumeInfoFor,PATTERN_SECONDARY).projected:null;
   var vol={},ton={},days={},counted=0;
   rows.forEach(function(r){
     var info=volumeInfoFor(r.exercise);
@@ -10481,7 +10489,29 @@ function buildWeeklyVolume(weekOffset){
     if(v>0||(pv&&pv>0))groups.push({id:g.id,label:g.label,val:v,proj:pv,tonnage:ton[g.id]||0});
     else zeros.push(g.label);
   });
-  return groups.length?{groups:groups,zeros:zeros,sessions:Object.keys(days).length,counted:counted,inProgress:inProgress}:null;
+  if(!groups.length)return null;
+  // v174: seturile pe familii de mișcări (măsura de sănătate) și săptămâna ușoară (jumătate din seturi cu intenție: nu se judecă)
+  var doneE=rows.filter(function(r){return !!volumeInfoFor(r.exercise).group;}).map(function(r){return {name:r.exercise,sets:1};});
+  var fam={done:Analytics.familyVolume(doneE,volFamilyOf),proj:inProgress?Analytics.familyVolume(doneE.concat(planned),volFamilyOf):null};
+  var dlN=rows.filter(function(r){return r.dl===1||r.dl===true;}).length;
+  var easy=(inProgress&&(getProgramWeek()>=8||isManualDeload()))||dlN*2>=rows.length;
+  return {groups:groups,zeros:zeros,sessions:Object.keys(days).length,counted:counted,inProgress:inProgress,fam:fam,easy:easy};
+}
+// v174: MĂSURA DUPĂ OBIECTIV. „Masă musculară" = banda 10–20 pe mușchi; celelalte obiective = măsura de sănătate
+// (cel puțin 4 seturi pe săptămână la împins, la tras și la picioare, în două zile de forță): Analytics.volumeMeasure.
+function volMeasure(){return Analytics.volumeMeasure(nutGoal());}
+function volFamilyOf(name){var i=volumeInfoFor(name);if(!i||!i.group)return null;return (i.pattern&&Analytics.MOVE_FAMILY[i.pattern])||VG_GROUP[i.group]||null;}
+var VOL_FAM_SUGGEST={push:'împins sau flotări',pull:'ramat sau tracțiuni',legs:'squat sau fandări'};
+var VOL_EASY_TXT='Săptămâna ușoară: jumătate din seturi, cu intenție. Acum nu socotesc seturile.';
+function volMoreHtml(n,what){n=Math.max(1,Math.ceil(n));return '<b><span>'+(n===1?'Încă un set de':'Încă '+n+' seturi de')+'</span> <span>'+what+'</span></b>';}
+// Grupele sub țintă ale unei săptămâni, pe măsura obiectivului (pentru bilanț): familii la sănătate, mușchi la creștere
+function volSubList(data,m){
+  var sub=[];if(!data||data.easy)return sub;
+  if(m.mode==='health'){
+    var v=Analytics.healthVolumeVerdict({done:data.fam.done,proj:data.fam.proj,sessions:data.sessions});
+    if(v.kind==='low')v.low.forEach(function(f){sub.push({id:f,label:GROUP_LBL[f],fam:true});});
+  }else data.groups.forEach(function(g){if(volJudged(g)<m.lo)sub.push(g);});
+  return sub;
 }
 // Valoarea pe care se dă verdictul: proiecția în săptămâna în curs, seturile făcute în rest
 function volJudged(g){return g.proj!=null?g.proj:g.val;}
@@ -10489,49 +10519,99 @@ function volJudged(g){return g.proj!=null?g.proj:g.val;}
 var VOL_SUGGEST={piept:'împins sau fluturări',spate:'ramat sau tracțiuni',umeri:'ridicări laterale',biceps:'flexii biceps',triceps:'extensii triceps',cvadriceps:'squat sau fandări',fesieri:'hip thrust sau RDL',gambe:'ridicări pe vârfuri',core:'plank sau abdomene'};
 
 function volumeHint(data){
+  if(data.easy)return VOL_EASY_TXT;
   var worst=null,pr=data.inProgress;
   data.groups.forEach(function(g){
     var v=volJudged(g);
     if(v<VOL_BAND_LO){var gap=VOL_BAND_LO-v;if(!worst||gap>worst.gap)worst={g:g,gap:gap,v:v};}
   });
   if(worst){
-    if(pr)return '<b>'+worst.g.label+'</b> ajunge la '+volFmt(worst.v)+' seturi până duminică, cu ce mai ai programat. <b>Încă '+Math.ceil(worst.gap)+' seturi de '+(VOL_SUGGEST[worst.g.id]||'lucru direct')+'</b> ar închide golul.';
-    return '<b>'+worst.g.label+'</b> e la '+volFmt(worst.v)+' seturi, sub bandă. <b>Încă '+Math.ceil(worst.gap)+' seturi de '+(VOL_SUGGEST[worst.g.id]||'lucru direct')+'</b> ar închide golul.';
+    if(pr)return '<b>'+worst.g.label+'</b> ajunge la '+volFmt(worst.v)+' seturi până duminică, cu ce mai ai programat. '+volMoreHtml(worst.gap,VOL_SUGGEST[worst.g.id]||'lucru direct')+' ar închide golul.';
+    return '<b>'+worst.g.label+'</b> e la '+volFmt(worst.v)+' seturi, sub bandă. '+volMoreHtml(worst.gap,VOL_SUGGEST[worst.g.id]||'lucru direct')+' ar închide golul.';
   }
   var over=null;
   data.groups.forEach(function(g){if(volJudged(g)>VOL_BAND_HI&&(!over||volJudged(g)>volJudged(over)))over=g;});
   if(over)return '<b>'+over.label+'</b> '+(pr?'ajunge la ':'e la ')+volFmt(volJudged(over))+' seturi. Peste 20, fiecare set în plus aduce tot mai puțin și obosește tot mai mult: mută din ele spre o grupă rămasă în urmă.';
   return pr?'Cu ce mai ai programat săptămâna asta, toate grupele ajung în banda 10–20. Ține-o așa.':'Toate grupele lucrate sunt în banda 10–20, exact unde se construiește mușchiul. Ține-o așa.';
 }
+// Măsura de sănătate: o singură vorbă, după Analytics.healthVolumeVerdict
+function volHealthHint(data,m){
+  var pr=data.inProgress,v=Analytics.healthVolumeVerdict({done:data.fam.done,proj:data.fam.proj,sessions:data.sessions,easy:data.easy});
+  if(v.kind==='easy')return VOL_EASY_TXT;
+  if(v.kind==='low'){
+    if(pr)return '<b>'+GROUP_LBL[v.fam]+'</b> ajunge la '+v.v+' din '+m.lo+' seturi până duminică, cu ce mai ai programat. '+volMoreHtml(v.gap,VOL_FAM_SUGGEST[v.fam])+' ar închide golul.';
+    return '<b>'+GROUP_LBL[v.fam]+'</b> a avut '+v.v+' din '+m.lo+' seturi, cât e ținta pe săptămână pentru sănătate și formă.';
+  }
+  if(v.kind==='days')return 'O singură zi de forță săptămâna asta. Pentru sănătate, ținta e două pe săptămână.';
+  return pr?'Cu ce mai ai programat, împinsul, trasul și picioarele ajung fiecare la cel puțin '+m.lo+' seturi. Pentru sănătate și formă, e destul.':'Împins, tras și picioare: fiecare are cel puțin '+m.lo+' seturi. Pentru sănătate și formă, e destul. Ține-o așa.';
+}
 function volFmt(v){return v%1===0?String(v):v.toFixed(1);}
+// Un rând din panou: numele, eticheta (sau nimic), seturile făcute → proiecția, bara cu zona țintă
+function volRowHtml(o){
+  var h='<div class="vol-row g-'+o.cls+'"><div class="vol-hd"><span class="vol-name">'+o.label+'</span>'+(o.st?'<span class="vol-status '+o.st+'">'+o.stLbl+'</span>':'')+'<span class="vol-val">'+volFmt(o.val)+(o.proj!=null&&o.proj!==o.val?' <small>→ '+volFmt(o.proj)+'</small>':'')+' <small>seturi</small></span></div>';
+  h+='<div class="vol-track">'+(o.band||'')+(o.proj!=null?'<div class="vol-proj" style="width:'+Math.min(100,o.proj/o.scale*100).toFixed(1)+'%"></div>':'')+'<div class="vol-fill '+(o.st||'ok')+'" data-w="'+Math.min(100,o.val/o.scale*100).toFixed(1)+'"></div></div>';
+  return h+'</div>';
+}
+// health = măsura de sănătate: raportul tras / împins apare doar când e sub 1:1 și spune că brațele nu intră în el
+// (rândurile de sus le numără, deci cifrele diferă)
+function volTailHtml(data,health){
+  var h='',ppw=weekPullPush(currentWeekOffset,data.inProgress);
+  if((ppw.pull||ppw.push)&&(!health||ppw.low))h+='<p class="vol-note'+(ppw.low?' vol-warn':'')+'"><b>Tras / împins:</b> '+ppFmt(ppw).replace(' ⚠️ sub 1:1','')+(health?' (fără brațe)':'')+(data.inProgress?' (proiecție)':'')+(ppw.low?'. Tragi mai puțin decât împingi: umerii au nevoie de cel puțin 1:1. Adaugă ramat sau reverse fly.':'.')+'</p>';
+  if(data.inProgress)h+='<p class="vol-note">Săptămâna nu s-a terminat: bara plină = seturile făcute, conturul = proiecția (făcute + ce mai ai programat până duminică). Verdictul e dat pe proiecție.</p>';
+  return h;
+}
+function volGrowthHtml(data){
+  var scale=25,pr=data.inProgress;
+  data.groups.forEach(function(g){var m=Math.max(g.val,g.proj||0);if(m+2>scale)scale=Math.ceil(m)+2;});
+  var bandL=VOL_BAND_LO/scale*100,bandW=(VOL_BAND_HI-VOL_BAND_LO)/scale*100;
+  var band='<div class="vol-band" style="left:'+bandL.toFixed(1)+'%;width:'+bandW.toFixed(1)+'%"></div>';
+  var html='<div class="vol-panel"><div class="ag-st">Volum pe mușchi<span>'+roCount(data.counted,'set','seturi')+(pr?' · săptămâna în curs':'')+'</span></div>';
+  html+='<div class="vol-axis"><span>0</span><span class="b" style="left:'+bandL.toFixed(1)+'%">10</span><span class="b" style="left:'+(bandL+bandW).toFixed(1)+'%">20</span></div>';
+  data.groups.forEach(function(g){
+    var jv=volJudged(g),st=data.easy?'':(jv<VOL_BAND_LO?'low':(jv<=VOL_BAND_HI?'ok':'high'));
+    var stLbl=st?{low:'sub țintă',ok:'optim',high:'peste'}[st]:'';
+    if(st&&pr)stLbl='proiecție: '+stLbl;
+    html+=volRowHtml({cls:VG_GROUP[g.id]||'core',label:g.label,st:st,stLbl:stLbl,val:g.val,proj:pr?g.proj:null,scale:scale,band:band});
+  });
+  if(data.zeros.length)html+='<p class="vol-note">'+(pr?'Fără volum nici planificat săptămâna asta: ':'Fără volum săptămâna asta: ')+data.zeros.join(' · ')+'</p>';
+  html+='<div class="vol-hint">'+volumeHint(data)+'</div>'+volTailHtml(data);
+  html+='<p class="vol-note">10–20 seturi pe mușchi pe săptămână = zona cu cel mai mult câștig pentru efortul pus; peste ea mușchiul mai crește puțin, dar fiecare set aduce tot mai puțin (Pelland 2025, 67 de studii). Exercițiile compuse numără ½ set pentru mușchii secundari (împinsul → ½ triceps). Banda verde de pe fiecare bară e ținta.</p>';
+  html+='<p class="vol-note">Măsura asta e pentru obiectivul „Masă musculară”. Cu alt obiectiv ales în Plan, aici apare măsura de sănătate și formă.</p>';
+  return html+'</div>';
+}
+// v174: măsura de sănătate și formă. Trei rânduri (împins, tras, picioare) cu pragul de 4 seturi; trunchiul fără verdict;
+// mușchii unul câte unul doar cu modul avansat, fără verdict.
+function volHealthHtml(data,m){
+  var f=data.fam,pr=data.inProgress,fams=['push','pull','legs','core'],scale=12;
+  fams.forEach(function(k){var mx=Math.max(f.done[k]||0,(f.proj&&f.proj[k])||0);if(mx+2>scale)scale=Math.ceil(mx)+2;});
+  var lineL=m.lo/scale*100,band='<div class="vol-band open" style="left:'+lineL.toFixed(1)+'%;right:0"></div>';
+  var html='<div class="vol-panel"><div class="ag-st">Ce ai lucrat<span>'+roCount(data.counted,'set','seturi')+(pr?' · săptămâna în curs':'')+'</span></div>';
+  html+='<div class="vol-axis"><span>0</span><span class="b" style="left:'+lineL.toFixed(1)+'%">'+m.lo+'</span></div>';
+  fams.forEach(function(k){
+    var v=f.done[k]||0,pv=f.proj?(f.proj[k]||0):null;
+    if(k==='core'&&!v&&!pv)return;
+    var st=(k==='core'||data.easy)?'':Analytics.volumeStatus(pv!=null?pv:v,m);
+    var stLbl=st?{low:'sub țintă',ok:'acoperit'}[st]:'';
+    if(st&&pr)stLbl='proiecție: '+stLbl;
+    html+=volRowHtml({cls:k,label:GROUP_LBL[k],st:st,stLbl:stLbl,val:v,proj:pv,scale:scale,band:k==='core'?'':band});
+  });
+  html+='<div class="vol-hint">'+volHealthHint(data,m)+'</div>'+volTailHtml(data,true);
+  html+='<p class="vol-note">Pentru sănătate și formă ajung două zile de forță pe săptămână în care lucrezi tot corpul (OMS 2020), cu cel puțin '+m.lo+' seturi la împins, la tras și la picioare (Iversen 2021). Mai multe seturi cresc mai mult mușchiul, dar obiectivul tău nu le cere. Zona verde de pe fiecare bară e ținta.</p>';
+  html+='<p class="vol-note">Cu „Masă musculară” ales în Plan, aici apare măsura pe fiecare mușchi.</p>';
+  if(advOn()){
+    var sc2=12;data.groups.forEach(function(g){var mx=Math.max(g.val,g.proj||0);if(mx+2>sc2)sc2=Math.ceil(mx)+2;});
+    html+='<div class="ag-st" style="margin-top:18px">Pe mușchi<span>fără țintă · modul avansat</span></div>';
+    data.groups.forEach(function(g){html+=volRowHtml({cls:VG_GROUP[g.id]||'core',label:g.label,st:'',val:g.val,proj:pr?g.proj:null,scale:sc2});});
+    html+='<p class="vol-note">Exercițiile compuse numără ½ set pentru mușchii secundari (împinsul → ½ triceps).</p>';
+  }
+  return html+'</div>';
+}
 function renderVolumePanel(){
   var el=document.getElementById('volumePanel');if(!el)return;
   var data=buildWeeklyVolume(currentWeekOffset);
   if(!data){el.innerHTML='';return;}
-  var scale=25;
-  data.groups.forEach(function(g){var m=Math.max(g.val,g.proj||0);if(m+2>scale)scale=Math.ceil(m)+2;});
-  var bandL=VOL_BAND_LO/scale*100,bandW=(VOL_BAND_HI-VOL_BAND_LO)/scale*100;
-  var html='<div class="vol-panel"><div class="ag-st">Volum pe mușchi<span>'+roCount(data.counted,'set','seturi')+(data.inProgress?' · săptămâna în curs':'')+'</span></div>';
-  html+='<div class="vol-axis"><span>0</span><span class="b" style="left:'+bandL.toFixed(1)+'%">10</span><span class="b" style="left:'+(bandL+bandW).toFixed(1)+'%">20</span></div>';
-  data.groups.forEach(function(g){
-    var jv=volJudged(g);
-    var st=jv<VOL_BAND_LO?'low':(jv<=VOL_BAND_HI?'ok':'high');
-    var stLbl={low:'sub țintă',ok:'optim',high:'peste'}[st];
-    if(data.inProgress)stLbl='proiecție: '+stLbl;
-    var w=Math.min(100,g.val/scale*100);
-    html+='<div class="vol-row g-'+(VG_GROUP[g.id]||'core')+'">';
-    html+='<div class="vol-hd"><span class="vol-name">'+g.label+'</span><span class="vol-status '+st+'">'+stLbl+'</span><span class="vol-val">'+volFmt(g.val)+(data.inProgress&&g.proj!=null&&g.proj!==g.val?' <small>→ '+volFmt(g.proj)+'</small>':'')+' <small>seturi</small></span></div>';
-    html+='<div class="vol-track"><div class="vol-band" style="left:'+bandL.toFixed(1)+'%;width:'+bandW.toFixed(1)+'%"></div>'+(data.inProgress&&g.proj!=null?'<div class="vol-proj" style="width:'+Math.min(100,g.proj/scale*100).toFixed(1)+'%"></div>':'')+'<div class="vol-fill '+st+'" data-w="'+w.toFixed(1)+'"></div></div>';
-    html+='</div>';
-  });
-  if(data.zeros.length)html+='<p class="vol-note">'+(data.inProgress?'Fără volum nici planificat săptămâna asta: ':'Fără volum săptămâna asta: ')+data.zeros.join(' · ')+'</p>';
-  html+='<div class="vol-hint">'+volumeHint(data)+'</div>';
-  var ppw=weekPullPush(currentWeekOffset,data.inProgress);
-  if(ppw.pull||ppw.push)html+='<p class="vol-note'+(ppw.low?' vol-warn':'')+'"><b>Tras / împins:</b> '+ppFmt(ppw).replace(' ⚠️ sub 1:1','')+(data.inProgress?' (proiecție)':'')+(ppw.low?'. Tragi mai puțin decât împingi: umerii au nevoie de cel puțin 1:1. Adaugă ramat sau reverse fly.':'.')+'</p>';
-  if(data.inProgress)html+='<p class="vol-note">Săptămâna nu s-a terminat: bara plină = seturile făcute, conturul = proiecția (făcute + ce mai ai programat până duminică). Verdictul e dat pe proiecție.</p>';
-  html+='<p class="vol-note">10–20 seturi pe mușchi pe săptămână = zona cu cel mai mult câștig pentru efortul pus; peste ea mușchiul mai crește puțin, dar fiecare set aduce tot mai puțin (Pelland 2025, 67 de studii). Exercițiile compuse numără ½ set pentru mușchii secundari (împinsul → ½ triceps). Banda verde de pe fiecare bară e ținta.</p>';
-  html+='</div>';
-  el.innerHTML=html;
+  var m=volMeasure();
+  el.innerHTML=m.mode==='health'?volHealthHtml(data,m):volGrowthHtml(data);
   // Barele cresc animat la afișare
   requestAnimationFrame(function(){requestAnimationFrame(function(){
     el.querySelectorAll('.vol-fill').forEach(function(f){f.style.width=f.getAttribute('data-w')+'%';});
@@ -10567,13 +10647,24 @@ function buildVolumePerGroup(weekOffset){
   // Exportul AI folosește același motor ca panoul vizual (grupe + bandă)
   var data=buildWeeklyVolume(weekOffset);
   if(!data)return '  (fără antrenamente în săpt.)\n';
-  var out='';
+  var out='',m=volMeasure(),health=m.mode==='health';
   if(data.inProgress)out+='  (săptămâna în curs: verdictul e dat pe PROIECȚIE = seturi făcute + seturi planificate în zilele active rămase)\n';
+  if(data.easy)out+='  (săptămâna ușoară: jumătate din seturi cu intenție, nu se judecă)\n';
+  if(health){
+    // v174: măsura de sănătate și formă (obiectivul nu e masă musculară): familii de mișcări, pragul de 4 seturi
+    out+='  Măsura: sănătate și formă (obiectiv: '+planLc(planGoalLbl(nutGoal()))+') → cel puțin '+m.lo+' seturi/săpt. la împins, la tras și la picioare, în 2+ zile de forță. Banda 10–20 pe mușchi se aplică doar la obiectivul „masă musculară”.\n';
+    ['push','pull','legs','core'].forEach(function(k){
+      var v=data.fam.done[k]||0,pv=data.fam.proj?(data.fam.proj[k]||0):null,jv=pv!=null?pv:v;
+      var st=(k==='core'||data.easy)?'':(Analytics.volumeStatus(jv,m)==='low'?' [SUB '+m.lo+']':' [acoperit ✓]');
+      out+='  '+GROUP_LBL[k]+': '+v+' sets'+(pv!=null?' făcute, în curs → proiecție '+pv:'')+st+'\n';
+    });
+    out+='  Zile de forță: '+data.sessions+(data.inProgress?' (în curs)':'')+'\n  Pe mușchi (fără țintă la acest obiectiv):\n';
+  }
   data.groups.forEach(function(g){
     var jv=volJudged(g);
-    var st=jv<VOL_BAND_LO?'SUB banda 10–20':(jv<=VOL_BAND_HI?'ÎN banda 10–20 ✓':'PESTE banda 10–20');
-    if(data.inProgress)out+='  '+g.label+': '+volFmt(g.val)+' sets făcute, în curs → proiecție '+volFmt(jv)+' ['+st+' (proiecție)]'+(g.tonnage>0?' · '+g.tonnage.toFixed(0)+' kg':'')+'\n';
-    else out+='  '+g.label+': '+volFmt(g.val)+' sets ['+st+']'+(g.tonnage>0?' · '+g.tonnage.toFixed(0)+' kg':'')+'\n';
+    var st=(health||data.easy)?'':(jv<VOL_BAND_LO?'SUB banda 10–20':(jv<=VOL_BAND_HI?'ÎN banda 10–20 ✓':'PESTE banda 10–20'));
+    if(data.inProgress)out+='  '+(health?'  ':'')+g.label+': '+volFmt(g.val)+' sets făcute, în curs → proiecție '+volFmt(jv)+(st?' ['+st+' (proiecție)]':'')+(g.tonnage>0?' · '+g.tonnage.toFixed(0)+' kg':'')+'\n';
+    else out+='  '+(health?'  ':'')+g.label+': '+volFmt(g.val)+' sets'+(st?' ['+st+']':'')+(g.tonnage>0?' · '+g.tonnage.toFixed(0)+' kg':'')+'\n';
   });
   if(data.zeros.length)out+='  Fără volum'+(data.inProgress?' (nici planificat)':'')+': '+data.zeros.join(', ')+'\n';
   return out;
@@ -10995,7 +11086,7 @@ function buildWeekSummary(){
   // === REGULI PROGRAM (context pentru AI) ===
   out+='\n📋 CONTEXT PROGRAM\n';
   if(isCustomProgram&&customNutrition){
-    var goalL={slabit:'slăbit (deficit ~20%)',recomp:'recompoziție (deficit ~12%)',masa:'masă musculară (surplus ~10%)'}[customMeta&&customMeta.goal]||'—';
+    var goalL={fit:'formă și sănătate (menținere, fără deficit)',slabit:'slăbit (deficit ~20%)',recomp:'recompoziție (deficit ~12%)',masa:'masă musculară (surplus ~10%)'}[customMeta&&customMeta.goal]||'—';
     var eqL={bodyweight:'doar bodyweight',home_min:'gantere + bancă'+(profile.hasBara?' + bară':''),gym:'sală completă'}[profile.equipment]||'—';
     out+='  Program GENERAT pe profil: '+goalL+'\n';
     out+='  Echipament: '+eqL+' · '+(profile.days||'?')+' zile antrenament/săpt · nivel '+(profile.experience||'?')+'\n';
@@ -13398,7 +13489,7 @@ function digestBilantHtml(off){
   // săptămână încheiată: referința e lunea următoare, iar săptămâna e penultima din listă (altfel duminica ratată nu s-ar număra)
   var past=end<now,adh=Analytics.adherence(str,{active:activeWeekdays(),ref:past?b.sunday:ref});
   var cw=adh?(past?adh.weeks[6]:adh.currentWeek):null;
-  var vol=buildWeeklyVolume(off),sub=[];if(vol)vol.groups.forEach(function(g){if(volJudged(g)<VOL_BAND_LO)sub.push(g);});
+  var vol=buildWeeklyVolume(off),vm=volMeasure(),sub=volSubList(vol,vm);
   var pp=weekPullPush(off,off===0),wt=Analytics.weightTrend(getMeasurements(),ref),pains=activePainsNow();
   var v=Analytics.weeklyVerdict({pain:pains[0]||null,adherence:cw,pullPush:pp,subBand:sub.map(function(g){return g.id;})});
   function row(t,val){return '<div class="ag-row dg-row"><span class="ag-rm"><span class="ag-rt">'+t+'</span></span><span class="nt-kc evt-v">'+val+'</span></div>';}
@@ -13413,7 +13504,7 @@ function digestBilantHtml(off){
   if(v.kind==='pain')t='Ai grijă la '+painZoneArt({zone:v.zone})+': fără progresie la exercițiile care o încarcă, până nu mai doare.';
   else if(v.kind==='adherence')t='Ai făcut '+v.done+' din '+v.planned+' antrenamente. Dacă zilele nu-ți ies, mută-le pe zile care îți ies (Plan → Zilele mele).';
   else if(v.kind==='pullpush')t='Tragi mai puțin decât împingi: adaugă 2–3 seturi de reverse fly sau ramat săptămâna asta.';
-  else if(v.kind==='volume'){var gl=sub[0];t='Pune 2–4 seturi în plus de '+(VOL_SUGGEST[gl.id]||'lucru direct')+' pentru '+gl.label.toLowerCase()+'.';}
+  else if(v.kind==='volume'){var gl=sub[0];t=gl.fam?'<span>Fă cel puțin '+vm.lo+' seturi de</span> <span>'+VOL_FAM_SUGGEST[gl.id]+'</span>.':'Pune 2–4 seturi în plus de '+(VOL_SUGGEST[gl.id]||'lucru direct')+' pentru '+gl.label.toLowerCase()+'.';}
   else t='Săptămână echilibrată. Continuă la fel.';
   return h+'<div class="vol-hint"><b>Pentru săptămâna care vine:</b> '+t+'</div>';
 }
