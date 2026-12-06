@@ -699,12 +699,18 @@ function volumeStatus(v,m){
   v=+v||0;m=m||volumeMeasure();
   return v<m.lo?'low':(m.hi!=null&&v>m.hi?'high':'ok');
 }
-// Seturile pe familii de mișcări. entries = [{name, sets}], famOf(nume) → 'push' | 'pull' | 'legs' | 'core' | null
-function familyVolume(entries,famOf){
-  var out={push:0,pull:0,legs:0,core:0};
+// Seturile pe familii de mișcări. entries = [{name, sets}], famOf(nume) → 'push' | 'pull' | 'legs' | 'core' | null.
+// bigOf(nume) → false la exercițiile mici (o singură articulație: biceps, triceps, gambe, umăr, fluturări): la împins, la tras
+// și la picioare se numără doar exercițiile mari, cele care lucrează mai mulți mușchi odată (Iversen 2021 cere câte un
+// exercițiu mare de împins, de tras și de picioare); cele mici se adună separat, în `small`, și nu țin locul lor.
+// Fără bigOf, toate se numără. Trunchiul le numără pe toate (nu are prag).
+function familyVolume(entries,famOf,bigOf){
+  var out={push:0,pull:0,legs:0,core:0,small:0};
   (entries||[]).forEach(function(e){
     if(!e)return;var f=famOf(e.name),n=+e.sets||0;
-    if(f&&out.hasOwnProperty(f)&&n>0)out[f]+=n;
+    if(!f||!out.hasOwnProperty(f)||f==='small'||!(n>0))return;
+    if(f!=='core'&&bigOf&&bigOf(e.name)===false){out.small+=n;return;}
+    out[f]+=n;
   });
   return out;
 }

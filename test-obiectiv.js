@@ -168,8 +168,25 @@ function ownerRows(now){
     assert(pn.indexOf(L('Pentru sănătate și formă, e destul.','For health and fitness, that is enough.'))>=0,'vorba: e destul',pn);
     assert(pn.indexOf(L('OMS 2020','WHO 2020'))>=0&&pn.indexOf('Iversen 2021')>=0,'nota spune de unde vine măsura',pn);
     assert(!/Tras \/ împins|Pull \/ push/.test(pn),'raportul tras / împins nu apare cât e în regulă (cifrele lui nu numără brațele)',pn);
+    // la „acoperit” se numără doar exercițiile mari; cele mici se văd într-un rând al lor
+    var bg=await page.evaluate(function(){
+      var d=buildWeeklyVolume(-1),big=0,small=0,all=0;
+      getRowsForWeek(-1).forEach(function(r){if(r.type!=='antrenament')return;var f=volFamilyOf(r.exercise);if(!f||f==='core')return;all++;var x=exDbOf(r.exercise);if(x&&!x.compound)small++;else big++;});
+      return {fam:d.fam.done,big:big,small:small,all:all};
+    });
+    assert(bg.small>0&&bg.fam.small===bg.small&&bg.fam.push+bg.fam.pull+bg.fam.legs===bg.big,'cele trei rânduri numără doar exercițiile mari; cele mici stau separat',bg);
+    assert(new RegExp(L('Exerciții mici: '+bg.small+' (de )?seturi pentru brațe, umeri sau gambe\\. Ajută, dar nu intră în cele trei rânduri de sus\\.','Small exercises: '+bg.small+' sets for arms, shoulders or calves\\. They help, but do not count in the three rows above\\.')).test(pn),'panoul spune câte seturi sunt la exerciții mici și că nu intră în țintă',pn);
+    assert(pn.indexOf(L('Se numără exercițiile mari, cele care lucrează mai mulți mușchi odată','Only the big exercises count, the ones that work several muscles at once'))>=0,'nota explică ce se numără',pn);
     if(en)assert(!/[ăâîșț]/i.test(pn),'în engleză panoul nu are text românesc',pn);
     await shot(page,lang+'-4-jurnal-sanatate','#volumePanel');
+    // doar exerciții mici la picioare și la tras (gambe, biceps): nu acoperă picioarele și trasul
+    var onlySmall=await page.evaluate(function(){
+      var st=loadStore(),keep=st.rows.slice();
+      st.rows=st.rows.filter(function(r){if(r.type!=='antrenament')return true;var f=volFamilyOf(r.exercise);if(f!=='legs'&&f!=='pull')return true;var x=exDbOf(r.exercise);return !!(x&&!x.compound);});
+      saveStore(st);var d=buildWeeklyVolume(-1),v=Analytics.healthVolumeVerdict({done:d.fam.done,sessions:d.sessions});
+      st.rows=keep;saveStore(st);return {v:v,fam:d.fam.done};
+    });
+    assert(onlySmall.v.kind==='low'&&onlySmall.fam.legs===0&&onlySmall.fam.pull===0&&onlySmall.fam.small>0,'doar gambe și biceps: picioarele și trasul rămân „sub țintă”',onlySmall);
     var ex=await page.evaluate(function(){return buildVolumePerGroup(-1);});
     assert(/Măsura: sănătate și formă \(obiectiv: formă și sănătate\)/.test(ex)&&/Împins: \d+ sets \[acoperit ✓\]/.test(ex)&&/Zile de forță: 3/.test(ex),'exportul spune măsura, familiile și zilele de forță',ex);
     assert(!/SUB banda|ÎN banda|PESTE banda/.test(ex),'exportul nu mai judecă mușchii după banda 10–20',ex);

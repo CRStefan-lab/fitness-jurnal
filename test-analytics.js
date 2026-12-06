@@ -1361,6 +1361,12 @@ console.log('▸ v174 — măsura volumului după obiectiv');
   var v=A.familyVolume([{name:'Împins',sets:3},{name:'Ramat',sets:1},{name:'Ramat',sets:1},{name:'Flexii',sets:2},{name:'Squat',sets:4},{name:'Plank',sets:2},{name:'Pași',sets:1},null,{name:'Squat',sets:'x'}],F);
   eq(v.push+'/'+v.pull+'/'+v.legs+'/'+v.core,'3/4/4/2','seturile pe familii; ce nu e forță nu intră');
   eq(A.familyVolume(null,F).push,0,'fără listă');
+  // la împins, la tras și la picioare se numără doar exercițiile mari; cele mici se adună separat
+  var small={'Flexii':1,'Gambe':1},B=function(n){return !small[n];};fam['Gambe']='legs';
+  var vb=A.familyVolume([{name:'Ramat',sets:3},{name:'Flexii',sets:3},{name:'Gambe',sets:4},{name:'Squat',sets:2},{name:'Plank',sets:2},{name:'Împins',sets:4}],F,B);
+  eq(vb.push+'/'+vb.pull+'/'+vb.legs+'/'+vb.core+'/'+vb.small,'4/3/2/2/7','exercițiile mici nu țin locul celor mari: 3 de biceps și 4 de gambe = 7 „mici”');
+  eq(A.healthVolumeVerdict({done:vb,sessions:2}).kind+':'+A.healthVolumeVerdict({done:vb,sessions:2}).low.join('+'),'low:legs+pull','doar gambe la picioare și doar un ramat la tras = sub țintă');
+  eq(A.familyVolume([{name:'Flexii',sets:3}],F).pull,3,'fără bigOf, se numără toate (ca înainte)');
   var H=function(o){var r=A.healthVolumeVerdict(o);return r.kind+(r.fam?':'+r.fam+':'+r.v+':'+r.gap:'')+(r.low?':'+r.low.join('+'):'')+(r.kind==='days'?':'+r.sessions:'');};
   eq(H({done:{push:6,pull:6,legs:8},sessions:3}),'ok','săptămână încheiată, tot acoperit');
   eq(H({done:{push:6,pull:2,legs:0},sessions:2}),'low:legs:0:4:legs+pull','cea mai în urmă familie întâi');
@@ -1373,18 +1379,18 @@ console.log('▸ v174 — măsura volumului după obiectiv');
   var G=require('./generator.js'),byName={},noFam=[];
   G.EXERCISE_DB.forEach(function(e){byName[e.name]=e;if(!A.MOVE_FAMILY[e.pattern])noFam.push(e.name);});
   eq(noFam.join(', '),'','fiecare mișcare din bibliotecă are o familie');
-  var famOf=function(n){return byName[n]?A.MOVE_FAMILY[byName[n].pattern]:null;},n=0,under=[];
+  var famOf=function(n){return byName[n]?A.MOVE_FAMILY[byName[n].pattern]:null;},bigOf=function(n){return !!(byName[n]&&byName[n].compound);},n=0,under=[];
   ['M','F','N'].forEach(function(sex){[22,47,60,78].forEach(function(age){['incepator','intermediar'].forEach(function(exp){
     [['bodyweight',false],['home_min',false],['home_min',true],['gym',false]].forEach(function(e2){G.allowedDays(e2[0]).forEach(function(days){['echilibrat','glute'].forEach(function(em){
       var r=G.generateProgram({sex:sex,age:age,height:170,weight:70,experience:exp,equipment:e2[0],hasBara:e2[1],days:days,goal:'fit',emphasis:em,morningRoutine:true});
       n++;if(!r||r.errors){under.push('eroare');return;}
       var ent=[],sess=0;
       Object.keys(r.exercises).forEach(function(k){var l=(r.exercises[k].list||[]).filter(function(x){return byName[x.name];});if(l.length)sess++;l.forEach(function(x){ent.push({name:x.name,sets:x.sets});});});
-      var v=A.healthVolumeVerdict({done:A.familyVolume(ent,famOf),sessions:sess});
+      var v=A.healthVolumeVerdict({done:A.familyVolume(ent,famOf,bigOf),sessions:sess});
       if(v.kind!=='ok')under.push([sex,age,exp,e2[0],days,em,v.kind,v.fam,v.v].join('/'));
     });});});
   });});});
-  eq(under.length,0,'toate cele '+n+' de programe generate trec măsura de sănătate'+(under.length?' ('+under.slice(0,5).join(' · ')+')':''));
+  eq(under.length,0,'toate cele '+n+' de programe generate trec măsura de sănătate, doar din exercițiile mari'+(under.length?' ('+under.slice(0,5).join(' · ')+')':''));
 })();
 
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
