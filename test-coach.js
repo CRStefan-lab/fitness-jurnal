@@ -197,6 +197,32 @@ console.log('▸ Fără greutate');
   eq(b(5,sets(bw,3,0,15)).action,'harder','peste interval: varianta mai grea');
   eq(b(8,h).target,'8 rep · fă doar 2 din 3 seturi','săpt. 8: jumătate din seturi');
   eq(b(1,h).action,'stabilize','săpt. 1: consolidezi');
+  // v175: efortul vine din repetări
+  eq(b(1,h.concat([rir(bw,3,'easy')])).action+'|'+b(1,h.concat([rir(bw,3,'easy')])).target,'add_rep|13 rep','săpt. 1, „mai puteam 4+”: nu mai stai pe loc, +3');
+  eq(b(2,h.concat([rir(bw,3,'ok')])).action,'stabilize','săpt. 2, „mai puteam 2”: consolidezi, ca înainte');
+  eq(b(1,sets(bw,3,0,15)).action,'harder','săpt. 1, peste interval: varianta mai grea din prima săptămână');
+  eq(b(1,sets(bw,3,0,15),{later:true}).action,'stabilize','săpt. 1 din ciclul 2: revenirea rămâne revenire');
+  eq(b(7,sets(bw,3,0,15)).action,'add_set','săpt. 7: setul în plus rămâne');
+  // accesoriile fără greutate: înainte nu aveau țintă deloc
+  var YT='Y-T raises la sol';
+  var ac=function(rows,o){o=o||{};return C.accessoryRec({rows:rows,name:YT,target:o.target||'12-15',sets:3,today:TODAY,week:o.week||4,manualDeload:!!o.manual,equip:[],bw:o.bw!==false});};
+  var y=sets(YT,3,0,12);
+  eq(ac(y,{bw:false}),null,'fără semnul „fără greutate”: ca înainte, nicio țintă');
+  var a1=ac(y);eq(a1.type+'|'+a1.targetStr+'|'+a1.lastStr+'|'+a1.bw+'|'+a1.lastReps,'in_range|13 rep|12 rep|true|12','accesoriu fără greutate: +1 repetare');
+  eq(ac(y.concat([rir(YT,3,'easy')])).targetStr,'14 rep','„mai puteam 4+”: +2');
+  eq(ac(y.concat([rir(YT,3,'hard')])).targetStr,'13 rep','la limită: tot +1, nu pe loc');
+  eq(ac(sets(YT,3,0,9)).targetStr,'10 rep','sub interval: urci spre el, câte una');
+  eq(ac(sets(YT,3,0,18)).type,'harder','cu 3 peste capătul de sus: varianta mai grea');
+  eq(ac(sets(YT,3,0,17)).type,'in_range','cu 2 peste: încă o repetare');
+  eq(ac(y,{week:8}).targetStr,'10 rep · 2 din 3 seturi','săptămâna ușoară: 80 % din repetări, jumătate din seturi');
+  eq(ac(sets('Fandări în loc',3,0,8).map(function(r){r.exercise=YT;return r;}),{target:'8/picior'}).targetStr,'9 rep','ținta cu un singur număr: tot pe repetări');
+  eq(ac(sets(YT,3,5,12)).targetStr,'13 rep × 5 kg','cu greutate în plus: progresia obișnuită');
+  // straturile de după știu că nu au kilograme
+  var ph=C.painAdjustAcc(ac(y),{level:'hold'},'umăr');eq(ph.type+'|'+ph.targetStr,'hold|12 rep','durere: aceleași repetări');
+  eq(C.energyAdjustAcc(ac(y),'usor').targetStr,'11 rep','zi ușoară: mai puține repetări');
+  eq(C.energyAdjustAcc(ac(y),'mentii').targetStr,'12 rep','menții: aceleași repetări');
+  eq(C.returnAdjustAcc(ac(y),{factor:0.8}).targetStr,'10 rep','revenire: 80 % din repetări');
+  eq(C.loadAdjustTarget(ac(y).targetStr,function(){return {down:1,up:2};},'in_range'),null,'nimic de rotunjit');
 })();
 
 // ── 6. Accesoriile (progresie dublă)

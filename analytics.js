@@ -72,6 +72,8 @@ function addVolume(vol,entries,infoFor,secondary){
     var s=+e.sets||0;if(s<=0)return;
     var info=infoFor(e.name)||{};
     if(!info.group)return;
+    // v175: exercițiul împărțit între două grupe (info.half, de ex. pulloverul: spate și piept) dă câte jumătate de set fiecăreia
+    if(info.half&&info.half!==info.group){vol[info.group]=(vol[info.group]||0)+s/2;vol[info.half]=(vol[info.half]||0)+s/2;return;}
     vol[info.group]=(vol[info.group]||0)+s;
     var sec=info.pattern&&secondary&&secondary[info.pattern];
     if(sec)for(var g in sec){if(g!==info.group)vol[g]=(vol[g]||0)+sec[g]*s;}
@@ -608,13 +610,16 @@ function rotationPending(plan,inPlan){
 function swapAlternatives(db,cur,o){
   o=o||{};if(!cur)return {list:[],more:false};
   var pats=[cur.pattern];if(cur.wasPattern)pats.push(cur.wasPattern);
-  var curBw=!(cur.equipment&&cur.equipment.length),used=o.used||{},avail=o.avail||[];
+  var curBw=!(cur.equipment&&cur.equipment.length),used=o.used||{},avail=o.avail||[],week=o.week||{},elsewhere=[];
   var out=(db||[]).filter(function(x){
     if(x.id===cur.id||pats.indexOf(x.pattern)<0||used[x.name])return false;
     for(var i=0;i<x.equipment.length;i++)if(avail.indexOf(x.equipment[i])<0)return false;
     if(x.gymOnly&&!o.gym)return false;
     if(o.beginner&&(x.level>1||x.risky))return false;
     if(o.star&&!x.starEligible)return false;
+    // v175: ce e deja în altă zi a săptămânii nu se oferă (un exercițiu apare o singură dată pe săptămână); se întoarce
+    // separat, în `elsewhere`, ca ecranul să poată spune de ce lipsește
+    if(week[x.name]){elsewhere.push({ex:x,where:week[x.name]});return false;}
     return true;
   }).map(function(x){return {ex:x,bw:!x.equipment.length,same:!cur.sub||!x.sub||x.sub===cur.sub};}).sort(function(a,b){
     // întâi același fel (cu greutate / fără), apoi aceeași mișcare în cadrul grupei (`sub`: de ex. tras de sus vs tras spre tine,
@@ -625,7 +630,7 @@ function swapAlternatives(db,cur,o){
     return (a.ex.prio||0)-(b.ex.prio||0);
   });
   var max=o.max||3;
-  return {list:out.slice(0,max),more:out.length>max};
+  return {list:out.slice(0,max),more:out.length>max,elsewhere:elsewhere};
 }
 // Greutatea de pornire după o înlocuire, din ultimul set bun al exercițiului vechi (Epley, cu 2 repetări în rezervă la
 // capătul de jos al intervalului). o: {last:{kg, reps}, fromRel, toRel, toBw, min, fromFree, toFree, sameMove}.
@@ -789,9 +794,14 @@ function weightTrend(measurements,ref){
   return {ma7:ma7,count7:w7.length,count14:last14,trendPerWeek:trend,enough:last14>=4&&w7.length>=1,last:pts.length?pts[pts.length-1]:null};
 }
 // Tracțiune / împingere: seturi directe; classify(name) → 'pull' | 'push' | null
+// classify(nume) → 'pull' | 'push' | null, sau {c:'pull'|'push', w} când exercițiul numără doar o parte din set (v175: pulloverul = ½)
 function pullPush(entries,classify){
   var pull=0,push=0;
-  (entries||[]).forEach(function(e){var c=classify(e.name),s=+e.sets||0;if(c==='pull')pull+=s;else if(c==='push')push+=s;});
+  (entries||[]).forEach(function(e){
+    var c=classify(e.name),s=+e.sets||0;
+    if(c&&typeof c==='object'){s*=(+c.w||0);c=c.c;}
+    if(c==='pull')pull+=s;else if(c==='push')push+=s;
+  });
   var ratio=push>0?Math.round(pull/push*100)/100:null;
   return {pull:pull,push:push,ratio:ratio,low:ratio!==null&&ratio<1};
 }

@@ -1393,5 +1393,34 @@ console.log('▸ v174 — măsura volumului după obiectiv');
   eq(under.length,0,'toate cele '+n+' de programe generate trec măsura de sănătate, doar din exercițiile mari'+(under.length?' ('+under.slice(0,5).join(' · ')+')':''));
 })();
 
+// ═══ v175 — corecturile din audit: jumătăți de set, tras / împins cu greutăți, un exercițiu o singură dată pe săptămână ═══
+(function(){
+  console.log('\n── v175: pulloverul pe jumătate, un exercițiu într-o singură zi ──');
+  var G=require('./generator.js'),DB=G.EXERCISE_DB,by=function(id){return DB.filter(function(e){return e.id===id;})[0];};
+  var info=function(n){return {Pullover:{group:'spate',pattern:'pull',half:'piept'},Ramat:{group:'spate',pattern:'pull'},Presa:{group:'piept',pattern:'push_h'}}[n];};
+  var sec={pull:{biceps:.5},push_h:{triceps:.5}};
+  var v=A.addVolume({},[{name:'Pullover',sets:3}],info,sec);
+  eq(v.spate,1.5,'pullover 3 seturi: 1,5 la spate');eq(v.piept,1.5,'… și 1,5 la piept');
+  eq(v.biceps===undefined,true,'pulloverul nu dă seturi de ajutor bicepsului (cotul stă aproape drept)');
+  var v2=A.addVolume({},[{name:'Ramat',sets:3},{name:'Pullover',sets:3}],info,sec);
+  eq(v2.spate,4.5,'ramat 3 + pullover 3 = 4,5 la spate');eq(v2.biceps,1.5,'bicepsul primește doar de la ramat');
+  var cls=function(n){return n==='Pullover'?{c:'pull',w:.5}:(n==='Ramat'?'pull':(n==='Presa'?'push':null));};
+  var pp=A.pullPush([{name:'Ramat',sets:3},{name:'Pullover',sets:3},{name:'Presa',sets:4}],cls);
+  eq(pp.pull,4.5,'tras / împins: pulloverul numără jumătate');eq(pp.push,4,'împinsul rămâne întreg');eq(pp.low,false,'4,5 la 4 nu e sub 1:1');
+  eq(A.pullPush([{name:'Pullover',sets:6},{name:'Presa',sets:4}],cls).low,true,'doar pullover (3) la 4 de împins = sub 1:1');
+  eq(by('db_pullover').half,'piept','în bibliotecă pulloverul e împărțit cu pieptul');
+  // un exercițiu apare într-o singură zi pe săptămână: ce e deja în altă zi nu se oferă ca variantă
+  var gym={avail:['gantere','banca','bara','aparate','cabluri','bara_tractiuni'],gym:true,used:{}};
+  var all=A.swapAlternatives(DB,by('db_ramat_sprijinit'),{avail:gym.avail,gym:true,used:{},max:50});
+  var oth=all.list[0].ex.name,wk={};wk[oth]='joi';
+  var cut=A.swapAlternatives(DB,by('db_ramat_sprijinit'),{avail:gym.avail,gym:true,used:{},max:50,week:wk});
+  eq(cut.list.filter(function(x){return x.ex.name===oth;}).length,0,'varianta din altă zi nu mai e în listă');
+  eq(cut.list.length,all.list.length-1,'restul variantelor rămân');
+  eq(cut.elsewhere.length,1,'… și e întoarsă separat');eq(cut.elsewhere[0].ex.name+'|'+cut.elsewhere[0].where,oth+'|joi','cu ziua în care e deja');
+  eq(all.elsewhere.length,0,'fără hartă a săptămânii, nimic „în altă parte”');
+  var usedDay={};usedDay[oth]=1;
+  eq(A.swapAlternatives(DB,by('db_ramat_sprijinit'),{avail:gym.avail,gym:true,used:usedDay,max:50,week:wk}).elsewhere.length,0,'ce e în aceeași zi nu se anunță ca „în altă zi”');
+})();
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);

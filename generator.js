@@ -19,6 +19,8 @@
              pull, spate_post, biceps, core
    level: 1 = începător ok · 2 = necesită tehnică/forță de bază
    prio:  ordinea de preferință în pattern (mai mic = preferat)
+   reps:  intervalul propriu de repetări (îl păstrează oriunde e pus) · half: grupa care primește jumătate din set
+   sub:   felul mișcării în grupele amestecate · regressionOf: id-ul variantei mai grele a aceleiași mișcări
    gymOnly: true → doar profil sală (necesită rack/siguranță)
    risky: true → marcat "opțional, când tehnica e solidă"
    ─────────────────────────────────────────────────────────────── */
@@ -155,7 +157,9 @@ var EXERCISE_DB=[
    yt:'pull up proper form',ghid:{vezi:'palmele spre înainte, bărbia peste bară, fără balans',start:'Atârnat de bară, priza puțin mai lată decât umerii.',move:'Tragi bărbia peste bară, cobori complet controlat.',err:'Jumătăți de repetări. Balans (kipping).',tip:'Nu poți încă? Sărituri + coborâre lentă (negative).'}},
   {id:'db_ramat_un_brat',sub:'h',swapNote:'Tragi spre tine: mai mult mijlocul spatelui, puțin și spatele lat.',unilateral:true,name:'Ramat un braț sprijinit pe bancă',muscle:'Spate',pattern:'pull',equipment:['gantere','banca'],level:1,compound:true,starEligible:false,prio:5.5,
    yt:'one arm dumbbell row on bench form',ghid:{vezi:'un genunchi și o mână pe bancă, gantera trasă spre șold',start:'Bancă plată (0°). Genunchiul și mâna de aceeași parte pe bancă, gantera în cealaltă mână.',move:'Tragi gantera spre șold, strângi omoplatul.',err:'Rotirea trunchiului.',tip:'Spatele paralel cu podeaua.'}},
-  {id:'db_pullover',sub:'v',swapNote:'Lucrează și pieptul, nu doar spatele.',name:'Pullover cu ganteră pe bancă plată',muscle:'Spate + piept',pattern:'pull',equipment:['gantere','banca'],level:1,compound:false,starEligible:false,prio:8,
+  // v175: `half` = exercițiul lucrează pe jumătate altă grupă (pulloverul: pieptul la fel de mult ca spatele, Marchetti & Uchida 2011,
+  // Campos 2014): în volum se împarte ½ + ½, iar la tras / împins numără o jumătate de set de tras
+  {id:'db_pullover',half:'piept',sub:'v',swapNote:'Lucrează și pieptul, nu doar spatele.',name:'Pullover cu ganteră pe bancă plată',muscle:'Spate + piept',pattern:'pull',equipment:['gantere','banca'],level:1,compound:false,starEligible:false,prio:8,
    yt:'dumbbell pullover flat bench form',ghid:{vezi:'culcat pe lungimea băncii plate, gantera coboară în arc peste cap',start:'Culcat pe bancă plată (0°), gantera cu ambele mâini deasupra pieptului.',move:'Cobori în arc peste cap, revii.',err:'Coatele prea îndoite.',tip:'Coatele ușor îndoite pe tot parcursul.'}},
 
   // ── SPATE POSTERIOR (umăr posterior) ──
@@ -791,14 +795,17 @@ function generateProgram(profile){
     dayPicks[day.key].picked.forEach(function(pk){
       if(!pk)return;
       var slot=pk.slot,ex=pk.ex;
-      list.push({
+      var item={
         star:slot.star&&ex.starEligible,
         name:ex.name,
         sets:adjustVolume(slot.sets,slot.star,profile),
         target:targetFor(ex,slot),
         exId:ex.id,
         risky:!!ex.risky
-      });
+      };
+      // intervalul locului, când exercițiul îl are pe al lui: dacă omul pune altceva în loc, acela pleacă de la intervalul locului
+      if(ex.reps)item.slotTarget=slot.target;
+      list.push(item);
     });
     var durationMin=list.length*9+8;
     exercises[day.key]={label:day.label,icon:day.icon,duration:'~'+durationMin+' min',list:list};
