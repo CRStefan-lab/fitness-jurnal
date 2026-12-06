@@ -175,7 +175,7 @@ function ownerRows(now){
       return {fam:d.fam.done,big:big,small:small,all:all};
     });
     assert(bg.small>0&&bg.fam.small===bg.small&&bg.fam.push+bg.fam.pull+bg.fam.legs===bg.big,'cele trei rânduri numără doar exercițiile mari; cele mici stau separat',bg);
-    assert(new RegExp(L('Exerciții mici: '+bg.small+' (de )?seturi pentru brațe, umeri sau gambe\\. Ajută, dar nu intră în cele trei rânduri de sus\\.','Small exercises: '+bg.small+' sets for arms, shoulders or calves\\. They help, but do not count in the three rows above\\.')).test(pn),'panoul spune câte seturi sunt la exerciții mici și că nu intră în țintă',pn);
+    assert(new RegExp(L('Exerciții mici: '+bg.small+' (de )?seturi la exerciții care lucrează un singur mușchi, cum sunt cele pentru brațe, umeri sau gambe\\. Ajută, dar nu intră în cele trei rânduri de sus\\.','Small exercises: '+bg.small+' sets in exercises that work a single muscle, such as those for arms, shoulders or calves\\. They help, but do not count in the three rows above\\.')).test(pn),'panoul spune câte seturi sunt la exerciții mici și că nu intră în țintă',pn);
     assert(pn.indexOf(L('Se numără exercițiile mari, cele care lucrează mai mulți mușchi odată','Only the big exercises count, the ones that work several muscles at once'))>=0,'nota explică ce se numără',pn);
     if(en)assert(!/[ăâîșț]/i.test(pn),'în engleză panoul nu are text românesc',pn);
     await shot(page,lang+'-4-jurnal-sanatate','#volumePanel');
