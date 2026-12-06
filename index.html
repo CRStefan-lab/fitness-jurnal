@@ -4825,7 +4825,7 @@ function rbPlanOf(e,ei){
   if(pz&&pz.level!=='ok'&&pz.level!=='watch')o.note=pz.level==='swap'?'doare: alege alt exercițiu':'doare: aceeași greutate';
   var sst=o.first?swapStartFor(e):null;
   if(sst&&!o.nums)o.nums={kg:sst.how==='kg'?sst.kg:'',reps:sst.reps};
-  if(o.first)o.lead=isBodyweightEx(key)?'Prima dată la acest exercițiu. Fă-l rar și oprește-te când mai poți 2.':(sst&&sst.how==='kg'?'<span>Prima dată la acest exercițiu.</span> <span>Pornești de la '+rbNum(sst.kg)+' kg, socotit din</span> <span>'+escHtml(sst.from)+'</span>.':'Prima dată la acest exercițiu. Pune o greutate ușoară: după fiecare set te întreb cum a fost.');
+  if(o.first)o.lead=isBodyweightEx(key)?'Prima dată la acest exercițiu. Lucrează rar și oprește-te când mai poți 2.':(sst&&sst.how==='kg'?'<span>Prima dată la acest exercițiu.</span> <span>Pornești de la '+rbNum(sst.kg)+' kg, socotit din</span> <span>'+escHtml(sst.from)+'</span>.':'Prima dată la acest exercițiu. Pune o greutate ușoară: după fiecare set te întreb cum a fost.');
   else if(o.nums)o.lead=({add_rep:'O repetare în plus: ',add_kg:'Puțin mai greu: ',add_set:'Un set în plus: ',deload:'Săptămâna ușoară: ',light:'Zi ușoară: ',harder:'Mai greu azi: ',more_reps:'Mai multe repetări: ',below_min:'Întâi ajungi la numărul minim de repetări: ',hold:'La fel ca data trecută: ',stabilize:'La fel ca data trecută: ',energy_hold:'La fel ca data trecută: ',pain_hold:'La fel ca data trecută: '}[act]||'Azi: ')+rbTgt(o.nums.kg,o.nums.reps)+'.';
   else o.lead=tl?'Ținta: '+tl+'.':'Notezi cât ai făcut.';
   return o;
