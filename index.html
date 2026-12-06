@@ -10622,7 +10622,7 @@ function volHealthHtml(data,m){
   });
   var sm=(pr&&f.proj?f.proj.small:f.done.small)||0;
   html+='<div class="vol-hint">'+volHealthHint(data,m)+'</div>'+volTailHtml(data,true);
-  if(sm>0)html+='<p class="vol-note vol-small"><b><span>Exerciții mici:</span></b> <span>'+roCount(sm,'set','seturi')+'</span> <span>pentru brațe, umeri sau gambe'+(pr?', cu ce mai ai programat':'')+'. Ajută, dar nu intră în cele trei rânduri de sus.</span></p>';
+  if(sm>0)html+='<p class="vol-note vol-small"><b><span>Exerciții mici:</span></b> <span>'+roCount(sm,'set','seturi')+'</span> <span>la exerciții care lucrează un singur mușchi, cum sunt cele pentru brațe, umeri sau gambe'+(pr?', cu ce mai ai programat':'')+'. Ajută, dar nu intră în cele trei rânduri de sus.</span></p>';
   html+='<p class="vol-note">Pentru sănătate și formă ajung două zile de forță pe săptămână în care lucrezi tot corpul (OMS 2020), cu cel puțin '+m.lo+' seturi la împins, la tras și la picioare (Iversen 2021). Se numără exercițiile mari, cele care lucrează mai mulți mușchi odată: împins, ramat, genuflexiuni, îndreptări. Mai multe seturi cresc mai mult mușchiul, dar obiectivul tău nu le cere. Zona verde de pe fiecare bară e ținta.</p>';
   html+='<p class="vol-note">Cu „Masă musculară” ales în Plan, aici apare măsura pe fiecare mușchi.</p>';
   if(advOn()){
@@ -10692,7 +10692,7 @@ function buildVolumePerGroup(weekOffset){
       out+='  '+GROUP_LBL[k]+': '+v+' sets'+(pv!=null?' făcute, în curs → proiecție '+pv:'')+st+'\n';
     });
     var smE=(data.fam.proj?data.fam.proj.small:data.fam.done.small)||0;
-    if(smE>0)out+='  Exerciții mici (brațe, umeri, gambe; nu intră în cele trei familii, unde se numără doar exercițiile mari): '+smE+' sets\n';
+    if(smE>0)out+='  Exerciții mici (pe un singur mușchi: brațe, umeri, gambe și altele; nu intră în cele trei familii, unde se numără doar exercițiile mari): '+smE+' sets\n';
     out+='  Zile de forță: '+data.sessions+(data.inProgress?' (în curs)':'')+'\n  Pe mușchi (fără țintă la acest obiectiv):\n';
   }
   data.groups.forEach(function(g){
