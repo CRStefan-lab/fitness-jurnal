@@ -2644,7 +2644,7 @@ var customMeta=null;
 // ÎNLOCUIRE EXERCIȚII — "nu-mi place X, vreau altceva" (persistent)
 // exercise_swaps = { "exDay|Nume original din program": "id din EXERCISE_DB" }  (v127: PE ZI)
 //   Cheile vechi, fără zi ("Nume original": id), rămân valabile pentru toate zilele (compatibilitate);
-//   la prima înlocuire pe o zi, cheia veche se desface pe zilele care o foloseau (vezi swapExercise).
+//   la prima înlocuire pe o zi, cheia veche se desface pe zilele care o foloseau (vezi planSwap).
 // Aplicat peste program la fiecare load; istoricul vechiului rămâne intact.
 // ═══════════════════════════════════════════════════════════════
 var swapOriginalByDay={}; // exDay → { numele curent (afișat) → numele original al slotului }
@@ -8724,7 +8724,7 @@ function planSwap(dk,origEnc,newId){
   var orig=decodeURIComponent(origEnc),db=newId?ProgramGenerator.EXERCISE_DB.find(function(x){return x.id===newId;}):null;
   if(newId&&!db)return;
   var snap=planRemember(),s=getSwaps(),days=planSlotDays(orig),has=function(k){return Object.prototype.hasOwnProperty.call(s,k);};
-  // cheia veche, fără zi, se desface pe zilele care o foloseau (ca în swapExercise)
+  // cheia veche, fără zi, se desface pe zilele care o foloseau
   if(has(orig)){days.forEach(function(d){if(!has(d+'|'+orig))s[d+'|'+orig]=s[orig];});delete s[orig];}
   var where=(planSt.swapAll?days:[dk]),n=0,curName=orig;
   (exercises[dk].list||[]).forEach(function(it){if(((swapOriginalByDay[dk]||{})[it.name]||it.name)===orig)curName=it.name;});
