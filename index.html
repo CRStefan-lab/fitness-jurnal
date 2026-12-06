@@ -1704,6 +1704,19 @@ body.on-azi .hdr-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rb-fw .rb-pnote{margin-top:6px}
 .rb-fw .rb-textbtn{margin-top:2px}
 @media (max-height:760px){.rb-fw{margin-top:10px}.rb-fw+.rb-next{margin-top:10px}}
+/* v172: ÎNLOCUIRILE — variantele cu ce înseamnă (etichete mici) și fișa exercițiului */
+.rb-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.rb-chip{display:inline-block;font-size:12.5px;line-height:1;padding:5px 8px;border:1px solid var(--line);border-radius:999px;color:var(--text);font-weight:500}
+.rb-chip.on{border-color:transparent;background:var(--band);color:var(--ink);font-weight:600}
+.rb-opt .rb-chips{margin-top:7px}
+.rb-opt small{display:block}
+.rb-fisa .rb-chips{margin:2px 0 4px}
+.rb-fl2{padding:12px 0 4px}
+.rb-ftxt{margin:0 0 6px;font-size:15.5px;line-height:1.45;color:var(--text)}
+.rb-ftxt b,.rb-ink{color:var(--text);font-weight:700}
+#guideBody .rb-fisa{font-size:15px}
+.rb-bwnote{padding:8px 0 12px}
+.rb-inl{border:0;background:none;padding:0;color:var(--acc);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
 <body class="on-azi">
@@ -3777,7 +3790,7 @@ function openTellCoach(){
   if(se){
     var ssk=encKey(se.name);guideDay=todayExDay();
     h+=tellItem('Mă doare la exercițiul ăsta','notezi zona și cât de tare; țin cont de azi încolo','openCarePain(\'pain\',\''+zoneForExercise(se.name)+'\',\''+ssk+'\')');
-    if(swapAlternativesHtml(se.name))h+=tellItem('Vreau alt exercițiu în locul lui','alternative cu aceeași mișcare','closeAziSheet(true);sessSwap(\''+ssk+'\')');
+    if(canSwapEx(se.name,todayExDay()))h+=tellItem('Vreau alt exercițiu în locul lui','alternative cu aceeași mișcare','closeAziSheet(true);sessSwap(\''+ssk+'\')');
     h+=tellItem('Notez ceva la exercițiu',exNoteData[se.name]?'<span data-noi18n>'+escHtml(exNoteData[se.name])+'</span>':'apare la exercițiu și în jurnal','closeAziSheet(true);sessNoteSheet()');
   }else h+=tellItem('Mă doare ceva','notezi zona și cât de tare; țin cont la exercițiile care o încarcă','openCarePain(\'pain\')');
   h+=tellItem('M-am lovit sau am o entorsă','la fel, și te întreb până trece','openCarePain(\'lovit\')');
@@ -4655,14 +4668,36 @@ function sessPrefill(e,s){
     else{
       var lp=getLastPerformance(key,getEffectiveDateRo());
       if(lp&&(lp.kg||lp.reps))pf={reps:lp.reps,kg:lp.kg};
-      else{var lo=sessRepsLow(e);if(lo)pf={reps:lo,kg:'',fromTarget:true};} // prima dată: repetările din țintă, greutatea o alegi tu
+      else{
+        var sst=swapStartFor(e);
+        if(sst)pf={reps:sst.reps,kg:sst.how==='kg'?sst.kg:'',fromTarget:true,fromSwap:sst.how==='kg'?sst.from:null};
+        else{var lo=sessRepsLow(e);if(lo)pf={reps:lo,kg:'',fromTarget:true};} // prima dată: repetările din țintă, greutatea o alegi tu
+      }
     }
   }else{
     for(var ps=s-1;ps>=1;ps--){var pd=setData[key][ps];if(pd&&pd.savedOnServer&&(pd.reps||pd.kg)){pf={reps:pd.reps,kg:pd.kg};break;}}
   }
   d=setData[key][s]=d||{reps:'',kg:''};
-  if(pf){d.reps=pf.reps;d.kg=pf.kg;d.preFilled=true;d.fromTarget=!!pf.fromTarget;}
+  if(pf){d.reps=pf.reps;d.kg=pf.kg;d.preFilled=true;d.fromTarget=!!pf.fromTarget;d.fromSwap=pf.fromSwap||null;}
   return d;
+}
+// v172: GREUTATEA DE PORNIRE după o înlocuire, din ultimul antrenament la exercițiul vechi (Analytics.swapStart,
+// rapoartele ProgramGenerator.LOAD_REL), rotunjită în jos la ce se poate pune. Doar un punct de pornire: „Cum a fost setul?” o potrivește.
+function swapStartCalc(fromName,toName,target){
+  if(!window.ProgramGenerator||!fromName||!toName)return null;
+  var lp=getLastPerformance(fromName,getEffectiveDateRo());if(!lp)return null;
+  var R=ProgramGenerator.LOAD_REL||{},a=exDbOf(fromName),b=exDbOf(toName),m=String(target||'').match(/(\d+)/);
+  var r=Analytics.swapStart({last:lp,fromRel:a?R[a.id]:null,toRel:b?R[b.id]:null,toBw:isBodyweightEx(toName),min:m?parseInt(m[1],10):8});
+  if(!r)return null;
+  if(r.how==='kg'){var lb=null;try{lb=loadBaseOf(toName);}catch(x){}if(lb){var dn=Analytics.loadableNear(r.kg,lb.base,lb.plates).down;if(dn>0)r.kg=dn;}}
+  r.last=lp;r.from=fromName;return r;
+}
+// Pentru un exercițiu de azi pus în locul altuia și încă nefăcut niciodată
+function swapStartFor(e){
+  if(!e||!isRIRRelevant(e.name)||e.custom)return null;
+  if(getLastPerformance(e.name,getEffectiveDateRo()))return null;
+  var dk=todayExDay(),org=(swapOriginalByDay[dk]||{})[e.name];
+  return org?swapStartCalc(org,e.name,e.target):null;
 }
 // Capătul de jos al țintei de repetări („8-12” → 8), doar la exercițiile cu repetări; altfel 0
 function sessRepsLow(e){if(!e||!isRIRRelevant(e.name))return 0;var m=String(e.target||'').match(/(\d+)/);return m?parseInt(m[1],10):0;}
@@ -4788,7 +4823,9 @@ function rbPlanOf(e,ei){
   else if(act==='start'||(!o.nums&&!getLastPerformance(key,getEffectiveDateRo()))){o.note='prima dată';o.first=true;}
   else o.note={add_rep:'+1 repetare',add_kg:'puțin mai greu',add_set:'+1 set',deload:'săptămâna ușoară',light:'90%',harder:'mai greu',more_reps:'mai multe repetări',below_min:'spre minimul de repetări'}[act]||'la fel';
   if(pz&&pz.level!=='ok'&&pz.level!=='watch')o.note=pz.level==='swap'?'doare: alege alt exercițiu':'doare: aceeași greutate';
-  if(o.first)o.lead=isBodyweightEx(key)?'Prima dată la acest exercițiu. Azi găsești greutatea potrivită.':'Prima dată la acest exercițiu. Pune o greutate ușoară: după fiecare set te întreb cum a fost.';
+  var sst=o.first?swapStartFor(e):null;
+  if(sst&&!o.nums)o.nums={kg:sst.how==='kg'?sst.kg:'',reps:sst.reps};
+  if(o.first)o.lead=isBodyweightEx(key)?'Prima dată la acest exercițiu. Fă-l rar și oprește-te când mai poți 2.':(sst&&sst.how==='kg'?'<span>Prima dată la acest exercițiu.</span> <span>Pornești de la '+rbNum(sst.kg)+' kg, socotit din</span> <span>'+escHtml(sst.from)+'</span>.':'Prima dată la acest exercițiu. Pune o greutate ușoară: după fiecare set te întreb cum a fost.');
   else if(o.nums)o.lead=({add_rep:'O repetare în plus: ',add_kg:'Puțin mai greu: ',add_set:'Un set în plus: ',deload:'Săptămâna ușoară: ',light:'Zi ușoară: ',harder:'Mai greu azi: ',more_reps:'Mai multe repetări: ',below_min:'Întâi ajungi la numărul minim de repetări: ',hold:'La fel ca data trecută: ',stabilize:'La fel ca data trecută: ',energy_hold:'La fel ca data trecută: ',pain_hold:'La fel ca data trecută: '}[act]||'Azi: ')+rbTgt(o.nums.kg,o.nums.reps)+'.';
   else o.lead=tl?'Ținta: '+tl+'.':'Notezi cât ai făcut.';
   return o;
@@ -4823,6 +4860,9 @@ function rbListRowsHtml(c){
     var effS=effectiveSets(e,ei),dn=exDoneCount(e,ei),isSk=skipData[key]!==undefined,comp=!isSk&&dn>=effS,p=rbPlanOf(e,ei);
     var rr=isRIRRelevant(key),tt=rr?'':rbTargetTxt(e);
     var note=isSk?'sărit azi':(comp?'făcut':(dn?dn+' din '+roCount(effS,'set','seturi'):roCount(effS,'set','seturi')+(p.note?' · '+p.note:'')+(tt?' · '+tt:'')));
+    // v172: ce exercițiu ține locul cui, și dacă e fără greutate
+    if(!isSk&&!comp&&rr&&isBodyweightEx(key)&&!dn)note+=' · fără greutate';
+    var org=(swapOriginalByDay[c.sch.exDay]||{})[key];if(org&&!isSk&&!comp)note+=' · <span>în locul lui</span> '+escHtml(org);
     var ls=rbLastSavedSet(key),val;
     if(ls&&rr)val=rbTgt(ls.d.kg,ls.d.reps);
     else if(ls)val=rbNum(ls.d.reps);
@@ -5035,7 +5075,12 @@ function rbCue(t){
 // v162: înainte de setul 1, o bandă: încălzirea (sau, prima dată, cum găsești greutatea). Restul detaliilor sunt la „De ce așa?”.
 function sessWarmHtml(e,p,pn){
   var key=e.name,t='';
-  if(p.first&&isRIRRelevant(key))t=isBodyweightEx(key)?'<p class="hint"><b>Cum găsești greutatea:</b> primul set cu cea mai mică opțiune (gantere mici sau bara goală). Mai puteai face lejer 5 repetări în plus? Urcă puțin la setul următor. Te oprești la greutatea cu care ai mai putea face doar 2-3 repetări: aceea e greutatea ta, de data viitoare antrenorul preia de aici. Prea greu și cu minimul? Deschide ghidul, există o variantă mai ușoară.</p>':''; // cu greutăți: spune totul propoziția de sus, iar după fiecare set întreb cum a fost
+  if(p.first&&isRIRRelevant(key)){
+    // v172: fără greutate = doar repetări; după o înlocuire, de unde vine greutatea de pornire
+    var sst=swapStartFor(e);
+    if(isBodyweightEx(key))t='<p class="hint"><b>Fără greutate:</b> <span>notezi doar repetările. Fă-le rar, cu mișcarea întreagă, și oprește-te când mai poți 2. Data viitoare antrenorul preia de aici.</span></p>';
+    else if(sst&&sst.how==='kg')t='<p class="hint"><b>De unde vine:</b> <span>la</span> '+escHtml(sst.from)+' <span>făceai</span> '+rbTgt(sst.last.kg,sst.last.reps)+'. <span>E doar un punct de pornire: după fiecare set te întreb cum a fost.</span></p>';
+  }
   else if(e.star&&(!pn||pn.level==='ok'))t=buildWarmupHint(key,e);
   return t?'<div class="rb-warm">'+t+'</div>':'';
 }
@@ -5057,6 +5102,9 @@ function sessNextAfter(){
 // ── Prima dată la un exercițiu: după fiecare set (nu și după ultimul), „Cum a fost setul N?” în pauză.
 // Răspunsul schimbă doar greutatea (și repetările) setului următor, încă nesalvat; nu se scrie nimic în jurnal.
 var sessFwAns={};
+// v172: la un exercițiu fără greutate rândul „Greutate” apare doar dacă omul spune că a ținut ceva (doar în memorie)
+var sessBwKg={};
+function sessBwKgOn(){var e=sessList()[sessionExIdx];if(!e)return;sessBwKg[e.name]=1;renderSession(sessionExIdx);}
 function sessFwKey(key,n){return getEffectiveDateRo()+'|'+key+'|'+n;}
 function sessFwOn(e,ei,ls,skipped){
   return !!(ls&&!skipped&&!sessionEdit&&isRIRRelevant(e.name)&&parseFloat(ls.d.kg)>0&&!exComplete(e,ei)&&rbPlanOf(e,ei).first);
@@ -5182,7 +5230,9 @@ function renderSession(ei){
   if(act){
     var c=sessCtx(),v=c?c.v:{reps:'',kg:''},rr=isRIRRelevant(key);
     var first=act===1&&!sessionEdit&&!done,lb=rr?loadBaseOf(e):null;if(lb&&lb.kind==='fix')lb=null;
-    if(rr){
+    var bwMode=rr&&isBodyweightEx(key)&&!sessBwKg[key]&&!(parseFloat(v.kg)>0)&&!((getLastPerformance(key,getEffectiveDateRo())||{}).kg>0);
+    if(bwMode)html+='<p class="rb-pnote rb-bwnote"><span>Fără greutate: notezi doar repetările.</span> <button class="rb-inl" onclick="sessBwKgOn()">Am folosit greutate în plus</button></p>';
+    else if(rr){
       var sub=lb&&!first?'<button class="rb-plsub" id="ssPlSub" onclick="sessPlateSheet()" aria-label="Ce discuri pui. Atinge pentru calculator.">'+plateSubTxt(lb,v.kg)+'</button>':'<small>'+kgUnitShort(e)+'</small>';
       var kpHint=!kpUsed();
       html+='<div class="rb-step"><span><b>Greutate</b>'+sub+'</span><button class="rb-rnd" onclick="sessStep(\'kg\',-1)" aria-label="Mai puțin">−</button><button class="rb-num" id="ssKg" onclick="kpOpen(\'kg\')" aria-label="Greutate. Atinge ca să scrii altă cifră.">'+rbNum(v.kg)+'</button><button class="rb-rnd" onclick="sessStep(\'kg\',1)" aria-label="Mai mult">+</button></div>';
@@ -5195,7 +5245,7 @@ function renderSession(ei){
       html+='<p class="rb-pnote">Corectezi setul '+sessionEdit.n+'. Pune ce ai făcut de fapt.</p>';
       html+='<button class="rb-primary" style="margin-top:12px" onclick="sessSave()"><span>Salvează din nou setul '+sessionEdit.n+'</span><small>corectare</small></button><div class="rb-textrow"><button class="rb-textbtn" onclick="sessPickSet('+sessionEdit.n+')">Renunț la corectare</button><button class="rb-textbtn" onclick="sessDelSet('+sessionEdit.n+')">Șterg setul '+sessionEdit.n+'</button></div>';
     }else{
-      if(v.preFilled&&!v.touched)html+='<p class="rb-pnote">'+(v.fromTarget?'Completat din țintă.':(act>1?'Completat din setul dinainte.':'Completat din ședința trecută.'))+'</p>';
+      if(v.preFilled&&!v.touched)html+='<p class="rb-pnote">'+(v.fromSwap?'<span>Socotit din</span> '+escHtml(v.fromSwap)+'.':v.fromTarget?'Completat din țintă.':(act>1?'Completat din setul dinainte.':'Completat din ședința trecută.'))+'</p>';
       html+='<button class="rb-primary" style="margin-top:12px" onclick="sessSave()"><span>Salvează setul '+act+'</span><small>'+(act<effS?'apoi pauză':'ultimul')+'</small></button>';
       if(canDrop)html+='<button class="rb-textbtn" onclick="sessDropSet()">Renunț la setul în plus</button>';
     }
@@ -5376,10 +5426,7 @@ function sessNoteSheet(){
     '<p class="sh-help">'+escHtml(e.name)+'. Apare la exercițiu și în jurnal.</p><input class="set-note-input" id="ssNoteIn" type="text" aria-label="Notă la exercițiu" placeholder="umăr ok, ușor azi…" value="'+escHtml(exNoteData[e.name]||'')+'">',
     function(){var ni=document.getElementById('ssNoteIn');if(ni&&ni.value!==(exNoteData[e.name]||''))saveExNote(sk,ni.value);});
 }
-function sessSwap(sk){
-  openGuideByName(sk,todayExDay());
-  setTimeout(function(){var mc=document.querySelector('#guideModal .modal-content');if(mc)mc.scrollTop=mc.scrollHeight;},80);
-}
+function sessSwap(sk){planSt.swapAll=false;planExSheet(todayExDay(),sk);}
 // Chip-urile din „Ziua ta"
 // v136: o dată la 28 de zile, talie + gât (pentru % grăsime și masa slabă); nu la utilizatorii de mai puțin de 2 săptămâni
 function measReminderDue(){
@@ -5551,6 +5598,9 @@ function checkPR(exerciseName,kg,reps,dateRo){
 
 // Exercițiu fără greutate proprie (bodyweight) → kg gol e legitim, nu întrebăm
 function isBodyweightEx(name){
+  // v172: întâi biblioteca (fără echipament, sau tracțiuni = greutatea adăugată), apoi numele (programele vechi)
+  var db=exDbOf(name);
+  if(db)return !db.equipment.length||db.equipment.join()==='tractiuni';
   var msg=kgConventionFor({name:name});
   if(msg)return msg.indexOf('greutatea adăugată')>=0;
   return /flotăr|tracțiuni|dips|pike|genuflexiuni bodyweight|plank|superman|scapular|hip thrust bodyweight|prosop|sub masă/i.test(name);
@@ -6747,76 +6797,134 @@ function kgConventionFor(e){
 
 // Exerciții unde diferența stânga/dreapta contează (izolări de braț, unilaterale de picior)
 var UNILATERAL_RX=/biceps|curl|triceps|lateral|fandăr|lunge|step-?back|step-?up|bulgar|split squat|un braț|o mână|concentr|kickback/i;
-function unilateralHintRow(name){
-  if(!UNILATERAL_RX.test(name))return '';
-  return '<div class="g-row"><div class="g-lbl" style="color:var(--acc2)">↔</div><div style="color:var(--acc2)"><strong>Partea slabă conduce:</strong> începe cu partea mai slabă, iar cea puternică face exact aceleași rep × kg — niciodată mai mult. Decalajul se închide singur.</div></div>';
+// ═══ v172: ÎNLOCUIRILE — variantele și fișa exercițiului ═══
+function exDbOf(name){return window.ProgramGenerator?ProgramGenerator.EXERCISE_DB.find(function(x){return x.name===name;})||null:null;}
+// Ce echipament are omul acum (profilul; programul standard = gantere, bancă, bară)
+function exAvail(){
+  var prof=getProfile(),eq=prof.equipment,av;
+  if(eq&&ProgramGenerator.EQUIPMENT_PROFILES[eq]){av=ProgramGenerator.EQUIPMENT_PROFILES[eq].available.slice();if(eq==='home_min'&&prof.hasBara)av.push('bara');}
+  else av=['gantere','banca','bara'];
+  return {avail:av,gym:eq==='gym',beginner:prof.experience==='incepator'};
 }
-function kgConventionRow(name){
-  var msg=kgConventionFor({name:name});
-  if(!msg)return '';
-  return '<div class="g-row"><div class="g-lbl" style="color:var(--acc2)">kg</div><div><strong>Ce treci la kg:</strong> '+msg+'</div></div>';
-}
-
-// Alternative pentru "nu-mi place exercițiul ăsta" — același pattern, echipamentul userului
-// Alternativele unui exercițiu dintr-o zi a programului: aceeași mișcare, echipamentul utilizatorului, fără ce e deja în ziua aceea
+// Alternativele unui exercițiu dintr-o zi a programului: aceeași mișcare și aceiași mușchi (Analytics.swapAlternatives),
+// echipamentul omului, fără ce e deja în ziua aceea; întâi cele de același fel (cu greutate / fără)
 function swapOptions(name,day,max){
   if(!window.ProgramGenerator||!exercises[day]||isSynthKey(day))return null; // înlocuirile se fac în antrenamentele din program
-  var DB=ProgramGenerator.EXERCISE_DB;
-  var cur=DB.find(function(x){return x.name===name;});
+  var cur=exDbOf(name);
   if(!cur||!cur.ghid)return null; // exercițiu în afara bibliotecii (legacy custom) → fără alternative
-  var origName=(swapOriginalByDay[day]||{})[name]||name;
-  var itemStar=false;
-  (exercises[day].list||[]).forEach(function(it){if(it.name===name)itemStar=!!it.star;});
-  var prof=getProfile();
-  var eqProfile=prof.equipment;
-  var avail;
-  if(eqProfile&&ProgramGenerator.EQUIPMENT_PROFILES[eqProfile]){
-    avail=ProgramGenerator.EQUIPMENT_PROFILES[eqProfile].available.slice();
-    if(eqProfile==='home_min'&&prof.hasBara)avail.push('bara');
-  }else{
-    avail=['gantere','banca','bara']; // programul legacy standard
-  }
-  // nu oferim ce e deja în ziua asta (în alte zile poate exista: programul însuși repetă exerciții între zile)
-  var usedNames={};
-  (exercises[day].list||[]).forEach(function(it){usedNames[it.name]=1;});
-  var isBeginner=prof.experience==='incepator';
-  var alts=DB.filter(function(x){
-    if(x.pattern!==cur.pattern||x.id===cur.id)return false;
-    if(usedNames[x.name])return false;
-    for(var i=0;i<x.equipment.length;i++)if(avail.indexOf(x.equipment[i])<0)return false;
-    if(x.gymOnly&&eqProfile!=='gym')return false;
-    if(isBeginner&&(x.level>1||x.risky))return false;
-    if(itemStar&&!x.starEligible)return false;
-    return true;
-  }).sort(function(a,b){return a.prio-b.prio;});
-  max=max||3;
-  return {alts:alts.slice(0,max),more:alts.length>max,origName:origName,isSwapped:!!(swapOriginalByDay[day]||{})[name]};
+  var origName=(swapOriginalByDay[day]||{})[name]||name,itemStar=false,used={};
+  (exercises[day].list||[]).forEach(function(it){used[it.name]=1;if(it.name===name)itemStar=!!it.star;});
+  var av=exAvail(),r=Analytics.swapAlternatives(ProgramGenerator.EXERCISE_DB,cur,{avail:av.avail,gym:av.gym,beginner:av.beginner,star:itemStar,used:used,max:max||3});
+  return {alts:r.list.map(function(x){return x.ex;}),more:r.more,origName:origName,isSwapped:!!(swapOriginalByDay[day]||{})[name],cur:cur};
 }
-// Alternative pentru "nu-mi place exercițiul ăsta" — același pattern, echipamentul userului
-function swapAlternativesHtml(name){
-  if(!window.ProgramGenerator)return '';
-  // e în programul activ? (nu oferim swap pentru exerciții doar din ghid)
-  var days=daysWithExercise(name);
-  if(!days.length)return '';
-  var day=(guideDay&&days.indexOf(guideDay)>=0)?guideDay:(days.indexOf(todayExDay())>=0?todayExDay():days[0]);
-  var o=swapOptions(name,day,3);
-  if(!o)return '';
-  var alts=o.alts,origName=o.origName,isSwapped=o.isSwapped;
-  if(!alts.length&&!isSwapped)return '';
-  var h='<div class="g-row"><div class="g-lbl" style="color:var(--amber)">↔</div><div><strong>Nu-ți place?</strong> Înlocuiește-l doar pentru <b>'+escHtml(exDayLabel(day))+'</b> (istoricul lui rămâne salvat):<br>';
-  if(days.length>1){
-    h+='<span class="swap-days">Altă zi: ';
-    days.forEach(function(dk){if(dk!==day)h+='<button class="swap-day" onclick="openGuideByName(\''+encKey(name)+'\',\''+dk+'\')">'+escHtml(exDayLabel(dk))+'</button>';});
-    h+='</span>';
+function canSwapEx(name,dk){var o=dk?swapOptions(name,dk,1):null;return !!(o&&(o.alts.length||o.isSwapped));}
+// Zilele din săptămâna de acum în care e exercițiul („joi”, „luni și joi”)
+function exWeekDays(name){
+  var out=[];schedule.forEach(function(sc,i){var d=exercises[sc.exDay];if(d&&(d.list||[]).some(function(it){return it.name===name;})&&out.indexOf(i)<0)out.push(i);});
+  return out;
+}
+function exDaysHtml(name,cap){
+  var d=exWeekDays(name).map(function(i,k){var t=DP_LONG[i];return '<span>'+(cap&&k===0?t:t.toLowerCase())+'</span>';});
+  return d.length>1?d.slice(0,-1).join(', ')+' <span>și</span> '+d[d.length-1]:(d[0]||'');
+}
+function exDaysTxt(name,cap){
+  var d=exWeekDays(name).map(function(i){return DP_LONG[i].toLowerCase();});
+  var t=d.length>1?d.slice(0,-1).join(', ')+' și '+d[d.length-1]:(d[0]||'');
+  return cap&&t?t.charAt(0).toUpperCase()+t.slice(1):t;
+}
+// Ce lucrează o mișcare, pe înțelesul oricui (pentru „Variante pentru …”)
+var PATTERN_MUSCLE={push_h:'piept',push_v:'umeri',izo_umeri:'umeri, partea laterală',izo_piept:'piept',triceps:'triceps',squat:'coapse',hinge:'partea din spate a coapsei și fesieri',glute:'fesieri',lunge:'picioare și fesieri',gambe:'gambe',pull:'spate',spate_post:'umărul din spate',biceps:'biceps',core:'abdomen',lombar:'spatele de jos'};
+var EQ_TXT={gantere:'gantere',banca:'o bancă',bara:'bară cu discuri',tractiuni:'o bară de tracțiuni',cablu:'aparat cu cablu',aparate:'aparatul de la sală'};
+function exEqTxt(db){
+  if(!db)return '';
+  if(!db.equipment.length)return '<span>Nimic: doar corpul și podeaua.</span>';
+  var a=db.equipment.map(function(k,i){var t=EQ_TXT[k]||k;return '<span>'+(i?t:t.charAt(0).toUpperCase()+t.slice(1))+'</span>';});
+  return (a.length>1?a.slice(0,-1).join(', ')+' <span>și</span> '+a[a.length-1]:a[0])+'.';
+}
+function exEqShort(db){return db&&db.equipment.length?db.equipment.map(function(k){return '<span>'+({gantere:'gantere',banca:'bancă',bara:'bară',tractiuni:'bară de tracțiuni',cablu:'cablu',aparate:'aparat'}[k]||k)+'</span>';}).join(' + '):'<span>fără nimic</span>';}
+// Ținta unui exercițiu pus în locul altuia (același număr de seturi, intervalul potrivit felului lui)
+function altTargetOf(slot,db){
+  var t=String((slot&&slot.target)||'10–15');
+  if(db&&db.timeBased)return '30–45 sec';
+  var per=/\/(parte|picior|p)\b/.test(t),core=t.replace(/\/.*$/,'');
+  if(db&&db.unilateral&&!per)return core+'/parte';
+  if(db&&!db.unilateral&&per)return /\d/.test(core)?core:'10–15';
+  return t;
+}
+function exChip(t,on){return '<span class="rb-chip'+(on?' on':'')+'">'+t+'</span>';}
+// Varianta mai grea a unui exercițiu fără greutate
+function bwHarderOf(db){
+  if(!db)return '';
+  var DB=ProgramGenerator.EXERCISE_DB,h=null;
+  if(db.regressionOf)h=DB.find(function(x){return x.id===db.regressionOf;});
+  if(h)return h.name;
+  return (ProgramGenerator.BW_HARDER||{})[db.id]||'mai rar: 3 secunde la coborâre';
+}
+// Ce notezi la un exercițiu
+function exLogTxt(db,name){
+  var uni=(db&&db.unilateral)||UNILATERAL_RX.test(name);
+  var t;
+  if(db&&db.timeBased)t='Câte secunde ai ținut.';
+  else if(isBodyweightEx(name))t='Doar repetările. Nu-ți cer greutate și nu apare calculatorul de discuri. Dacă ții totuși ceva în mâini, notezi și greutatea.';
+  else{
+    var eq=db?db.equipment:[];
+    if(eq.indexOf('gantere')>=0||/ganter|goblet/i.test(name))t='Greutatea unei singure gantere, nu suma celor două, și repetările.';
+    else if(eq.indexOf('bara')>=0||/\bbar[aă]\b|deadlift/i.test(name))t='Totalul barei, cu discuri cu tot, și repetările.';
+    else if(eq.indexOf('cablu')>=0||eq.indexOf('aparate')>=0)t='Cifra de pe plăcuțele aparatului și repetările.';
+    else t='Greutatea și repetările.';
   }
-  alts.forEach(function(a){
-    h+='<button class="btn btn-ghost" style="font-size:12px;padding:8px;margin:6px 0 0" onclick="swapExercise(\''+encKey(origName)+'\',\''+a.id+'\',\''+day+'\')">↔ '+a.name+'</button>';
-  });
-  if(isSwapped){
-    h+='<button class="btn btn-ghost" style="font-size:12px;padding:8px;margin:6px 0 0;color:var(--muted)" onclick="swapExercise(\''+encKey(origName)+'\',null,\''+day+'\')">↩ Revino la: '+origName+'</button>';
+  return '<span>'+t+'</span>'+(uni?' <span>Începi cu partea mai slabă; cealaltă face exact la fel.</span>':'');
+}
+// Cum crește un exercițiu
+function exGrowTxt(db,name,star,target){
+  if(isBodyweightEx(name)&&!(db&&db.timeBased)){
+    var m=String(target||'').match(/(\d+)\s*[–-]\s*(\d+)/),top=m?parseInt(m[2],10)+3:18;
+    return '<span>Fără greutate crești pe repetări: una sau două în plus la fiecare antrenament.</span> <span>Când treci de '+top+' repetări, treci la varianta mai grea:</span> <span>'+escHtml(bwHarderOf(db))+'</span>.';
   }
-  h+='</div></div>';
+  if(db&&db.timeBased)return 'Ții câteva secunde mai mult la fiecare antrenament.';
+  return star?'Exercițiu de bază: în primele două săptămâni îți fixezi tehnica, apoi crești după cum îți merge: repetări, iar la capătul de sus, greutate.':'Accesoriu: o repetare în plus la fiecare antrenament; când ajungi la capătul de sus, puțin mai greu.';
+}
+// FIȘA EXERCIȚIULUI: aceeași pentru orice exercițiu (din plan, din antrenament, din Progres) și pentru o variantă propusă.
+// o: {dk, prev:{cur (numele de acum), slot (exercițiul din plan)}}
+function exFisaHtml(name,o){
+  o=o||{};
+  var db=exDbOf(name),g=null,prev=o.prev||null;
+  if(db&&db.ghid)g=db.ghid;else{var ge=ghidEx.find(function(x){return x.name===name;});if(ge)g=ge;}
+  var it=null,dk=o.dk;
+  if(!prev&&dk&&exercises[dk])(exercises[dk].list||[]).forEach(function(e){if(e.name===name)it=e;});
+  var slot=prev?prev.slot:it,star=!!(slot&&slot.star),rr=isRIRRelevant(name)||!!db;
+  var bw=db?!db.equipment.length:isBodyweightEx(name),h='';
+  function sec(t,b){return '<div class="rb-lab rb-fl2"><span>'+t+'</span></div><p class="rb-ftxt">'+b+'</p>';}
+  if(prev)h+='<p class="rb-pnote" style="padding-top:0"><span>În locul lui</span> <b class="rb-ink">'+escHtml(prev.cur)+'</b>'+(exDaysTxt(prev.cur)?', '+exDaysHtml(prev.cur):'')+'.</p>';
+  if(rr){
+    h+='<div class="rb-chips">'+exChip(bw?'fără greutate':'cu greutate',1)+(db?exChip(escHtml(db.muscle.toLowerCase())):'')+(slot&&isRIRRelevant(slot.name)?exChip(star?'de bază':'accesoriu'):'')+'</div>';
+  }
+  if(slot&&rr){
+    var tg=prev?altTargetOf(slot,db):slot.target,days=exDaysHtml(prev?prev.cur:name,true);
+    var line=(days?days+' · ':'')+'<span>'+roCount(parseInt(slot.sets,10)||3,'set','seturi')+'</span> × '+escHtml(String(tg))+(/sec/.test(tg)?'':' <span>repetări</span>');
+    if(prev){
+      var ss=swapStartCalc(prev.cur,name,tg);
+      if(ss&&ss.how==='kg')line+='. <span>Pornești de la cam</span> '+rbNum(ss.kg)+' kg, <span>socotit din</span> '+escHtml(prev.cur)+' ('+rbTgt(ss.last.kg,ss.last.reps)+')';
+    }
+    h+=sec('În planul tău',line+'.');
+  }
+  if(db)h+=sec('Ce îți trebuie',exEqTxt(db)+(db.equipment.indexOf('banca')>=0&&g&&/\d+\s*°|\d+–\d+°/.test(g.start)?' <span>Unghiul băncii e la „Cum se face”.</span>':''));
+  if(rr)h+=sec('Cum crește',exGrowTxt(db,name,star,slot?(prev?altTargetOf(slot,db):slot.target):''));
+  if(rr)h+=sec('Ce notezi',exLogTxt(db,name));
+  if(g){
+    h+='<div class="rb-lab rb-fl2"><span>Cum se face</span></div><p class="rb-ftxt"><b>Start:</b> <span>'+g.start+'</span></p><p class="rb-ftxt"><b>Mișcarea:</b> <span>'+g.move+'</span></p>'+
+      (g.err?'<p class="rb-ftxt"><b>Greșeala des întâlnită:</b> <span>'+g.err+'</span></p>':'')+(g.tip?'<p class="rb-ftxt"><b>Sfat:</b> <span>'+g.tip+'</span></p>':'');
+  }else h+=sec('Cum se face','Controlat, rar (2 secunde la coborâre), fără durere. Uită-te la un clip.');
+  if(prev&&isRIRRelevant(prev.cur)){
+    var lp=getLastPerformance(prev.cur,getEffectiveDateRo());
+    h+=sec(escHtml(prev.cur),'<span>Ce ai notat rămâne.</span>'+(lp?' <span>Dacă revii la el, continui de la</span> '+rbTgt(lp.kg,lp.reps)+'.':''));
+  }
   return h;
+}
+// Clipul (căutare YouTube, ca în ghid), ca rând în foaie
+function exClipRow(name){
+  var db=exDbOf(name),q=db&&db.yt?db.yt:name+' exercise form',v=db&&db.ghid?db.ghid.vezi:'';
+  return '<div class="rb-opts" style="margin-top:12px"><a class="rb-opt last" href="https://www.youtube.com/results?search_query='+encodeURIComponent(q)+'&amp;sp=EgIYBA%3D%3D" target="_blank" rel="noopener"><span><b>Vezi un clip</b><small>'+(v?'<span>În clip, verifică:</span> <span>'+escHtml(v)+'</span>':'căutare pe YouTube')+'</small></span>'+RB_CHEV+'</a></div>';
 }
 
 // Biblioteca completă din tabul Ghid — randare lazy la prima deschidere
@@ -6839,36 +6947,6 @@ function toggleLib(){
     });
     cont.innerHTML=h;
   }
-}
-
-function swapExercise(origEnc,newId,exDay){
-  var orig=decodeURIComponent(origEnc);
-  var msg,where=exDay?' pentru '+exDayLabel(exDay):'';
-  if(newId){
-    var db=ProgramGenerator.EXERCISE_DB.find(function(x){return x.id===newId;});
-    if(!db)return;
-    msg='Înlocuiești „'+orig+'" cu „'+db.name+'"'+where+'?\n\n'+(exDay?'Doar în ziua asta; celelalte zile rămân cum sunt. ':'Schimbarea e permanentă (până revii), pe acest device. ')+'Istoricul vechiului exercițiu rămâne salvat.';
-  }else{
-    msg='Revii la exercițiul original „'+orig+'"'+where+'?';
-  }
-  if(!confirm(msg))return;
-  var s=getSwaps();
-  if(exDay){
-    // cheia veche, globală, se desface pe zilele care o foloseau, ca celelalte zile să rămână cum erau
-    if(s[orig]){
-      Object.keys(exercises).forEach(function(dk){
-        var uses=(exercises[dk].list||[]).some(function(it){return it.name===orig||(swapOriginalByDay[dk]||{})[it.name]===orig;});
-        if(uses&&dk!==exDay&&!Object.prototype.hasOwnProperty.call(s,dk+'|'+orig))s[dk+'|'+orig]=s[orig];
-      });
-      delete s[orig];
-    }
-    if(newId)s[exDay+'|'+orig]=newId;else delete s[exDay+'|'+orig];
-  }else{
-    if(newId)s[orig]=newId;else delete s[orig];
-  }
-  localStorage.setItem('exercise_swaps',JSON.stringify(s));
-  showToast(newId?'Exercițiu înlocuit ✓':'Revenit la original ✓');
-  setTimeout(function(){location.reload();},700);
 }
 
 var guideDay=null; // ziua (exDay) pentru care s-a deschis ghidul — înlocuirea se face doar pe ea
@@ -6900,18 +6978,10 @@ function openGuideByName(nameEnc,exDay){
   var tag=document.getElementById('guideTag');
   var body=document.getElementById('guideBody');
   title.innerHTML='<span style="display:flex;align-items:center;gap:9px"><span class="ex-thumb" style="width:40px;height:42px">'+thumbForExercise(name)+'</span><span style="flex:1;min-width:0">'+escHtml(name)+'</span></span>';
-  if(g){
-    tag.textContent=g.tag||'';
-    body.innerHTML=
-      '<div class="g-row"><div class="g-lbl">Start</div><div>'+g.start+'</div></div>'+
-      '<div class="g-row"><div class="g-lbl">Mișcare</div><div>'+g.move+'</div></div>'+
-      '<div class="g-row"><div class="g-lbl" style="color:var(--red)">✕</div><div style="color:var(--red)">'+g.err+'</div></div>'+
-      '<div class="g-row"><div class="g-lbl" style="color:var(--green)">✓</div><div style="color:var(--green);font-style:italic">'+g.tip+'</div></div>'+
-      kgConventionRow(name)+unilateralHintRow(name)+swapAlternativesHtml(name);
-  }else{
-    tag.textContent='';
-    body.innerHTML='<p style="color:var(--muted)">Descrie mișcarea controlat, tempo 2-1-2, fără durere. Vezi video-ul pentru demonstrație completă.</p>'+kgConventionRow(name)+unilateralHintRow(name)+swapAlternativesHtml(name);
-  }
+  tag.textContent='';
+  // v172: ghidul e fișa exercițiului; înlocuirea se face din foaia cu variante (Plan), nu de aici
+  var gdk=guideDay||((daysWithExercise(name).indexOf(todayExDay())>=0)?todayExDay():daysWithExercise(name)[0])||null;
+  body.innerHTML='<div class="rb-fisa">'+exFisaHtml(name,{dk:gdk})+(gdk&&canSwapEx(name,gdk)?'<div class="rb-opts" style="margin-top:14px"><button class="rb-opt last" onclick="closeGuide();planSt.swapAll=true;planExSheet(\''+gdk+'\',\''+encKey(name)+'\')"><span><b>Vreau alt exercițiu în locul lui</b><small>variante pentru aceiași mușchi, cu ce înseamnă fiecare</small></span>'+RB_CHEV+'</button></div>':'')+'</div>';
   setGuideVideo(g&&g.yt?g.yt:name+' exercise form',g&&g.vezi);
   document.getElementById('guideModal').classList.add('show');
 }
@@ -7045,7 +7115,7 @@ function painCoachHtml(p,name){
   h='<div class="ss-coach warn">'+svi('alert')+'<div>'+escHtml(painTip(p));
   h+='<div class="ss-pain-btns">';
   guideDay=todayExDay();
-  if(swapAlternativesHtml(name))h+='<button onclick="sessSwap(\''+sk+'\')">Înlocuiește</button>';
+  if(canSwapEx(name,todayExDay()))h+='<button onclick="sessSwap(\''+sk+'\')">Înlocuiește</button>';
   if(skipData[name]===undefined)h+='<button onclick="skipExercise(\''+sk+'\',\'Durere sau disconfort\')">Sar azi</button>';
   h+='<button onclick="openPainSheet(\''+p.zone+'\',\''+sk+'\')">Actualizează durerea</button></div>'+painWarmupHtml(name)+'</div></div>';
   return h;
@@ -7108,7 +7178,7 @@ function stagRange(dk,nameEnc,range){
   renderToday();
 }
 function stagDeload(){acceptManualDeload();renderToday();}
-function stagSwap(nameEnc,dk){openGuideByName(nameEnc,dk);setTimeout(function(){var mc=document.querySelector('#guideModal .modal-content');if(mc)mc.scrollTop=mc.scrollHeight;},80);}
+function stagSwap(nameEnc,dk){planSt.swapAll=true;planExSheet(dk,nameEnc);}
 function stagDismiss(nameEnc){
   var name=decodeURIComponent(nameEnc),m={};try{m=JSON.parse(localStorage.getItem('stag_dismiss')||'{}');}catch(e){}
   m[name]=isoPlus(14);localStorage.setItem('stag_dismiss',JSON.stringify(m));
@@ -7324,30 +7394,61 @@ function levelUpDismiss(){
   try{localStorage.setItem('level_dismiss',isoPlus(56));}catch(e){}
   showToast('Îți propun din nou la sfârșitul ciclului următor.',null,true);renderToday();
 }
-// Accesoriile care stau pe loc de 6 săptămâni (Analytics.rotationPick): cel mult două, doar la sfârșit de ciclu
+// Accesoriile care stau pe loc de 6 săptămâni: cel mult două PE CICLU (v172), hotărâte o dată și ținute minte în
+// `rot_plan` = {id (capătul de ciclu), items:[{name, dk, kg, reps}], st:{nume:'swap'|'keep'}}; doar cele care au o variantă
 function rotDismissMap(){try{return JSON.parse(localStorage.getItem('rot_dismiss')||'{}')||{};}catch(e){return {};}}
-function rotationCandidate(){
+function rotPlanGet(){try{var p=JSON.parse(localStorage.getItem('rot_plan')||'null');return p&&Array.isArray(p.items)?p:null;}catch(e){return null;}}
+function rotPlanSave(p){try{localStorage.setItem('rot_plan',JSON.stringify({id:p.id,items:p.items,st:p.st||{}}));}catch(e){}}
+function rotationNow(){
+  var w=getProgramWeek(),later=laterCycle();
+  if(!Analytics.cycleEdge(w,later))return null;
+  var ci=getCycleInfo(),sv=rotPlanGet();
+  if(sv&&sv.id===Analytics.rotationEdgeId(w,ci.cycle))return sv;
   var dm=rotDismissMap(),t=todayISO(),items=[];
   Object.keys(exercises).forEach(function(dk){
     (exercises[dk].list||[]).forEach(function(e){
       if(e.star||!isRIRRelevant(e.name))return;
-      items.push({name:e.name,dk:dk,stag:longStagFor(e.name),dismissed:!!(dm[e.name]&&dm[e.name]>=t)});
+      // un accesoriu cu greutate se propune doar dacă are o variantă tot cu greutate (nu-l coborâm la unul fără)
+      var o=swapOptions(e.name,dk,99),wt=o&&o.cur&&o.cur.equipment.length;
+      items.push({name:e.name,dk:dk,stag:longStagFor(e.name),dismissed:!!(dm[e.name]&&dm[e.name]>=t),alts:o?o.alts.filter(function(a){return !wt||a.equipment.length;}).length:0});
     });
   });
-  return Analytics.rotationPick(items,{week:getProgramWeek(),later:laterCycle()});
+  var p=Analytics.rotationPlan(items,{week:w,later:later,cycle:ci.cycle,saved:sv});
+  if(p)rotPlanSave(p);
+  return p;
 }
+function rotInPlan(){var m={};Object.keys(exercises).forEach(function(dk){(exercises[dk].list||[]).forEach(function(e){m[e.name]=true;});});return m;}
+function rotationCandidate(){return Analytics.rotationPending(rotationNow(),rotInPlan());}
+function rotMark(name,st){var p=rotPlanGet();if(!p)return;if(p.items.some(function(x){return x.name===name;})){p.st=p.st||{};p.st[name]=st;rotPlanSave(p);}}
+function rotNameDay(x){var d=exDaysHtml(x.name);return '<span>'+escHtml(x.name)+'</span>'+(d?' ('+d+')':'');}
 function rotCardHtml(c){
-  var two=c.length>1,a=c[0],nm=two?'<span>'+escHtml(a.name)+'</span> <span>și</span> <span>'+escHtml(c[1].name)+'</span>':'<span>'+escHtml(a.name)+'</span>';
-  var h='<div class="note coach-card"><strong>'+nm+' <span>'+(two?'stau':'stă')+' pe loc de 6 săptămâni.</span></strong> Pentru ciclul nou '+(two?'le poți schimba cu alte exerciții':'îl poți schimba cu alt exercițiu')+' pentru aceiași mușchi. Cele de bază rămân, ca să-ți vezi progresul.';
-  return h+'<div class="btn-row note-btns"><button class="btn btn-acc" onclick="rotSwap(\''+encKey(a.name)+'\',\''+a.dk+'\')">'+(two?'Schimb primul':'Îl schimb')+'</button><button class="btn btn-ghost" onclick="rotDismiss()">Nu acum</button></div></div>';
+  var two=c.length>1,h;
+  if(two)h='<div class="note coach-card"><strong>Două accesorii stau pe loc de 6 săptămâni:</strong> '+rotNameDay(c[0])+' <span>și</span> '+rotNameDay(c[1])+'. <span>Pentru ciclul nou îți propun câte o variantă. Le vezi în Plan, cu tot ce înseamnă.</span>';
+  else h='<div class="note coach-card"><strong>'+rotNameDay(c[0])+' <span>stă pe loc de 6 săptămâni.</span></strong> <span>Pentru ciclul nou îți propun o variantă. O vezi în Plan, cu tot ce înseamnă.</span>';
+  return h+'<div class="btn-row note-btns"><button class="btn btn-acc" onclick="rotOpenPlan()">'+(two?'Le văd în Plan':'O văd în Plan')+'</button><button class="btn btn-ghost" onclick="rotKeepAll()">'+(two?'Le păstrez':'Îl păstrez')+'</button></div></div>';
 }
-function rotSwap(nameEnc,dk){planSt.swapAll=true;planExSheet(dk,nameEnc);}
-function rotDismiss(){
-  var m=rotDismissMap(),until=isoPlus(28);
-  rotationCandidate().forEach(function(x){m[x.name]=until;});
-  try{localStorage.setItem('rot_dismiss',JSON.stringify(m));}catch(e){}
+function rotOpenPlan(){planSt.view='main';planSt.week=null;showTab('program');initProgram();window.scrollTo(0,0);}
+function rotKeep(nameEnc){
+  var name=decodeURIComponent(nameEnc);rotMark(name,'keep');
+  closeAziSheet(true);showToast('Rămâne cum e. Te întreb din nou la sfârșitul ciclului următor.',null,true);
+  if(curTabName==='program')initProgram();else renderToday();
+}
+function rotKeepAll(){
+  rotationCandidate().forEach(function(x){rotMark(x.name,'keep');});
   showToast('Le păstrez. Te întreb din nou la sfârșitul ciclului următor.',null,true);renderToday();
 }
+// Plan: „Antrenorul îți propune” (sus, sub propoziția antrenorului)
+function planPropHtml(){
+  if(!coachTipsOn())return '';
+  var pend=rotationCandidate();if(!pend.length)return '';
+  var h='<div class="rb-lab" style="padding-top:14px"><span>Antrenorul îți propune</span><span>pentru ciclul nou</span></div><div class="rb-prows">';
+  pend.forEach(function(x){
+    var o=swapOptions(x.name,x.dk,99),n=o?o.alts.length:0,d=exDaysHtml(x.name,true);
+    h+=planRow('planSt.swapAll=true;planExSheet(\''+x.dk+'\',\''+encKey(x.name)+'\')',(d?d+' · ':'')+escHtml(x.name),(x.kg!=null?'<span>stă la</span> '+rbTgt(x.kg,x.reps)+' <span>de 6 săptămâni</span>':'<span>stă pe loc de 6 săptămâni</span>')+' · <span>'+roCount(n,'variantă','variante')+'</span>');
+  });
+  return h+'</div><p class="rb-pnote">Cel mult două pe ciclu. Ce nu schimbi rămâne cum e; exercițiile de bază nu se schimbă.</p>';
+}
+function rotPendSet(){var m={};rotationCandidate().forEach(function(x){m[x.name]=1;});return m;}
 // Migrarea (o dată, apoi idempotentă): notele de energie care descriu durere → rândul „durere"; textul din rating → notă
 function migrateDayNotesStore(){
   var st=loadStore();
@@ -8248,7 +8349,7 @@ function trendBarsHtml(vals){
 // Orice schimbare făcută de aici ține minte cum era înainte: „M-am răzgândit" (Analytics.planSnapshot / planRestoreOps).
 // Programele nu se reinventează: obiectivul, echipamentul și numărul de zile trec prin generatorul existent.
 // ═══════════════════════════════════════════════════════════════
-var PLAN_KEYS=['custom_program','user_profile','legacy_program','training_days','training_days_temp','exercise_swaps','program_cycle_start','cycles_completed','first_cycle_done','week_plans','workout_time'];
+var PLAN_KEYS=['custom_program','user_profile','legacy_program','training_days','training_days_temp','exercise_swaps','rot_plan','program_cycle_start','cycles_completed','first_cycle_done','week_plans','workout_time'];
 var PLAN_GOALS=[['slabit','Slăbit','păstrezi mușchiul cât dai jos'],['recomp','Tonifiere','mai puțină grăsime, mușchi la fel sau mai mult'],['masa','Masă musculară','mai mult mușchi, treptat']];
 var PLAN_GEAR=[['bodyweight','Doar corpul','fără niciun echipament'],['home_min','Gantere și bancă','acasă'],['gym','Sală completă','aparate, cabluri, bară']];
 var planSt={view:'main',week:null,day:0,swapAll:true};
@@ -8402,6 +8503,8 @@ function planMainHtml(){
   var isCur=w===cur,n=dayPlanCount(),min=planMin(),p=getProfile(),tp=getTempPlan();
   var h='<section class="rb-coach"><div class="rb-cap"><span>Antrenorul tău</span><span>ciclul '+ci.cycle+'</span></div>';
   h+='<p class="rb-say rb-say0">Planul tău: '+planLc(planGoalLbl(nutGoal()))+', '+(n===1?'o zi':n+' zile')+' pe săptămână'+(min?', cam '+roCount(min,'minut','minute'):'')+'.</p></section>';
+  h+=planPropHtml();
+  var pend=coachTipsOn()?rotPendSet():{};
   h+='<div class="rb-lab" style="padding-top:14px"><span>Setările tale</span><span>le pui o dată</span></div>';
   h+=planBoxHtml();
   h+='<div class="rb-prows">';
@@ -8438,7 +8541,8 @@ function planMainHtml(){
     var lbl,sub='',st='',cls='rb-drow'+(isToday?' today':'')+(i===6?' last':''),tap=true;
     if(did&&(!isToday||!tr)){lbl=escHtml(info.label);st='<em>'+RB_CHECK+(isToday?'azi':'făcut')+'</em>';if(mv.to[i]!=null)sub='antrenamentul de '+DP_LONG[mv.to[i]].toLowerCase();}
     else if(!did&&mv.from[i]!=null){lbl=escHtml(exercises[exd].label);st=RB_CHEV;sub='<span>făcut</span> '+movedDayTxt(mv.from[i],mv.dates[mv.from[i]]);}
-    else if(tr){lbl=escHtml(exercises[exd].label);st=isToday?'<em>'+(todayDone?RB_CHECK:'')+'azi</em>':RB_CHEV;if(past)cls+=' open';if(exercises[exd].synth&&exercises[exd].synth!=='bw')sub=planDurTxt(exd);}
+    else if(tr){lbl=escHtml(exercises[exd].label);st=isToday?'<em>'+(todayDone?RB_CHECK:'')+'azi</em>':RB_CHEV;if(past)cls+=' open';if(exercises[exd].synth&&exercises[exd].synth!=='bw')sub=planDurTxt(exd);
+      if(!sub&&(exercises[exd].list||[]).some(function(e){return pend[e.name];}))sub='o propunere a antrenorului';}
     else{
       lbl='pauză';cls+=' rest';
       var has=!!(exercises[exd]&&exercises[exd].list&&exercises[exd].list.length);
@@ -8517,6 +8621,7 @@ function planDayHtml(){
     if(!isRIRRelevant(x.name)){sm=x.sets>1?roCount(x.sets,'set','seturi'):'';val=rbTargetTxt(x);}
     else if(oldWeek){sm=planKind(x);val=planSetsTxt(x);}
     else if(isCur){var t=planTargetOf(x,w);sm=planKind(x)+' · <span>'+(t.first?'ținta o afli la primul set':'ținta de acum')+'</span>';val=t.first?planSetsTxt(x):(t.val||planSetsTxt(x));}
+    if(!did){var org=(swapOriginalByDay[exd]||{})[x.name];if(org)sm=(sm?sm+' · ':'')+'<span>în locul lui</span> '+planQ(org);if(rotPendSet()[x.name])sm=(sm?sm+' · ':'')+'<span>propunere: o variantă</span>';}
     else{sm=planKind(x)+' · <span>ținta se stabilește atunci</span>';val=planSetsTxt(x);}
     var inner=rbEqIcon(x.name)+'<span><b>'+escHtml(x.name)+'</b>'+(sm?'<small>'+sm+'</small>':'')+'</span><strong'+(String(val).length>12?' class="sm"':'')+'>'+val+'</strong>';
     h+=oldWeek?'<div class="rb-ex'+last+'">'+inner+'</div>':'<button class="rb-ex'+last+'" onclick="planExSheet(\''+exd+'\',\''+encKey(x.name)+'\')">'+inner+'</button>';
@@ -8544,12 +8649,14 @@ function planExHtml(){
   h+='<p class="rb-say rb-say0" style="margin-top:16px">Exercițiile din planul tău.</p><p class="rb-pnote" style="padding-top:6px">Nu-ți place unul? Atinge-l și îl schimbi de tot.</p>';
   h+=planKindsHtml();
   var box=planBoxHtml();if(box)h+='<div style="height:12px"></div>'+box;
+  var pend=coachTipsOn()?rotPendSet():{};
   planWorkouts().forEach(function(dk){
     var ex=exercises[dk];
     h+='<div class="rb-lab"><span>'+escHtml(ex.label)+'</span><span>'+roCount(ex.list.length,'exercițiu','exerciții')+'</span></div>';
     ex.list.forEach(function(x,k){
-      var orig=(swapOriginalByDay[dk]||{})[x.name],kd=planKind(x),sm=orig?(kd?kd+' · ':'')+'<span>în locul:</span> '+planQ(orig):kd;
+      var orig=(swapOriginalByDay[dk]||{})[x.name],kd=planKind(x),sm=orig?(kd?kd+' · ':'')+'<span>în locul lui</span> '+planQ(orig):kd;
       if(x.rangeUntil)sm=(sm?sm+' · ':'')+'<span>interval nou până '+isoToRo(x.rangeUntil).slice(0,5)+'</span>';
+      if(pend[x.name])sm=(sm?sm+' · ':'')+'<span>propunere: o variantă</span>';
       h+='<button class="rb-ex'+(k===ex.list.length-1?' last':'')+'" onclick="planExSheet(\''+dk+'\',\''+encKey(x.name)+'\')">'+rbEqIcon(x.name)+'<span><b>'+escHtml(x.name)+'</b>'+(sm?'<small>'+sm+'</small>':'')+'</span><strong class="sm">'+planSetsTxt(x)+'</strong></button>';
     });
   });
@@ -8568,20 +8675,49 @@ function planSlotDays(orig){
 }
 function planExSheet(dk,nameEnc,more){
   var name=decodeURIComponent(nameEnc),o=swapOptions(name,dk,more?99:3);
-  var it=((exercises[dk]||{}).list||[]).filter(function(e){return e.name===name;})[0];
-  var h=(it&&isRIRRelevant(name))?'<p class="rb-pnote rb-kind1">'+(it.star?'<b>De bază.</b> <span>Crește după programul de 8 săptămâni.</span>':'<b>Accesoriu.</b> <span>Crește la fiecare antrenament: întâi o repetare, apoi puțin mai greu.</span>')+'</p>':'';
-  h+='<div class="rb-opts">'+planOpt('closeAziSheet(true);openGuideByName(\''+nameEnc+'\',\''+dk+'\')','Cum se face','pașii, pe scurt',!o||(!o.alts.length&&!o.isSwapped));
+  var it=((exercises[dk]||{}).list||[]).filter(function(e){return e.name===name;})[0],rr=isRIRRelevant(name);
+  var prop=rotationCandidate().filter(function(x){return x.name===name;})[0]||null;
+  var h='';
+  if(it){
+    var dt=exDaysHtml(name,true);
+    h+='<p class="rb-pnote rb-kind1" style="padding-top:0"><b>'+(dt?dt+' · ':'')+escHtml(exercises[dk].label)+(rr?' · <span>'+(it.star?'de bază':'accesoriu')+'</span>':'')+'.</b> <span>'+planSetsTxt(it)+'.</span>'+(prop&&prop.kg!=null?' <span>Stă la</span> '+rbTgt(prop.kg,prop.reps)+' <span>de 6 săptămâni.</span>':'')+'</p>';
+  }
+  h+='<div class="rb-opts">'+planOpt('closeAziSheet(true);openGuideByName(\''+nameEnc+'\',\''+dk+'\')','Cum se face','ce lucrează, cum crește, ce notezi, pașii',!o||(!o.alts.length&&!o.isSwapped));
   if(o&&(o.alts.length||o.isSwapped)){
-    var days=planSlotDays(o.origName),multi=days.length>1,oe=encKey(o.origName);
-    h+='</div><div class="rb-lab"><span>Îl înlocuiesc cu</span><span>'+(multi?(planSt.swapAll?'în tot planul':'doar aici'):'în planul tău')+'</span></div>';
+    var days=planSlotDays(o.origName),multi=days.length>1,oe=encKey(o.origName),cur=o.cur;
+    h+='</div><div class="rb-lab"><span>'+(o.alts.length?'<span>Variante pentru</span> <span>'+(PATTERN_MUSCLE[cur.pattern]||escHtml(String(cur.muscle).toLowerCase()))+'</span>':'Îl înlocuiesc cu')+'</span><span>'+(multi?(planSt.swapAll?'în tot planul':'doar aici'):'cu ce ai')+'</span></div>';
     if(multi)h+='<div class="rb-two" style="margin:0 0 10px"><button class="rb-pill'+(planSt.swapAll?' on':'')+'" aria-pressed="'+planSt.swapAll+'" onclick="planSwapScope(true,\''+dk+'\',\''+nameEnc+'\','+(more?1:0)+')">În tot planul</button><button class="rb-pill'+(planSt.swapAll?'':' on')+'" aria-pressed="'+!planSt.swapAll+'" onclick="planSwapScope(false,\''+dk+'\',\''+nameEnc+'\','+(more?1:0)+')">Doar aici</button></div>';
     h+='<div class="rb-opts">';
-    o.alts.forEach(function(a,k){h+=planOpt('planSwap(\''+dk+'\',\''+oe+'\',\''+a.id+'\')',escHtml(a.name),'lucrează aceiași mușchi',k===o.alts.length-1&&!o.isSwapped&&!o.more);});
+    var curBw=!cur.equipment.length;
+    o.alts.forEach(function(a,k){
+      var bw=!a.equipment.length,last=k===o.alts.length-1&&!o.isSwapped&&!o.more;
+      var desc=bw?(curBw?'Tot fără greutate.':'Fără greutate: crești pe repetări, nu pe kilograme.'):(curBw?'<span>Cu greutate:</span> '+exEqShort(a)+'.':(a.equipment.join()===cur.equipment.join()?'<span>Același echipament, altă mișcare pentru aceiași mușchi.</span>':'<span>Cu</span> '+exEqShort(a)+'.'));
+      var chips=exChip(bw?'fără greutate':'cu greutate',1)+(bw?'':exChip(exEqShort(a)))+(it?exChip(escHtml((parseInt(it.sets,10)||3)+' × '+altTargetOf(it,a))):'');
+      h+='<button class="rb-opt'+(last?' last':'')+'" onclick="planAltView(\''+dk+'\',\''+nameEnc+'\',\''+a.id+'\')"><span><b>'+escHtml(a.name)+'</b><small>'+desc+'</small><span class="rb-chips">'+chips+'</span></span>'+RB_CHEV+'</button>';
+    });
     if(o.isSwapped)h+=planOpt('planSwap(\''+dk+'\',\''+oe+'\',\'\')','<span>Înapoi la</span> '+planQ(o.origName),'cum era în plan',!o.more);
-    if(o.more)h+=planOpt('planExSheet(\''+dk+'\',\''+nameEnc+'\',1)','Mai multe variante','tot cu aceeași mișcare',true);
-    h+='</div><p class="rb-pnote">Se schimbă de la antrenamentul următor. La primul set găsești greutatea potrivită; ce ai notat la cel vechi rămâne.</p>';
-  }else h+='</div>'+(isRIRRelevant(name)?'<p class="rb-pnote">'+(isSynthKey(dk)?'Antrenamentul ăsta l-am făcut eu din planul tău. Exercițiile le schimbi la „Exercițiile mele”.':'Pentru exercițiul ăsta nu am o altă variantă cu echipamentul tău.')+'</p>':'');
+    if(o.more)h+=planOpt('planExSheet(\''+dk+'\',\''+nameEnc+'\',1)','Mai multe variante','tot pentru aceiași mușchi',true);
+    h+='</div><p class="rb-pnote">'+(o.alts.length?'Atinge o variantă: vezi cum se face și ce se schimbă pentru tine, înainte s-o alegi.':'Ce ai notat la fiecare rămâne.')+'</p>';
+    if(prop)h+='<button class="rb-textbtn" style="margin-top:4px" onclick="rotKeep(\''+nameEnc+'\')"><span><span>Păstrez</span> '+planQ(name)+'</span></button>';
+  }else{
+    h+='</div>'+(rr?'<p class="rb-pnote">'+(isSynthKey(dk)?'Antrenamentul ăsta l-am făcut eu din planul tău. Exercițiile le schimbi la „Exercițiile mele”.':'Pentru exercițiul ăsta nu am o altă variantă cu echipamentul tău.')+'</p>':'');
+    if(prop)h+='<button class="rb-textbtn" style="margin-top:4px" onclick="rotKeep(\''+nameEnc+'\')"><span><span>Păstrez</span> '+planQ(name)+'</span></button>';
+  }
   openAziSheet(name,h);
+}
+// O variantă, înainte s-o alegi: fișa ei, cu „Îl pun în loc”
+function planAltView(dk,nameEnc,id){
+  var name=decodeURIComponent(nameEnc),db=ProgramGenerator.EXERCISE_DB.find(function(x){return x.id===id;});if(!db)return;
+  var o=swapOptions(name,dk,99),it=((exercises[dk]||{}).list||[]).filter(function(e){return e.name===name;})[0];
+  if(!o||!it)return;
+  var days=planSlotDays(o.origName),multi=days.length>1,all=multi&&planSt.swapAll;
+  var where=all?'<span>în tot planul:</span> '+exDaysHtml(name):(exDaysTxt(name)?'<span>în antrenamentul de</span> '+exDaysHtml(name):'');
+  if(multi&&!all){var dn=[];schedule.forEach(function(sc,i){if(sc.exDay===dk&&dn.indexOf(i)<0)dn.push('<span>'+DP_LONG[i].toLowerCase()+'</span>');});where=dn.length?'<span>doar</span> '+dn.join(', '):'<span>doar aici</span>';}
+  var h='<div class="rb-fisa">'+exFisaHtml(db.name,{dk:dk,prev:{cur:name,slot:it}})+exClipRow(db.name)+'</div>';
+  h+='<button class="rb-primary" style="margin-top:18px" onclick="planSwap(\''+dk+'\',\''+encKey(o.origName)+'\',\''+id+'\')"><span>Îl pun în loc</span><small>'+where+'</small></button>';
+  h+='<button class="rb-textbtn" onclick="planExSheet(\''+dk+'\',\''+nameEnc+'\')">Înapoi la variante</button>';
+  openAziSheet(db.name,h);
+  var b=document.getElementById('aziSheetBody');if(b&&b.parentNode)b.parentNode.scrollTop=0;
 }
 function planSwapScope(all,dk,nameEnc,more){planSt.swapAll=!!all;planExSheet(dk,nameEnc,more);}
 function planSwap(dk,origEnc,newId){
@@ -8601,6 +8737,7 @@ function planSwap(dk,origEnc,newId){
     n++;
   });
   localStorage.setItem('exercise_swaps',JSON.stringify(s));
+  if(db)rotMark(curName,'swap');
   var q=planQ;
   var msg=db?q(curName)+' <span>a devenit</span> '+q(db.name)+(days.length>1?(n>1?', <span>în tot planul</span>.':', <span>doar la</span> '+q(exercises[dk].label)+'.'):'.'):q(orig)+' <span>e din nou în plan.</span>';
   planSay(msg,snap);
@@ -10928,7 +11065,7 @@ var BACKUP_KEYS=['week_log','cycle_log','return_skip','wk_read','ask_rate','scal
   // v167: și setările pauzei dintre seturi, felul rezumatului și propunerile refuzate (altfel pe telefonul nou le puneai din nou)
   'rest_timer_enabled','rest_timer_sec','rest_timer_sound','rest_timer_melody','rest_timer_bg','keep_screen','rez_mode','missed_dismiss','missed_later','pp_dismiss','deload_dismissed_until','kp_used',
   // v168: propunerile de nivel următor și de schimbare a accesoriilor refuzate
-  'level_dismiss','rot_dismiss'];
+  'level_dismiss','rot_dismiss','rot_plan'];
 function buildBackup(){
   var s=loadStore(),set={};
   BACKUP_KEYS.forEach(function(k){var v=localStorage.getItem(k);if(v!==null)set[k]=v;});
