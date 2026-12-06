@@ -1235,6 +1235,26 @@ console.log('▸ Înlocuirile: cel mult două pe ciclu, variantele, greutatea de
   eq(A.swapStart(null),null,'fără istoric: nu');
   var g=A.swapStart({last:{kg:100,reps:5},fromRel:1,toRel:1,min:5});
   assert(g.kg<100,'aceeași mișcare: puțin sub (2 repetări în rezervă)');
+  // aparate și cabluri: nicio socoteală (plăcile și scripeții diferă de la o sală la alta)
+  eq(A.swapStart({last:{kg:40,reps:9},fromRel:1,toRel:1,min:8,fromFree:true,toFree:false}),null,'spre aparat / cablu: omul își găsește greutatea');
+  eq(A.swapStart({last:{kg:40,reps:9},fromRel:1,toRel:1,min:8,fromFree:false,toFree:true}),null,'de la aparat / cablu: la fel');
+  assert(A.swapStart({last:{kg:40,reps:9},fromRel:1,toRel:0.4,min:8,fromFree:true,toFree:true}).kg>0,'între greutăți libere: se socotește');
+  eq(A.swapStart({last:{kg:14,reps:11},fromRel:0.35,toRel:0.4,min:10,fromFree:true,toFree:true,sameMove:false}),null,'pullover → ramat (altă mișcare): nu se socotește');
+  // variantele, în ordinea mișcării (studiile: specificul exercițiului)
+  var gym={avail:['gantere','banca','bara','cablu','aparate','tractiuni'],gym:true,used:{},max:99};
+  var po=A.swapAlternatives(DB,by('db_pullover'),gym).list.map(function(x){return x.ex.id;});
+  eq(po[0],'gym_lat_pulldown','Pullover (tras de sus): întâi tot o tragere de sus (lat pulldown), nu un ramat');
+  var rdl=A.swapAlternatives(DB,by('db_rdl'),gym).list.filter(function(x){return !x.bw;}).map(function(x){return x.ex.sub;});
+  eq(rdl.join(','),'hip,knee','Îndreptări românești: întâi tot din șold (deadlift), apoi leg curl');
+  var tri=A.swapAlternatives(DB,by('db_extensii_triceps'),gym).list.filter(function(x){return !x.bw;}).map(function(x){return x.ex.sub;});
+  eq(tri.join(','),'oh,oh,down','Triceps deasupra capului (Maeo 2023): întâi tot deasupra capului, pushdown la urmă');
+  var gob=A.swapAlternatives(DB,by('db_goblet'),gym).list.filter(function(x){return !x.bw;}).map(function(x){return x.ex.id;});
+  eq(gob[gob.length-1],'gym_leg_extension','Goblet squat: extensiile (doar coapsa din față) vin ultimele');
+  var cr=A.swapAlternatives(DB,by('db_abdomene'),gym).list.filter(function(x){return !x.bw;}).map(function(x){return x.ex.sub;});
+  eq(cr[0],'flex','Abdomene cu greutate: întâi tot o îndoire a trunchiului');
+  ['pull','hinge','squat','triceps','core'].forEach(function(pt){
+    DB.filter(function(x){return x.pattern===pt;}).forEach(function(x){assert(!!x.sub,pt+': '+x.name+' are felul mișcării (sub)');});
+  });
 })();
 
 // ── Prima dată la un exercițiu: „Cum a fost setul?”

@@ -615,21 +615,30 @@ function swapAlternatives(db,cur,o){
     if(o.beginner&&(x.level>1||x.risky))return false;
     if(o.star&&!x.starEligible)return false;
     return true;
-  }).map(function(x){return {ex:x,bw:!x.equipment.length};}).sort(function(a,b){
+  }).map(function(x){return {ex:x,bw:!x.equipment.length,same:!cur.sub||!x.sub||x.sub===cur.sub};}).sort(function(a,b){
+    // întâi același fel (cu greutate / fără), apoi aceeași mișcare în cadrul grupei (`sub`: de ex. tras de sus vs tras spre tine,
+    // din șold vs din genunchi, triceps deasupra capului vs jos), apoi prioritatea din bibliotecă
     var sa=a.bw===curBw?0:1,sb=b.bw===curBw?0:1;
-    return sa!==sb?sa-sb:(a.ex.prio||0)-(b.ex.prio||0);
+    if(sa!==sb)return sa-sb;
+    if(a.same!==b.same)return a.same?-1:1;
+    return (a.ex.prio||0)-(b.ex.prio||0);
   });
   var max=o.max||3;
   return {list:out.slice(0,max),more:out.length>max};
 }
 // Greutatea de pornire după o înlocuire, din ultimul set bun al exercițiului vechi (Epley, cu 2 repetări în rezervă la
-// capătul de jos al intervalului). o: {last:{kg, reps}, fromRel, toRel, toBw, min}.
+// capătul de jos al intervalului). o: {last:{kg, reps}, fromRel, toRel, toBw, min, fromFree, toFree, sameMove}.
 // → {kg, reps, how:'kg'} | {kg:0, reps, how:'reps'} (fără greutate: repetările de jos) | null (nu se poate socoti)
 function swapStart(o){
   if(!o||!o.last)return null;
   var lk=+o.last.kg||0,lr=+o.last.reps||0,min=Math.max(1,o.min||8);
   if(!(lr>0))return null;
   if(o.toBw)return {kg:0,reps:min,how:'reps'};
+  // doar între greutăți libere (gantere, bară): aparatele și cablurile au plăci și scripeți diferiți de la o sală la alta,
+  // deci nu există o socoteală de încredere; acolo omul își găsește greutatea, cu întrebarea de după fiecare set
+  if(o.fromFree===false||o.toFree===false)return null;
+  // și doar în aceeași mișcare (de ex. pullover → ramat nu: alt fel de tragere, nicio legătură de încredere între greutăți)
+  if(o.sameMove===false)return null;
   if(!(lk>0)||!(o.fromRel>0)||!(o.toRel>0))return null;
   var e1=e1rm(lk,lr)*o.toRel/o.fromRel,kg=e1/(1+(min+2)/30);
   kg=Math.floor(kg*2)/2;
