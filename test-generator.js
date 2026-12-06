@@ -315,5 +315,89 @@ G.EXERCISE_DB.forEach(function(e){
   assert(e.ghid&&typeof e.ghid.vezi==='string'&&e.ghid.vezi.length>10&&e.ghid.vezi.length<110,'reper vezi: '+e.id);
 });
 
+// ═══ v175: CORECTURILE DIN AUDITUL DUPĂ STUDII ═══
+console.log('\n▸ v175 — auditul: tras de sus + ramat, fără dubluri, spatele coapsei, ordinea zilelor, intervale proprii');
+(function(){
+  var DB={};G.EXERCISE_DB.forEach(function(e){DB[e.id]=e;});
+  var WD=['luni','marti','miercuri','joi','vineri','sambata','duminica'];
+  var FAM={push_h:'push',push_v:'push',pull:'pull',squat:'legs',hinge:'legs',glute:'legs',lunge:'legs'};
+  var n=0,bad={dup:[],twoV:[],noH:[],pullups:[],size:[],star:[],warn:[],consec:[],gen:[]};
+  ['M','F'].forEach(function(sex){[22,47,60].forEach(function(age){['incepator','intermediar'].forEach(function(xp){
+  [['bodyweight',false],['home_min',false],['home_min',true],['gym',false]].forEach(function(eq){G.allowedDays(eq[0]).forEach(function(d){['echilibrat','glute'].forEach(function(em){
+    var r=G.generateProgram({sex:sex,age:age,height:170,weight:70,experience:xp,equipment:eq[0],hasBara:eq[1],days:d,goal:'fit',emphasis:em,morningRoutine:true});n++;
+    var tag=[sex,age,xp,eq[0]+(eq[1]?'+bara':''),d,em].join('/'),seen={},subs=[],starFam={};
+    if(r.meta.gen!==G.GEN)bad.gen.push(tag);
+    if(r.warnings.length)bad.warn.push(tag+': '+r.warnings.join('; '));
+    Object.keys(r.exercises).forEach(function(k){
+      var l=r.exercises[k].list.filter(function(e){return e.exId;}),v=0;if(!l.length)return;
+      if(l.length<3||l.length>(xp==='incepator'?4:5))bad.size.push(tag+' '+k+': '+l.length);
+      if(!l.some(function(e){return e.star;}))bad.star.push(tag+' '+k);
+      starFam[k]={};
+      l.forEach(function(e){
+        var x=DB[e.exId];
+        if(seen[e.exId])bad.dup.push(tag+': '+e.name+' ('+seen[e.exId]+', '+k+')');seen[e.exId]=k;
+        if(e.exId==='bw_tractiuni')bad.pullups.push(tag+' '+k);
+        if(x.pattern==='pull'&&x.compound){subs.push(x.sub);if(x.sub==='v')v++;}
+        if(e.star&&FAM[x.pattern])starFam[k][FAM[x.pattern]]=1;
+      });
+      if(v>=2)bad.twoV.push(tag+' '+k);
+    });
+    if(eq[0]==='gym'&&subs.length>=2&&(subs.indexOf('h')<0||subs.indexOf('v')<0))bad.noH.push(tag+': '+subs.join(','));
+    // la 5 zile: aceeași familie ca exercițiu de bază nu vine în două zile de antrenament la rând
+    if(d===5)for(var i=0;i<6;i++){
+      var a=r.schedule[i],b=r.schedule[i+1];if(a===b||!starFam[a]||!starFam[b])continue;
+      Object.keys(starFam[a]).forEach(function(f){if(starFam[b][f])bad.consec.push(tag+': '+f+' '+a+'→'+b);});
+    }
+  });});});});});});
+  assert(!bad.gen.length,'fiecare program poartă versiunea generatorului (meta.gen = '+G.GEN+')');
+  assert(!bad.warn.length,'niciun exercițiu de bază fără acoperire ('+bad.warn.slice(0,3).join(' · ')+')');
+  assert(!bad.dup.length,'NICIUN exercițiu de două ori pe săptămână, în '+n+' programe ('+bad.dup.slice(0,3).join(' · ')+')');
+  assert(!bad.twoV.length,'nicio zi cu două trageri de sus ('+bad.twoV.slice(0,3).join(' · ')+')');
+  assert(!bad.noH.length,'la sală, tragerile au și un ramat, și o tragere de sus ('+bad.noH.slice(0,3).join(' · ')+')');
+  assert(!bad.pullups.length,'tracțiunile la bară nu se pun singure în program ('+bad.pullups.slice(0,3).join(' · ')+')');
+  assert(!bad.size.length,'fiecare zi are 3–5 exerciții (cel mult 4 la începători) ('+bad.size.slice(0,3).join(' · ')+')');
+  assert(!bad.star.length,'fiecare zi de antrenament are un exercițiu de bază ('+bad.star.slice(0,3).join(' · ')+')');
+  assert(!bad.consec.length,'la 5 zile, aceeași familie nu e exercițiu de bază două zile la rând ('+bad.consec.slice(0,3).join(' · ')+')');
+  function names(r,k){return r.exercises[k].list.map(function(e){return e.name;});}
+  function gen(o){return G.generateProgram(Object.assign({sex:'M',age:30,height:178,weight:80,goal:'fit',morningRoutine:true},o));}
+  // tragerile la sală
+  var g3=gen({experience:'intermediar',equipment:'gym',days:3}),g4=gen({experience:'intermediar',equipment:'gym',days:4});
+  assert(names(g3,'luni').indexOf('Tracțiuni la helcometru (lat pulldown)')>=0&&names(g3,'miercuri').indexOf('Ramat gantere sprijinit pe bancă înclinată')>=0,'sală, 3 zile: luni tragere de sus, miercuri ramat ('+names(g3,'miercuri').join(', ')+')');
+  var j4=g4.exercises.joi.list.filter(function(e){return DB[e.exId].pattern==='pull';}).map(function(e){return DB[e.exId].sub;}).join('');
+  assert(j4==='vh','sală, 4 zile, joi: o tragere de sus și un ramat ('+j4+')');
+  // spatele coapsei la 4 zile
+  var t4=g4.exercises.marti.list.map(function(e){return e.exId;});
+  assert(t4.indexOf('gym_leg_curl')>=0&&t4.filter(function(id){return DB[id].pattern==='squat';}).length===1,'sală, 4 zile, marți: leg curl în locul celei de-a doua genuflexiuni ('+t4.join(', ')+')');
+  assert(g4.exercises.marti.list.length===5,'ziua nu se lungește: tot 5 exerciții');
+  var h4=gen({experience:'intermediar',equipment:'home_min',hasBara:false,days:4}).exercises.marti.list.map(function(e){return e.exId;});
+  assert(h4.indexOf('bw_sliding_leg_curl')>=0&&h4.indexOf('db_sumo')<0,'acasă, 4 zile, intermediar: leg curl cu prosopul în locul celei de-a doua genuflexiuni ('+h4.join(', ')+')');
+  var b4=gen({experience:'incepator',equipment:'gym',days:4}).exercises.marti.list.map(function(e){return e.exId;});
+  assert(b4.length===4&&b4.filter(function(id){return DB[id].pattern==='squat';}).length===1&&b4.indexOf('gym_leg_curl')<0,'începător, 4 zile: ca înainte, 4 exerciții, o singură genuflexiune ('+b4.join(', ')+')');
+  var gl4=gen({experience:'intermediar',equipment:'home_min',hasBara:false,days:4,emphasis:'glute'}).exercises.marti.list.map(function(e){return e.exId;});
+  assert(gl4.indexOf('bw_hip_thrust_un_picior')>=0&&gl4.indexOf('bw_hip_thrust')<0,'accent pe fesieri, acasă, intermediar: hip thrust pe un picior, nu cel fără greutate pe două ('+gl4.join(', ')+')');
+  // ordinea zilelor la 5 zile
+  var g5=gen({experience:'intermediar',equipment:'gym',days:5});
+  assert(g5.exercises.marti.label==='Spate / Biceps'&&g5.exercises.miercuri.label==='Picioare'&&/Upper/.test(g5.exercises.joi.label),'5 zile: împins, tras, picioare, sus, jos');
+  // intervalele proprii
+  var T=function(id,t){return G.targetFor(DB[id],{target:t});};
+  assert(T('bw_tractiuni','10–15')==='5–10'&&T('bw_tractiuni','8–12')==='5–10','tracțiunile la bară: 5–10 oriunde ar fi puse');
+  assert(T('bw_squat','8–12')==='12–25'&&T('bw_glute_bridge','8–12')==='12–25'&&T('bw_hip_thrust','10–15')==='12–25','genuflexiuni, glute bridge și hip thrust fără greutate: 12–25');
+  assert(T('bw_hip_thrust_un_picior','8–12')==='8–15/parte'&&T('bw_flotari_banca','8–12')==='10–20','variantele noi au intervalul lor');
+  assert(T('db_goblet','8–12')==='8–12'&&T('bw_flotari','6–10')==='6–10'&&T('bw_plank','12–20')==='30–45 sec','celelalte rămân pe intervalul locului');
+  var bw=gen({experience:'incepator',equipment:'bodyweight',days:4});
+  assert(names(bw,'luni').indexOf('Flotări clasice')>=0&&names(bw,'vineri').indexOf('Flotări cu mâinile pe bancă')>=0,'fără echipament, 4 zile, începător: luni flotări clasice, vineri varianta cu mâinile pe bancă');
+  assert(names(bw,'joi').indexOf('Ramat cu prosop la ușă')>=0&&names(bw,'joi').indexOf('Ramat sub masă cu genunchii îndoiți')>=0,'joi: două ramaturi diferite, nu același de două ori');
+  // perechile ușor → greu nu stau în aceeași zi
+  ['incepator','intermediar'].forEach(function(xp){[2,3,4].forEach(function(d){['echilibrat','glute'].forEach(function(em){
+    var r=gen({experience:xp,equipment:'bodyweight',days:d,emphasis:em});
+    Object.keys(r.exercises).forEach(function(k){var ids=r.exercises[k].list.map(function(e){return e.exId;});ids.forEach(function(id){if(id&&DB[id].regressionOf)assert(ids.indexOf(DB[id].regressionOf)<0,'varianta ușoară și cea grea nu în aceeași zi: '+id+' ('+xp+'/'+d+'/'+em+'/'+k+')');});});
+  });});});
+  // numele vechi
+  assert(G.byName('Extensii triceps cu ganteră')&&G.byName('Extensii triceps cu ganteră').id==='db_extensii_triceps','numele vechi „Extensii triceps cu ganteră” e recunoscut');
+  assert(G.byName('Deadlift cu bara (când ești pregătit)').id==='bara_deadlift','numele vechi „Deadlift cu bara (când ești pregătit)” e recunoscut');
+  assert(G.byName('Goblet squat').id==='db_goblet'&&G.byName('Nu există')===null&&G.byName('constructor')===null,'căutarea după nume: cele din bibliotecă, nimic altceva');
+  Object.keys(G.NAME_ALIAS).forEach(function(nm){assert(!G.EXERCISE_DB.some(function(e){return e.name===nm;})&&DB[G.NAME_ALIAS[nm]],'numele vechi nu ține locul unuia din bibliotecă: '+nm);});
+})();
+
 console.log('══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 process.exit(fail?1:0);

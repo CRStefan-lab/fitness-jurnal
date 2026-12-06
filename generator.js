@@ -34,6 +34,9 @@ var EXERCISE_DB=[
    yt:'machine chest press form',ghid:{vezi:'mânerele la nivelul pieptului, umerii jos, departe de urechi',start:'Reglează scaunul: mânerele la nivelul pieptului.',move:'Împingi înainte complet, revii controlat.',err:'Umerii se ridică spre urechi.',tip:'Bun pentru începători — traiectorie ghidată.'}},
   {id:'bw_flotari',name:'Flotări clasice',muscle:'Piept',pattern:'push_h',equipment:[],level:1,compound:true,starEligible:true,prio:4,
    yt:'push up proper form',ghid:{vezi:'corpul drept ca o scândură, coatele spre spate, nu deschise lateral',start:'Plank cu brațele la lățimea umerilor, corp drept.',move:'Cobori controlat până pieptul aproape atinge podeaua, împingi sus.',err:'Șoldurile cad. Coatele evazate la 90°.',tip:'Prea greu? Fă-le cu mâinile pe bancă. Prea ușor? Picioarele ridicate.'}},
+  // v175: varianta ușoară a flotărilor, ca începătorul fără echipament să nu aibă aceleași flotări de două ori pe săptămână
+  {id:'bw_flotari_banca',regressionOf:'bw_flotari',reps:'10–20',name:'Flotări cu mâinile pe bancă',muscle:'Piept',pattern:'push_h',equipment:[],level:1,compound:true,starEligible:true,prio:5.5,
+   yt:'incline push up hands on bench form',ghid:{vezi:'mâinile sus, pe o bancă sau pe un scaun stabil, picioarele pe podea, corpul drept',start:'Mâinile pe marginea unei bănci, a unui scaun stabil lipit de perete sau a canapelei, la lățimea umerilor. Picioarele în spate, corpul drept ca o scândură.',move:'Cobori pieptul spre margine cu coatele spre spate, împingi înapoi sus.',err:'Șoldurile cad sau rămân sus. Coatele deschise lateral.',tip:'Cu cât sprijinul e mai jos, cu atât e mai greu. Când faci ușor 20, treci la flotările clasice, pe podea.'}},
   {id:'bw_flotari_declinate',name:'Flotări cu picioarele ridicate',muscle:'Piept superior',pattern:'push_h',equipment:[],level:2,compound:true,starEligible:true,prio:5,
    yt:'decline push up feet elevated form',ghid:{vezi:'picioarele pe scaun sau bancă, mâinile pe podea, spatele drept',start:'Flotare cu picioarele pe scaun/bancă.',move:'Cobori controlat, împingi sus. Accent pe pieptul superior.',err:'Lomba se arcuiește.',tip:'Core-ul contractat tot timpul.'}},
 
@@ -86,7 +89,7 @@ var EXERCISE_DB=[
    yt:'leg press form',ghid:{vezi:'tălpile la lățimea umerilor, genunchii nu se blochează sus',start:'Tălpile la lățimea umerilor pe platformă.',move:'Cobori până genunchii la ~90°, împingi fără să blochezi genunchii.',err:'Genunchii complet blocați sus. Lomba se dezlipește.',tip:'Amplitudine controlată > greutate mare.'}},
   {id:'db_sumo',sub:'sq',swapNote:'Coapsa din față, fesierii și interiorul coapsei, toate odată.',name:'Sumo squat cu ganteră',muscle:'Cvadriceps + interior',pattern:'squat',equipment:['gantere'],level:1,compound:true,starEligible:false,prio:4,
    yt:'dumbbell sumo squat form',ghid:{vezi:'picioarele larg, vârfurile spre exterior, gantera ține între picioare',start:'Picioare late, vârfuri la 45°. Gantera cu ambele mâini.',move:'Cobori drept în jos, revii strângând fesierii.',err:'Trunchiul se apleacă prea mult.',tip:'Simți interiorul coapsei.'}},
-  {id:'bw_squat',sub:'sq',swapNote:'Coapsa din față, fesierii și interiorul coapsei, toate odată.',name:'Genuflexiuni bodyweight',muscle:'Cvadriceps',pattern:'squat',equipment:[],level:1,compound:true,starEligible:true,prio:5,
+  {id:'bw_squat',reps:'12–25',sub:'sq',swapNote:'Coapsa din față, fesierii și interiorul coapsei, toate odată.',name:'Genuflexiuni bodyweight',muscle:'Cvadriceps',pattern:'squat',equipment:[],level:1,compound:true,starEligible:true,prio:5,
    yt:'bodyweight squat proper form',ghid:{vezi:'fără greutăți, brațele în față, călcâiele rămân pe podea',start:'Picioare la lățimea umerilor, brațele în față pentru echilibru.',move:'Cobori până coapsele paralele, revii.',err:'Călcâiele se ridică.',tip:'Progresezi prin tempo mai lent și mai multe rep.'}},
   {id:'bw_bulgarian',sub:'sq',swapNote:'Coapsa din față, fesierii și interiorul coapsei, toate odată.',unilateral:true,name:'Bulgarian split squat',muscle:'Cvadriceps',pattern:'squat',equipment:[],level:2,compound:true,starEligible:true,prio:6,
    yt:'bulgarian split squat form',ghid:{vezi:'piciorul din spate pe bancă sau scaun, cobori pe piciorul din față',start:'Un picior în spate pe bancă/scaun, celălalt în față.',move:'Cobori pe piciorul din față până coapsa paralelă. Revii.',err:'Genunchiul din față trece mult de vârf.',tip:'Cel mai greu exercițiu bodyweight de picioare — și cel mai eficient. Cu gantere devine și mai valoros.'}},
@@ -100,7 +103,7 @@ var EXERCISE_DB=[
    yt:'conventional barbell deadlift form',ghid:{vezi:'bara pornește de pe podea, lipită de picioare, spatele drept',start:'Bara deasupra mijlocului piciorului. Spatele drept, pieptul sus.',move:'Împingi podeaua, bara lipită de corp, șoldurile și umerii urcă simultan.',err:'SPATELE ROTUNJIT (pericol!). Bara departe de corp.',tip:'Începe cu greutate FOARTE mică. Opțional până tehnica e solidă.'}},
   {id:'gym_leg_curl',sub:'knee',swapNote:'Lucrează spatele coapsei îndoind genunchiul; fesierii aproape deloc.',name:'Leg curl ȘEZÂND la aparat',muscle:'Ischio',pattern:'hinge',equipment:['aparate'],level:1,compound:false,starEligible:false,prio:3,
    yt:'seated leg curl machine form',ghid:{vezi:'aparatul ȘEZÂND, nu culcat pe burtă',start:'La aparatul de leg curl ȘEZÂND (nu culcat), glezna sub rolă.',move:'Flexezi complet, revii lent cu întindere.',err:'Șoldurile se ridică de pe scaun.',tip:'Șezând > culcat: +14% vs +9% creștere (Maeo 2021) — șoldul flexat = ischio la lungime mare.'}},
-  {id:'bw_glute_bridge',sub:'hip',swapNote:'Mai mult fesierii decât spatele coapsei.',name:'Glute bridge',muscle:'Fesieri',pattern:'hinge',equipment:[],level:1,compound:true,starEligible:true,prio:4,
+  {id:'bw_glute_bridge',reps:'12–25',sub:'hip',swapNote:'Mai mult fesierii decât spatele coapsei.',name:'Glute bridge',muscle:'Fesieri',pattern:'hinge',equipment:[],level:1,compound:true,starEligible:true,prio:4,
    yt:'glute bridge form',ghid:{vezi:'pe spate, tălpile pe podea, fără bancă',start:'Pe spate, genunchi îndoiți, tălpile pe podea.',move:'Împingi șoldurile sus strângând fesierii, ții 1 sec.',err:'Arcuirea lombară exagerată.',tip:'Progresie: cu un singur picior.'}},
   {id:'bw_single_bridge',sub:'hip',swapNote:'Mai mult fesierii decât spatele coapsei.',unilateral:true,name:'Glute bridge cu un picior',muscle:'Fesieri',pattern:'hinge',equipment:[],level:2,compound:true,starEligible:true,prio:5,
    yt:'single leg glute bridge form',ghid:{vezi:'pe spate, un singur picior pe podea, celălalt întins în aer',start:'Ca glute bridge, dar un picior întins în aer.',move:'Împingi șoldurile sus pe un singur picior.',err:'Șoldul cade pe partea piciorului ridicat.',tip:'Șoldurile paralele tot timpul.'}},
@@ -112,7 +115,10 @@ var EXERCISE_DB=[
    yt:'barbell hip thrust form',ghid:{vezi:'omoplații pe marginea băncii, bara pe șolduri, corpul drept sus',start:'Bancă plată (0°), lipită de perete să nu alunece. Marginea ei sub omoplați, bara pe șolduri (cu prosop).',move:'Împingi șoldurile sus până corpul e drept. Strângi fesierii 1 sec.',err:'Arcuirea lombară. Șoldurile nu ajung sus.',tip:'Bărbia în piept — simți fesierii, nu spatele.'}},
   {id:'db_hip_thrust',name:'Hip thrust cu ganteră',muscle:'Fesieri',pattern:'glute',equipment:['gantere','banca'],level:1,compound:true,starEligible:true,prio:2,
    yt:'dumbbell hip thrust form',ghid:{vezi:'omoplații pe marginea băncii, o ganteră pe șolduri',start:'Bancă plată (0°), lipită de perete. Marginea ei sub omoplați, gantera pe șolduri.',move:'Împingi șoldurile sus, strângi fesierii 1 sec.',err:'Șoldurile nu urcă complet.',tip:'Variantă accesibilă a hip thrust-ului cu bara.'}},
-  {id:'bw_hip_thrust',name:'Hip thrust bodyweight pe bancă',muscle:'Fesieri',pattern:'glute',equipment:[],level:1,compound:true,starEligible:true,prio:3,
+  // v175: varianta grea, fără greutate, a hip thrustului: cine nu e începător nu mai primește varianta pe două picioare, prea ușoară
+  {id:'bw_hip_thrust_un_picior',reps:'8–15',unilateral:true,name:'Hip thrust pe un picior',muscle:'Fesieri',pattern:'glute',equipment:[],level:2,compound:true,starEligible:true,prio:2.5,
+   yt:'single leg hip thrust bench bodyweight form',ghid:{vezi:'omoplații pe marginea băncii, un singur picior pe podea, celălalt ridicat',start:'Bancă plată (0°) sau canapea, lipită de perete, marginea sub omoplați. Un picior cu talpa pe podea, celălalt ridicat, cu genunchiul îndoit.',move:'Împingi șoldurile sus doar din piciorul de pe podea, până corpul e drept; ții 1 sec, cobori lent. Faci toate repetările pe un picior, apoi pe celălalt.',err:'Șoldul din partea piciorului ridicat cade. Te împingi din spate, nu din fesier.',tip:'Bărbia în piept și coastele jos: simți fesierul, nu spatele. Prea greu? Coboară doar pe un picior și urcă pe amândouă.'}},
+  {id:'bw_hip_thrust',regressionOf:'bw_hip_thrust_un_picior',reps:'12–25',name:'Hip thrust bodyweight pe bancă',muscle:'Fesieri',pattern:'glute',equipment:[],level:1,compound:true,starEligible:true,prio:3,
    yt:'bodyweight hip thrust bench form',ghid:{vezi:'omoplații pe marginea băncii sau a canapelei, fără greutăți',start:'Bancă plată (0°) sau canapea, marginea sub omoplați, tălpile pe podea.',move:'Împingi șoldurile sus, ții 2 sec contracția.',err:'Prea rapid, fără contracție.',tip:'Progresezi prin tempo + un singur picior.'}},
 
   // ── LUNGE / UNILATERAL ──
@@ -145,7 +151,7 @@ var EXERCISE_DB=[
   // v174: începătorul fără echipament avea un singur exercițiu mare de tras (ramatul cu prosopul); varianta ușoară a ramatului sub masă e al doilea
   {id:'bw_row_masa_genunchi',regressionOf:'bw_row_masa',sub:'h',swapNote:'Tragi spre tine: mai mult mijlocul spatelui, puțin și spatele lat.',name:'Ramat sub masă cu genunchii îndoiți',muscle:'Spate',pattern:'pull',equipment:[],level:1,compound:true,starEligible:true,prio:9.5,
    yt:'inverted row under table bent knees beginner',ghid:{vezi:'culcat sub o masă solidă, genunchii îndoiți și tălpile pe podea, pieptul urcă spre margine',start:'Sub o masă solidă, prins de margine, genunchii îndoiți la 90° și tălpile pe podea, șoldurile ridicate.',move:'Tragi pieptul spre masă strângând omoplații, cobori controlat până brațele sunt întinse.',err:'Șoldurile cad. Te împingi din picioare în loc să tragi cu spatele.',tip:'Cu cât duci tălpile mai departe, cu atât e mai greu; cu picioarele întinse devine Ramat inversat sub masă. Verifică masa înainte!'}},
-  {id:'bw_tractiuni',sub:'v',swapNote:'Tragi de sus în jos: mai mult spatele lat, mai puțin mijlocul spatelui.',name:'Tracțiuni la bară',muscle:'Spate',pattern:'pull',equipment:['tractiuni'],level:2,compound:true,starEligible:true,prio:2,
+  {id:'bw_tractiuni',reps:'5–10',sub:'v',swapNote:'Tragi de sus în jos: mai mult spatele lat, mai puțin mijlocul spatelui.',name:'Tracțiuni la bară',muscle:'Spate',pattern:'pull',equipment:['tractiuni'],level:2,compound:true,starEligible:true,prio:2,
    yt:'pull up proper form',ghid:{vezi:'palmele spre înainte, bărbia peste bară, fără balans',start:'Atârnat de bară, priza puțin mai lată decât umerii.',move:'Tragi bărbia peste bară, cobori complet controlat.',err:'Jumătăți de repetări. Balans (kipping).',tip:'Nu poți încă? Sărituri + coborâre lentă (negative).'}},
   {id:'db_ramat_un_brat',sub:'h',swapNote:'Tragi spre tine: mai mult mijlocul spatelui, puțin și spatele lat.',unilateral:true,name:'Ramat un braț sprijinit pe bancă',muscle:'Spate',pattern:'pull',equipment:['gantere','banca'],level:1,compound:true,starEligible:false,prio:5.5,
    yt:'one arm dumbbell row on bench form',ghid:{vezi:'un genunchi și o mână pe bancă, gantera trasă spre șold',start:'Bancă plată (0°). Genunchiul și mâna de aceeași parte pe bancă, gantera în cealaltă mână.',move:'Tragi gantera spre șold, strângi omoplatul.',err:'Rotirea trunchiului.',tip:'Spatele paralel cu podeaua.'}},
@@ -238,20 +244,22 @@ var SPLIT_4DAY={
       {pattern:'triceps',star:false,sets:3,target:'10–15'}]},
     {key:'marti',label:'Picioare',icon:'🦵',type:'lower',slots:[
       {pattern:'squat',star:true,sets:4,target:'8–12'},
-      {pattern:'squat',star:false,sets:3,target:'10–12',optional:true},
+      // v175: al doilea loc de coapsă nu mai repetă genuflexiunea: cere spatele coapsei cu genunchiul îndoit (leg curl);
+      // cine nu are un asemenea exercițiu (sau e începător, cu 4 exerciții pe zi) rămâne fără locul ăsta, nu cu altă genuflexiune
+      {pattern:'hinge',sub:'knee',only:true,leg2:true,star:false,sets:3,target:'10–15',optional:true},
       {pattern:'hinge',star:true,sets:4,target:'8–12'},
       {pattern:'lunge',star:false,sets:3,target:'8/picior'},
       {pattern:'gambe',star:false,sets:3,target:'15–20'}]},
     {key:'miercuri',label:'Recovery — Pași + Core',icon:'🚶',type:'recovery',slots:[]},
     {key:'joi',label:'Spate / Biceps',icon:'💪',type:'pull',slots:[
-      {pattern:'pull',star:true,sets:4,target:'8–12'},
-      {pattern:'pull',star:false,sets:3,target:'10–15'},
+      {pattern:'pull',sub:'v',star:true,sets:4,target:'8–12'},
+      {pattern:'pull',sub:'h',star:false,sets:3,target:'10–15'},
       {pattern:'spate_post',star:false,sets:3,target:'12–15'},
       {pattern:'biceps',star:false,sets:3,target:'10–15'}]},
     {key:'vineri',label:'Full Body',icon:'⚡',type:'full',slots:[
       {pattern:'glute',star:true,sets:4,target:'8–12'},
       {pattern:'push_h',star:true,sets:3,target:'8–12'},
-      {pattern:'pull',star:false,sets:3,target:'10–15'},
+      {pattern:'pull',sub:'h',star:false,sets:3,target:'10–15'},
       {pattern:'core',star:false,sets:3,target:'12–20'}]},
     {key:'sambata',label:'Recovery + Mobilitate',icon:'🧘',type:'recovery',slots:[]}
   ],
@@ -264,13 +272,13 @@ var SPLIT_3DAY={
     {key:'luni',label:'Full Body A',icon:'🏋️',type:'full',slots:[
       {pattern:'squat',star:true,sets:4,target:'8–12'},
       {pattern:'push_h',star:true,sets:3,target:'6–10'},
-      {pattern:'pull',star:false,sets:3,target:'10–15'},
+      {pattern:'pull',sub:'v',star:false,sets:3,target:'10–15'},
       {pattern:'core',star:false,sets:3,target:'12–20'}]},
     {key:'marti',label:'Recovery — Pași + Core',icon:'🚶',type:'recovery',slots:[]},
     {key:'miercuri',label:'Full Body B',icon:'⚡',type:'full',slots:[
       {pattern:'hinge',star:true,sets:4,target:'8–12'},
       {pattern:'push_v',star:true,sets:3,target:'8–12'},
-      {pattern:'pull',star:false,sets:3,target:'10–15'},
+      {pattern:'pull',sub:'h',star:false,sets:3,target:'10–15'},
       {pattern:'gambe',star:false,sets:3,target:'15–20'},
       {pattern:'triceps',star:false,sets:3,target:'10–15',optional:true}]},
     {key:'joi',label:'Recovery — Pași + Core',icon:'🚶',type:'recovery',slots:[]},
@@ -292,14 +300,14 @@ var SPLIT_2DAY={
     {key:'luni',label:'Full Body A',icon:'🏋️',type:'full',slots:[
       {pattern:'squat',star:true,sets:4,target:'8–12'},
       {pattern:'push_h',star:true,sets:4,target:'6–10'},
-      {pattern:'pull',star:false,sets:4,target:'8–12'},
+      {pattern:'pull',sub:'v',star:false,sets:4,target:'8–12'},
       {pattern:'core',star:false,sets:3,target:'12–20'},
       {pattern:'triceps',star:false,sets:3,target:'10–15',optional:true}]},
     {key:'marti',label:'Recovery — Pași + Core',icon:'🚶',type:'recovery',slots:[]},
     {key:'joi',label:'Full Body B',icon:'⚡',type:'full',slots:[
       {pattern:'hinge',star:true,sets:4,target:'8–12'},
       {pattern:'push_v',star:true,sets:3,target:'8–12'},
-      {pattern:'pull',star:false,sets:3,target:'10–15'},
+      {pattern:'pull',sub:'h',star:false,sets:3,target:'10–15'},
       {pattern:'gambe',star:false,sets:3,target:'15–20'},
       {pattern:'biceps',star:false,sets:3,target:'10–15',optional:true}]},
     {key:'sambata',label:'Recovery + Mobilitate',icon:'🧘',type:'recovery',slots:[]}
@@ -307,8 +315,9 @@ var SPLIT_2DAY={
   schedule:['luni','marti','marti','joi','sambata','sambata','sambata']
 };
 
-/* 5 ZILE — Push / Picioare / Pull / Upper / Lower.
-   Fiecare mușchi ajunge de 2× pe săptămână, în banda 10-20. */
+/* 5 ZILE — Push / Pull / Picioare / Upper / Lower.
+   v175: ordinea zilelor e împins, tras, picioare, sus, jos (înainte: împins, picioare, tras, sus, jos), ca spatele
+   să nu fie lucrat miercuri și joi la rând: între două zile pe aceiași mușchi rămân cel puțin 48 de ore. */
 var SPLIT_5DAY={
   days:[
     {key:'luni',label:'Piept / Umeri / Triceps',icon:'🏋️',type:'push',slots:[
@@ -317,19 +326,19 @@ var SPLIT_5DAY={
       {pattern:'izo_umeri',star:false,sets:3,target:'12–15'},
       {pattern:'izo_piept',star:false,sets:3,target:'10–15',optional:true},
       {pattern:'triceps',star:false,sets:3,target:'10–15'}]},
-    {key:'marti',label:'Picioare',icon:'🦵',type:'lower',slots:[
+    {key:'marti',label:'Spate / Biceps',icon:'💪',type:'pull',slots:[
+      {pattern:'pull',sub:'v',star:true,sets:4,target:'8–12'},
+      {pattern:'pull',sub:'h',star:false,sets:3,target:'10–15'},
+      {pattern:'spate_post',star:false,sets:3,target:'12–15'},
+      {pattern:'biceps',star:false,sets:3,target:'10–15'}]},
+    {key:'miercuri',label:'Picioare',icon:'🦵',type:'lower',slots:[
       {pattern:'squat',star:true,sets:4,target:'8–12'},
       {pattern:'hinge',star:true,sets:4,target:'8–12'},
       {pattern:'lunge',star:false,sets:3,target:'8/picior'},
       {pattern:'gambe',star:false,sets:3,target:'15–20'}]},
-    {key:'miercuri',label:'Spate / Biceps',icon:'💪',type:'pull',slots:[
-      {pattern:'pull',star:true,sets:4,target:'8–12'},
-      {pattern:'pull',star:false,sets:3,target:'10–15'},
-      {pattern:'spate_post',star:false,sets:3,target:'12–15'},
-      {pattern:'biceps',star:false,sets:3,target:'10–15'}]},
     {key:'joi',label:'Upper — Piept & Spate',icon:'⚡',type:'push',slots:[
       {pattern:'push_h',star:true,sets:3,target:'8–12'},
-      {pattern:'pull',star:true,sets:3,target:'8–12'},
+      {pattern:'pull',sub:'h',star:true,sets:3,target:'8–12'},
       {pattern:'izo_umeri',star:false,sets:3,target:'12–15'},
       {pattern:'triceps',star:false,sets:3,target:'10–15',optional:true},
       {pattern:'biceps',star:false,sets:3,target:'10–15',optional:true}]},
@@ -353,8 +362,8 @@ var SPLIT_6DAY={
       {pattern:'izo_umeri',star:false,sets:3,target:'12–15'},
       {pattern:'triceps',star:false,sets:3,target:'10–15'}]},
     {key:'marti',label:'Pull A — Spate / Biceps',icon:'💪',type:'pull',slots:[
-      {pattern:'pull',star:true,sets:4,target:'8–12'},
-      {pattern:'pull',star:false,sets:3,target:'10–15'},
+      {pattern:'pull',sub:'v',star:true,sets:4,target:'8–12'},
+      {pattern:'pull',sub:'h',star:false,sets:3,target:'10–15'},
       {pattern:'spate_post',star:false,sets:3,target:'12–15'},
       {pattern:'biceps',star:false,sets:3,target:'10–15'}]},
     {key:'miercuri',label:'Picioare A',icon:'🦵',type:'lower',slots:[
@@ -368,7 +377,7 @@ var SPLIT_6DAY={
       {pattern:'izo_umeri',star:false,sets:3,target:'12–15'},
       {pattern:'triceps',star:false,sets:3,target:'10–15'}]},
     {key:'vineri',label:'Pull B — Spate / Posterior',icon:'💪',type:'pull',slots:[
-      {pattern:'pull',star:true,sets:3,target:'8–12'},
+      {pattern:'pull',sub:'h',star:true,sets:3,target:'8–12'},
       {pattern:'spate_post',star:false,sets:3,target:'12–15'},
       {pattern:'biceps',star:false,sets:3,target:'10–15'},
       {pattern:'core',star:false,sets:3,target:'12–20'}]},
@@ -394,29 +403,29 @@ function buildSplit(profile){
   var split={days:base.days.map(function(day){
     return {key:day.key,label:day.label,icon:day.icon,type:day.type,
       slots:day.slots.map(function(s){
-        return {pattern:s.pattern,star:s.star,sets:s.sets,target:s.target,optional:!!s.optional};
+        return {pattern:s.pattern,star:s.star,sets:s.sets,target:s.target,optional:!!s.optional,sub:s.sub||null,only:!!s.only,leg2:!!s.leg2,was:null};
       })};
   }),schedule:base.schedule.slice()};
   if(profile.emphasis==='glute'){
     split.days.forEach(function(day){
       if(day.key==='marti'&&profile.days===4){
-        // Ziua de picioare: al 2-lea squat → hip thrust; la începători se taie lunge-ul, nu glute-ul
+        // Ziua de picioare: al 2-lea loc de coapsă → hip thrust; la începători se taie lunge-ul, nu glute-ul
         day.label='Picioare & Fesieri';
         day.slots.forEach(function(s){
-          if(s.pattern==='squat'&&!s.star){s.pattern='glute';s.target='10–15';s.optional=false;}
+          if(s.leg2){s.pattern='glute';s.sub=null;s.only=false;s.target='10–15';s.optional=false;}
           else if(s.pattern==='lunge')s.optional=true;
         });
       }
       if(day.key==='luni'&&profile.days===3){
         // Full Body A: core → glute (core rămâne în recovery + rutina de dimineață)
         day.slots.forEach(function(s){
-          if(s.pattern==='core'){s.pattern='glute';s.target='10–15';}
+          if(s.pattern==='core'){s.pattern='glute';s.target='10–15';s.was='core';}
         });
       }
       if(day.key==='luni'&&profile.days===2){
         // Full Body A: core → glute (2 zile: fiecare slot contează)
         day.slots.forEach(function(s){
-          if(s.pattern==='core'){s.pattern='glute';s.target='10–15';}
+          if(s.pattern==='core'){s.pattern='glute';s.target='10–15';s.was='core';}
         });
       }
       if((profile.days===5&&day.key==='vineri')||(profile.days===6&&day.key==='sambata')){
@@ -530,46 +539,57 @@ function isRegressionConflict(ex,usedIds){
   return false;
 }
 
-function pickFromPattern(pool,pattern,starWanted,usedIds){
+// usedIds = ce nu se mai poate alege (exercițiile din toată săptămâna); dayIds = exercițiile zilei (pentru perechile ușor / greu).
+// sub = felul mișcării cerut de loc (v175: la tras „v” de sus / „h” spre tine; „knee” la spatele coapsei): se preferă exercițiile
+// mari de felul acela; dacă omul n-are niciunul, rămâne ordinea obișnuită. only = locul cere DOAR felul acela (altfel rămâne gol).
+function pickFromPattern(pool,pattern,starWanted,usedIds,dayIds,sub,only){
+  dayIds=dayIds||usedIds;
   var candidates=pool.filter(function(ex){
     if(ex.pattern!==pattern)return false;
     if(usedIds.indexOf(ex.id)>=0)return false;
-    if(isRegressionConflict(ex,usedIds))return false;
+    if(isRegressionConflict(ex,dayIds))return false;
     if(starWanted&&!ex.starEligible)return false;
     return true;
   });
   if(!candidates.length&&starWanted){
     candidates=pool.filter(function(ex){
-      return ex.pattern===pattern&&usedIds.indexOf(ex.id)<0&&!isRegressionConflict(ex,usedIds);
+      return ex.pattern===pattern&&usedIds.indexOf(ex.id)<0&&!isRegressionConflict(ex,dayIds);
     });
+  }
+  if(sub){
+    // cine are greutăți nu primește, de dragul felului mișcării, un exercițiu fără greutate în locul unuia cu greutate
+    var loaded=candidates.some(function(ex){return ex.equipment.length>0;});
+    var pref=candidates.filter(function(ex){return ex.sub===sub&&(only||(ex.compound&&(ex.equipment.length>0||!loaded)));});
+    if(pref.length)candidates=pref;else if(only)return null;
   }
   if(!candidates.length)return null;
   candidates.sort(function(a,b){return a.prio-b.prio;});
   return candidates[0];
 }
 
-function pickExercise(pool,slot,usedIds,softAvoid){
-  // softAvoid = exercițiile deja folosite ÎN ALTE ZILE: le ocolim ca să nu iasă
-  // Push A identic cu Push B; dacă pool-ul s-a epuizat, revenim la varianta bună.
-  var avoid=(softAvoid&&softAvoid.length)?usedIds.concat(softAvoid):null;
-  var attempts=avoid?[avoid,usedIds]:[usedIds];
-  for(var a=0;a<attempts.length;a++){
-    var block=attempts[a];
-    var ex=pickFromPattern(pool,slot.pattern,slot.star,block);
+// v175: NICIUN EXERCIȚIU DE DOUĂ ORI PE SĂPTĂMÂNĂ. Istoricul și ținta antrenorului sunt pe numele exercițiului: același
+// exercițiu în două zile, cu ținte diferite, le amesteca. weekIds = tot ce e deja ales în săptămână (și în ziua asta).
+// Un loc care s-ar putea umple doar repetând un exercițiu rămâne gol (ziua iese mai scurtă, nu dublată); locul schimbat
+// de accentul pe fesieri revine atunci la ce era (`was`).
+function pickExercise(pool,slot,usedIds,weekIds){
+  var block=usedIds.concat(weekIds||[]);
+  var ex=pickFromPattern(pool,slot.pattern,slot.star,block,usedIds,slot.sub,slot.only);
+  if(ex||slot.only)return ex;
+  var fallbacks=FALLBACK_PATTERNS[slot.pattern]||[];
+  for(var i=0;i<fallbacks.length;i++){
+    ex=pickFromPattern(pool,fallbacks[i],slot.star,block,usedIds);
     if(ex)return ex;
-    var fallbacks=FALLBACK_PATTERNS[slot.pattern]||[];
-    for(var i=0;i<fallbacks.length;i++){
-      ex=pickFromPattern(pool,fallbacks[i],slot.star,block);
-      if(ex)return ex;
-    }
   }
+  if(slot.was)return pickFromPattern(pool,slot.was,false,block,usedIds);
   return null;
 }
 
 // Ținta afișată: secunde la exercițiile pe timp; „/parte" doar la cele unilaterale
+// v175: exercițiile cu interval propriu (`reps`: cele fără greutate prea ușoare pentru 8–12 și tracțiunile, prea grele
+// pentru 10–15) îl păstrează oriunde ar fi puse; la celelalte hotărăște locul din program.
 function targetFor(ex,slot){
   if(ex.timeBased)return '30–45 sec';
-  var t=slot.target;
+  var t=ex.reps||slot.target;
   var perSide=/\/(parte|picior)/.test(t);
   if(perSide&&!ex.unilateral)return '10–15';
   if(!perSide&&ex.unilateral)return t+'/parte';
@@ -599,6 +619,11 @@ function maxExercisesPerDay(profile){
    NUTRIȚIE — Mifflin-St Jeor + obiectiv
    ─────────────────────────────────────────────────────────────── */
 var GOALS=['fit','slabit','recomp','masa'];
+// Versiunea regulilor după care se face un program (în `meta.gen`; lipsă = 1). Crește când se schimbă ce exerciții ies:
+// aplicația propune atunci, la sfârșit de ciclu, „programul actualizat” celor care au unul mai vechi.
+// 2 (v175, auditul după studii): felul tragerilor, niciun exercițiu de două ori pe săptămână, spatele coapsei la 4 zile,
+// ordinea zilelor la 5 zile, intervale proprii la exercițiile fără greutate și la tracțiuni.
+var GEN=2;
 var GOAL_KCAL={fit:0,slabit:-0.20,recomp:-0.12,masa:0.10};
 function calcNutrition(profile){
   var bmr;
@@ -717,7 +742,8 @@ function generateProgram(profile){
       });
       slots=kept;
     }
-    dayPicks[day.key]={slots:slots,picked:[],usedIds:[]};
+    // cut = locurile opționale tăiate ca ziua să încapă în limită: revin dacă alt loc al zilei rămâne gol (vezi mai jos)
+    dayPicks[day.key]={slots:slots,all:day.slots,picked:[],usedIds:[]};
   });
   [true,false].forEach(function(starPass){
     split.days.forEach(function(day){
@@ -728,7 +754,7 @@ function generateProgram(profile){
         if(!slot.star&&count>=maxEx)return;
         var ex=pickExercise(pool,slot,dp.usedIds,programUsed);
         if(!ex){
-          warnings.push(day.key+': niciun exercițiu pentru pattern "'+slot.pattern+'"'+(slot.star?' (⭐)':''));
+          if(slot.star)warnings.push(day.key+': niciun exercițiu pentru pattern "'+slot.pattern+'" (⭐)');
           return;
         }
         dp.usedIds.push(ex.id);
@@ -736,6 +762,18 @@ function generateProgram(profile){
         dp.picked[si]={slot:slot,ex:ex};
       });
     });
+  });
+  // v175: un loc rămas gol (nimic nou de pus fără să repeți un exercițiu din săptămână) lasă loc unuia dintre cele opționale
+  // tăiate la început, dacă acela se poate umple; lista zilei rămâne în ordinea din șablon.
+  split.days.forEach(function(day){
+    var dp=dayPicks[day.key];if(!dp||dp.all.length===dp.slots.length)return;
+    var rows=dp.all.map(function(sl){var i=dp.slots.indexOf(sl);return i>=0?(dp.picked[i]||null):null;});
+    dp.all.forEach(function(sl,ai){
+      if(rows[ai]||dp.slots.indexOf(sl)>=0||rows.filter(Boolean).length>=maxEx)return;
+      var ex=pickExercise(pool,sl,dp.usedIds,programUsed);if(!ex)return;
+      dp.usedIds.push(ex.id);programUsed.push(ex.id);rows[ai]={slot:sl,ex:ex};
+    });
+    dp.picked=rows;
   });
 
   split.days.forEach(function(day){
@@ -791,6 +829,7 @@ function generateProgram(profile){
     checklist:checklist,
     ghid:ghid,
     meta:{
+      gen:GEN,
       generatedAt:null, // se completează la integrare (Date interzis în workflow-uri de test)
       goal:profile.goal,
       goalNotes:profile.goal==='fit'
@@ -855,6 +894,19 @@ var BW_HARDER={
   bw_flotari:'cu picioarele ridicate (Flotări cu picioarele ridicate)'
 };
 
+// v175: numele vechi din programul standard care nu mai sunt întocmai în bibliotecă → exercițiul lor. Numele din jurnal
+// NU se schimbă (istoricul e pe nume); doar căutarea în bibliotecă le recunoaște, ca să aibă fișă, variante și echipament.
+var NAME_ALIAS={
+  'Extensii triceps cu ganteră':'db_extensii_triceps',
+  'Deadlift cu bara (când ești pregătit)':'bara_deadlift'
+};
+var _byName=null;
+function byName(name){
+  if(!_byName){_byName={};EXERCISE_DB.forEach(function(e){_byName[e.name]=e;});
+    Object.keys(NAME_ALIAS).forEach(function(n){var id=NAME_ALIAS[n];EXERCISE_DB.forEach(function(e){if(e.id===id&&!_byName[n])_byName[n]=e;});});}
+  return (name!=null&&Object.prototype.hasOwnProperty.call(_byName,name))?_byName[name]:null;
+}
+
 var API={
   EXERCISE_DB:EXERCISE_DB,
   LOAD_REL:LOAD_REL,
@@ -862,6 +914,10 @@ var API={
   EQUIPMENT_PROFILES:EQUIPMENT_PROFILES,
   MORNING_TEMPLATES:MORNING_TEMPLATES,
   generateProgram:generateProgram,
+  GEN:GEN,
+  targetFor:targetFor,
+  byName:byName,
+  NAME_ALIAS:NAME_ALIAS,
   calcNutrition:calcNutrition,
   GOALS:GOALS,
   allowedDays:allowedDays
