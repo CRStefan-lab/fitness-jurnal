@@ -1188,6 +1188,55 @@ console.log('▸ Graficele');
   eq(A.rotationPick([Object.assign(it('C',true,false,-3),{dismissed:true})],{week:8}).length,0,'amânat: nimic');
 })();
 
+// ── v172: înlocuirile
+console.log('▸ Înlocuirile: cel mult două pe ciclu, variantele, greutatea de pornire');
+(function(){
+  function it(n,ch,alts){return {name:n,dk:'joi',alts:alts==null?2:alts,stag:{stagnant:true,idle:false,changePct:ch,recent:{kg:6,reps:13}}};}
+  var items=[it('A',0),it('B',-1),it('C',0.5),it('D',-2,0),it('E',1)];
+  var p=A.rotationPlan(items,{week:8,cycle:2});
+  eq(p.items.map(function(x){return x.name;}).join(','),'B,A','cel mult 2, cele mai plate, doar cu variante (D n-are)');
+  eq(p.id,2,'capătul ciclului 2');eq(p.items[0].kg+'×'+p.items[0].reps,'6×13','unde stă');
+  p.st.B='swap';
+  var again=A.rotationPlan(items,{week:8,cycle:2,saved:p});
+  eq(again.items.map(function(x){return x.name;}).join(','),'B,A','a doua oară: aceleași, nu vin altele');
+  eq(A.rotationPending(again).map(function(x){return x.name;}).join(','),'A','B schimbat: rămâne doar A');
+  again.st.A='keep';
+  eq(A.rotationPending(again).length,0,'după „Le păstrez”: nimic, deși C și E stau tot pe loc');
+  eq(A.rotationPlan(items,{week:1,later:true,cycle:3,saved:again}).id,2,'săpt. 1 a ciclului 3 = același capăt');
+  eq(A.rotationPending(A.rotationPlan(items,{week:1,later:true,cycle:3,saved:again})).length,0,'… deci tot nimic');
+  eq(A.rotationPlan(items,{week:8,cycle:3,saved:again}).items.length,2,'ciclul următor: propuneri noi');
+  eq(A.rotationPlan(items,{week:5,cycle:2}),null,'la mijloc de ciclu: nimic');
+  eq(A.rotationPending(again,{A:true}).length,0,'inPlan');
+  eq(A.rotationPending({items:[{name:'A'},{name:'B'}],st:{}},{B:true}).map(function(x){return x.name;}).join(','),'B','doar ce mai e în plan');
+  // variantele
+  var G=require('./generator.js'),DB=G.EXERCISE_DB,by=function(id){return DB.find(function(x){return x.id===id;});};
+  var legacy={avail:['gantere','banca','bara'],used:{}};
+  var rf=A.swapAlternatives(DB,by('db_reverse_fly'),legacy).list.map(function(x){return x.ex.name+(x.bw?'*':'');});
+  eq(rf.join(' | '),'Reverse fly cu pieptul pe bancă | Y-T raises la sol* | Îngeri pe burtă*','Reverse fly: întâi varianta cu gantere, Superman nu mai e');
+  assert(rf.join().indexOf('Superman')<0,'Superman nu e variantă pentru umărul din spate');
+  eq(by('bw_superman').pattern,'lombar','Superman = spate jos');
+  var sm=A.swapAlternatives(DB,by('bw_superman'),{avail:[],used:{}}).list.map(function(x){return x.ex.name;});
+  eq(sm.join(' | '),'Y-T raises la sol | Îngeri pe burtă','Superman din programele vechi (în locul umărului din spate) se poate schimba');
+  var yt=A.swapAlternatives(DB,by('bw_yt_raises'),{avail:[],used:{}}).list.map(function(x){return x.ex.name;});
+  eq(yt.join(' | '),'Îngeri pe burtă','fără echipament: doar ce se face fără echipament');
+  var bwFirst=A.swapAlternatives(DB,by('bw_yt_raises'),legacy).list.map(function(x){return x.ex.name;});
+  eq(bwFirst[0],'Îngeri pe burtă','de la un exercițiu fără greutate: întâi tot unul fără greutate');
+  eq(A.swapAlternatives(DB,by('db_reverse_fly'),{avail:['gantere','banca','bara'],used:{'Y-T raises la sol':1}}).list.length,2,'fără ce e deja în ziua aceea');
+  assert(A.swapAlternatives(DB,by('db_ridicari_laterale'),legacy).list.length===0,'Ridicări laterale acasă: nicio variantă');
+  // greutatea de pornire
+  var R=G.LOAD_REL;
+  var s1=A.swapStart({last:{kg:6,reps:13},fromRel:R.db_reverse_fly,toRel:R.db_reverse_fly_banca,min:12});
+  eq(s1.kg+'×'+s1.reps,'4.5×12','Reverse fly 6×13 → pe bancă 4,5×12');
+  var s2=A.swapStart({last:{kg:40,reps:9},fromRel:R.bara_bent_over_row,toRel:R.db_ramat_sprijinit,min:8});
+  eq(s2.kg,15.5,'Bent-over row 40×9 → ramat sprijinit 15,5 kg pe ganteră');
+  eq(A.swapStart({last:{kg:6,reps:13},fromRel:1,toBw:true,min:10}).how,'reps','spre fără greutate: repetările');
+  eq(A.swapStart({last:{kg:0,reps:15},fromRel:null,toRel:1,min:10}),null,'de la fără greutate la greutate: nu se poate socoti');
+  eq(A.swapStart({last:{kg:6,reps:13},fromRel:1,toRel:null,min:10}),null,'fără raport: nu');
+  eq(A.swapStart(null),null,'fără istoric: nu');
+  var g=A.swapStart({last:{kg:100,reps:5},fromRel:1,toRel:1,min:5});
+  assert(g.kg<100,'aceeași mișcare: puțin sub (2 repetări în rezervă)');
+})();
+
 // ── Prima dată la un exercițiu: „Cum a fost setul?”
 console.log('▸ Cum a fost setul (prima dată)');
 (function(){

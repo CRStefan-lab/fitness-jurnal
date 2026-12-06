@@ -156,11 +156,20 @@ var EXERCISE_DB=[
    yt:'reverse pec deck rear delt form',ghid:{vezi:'cu fața la spătarul aparatului, brațele se deschid spre spate',start:'Cu fața la spătarul aparatului, mânerele în față.',move:'Deschizi brațele în arc spre spate, strângi 1 sec.',err:'Coatele se îndoaie prea mult (devine ramat).',tip:'RCT: +15-26% deltoid posterior în 10 săpt. (Jones 2025). Priza neutră (degetele mari în sus) ajută.'}},
   {id:'db_reverse_fly',name:'Reverse fly cu gantere',muscle:'Umăr posterior',pattern:'spate_post',equipment:['gantere'],level:1,compound:false,starEligible:false,prio:2,
    yt:'bent over dumbbell reverse fly torso parallel to floor rear delt',ghid:{vezi:'trunchiul aproape PARALEL cu podeaua, coatele ușor îndoite și fixe',start:'Aplecat cu trunchiul cât mai aproape de PARALEL cu podeaua (spatele drept) sau cu pieptul sprijinit pe banca înclinată — gantere atârnând, coate ușor îndoite și fixe.',move:'Deschizi brațele lateral până la linia umerilor, strângi omoplații 1 sec, cobori lent.',err:'Trunchi prea vertical (la 45° preia trapezul, nu umărul posterior). Balans, greutate prea mare, coate care se îndoaie (devine ramat).',tip:'Cu cât ești mai orizontal, cu atât lucrează mai mult umărul posterior. Greutate mică — mușchiul e mic. Degetele mari în sus (priza neutră) activează mai bine (Schoenfeld 2013).'}},
+  {id:'db_reverse_fly_banca',name:'Reverse fly cu pieptul pe bancă',muscle:'Umăr posterior',pattern:'spate_post',equipment:['gantere','banca'],level:1,compound:false,starEligible:false,prio:2.5,
+   yt:'chest supported incline bench dumbbell reverse fly rear delt',ghid:{vezi:'pieptul sprijinit pe banca înclinată, brațele se deschid lateral',start:'Banca înclinată la 30–45°, culcat cu pieptul pe ea, bărbia peste margine; gantere atârnând, coate ușor îndoite și fixe.',move:'Deschizi brațele lateral până la linia umerilor, strângi omoplații 1 sec, cobori lent.',err:'Ridici pieptul de pe bancă ca să smucești greutatea. Coatele se îndoaie (devine ramat).',tip:'Sprijinit nu te poți ajuta din corp: pune mai puțin decât la reverse fly aplecat.'}},
   {id:'cable_face_pull',name:'Face pull la cablu',muscle:'Umăr posterior',pattern:'spate_post',equipment:['cablu'],level:1,compound:false,starEligible:false,prio:3,
    yt:'cable face pull form',ghid:{vezi:'cablul la nivelul feței, frânghia trasă spre față cu coatele sus',start:'Cablul la nivelul feței, frânghie în mâini.',move:'Tragi spre față cu coatele sus și în afară.',err:'Tras cu tot corpul.',tip:'Excelent pentru postura umerilor.'}},
   {id:'bw_yt_raises',name:'Y-T raises la sol',muscle:'Umăr posterior',pattern:'spate_post',equipment:[],level:1,compound:false,starEligible:false,prio:4,
    yt:'prone Y T raises on floor form',ghid:{vezi:'culcat pe burtă pe podea, brațele în Y apoi în T',start:'Culcat pe burtă, brațele întinse în formă de Y, degetele mari în sus.',move:'Ridici brațele de la sol strângând omoplații, ții 1 sec, treci în formă de T, cobori.',err:'Ridici pieptul de pe podea. Mișcare din gât.',tip:'Amplitudine mică dar contracție reală — mușchiul e mic.'}},
-  {id:'bw_superman',name:'Superman',muscle:'Spate jos + posterior',pattern:'spate_post',equipment:[],level:1,compound:false,starEligible:false,prio:5,
+  // Îngerii pe burtă: umăr posterior + spate sus, fără nimic (a doua variantă fără echipament după Y-T, v172)
+  {id:'bw_snow_angel',name:'Îngeri pe burtă',muscle:'Umăr posterior + spate sus',pattern:'spate_post',equipment:[],level:1,compound:false,starEligible:false,prio:5,
+   yt:'prone reverse snow angels exercise form',ghid:{vezi:'culcat pe burtă, brațele fac un arc larg de la șolduri până deasupra capului',start:'Culcat pe burtă, fruntea pe un prosop, brațele pe lângă corp, palmele în jos.',move:'Ridici brațele puțin de la sol și le duci în arc larg până deasupra capului, apoi înapoi la șolduri, cu omoplații strânși.',err:'Ridici pieptul sau capul. Brațele ating podeaua pe drum.',tip:'Rar: 3 secunde într-un sens, 3 în celălalt.'}},
+
+  // ── SPATE JOS (lombar) ──
+  // v172: Superman lucrează extensorii spatelui, nu umărul posterior: nu mai stă lângă reverse fly. Nu e cerut de niciun
+  // șablon; `wasPattern` îl lasă totuși să fie schimbat cu variantele de umăr posterior la programele vechi care îl au acolo.
+  {id:'bw_superman',name:'Superman',muscle:'Spate jos + fesieri',pattern:'lombar',wasPattern:'spate_post',equipment:[],level:1,compound:false,starEligible:false,prio:5,
    yt:'superman exercise form',ghid:{vezi:'culcat pe burtă, brațele și picioarele urcă în același timp',start:'Culcat pe burtă, brațele întinse înainte.',move:'Ridici simultan brațele și picioarele de la sol, ții 2 sec, cobori lent.',err:'Smucitură din gât în sus.',tip:'Privirea în podea — gâtul neutru.'}},
 
   // ── BICEPS ──
@@ -780,8 +789,60 @@ function generateProgram(profile){
   };
 }
 
+// ═══ v172: ÎNLOCUIRILE ═══
+// LOAD_REL = cât ridici la un exercițiu față de celelalte din aceeași mișcare, în felul în care se notează kg în aplicație
+// (o ganteră = greutatea UNEI gantere; bara = totalul; aparatul/cablul = cifra de pe plăcuțe). Rapoarte aproximative
+// (tipice pentru un om antrenat), folosite doar ca punct de pornire când schimbi un exercițiu cu altul: greutatea se
+// potrivește apoi după „Cum a fost setul?”. Exercițiile fără valoare (fără greutate, tracțiuni) nu se echivalează.
+var LOAD_REL={
+  // împins orizontal (bara = 1)
+  gym_bench_bara:1,db_impins_inclinat:0.36,db_impins_orizontal:0.4,gym_chest_press:0.9,
+  // împins vertical
+  bara_ohp:1,db_impins_deasupra:0.4,gym_shoulder_press:0.9,
+  // umeri lateral
+  db_ridicari_laterale:1,cable_lateral:0.6,
+  // fluturări
+  db_fluturari:1,gym_pec_deck:3,
+  // triceps
+  gym_overhead_cablu:1,db_extensii_triceps:0.8,db_skull_crusher:0.4,cable_pushdown:1.2,
+  // genuflexiuni
+  gym_squat_bara:1,db_goblet:0.35,db_sumo:0.35,gym_leg_press:1.8,gym_leg_extension:0.5,
+  // îndreptări / ischio
+  bara_deadlift:1,db_rdl:0.35,gym_leg_curl:0.35,
+  // hip thrust
+  bara_hip_thrust:1,db_hip_thrust:0.35,
+  // gambe
+  db_calf:1,gym_calf:3,
+  // ramat
+  bara_bent_over_row:1,db_ramat_sprijinit:0.4,gym_lat_pulldown:1,gym_seated_row:1,db_ramat_un_brat:0.5,db_pullover:0.35,
+  // umăr posterior
+  db_reverse_fly:1,db_reverse_fly_banca:0.85,gym_reverse_pec_deck:3,cable_face_pull:2.5,
+  // biceps
+  db_flexii_alternante:1,db_incline_curl:0.85,gym_preacher_curl:2,db_hammer:1.1,cable_biceps:2,
+  // abdomene
+  gym_cable_crunch:1,db_abdomene:0.4
+};
+// Varianta mai grea a exercițiilor fără greutate care n-au o variantă proprie în bibliotecă (`regressionOf`)
+var BW_HARDER={
+  bw_yt_raises:'cu câte o sticlă de apă de jumătate de litru în fiecare mână',
+  bw_snow_angel:'cu câte o sticlă de apă de jumătate de litru în fiecare mână',
+  bw_superman:'ții 3 secunde sus la fiecare repetare',
+  bw_glute_bridge:'pe un singur picior (Glute bridge cu un picior)',
+  bw_calf:'pe un singur picior, pe o treaptă',
+  bw_fandari:'cu un rucsac cu cărți în spate',
+  bw_squat:'cu un rucsac cu cărți în spate, sau Bulgarian split squat',
+  bw_dead_bug:'cu brațele și picioarele mai întinse, mai departe de corp',
+  bw_ridicari_picioare:'mai rar: 3 secunde la coborâre',
+  bw_prosop_curl:'tragi mai tare cu piciorul și cobori în 3 secunde',
+  bw_prosop_row:'cu picioarele mai în față, corpul mai culcat',
+  bw_hip_thrust:'pe un singur picior',
+  bw_flotari:'cu picioarele ridicate (Flotări cu picioarele ridicate)'
+};
+
 var API={
   EXERCISE_DB:EXERCISE_DB,
+  LOAD_REL:LOAD_REL,
+  BW_HARDER:BW_HARDER,
   EQUIPMENT_PROFILES:EQUIPMENT_PROFILES,
   MORNING_TEMPLATES:MORNING_TEMPLATES,
   generateProgram:generateProgram,

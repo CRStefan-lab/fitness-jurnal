@@ -582,6 +582,59 @@ function rotationPick(items,o){
     return x.stag.stagnant===true&&!x.stag.idle;
   }).sort(function(a,b){return (a.stag.changePct||0)-(b.stag.changePct||0);}).slice(0,o.max||2);
 }
+// ═══ v172: ÎNLOCUIRILE ═══
+// Propunerile de la sfârșitul ciclului se hotărăsc O DATĂ pe ciclu și se țin minte (cheia `rot_plan`): cel mult `max` (2),
+// doar exerciții care au o variantă cu echipamentul omului (`alts` > 0). După „Schimb” / „Le păstrez” nu vin altele.
+// Săptămâna 8 a ciclului N și săptămâna 1 a ciclului N+1 sunt același „capăt de ciclu” (id = N).
+function rotationEdgeId(week,cycle){cycle=cycle||1;return week>=8?cycle:cycle-1;}
+// items: ca la rotationPick + {alts}; o: {week, later, cycle, saved, max}. → {id, items:[{name, dk, kg, reps}], st, fresh} | null
+function rotationPlan(items,o){
+  o=o||{};if(!cycleEdge(o.week,o.later))return null;
+  var id=rotationEdgeId(o.week,o.cycle),sv=o.saved;
+  if(sv&&sv.id===id&&Array.isArray(sv.items))return {id:id,items:sv.items.slice(),st:sv.st||{},fresh:false};
+  var pick=rotationPick((items||[]).filter(function(x){return x&&(x.alts||0)>0;}),{week:o.week,later:o.later,max:o.max});
+  return {id:id,items:pick.map(function(x){var b=x.stag&&x.stag.recent;return {name:x.name,dk:x.dk,kg:b?b.kg:null,reps:b?b.reps:null};}),st:{},fresh:true};
+}
+// Propunerile încă nehotărâte, doar cele care mai sunt în plan (inPlan = {nume: true}; lipsă = toate)
+function rotationPending(plan,inPlan){
+  if(!plan||!plan.items)return [];
+  var st=plan.st||{};
+  return plan.items.filter(function(x){return !st[x.name]&&(!inPlan||!!inPlan[x.name]);});
+}
+// Variantele unui exercițiu: aceeași mișcare (`pattern`; `wasPattern` = locul vechi al exercițiului în programele făcute
+// înainte), doar cu echipamentul omului, fără ce e deja în ziua aceea. Întâi cele de același fel (cu greutate / fără), apoi `prio`.
+// o: {avail:[echipament], gym, beginner, star, used:{nume:1}, max}. → {list:[{ex, bw}], more}
+function swapAlternatives(db,cur,o){
+  o=o||{};if(!cur)return {list:[],more:false};
+  var pats=[cur.pattern];if(cur.wasPattern)pats.push(cur.wasPattern);
+  var curBw=!(cur.equipment&&cur.equipment.length),used=o.used||{},avail=o.avail||[];
+  var out=(db||[]).filter(function(x){
+    if(x.id===cur.id||pats.indexOf(x.pattern)<0||used[x.name])return false;
+    for(var i=0;i<x.equipment.length;i++)if(avail.indexOf(x.equipment[i])<0)return false;
+    if(x.gymOnly&&!o.gym)return false;
+    if(o.beginner&&(x.level>1||x.risky))return false;
+    if(o.star&&!x.starEligible)return false;
+    return true;
+  }).map(function(x){return {ex:x,bw:!x.equipment.length};}).sort(function(a,b){
+    var sa=a.bw===curBw?0:1,sb=b.bw===curBw?0:1;
+    return sa!==sb?sa-sb:(a.ex.prio||0)-(b.ex.prio||0);
+  });
+  var max=o.max||3;
+  return {list:out.slice(0,max),more:out.length>max};
+}
+// Greutatea de pornire după o înlocuire, din ultimul set bun al exercițiului vechi (Epley, cu 2 repetări în rezervă la
+// capătul de jos al intervalului). o: {last:{kg, reps}, fromRel, toRel, toBw, min}.
+// → {kg, reps, how:'kg'} | {kg:0, reps, how:'reps'} (fără greutate: repetările de jos) | null (nu se poate socoti)
+function swapStart(o){
+  if(!o||!o.last)return null;
+  var lk=+o.last.kg||0,lr=+o.last.reps||0,min=Math.max(1,o.min||8);
+  if(!(lr>0))return null;
+  if(o.toBw)return {kg:0,reps:min,how:'reps'};
+  if(!(lk>0)||!(o.fromRel>0)||!(o.toRel>0))return null;
+  var e1=e1rm(lk,lr)*o.toRel/o.fromRel,kg=e1/(1+(min+2)/30);
+  kg=Math.floor(kg*2)/2;
+  return kg>0?{kg:kg,reps:min,how:'kg'}:null;
+}
 // Cauzele probabile ale unei stagnări: somn/energie mici (media < 5,5 din ≥ 4 note pe 14 zile),
 // slăbit prea repede (kcalDir = +1 la recompoziție/slăbit), o durere activă pe zonă
 function stagnationCauses(opts){
@@ -1535,7 +1588,7 @@ var API={
   PAIN_ZONES:PAIN_ZONES,painZoneLabel:painZoneLabel,painFromText:painFromText,validRating:validRating,migrateDayNotes:migrateDayNotes,
   painAffects:painAffects,zonesFor:zonesFor,painLevel:painLevel,activePains:activePains,painFor:painFor,
   stagnationAdvice:stagnationAdvice,missedDays:missedDays,missedPlan:missedPlan,
-  ratingAvg:ratingAvg,deloadSignal:deloadSignal,cycleEdge:cycleEdge,levelUpDue:levelUpDue,LEVEL_UP:LEVEL_UP,rotationPick:rotationPick,stagnationCauses:stagnationCauses,measurementDue:measurementDue,energyVsTraining:energyVsTraining,weeklyVerdict:weeklyVerdict,
+  ratingAvg:ratingAvg,deloadSignal:deloadSignal,cycleEdge:cycleEdge,levelUpDue:levelUpDue,LEVEL_UP:LEVEL_UP,rotationPick:rotationPick,rotationEdgeId:rotationEdgeId,rotationPlan:rotationPlan,rotationPending:rotationPending,swapAlternatives:swapAlternatives,swapStart:swapStart,stagnationCauses:stagnationCauses,measurementDue:measurementDue,energyVsTraining:energyVsTraining,weeklyVerdict:weeklyVerdict,
   deloadEnd:deloadEnd,isoOf:isoOf,extendOverride:extendOverride,lowEnergy:lowEnergy,dayModeAuto:dayModeAuto,easyDays:easyDays,kcalAdvice:kcalAdvice,KCAL_ZONES:KCAL_ZONES,
   navyBF:navyBF,bodyCompTable:bodyCompTable,
   weightTrend:weightTrend,pullPush:pullPush,
