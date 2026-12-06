@@ -379,7 +379,7 @@ function bwAccRec(o,last,minRep,maxRep){
   if(reps>=maxRep+3)return R({type:'harder',targetStr:reps+' rep',why:'faci ușor mai mult decât cere ținta, așa că treci la varianta mai grea',color:'var(--green)'});
   var rv=lastRIRNum(o.rows||[],o.name,o.today),add=repStep(rv,1);
   return R({type:'in_range',targetStr:(reps+add)+' rep',
-    why:(add===1?'o repetare':add+' repetări')+' în plus'+(rv!=null&&rv>=4?', fiindcă data trecută mai puteai cel puțin 4':(rv!=null&&rv<=1?', doar una, fiindcă data trecută ai fost aproape de limită':' față de data trecută')),color:'var(--acc2)'});
+    why:rv!=null&&rv>=4?add+' repetări în plus, fiindcă data trecută mai puteai cel puțin 4':(rv!=null&&rv<=1?'o singură repetare în plus, fiindcă data trecută ai fost aproape de limită':(add===1?'o repetare':add+' repetări')+' în plus față de data trecută'),color:'var(--acc2)'});
 }
 
 // Durerea peste recomandare: 4–6/10 (hold) sau 7–10/10 (swap) → aceeași greutate, fără progresie.

@@ -19,7 +19,8 @@
              pull, spate_post, biceps, core
    level: 1 = începător ok · 2 = necesită tehnică/forță de bază
    prio:  ordinea de preferință în pattern (mai mic = preferat)
-   reps:  intervalul propriu de repetări (îl păstrează oriunde e pus) · half: grupa care primește jumătate din set
+   reps:  intervalul propriu de repetări (îl păstrează oriunde e pus) · repsWhy: de ce e altul ('long' = fără greutate,
+          primele repetări sunt ușoare · 'short' = greu de la prima repetare) · half: grupa care primește jumătate din set
    sub:   felul mișcării în grupele amestecate · regressionOf: id-ul variantei mai grele a aceleiași mișcări
    gymOnly: true → doar profil sală (necesită rack/siguranță)
    risky: true → marcat "opțional, când tehnica e solidă"
@@ -37,7 +38,7 @@ var EXERCISE_DB=[
   {id:'bw_flotari',name:'Flotări clasice',muscle:'Piept',pattern:'push_h',equipment:[],level:1,compound:true,starEligible:true,prio:4,
    yt:'push up proper form',ghid:{vezi:'corpul drept ca o scândură, coatele spre spate, nu deschise lateral',start:'Plank cu brațele la lățimea umerilor, corp drept.',move:'Cobori controlat până pieptul aproape atinge podeaua, împingi sus.',err:'Șoldurile cad. Coatele evazate la 90°.',tip:'Prea greu? Fă-le cu mâinile pe bancă. Prea ușor? Picioarele ridicate.'}},
   // v175: varianta ușoară a flotărilor, ca începătorul fără echipament să nu aibă aceleași flotări de două ori pe săptămână
-  {id:'bw_flotari_banca',regressionOf:'bw_flotari',reps:'10–20',name:'Flotări cu mâinile pe bancă',muscle:'Piept',pattern:'push_h',equipment:[],level:1,compound:true,starEligible:true,prio:5.5,
+  {id:'bw_flotari_banca',regressionOf:'bw_flotari',reps:'10–20',repsWhy:'long',name:'Flotări cu mâinile pe bancă',muscle:'Piept',pattern:'push_h',equipment:[],level:1,compound:true,starEligible:true,prio:5.5,
    yt:'incline push up hands on bench form',ghid:{vezi:'mâinile sus, pe o bancă sau pe un scaun stabil, picioarele pe podea, corpul drept',start:'Mâinile pe marginea unei bănci, a unui scaun stabil lipit de perete sau a canapelei, la lățimea umerilor. Picioarele în spate, corpul drept ca o scândură.',move:'Cobori pieptul spre margine cu coatele spre spate, împingi înapoi sus.',err:'Șoldurile cad sau rămân sus. Coatele deschise lateral.',tip:'Cu cât sprijinul e mai jos, cu atât e mai greu. Când faci ușor 20, treci la flotările clasice, pe podea.'}},
   {id:'bw_flotari_declinate',name:'Flotări cu picioarele ridicate',muscle:'Piept superior',pattern:'push_h',equipment:[],level:2,compound:true,starEligible:true,prio:5,
    yt:'decline push up feet elevated form',ghid:{vezi:'picioarele pe scaun sau bancă, mâinile pe podea, spatele drept',start:'Flotare cu picioarele pe scaun/bancă.',move:'Cobori controlat, împingi sus. Accent pe pieptul superior.',err:'Lomba se arcuiește.',tip:'Core-ul contractat tot timpul.'}},
@@ -91,7 +92,7 @@ var EXERCISE_DB=[
    yt:'leg press form',ghid:{vezi:'tălpile la lățimea umerilor, genunchii nu se blochează sus',start:'Tălpile la lățimea umerilor pe platformă.',move:'Cobori până genunchii la ~90°, împingi fără să blochezi genunchii.',err:'Genunchii complet blocați sus. Lomba se dezlipește.',tip:'Amplitudine controlată > greutate mare.'}},
   {id:'db_sumo',sub:'sq',swapNote:'Coapsa din față, fesierii și interiorul coapsei, toate odată.',name:'Sumo squat cu ganteră',muscle:'Cvadriceps + interior',pattern:'squat',equipment:['gantere'],level:1,compound:true,starEligible:false,prio:4,
    yt:'dumbbell sumo squat form',ghid:{vezi:'picioarele larg, vârfurile spre exterior, gantera ține între picioare',start:'Picioare late, vârfuri la 45°. Gantera cu ambele mâini.',move:'Cobori drept în jos, revii strângând fesierii.',err:'Trunchiul se apleacă prea mult.',tip:'Simți interiorul coapsei.'}},
-  {id:'bw_squat',reps:'12–25',sub:'sq',swapNote:'Coapsa din față, fesierii și interiorul coapsei, toate odată.',name:'Genuflexiuni bodyweight',muscle:'Cvadriceps',pattern:'squat',equipment:[],level:1,compound:true,starEligible:true,prio:5,
+  {id:'bw_squat',reps:'12–25',repsWhy:'long',sub:'sq',swapNote:'Coapsa din față, fesierii și interiorul coapsei, toate odată.',name:'Genuflexiuni bodyweight',muscle:'Cvadriceps',pattern:'squat',equipment:[],level:1,compound:true,starEligible:true,prio:5,
    yt:'bodyweight squat proper form',ghid:{vezi:'fără greutăți, brațele în față, călcâiele rămân pe podea',start:'Picioare la lățimea umerilor, brațele în față pentru echilibru.',move:'Cobori până coapsele paralele, revii.',err:'Călcâiele se ridică.',tip:'Progresezi prin tempo mai lent și mai multe rep.'}},
   {id:'bw_bulgarian',sub:'sq',swapNote:'Coapsa din față, fesierii și interiorul coapsei, toate odată.',unilateral:true,name:'Bulgarian split squat',muscle:'Cvadriceps',pattern:'squat',equipment:[],level:2,compound:true,starEligible:true,prio:6,
    yt:'bulgarian split squat form',ghid:{vezi:'piciorul din spate pe bancă sau scaun, cobori pe piciorul din față',start:'Un picior în spate pe bancă/scaun, celălalt în față.',move:'Cobori pe piciorul din față până coapsa paralelă. Revii.',err:'Genunchiul din față trece mult de vârf.',tip:'Cel mai greu exercițiu bodyweight de picioare — și cel mai eficient. Cu gantere devine și mai valoros.'}},
@@ -105,7 +106,7 @@ var EXERCISE_DB=[
    yt:'conventional barbell deadlift form',ghid:{vezi:'bara pornește de pe podea, lipită de picioare, spatele drept',start:'Bara deasupra mijlocului piciorului. Spatele drept, pieptul sus.',move:'Împingi podeaua, bara lipită de corp, șoldurile și umerii urcă simultan.',err:'SPATELE ROTUNJIT (pericol!). Bara departe de corp.',tip:'Începe cu greutate FOARTE mică. Opțional până tehnica e solidă.'}},
   {id:'gym_leg_curl',sub:'knee',swapNote:'Lucrează spatele coapsei îndoind genunchiul; fesierii aproape deloc.',name:'Leg curl ȘEZÂND la aparat',muscle:'Ischio',pattern:'hinge',equipment:['aparate'],level:1,compound:false,starEligible:false,prio:3,
    yt:'seated leg curl machine form',ghid:{vezi:'aparatul ȘEZÂND, nu culcat pe burtă',start:'La aparatul de leg curl ȘEZÂND (nu culcat), glezna sub rolă.',move:'Flexezi complet, revii lent cu întindere.',err:'Șoldurile se ridică de pe scaun.',tip:'Șezând > culcat: +14% vs +9% creștere (Maeo 2021) — șoldul flexat = ischio la lungime mare.'}},
-  {id:'bw_glute_bridge',reps:'12–25',sub:'hip',swapNote:'Mai mult fesierii decât spatele coapsei.',name:'Glute bridge',muscle:'Fesieri',pattern:'hinge',equipment:[],level:1,compound:true,starEligible:true,prio:4,
+  {id:'bw_glute_bridge',reps:'12–25',repsWhy:'long',sub:'hip',swapNote:'Mai mult fesierii decât spatele coapsei.',name:'Glute bridge',muscle:'Fesieri',pattern:'hinge',equipment:[],level:1,compound:true,starEligible:true,prio:4,
    yt:'glute bridge form',ghid:{vezi:'pe spate, tălpile pe podea, fără bancă',start:'Pe spate, genunchi îndoiți, tălpile pe podea.',move:'Împingi șoldurile sus strângând fesierii, ții 1 sec.',err:'Arcuirea lombară exagerată.',tip:'Progresie: cu un singur picior.'}},
   {id:'bw_single_bridge',sub:'hip',swapNote:'Mai mult fesierii decât spatele coapsei.',unilateral:true,name:'Glute bridge cu un picior',muscle:'Fesieri',pattern:'hinge',equipment:[],level:2,compound:true,starEligible:true,prio:5,
    yt:'single leg glute bridge form',ghid:{vezi:'pe spate, un singur picior pe podea, celălalt întins în aer',start:'Ca glute bridge, dar un picior întins în aer.',move:'Împingi șoldurile sus pe un singur picior.',err:'Șoldul cade pe partea piciorului ridicat.',tip:'Șoldurile paralele tot timpul.'}},
@@ -120,7 +121,7 @@ var EXERCISE_DB=[
   // v175: varianta grea, fără greutate, a hip thrustului: cine nu e începător nu mai primește varianta pe două picioare, prea ușoară
   {id:'bw_hip_thrust_un_picior',reps:'8–15',unilateral:true,name:'Hip thrust pe un picior',muscle:'Fesieri',pattern:'glute',equipment:[],level:2,compound:true,starEligible:true,prio:2.5,
    yt:'single leg hip thrust bench bodyweight form',ghid:{vezi:'omoplații pe marginea băncii, un singur picior pe podea, celălalt ridicat',start:'Bancă plată (0°) sau canapea, lipită de perete, marginea sub omoplați. Un picior cu talpa pe podea, celălalt ridicat, cu genunchiul îndoit.',move:'Împingi șoldurile sus doar din piciorul de pe podea, până corpul e drept; ții 1 sec, cobori lent. Faci toate repetările pe un picior, apoi pe celălalt.',err:'Șoldul din partea piciorului ridicat cade. Te împingi din spate, nu din fesier.',tip:'Bărbia în piept și coastele jos: simți fesierul, nu spatele. Prea greu? Coboară doar pe un picior și urcă pe amândouă.'}},
-  {id:'bw_hip_thrust',regressionOf:'bw_hip_thrust_un_picior',reps:'12–25',name:'Hip thrust bodyweight pe bancă',muscle:'Fesieri',pattern:'glute',equipment:[],level:1,compound:true,starEligible:true,prio:3,
+  {id:'bw_hip_thrust',regressionOf:'bw_hip_thrust_un_picior',reps:'12–25',repsWhy:'long',name:'Hip thrust bodyweight pe bancă',muscle:'Fesieri',pattern:'glute',equipment:[],level:1,compound:true,starEligible:true,prio:3,
    yt:'bodyweight hip thrust bench form',ghid:{vezi:'omoplații pe marginea băncii sau a canapelei, fără greutăți',start:'Bancă plată (0°) sau canapea, marginea sub omoplați, tălpile pe podea.',move:'Împingi șoldurile sus, ții 2 sec contracția.',err:'Prea rapid, fără contracție.',tip:'Progresezi prin tempo + un singur picior.'}},
 
   // ── LUNGE / UNILATERAL ──
@@ -153,7 +154,7 @@ var EXERCISE_DB=[
   // v174: începătorul fără echipament avea un singur exercițiu mare de tras (ramatul cu prosopul); varianta ușoară a ramatului sub masă e al doilea
   {id:'bw_row_masa_genunchi',regressionOf:'bw_row_masa',sub:'h',swapNote:'Tragi spre tine: mai mult mijlocul spatelui, puțin și spatele lat.',name:'Ramat sub masă cu genunchii îndoiți',muscle:'Spate',pattern:'pull',equipment:[],level:1,compound:true,starEligible:true,prio:9.5,
    yt:'inverted row under table bent knees beginner',ghid:{vezi:'culcat sub o masă solidă, genunchii îndoiți și tălpile pe podea, pieptul urcă spre margine',start:'Sub o masă solidă, prins de margine, genunchii îndoiți la 90° și tălpile pe podea, șoldurile ridicate.',move:'Tragi pieptul spre masă strângând omoplații, cobori controlat până brațele sunt întinse.',err:'Șoldurile cad. Te împingi din picioare în loc să tragi cu spatele.',tip:'Cu cât duci tălpile mai departe, cu atât e mai greu; cu picioarele întinse devine Ramat inversat sub masă. Verifică masa înainte!'}},
-  {id:'bw_tractiuni',reps:'5–10',sub:'v',swapNote:'Tragi de sus în jos: mai mult spatele lat, mai puțin mijlocul spatelui.',name:'Tracțiuni la bară',muscle:'Spate',pattern:'pull',equipment:['tractiuni'],level:2,compound:true,starEligible:true,prio:2,
+  {id:'bw_tractiuni',reps:'5–10',repsWhy:'short',sub:'v',swapNote:'Tragi de sus în jos: mai mult spatele lat, mai puțin mijlocul spatelui.',name:'Tracțiuni la bară',muscle:'Spate',pattern:'pull',equipment:['tractiuni'],level:2,compound:true,starEligible:true,prio:2,
    yt:'pull up proper form',ghid:{vezi:'palmele spre înainte, bărbia peste bară, fără balans',start:'Atârnat de bară, priza puțin mai lată decât umerii.',move:'Tragi bărbia peste bară, cobori complet controlat.',err:'Jumătăți de repetări. Balans (kipping).',tip:'Nu poți încă? Sărituri + coborâre lentă (negative).'}},
   {id:'db_ramat_un_brat',sub:'h',swapNote:'Tragi spre tine: mai mult mijlocul spatelui, puțin și spatele lat.',unilateral:true,name:'Ramat un braț sprijinit pe bancă',muscle:'Spate',pattern:'pull',equipment:['gantere','banca'],level:1,compound:true,starEligible:false,prio:5.5,
    yt:'one arm dumbbell row on bench form',ghid:{vezi:'un genunchi și o mână pe bancă, gantera trasă spre șold',start:'Bancă plată (0°). Genunchiul și mâna de aceeași parte pe bancă, gantera în cealaltă mână.',move:'Tragi gantera spre șold, strângi omoplatul.',err:'Rotirea trunchiului.',tip:'Spatele paralel cu podeaua.'}},
@@ -805,6 +806,8 @@ function generateProgram(profile){
       };
       // intervalul locului, când exercițiul îl are pe al lui: dacă omul pune altceva în loc, acela pleacă de la intervalul locului
       if(ex.reps)item.slotTarget=slot.target;
+      // de ce e în plan, când locul are un rost anume (fișa exercițiului îl spune): a doua zi de picioare, spatele coapsei
+      if(slot.leg2&&ex.pattern==='hinge'&&ex.sub==='knee')item.why='ham';
       list.push(item);
     });
     var durationMin=list.length*9+8;

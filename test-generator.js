@@ -392,6 +392,17 @@ console.log('\n▸ v175 — auditul: tras de sus + ramat, fără dubluri, spatel
     var r=gen({experience:xp,equipment:'bodyweight',days:d,emphasis:em});
     Object.keys(r.exercises).forEach(function(k){var ids=r.exercises[k].list.map(function(e){return e.exId;});ids.forEach(function(id){if(id&&DB[id].regressionOf)assert(ids.indexOf(DB[id].regressionOf)<0,'varianta ușoară și cea grea nu în aceeași zi: '+id+' ('+xp+'/'+d+'/'+em+'/'+k+')');});});
   });});});
+  // explicațiile din fișa exercițiului: ținta proprie spune de ce, iar leg curl-ul din a doua zi de picioare își știe rostul
+  G.EXERCISE_DB.forEach(function(e){if(e.repsWhy)assert(!!e.reps&&(e.repsWhy==='long'||e.repsWhy==='short'),'repsWhy doar cu `reps`, long sau short: '+e.id);if(e.repsWhy==='long')assert(e.equipment.length===0,'„ținta mai lungă” doar la exerciții fără greutate: '+e.id);});
+  ['bw_squat','bw_glute_bridge','bw_hip_thrust','bw_flotari_banca','bw_tractiuni'].forEach(function(id){assert(!!DB[id].repsWhy,'exercițiul cu țintă proprie spune de ce: '+id);});
+  [['gym',false],['home_min',false],['home_min',true]].forEach(function(e2){
+    var r=gen({experience:'intermediar',equipment:e2[0],hasBara:e2[1],days:4}),w=[];
+    Object.keys(r.exercises).forEach(function(k){r.exercises[k].list.forEach(function(x){if(x.why)w.push(k+':'+x.why+':'+DB[x.exId].pattern+'/'+DB[x.exId].sub);});});
+    assert(w.join()==='marti:ham:hinge/knee','4 zile, '+e2[0]+': exercițiul pentru spatele coapsei își știe rostul ('+w.join()+')');
+  });
+  var rg=gen({experience:'intermediar',equipment:'gym',days:4,emphasis:'glute'}),wg=0;
+  Object.keys(rg.exercises).forEach(function(k){rg.exercises[k].list.forEach(function(x){if(x.why)wg++;});});
+  assert(wg===0,'cu accent pe fesieri locul e al unui exercițiu de fesieri: fără explicația despre spatele coapsei');
   // numele vechi
   assert(G.byName('Extensii triceps cu ganteră')&&G.byName('Extensii triceps cu ganteră').id==='db_extensii_triceps','numele vechi „Extensii triceps cu ganteră” e recunoscut');
   assert(G.byName('Deadlift cu bara (când ești pregătit)').id==='bara_deadlift','numele vechi „Deadlift cu bara (când ești pregătit)” e recunoscut');

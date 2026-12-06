@@ -1393,7 +1393,7 @@ console.log('▸ v174 — măsura volumului după obiectiv');
   eq(under.length,0,'toate cele '+n+' de programe generate trec măsura de sănătate, doar din exercițiile mari'+(under.length?' ('+under.slice(0,5).join(' · ')+')':''));
 })();
 
-// ═══ v175 — corecturile din audit: jumătăți de set, tras / împins cu greutăți, un exercițiu o singură dată pe săptămână ═══
+// ═══ v175 — corecturile din audit: jumătăți de set, un exercițiu o singură dată pe săptămână ═══
 (function(){
   console.log('\n── v175: pulloverul pe jumătate, un exercițiu într-o singură zi ──');
   var G=require('./generator.js'),DB=G.EXERCISE_DB,by=function(id){return DB.filter(function(e){return e.id===id;})[0];};
@@ -1404,10 +1404,6 @@ console.log('▸ v174 — măsura volumului după obiectiv');
   eq(v.biceps===undefined,true,'pulloverul nu dă seturi de ajutor bicepsului (cotul stă aproape drept)');
   var v2=A.addVolume({},[{name:'Ramat',sets:3},{name:'Pullover',sets:3}],info,sec);
   eq(v2.spate,4.5,'ramat 3 + pullover 3 = 4,5 la spate');eq(v2.biceps,1.5,'bicepsul primește doar de la ramat');
-  var cls=function(n){return n==='Pullover'?{c:'pull',w:.5}:(n==='Ramat'?'pull':(n==='Presa'?'push':null));};
-  var pp=A.pullPush([{name:'Ramat',sets:3},{name:'Pullover',sets:3},{name:'Presa',sets:4}],cls);
-  eq(pp.pull,4.5,'tras / împins: pulloverul numără jumătate');eq(pp.push,4,'împinsul rămâne întreg');eq(pp.low,false,'4,5 la 4 nu e sub 1:1');
-  eq(A.pullPush([{name:'Pullover',sets:6},{name:'Presa',sets:4}],cls).low,true,'doar pullover (3) la 4 de împins = sub 1:1');
   eq(by('db_pullover').half,'piept','în bibliotecă pulloverul e împărțit cu pieptul');
   // un exercițiu apare într-o singură zi pe săptămână: ce e deja în altă zi nu se oferă ca variantă
   var gym={avail:['gantere','banca','bara','aparate','cabluri','bara_tractiuni'],gym:true,used:{}};
@@ -1420,6 +1416,77 @@ console.log('▸ v174 — măsura volumului după obiectiv');
   eq(all.elsewhere.length,0,'fără hartă a săptămânii, nimic „în altă parte”');
   var usedDay={};usedDay[oth]=1;
   eq(A.swapAlternatives(DB,by('db_ramat_sprijinit'),{avail:gym.avail,gym:true,used:usedDay,max:50,week:wk}).elsewhere.length,0,'ce e în aceeași zi nu se anunță ca „în altă zi”');
+})();
+
+// ═══ v175 — programul adus la zi (propus la sfârșit de ciclu, cu ce se schimbă și de ce) ═══
+(function(){
+  console.log('\n── v175: programul adus la zi ──');
+  var G=require('./generator.js'),byN={};G.EXERCISE_DB.forEach(function(e){byN[e.name]=e;});
+  var info=function(n){var e=byN[n];return e?{pattern:e.pattern,sub:e.sub||null}:null;};
+  var REF=new Date(2026,11,6);
+  eq(A.programUpdateDue({custom:true,gen:1,curGen:2,week:8,ref:REF}),true,'program vechi, săptămâna 8: se propune');
+  eq(A.programUpdateDue({custom:true,curGen:2,week:8,ref:REF}),true,'fără număr de generator = programul e dinainte');
+  eq(A.programUpdateDue({custom:true,gen:1,curGen:2,week:1,later:true,ref:REF}),true,'și în prima săptămână a ciclului următor');
+  eq(A.programUpdateDue({custom:true,gen:1,curGen:2,week:1,later:false,ref:REF}),false,'nu în prima săptămână a primului ciclu');
+  eq(A.programUpdateDue({custom:true,gen:1,curGen:2,week:5,ref:REF}),false,'nu în mijlocul ciclului: exercițiile rămân aceleași 8 săptămâni');
+  eq(A.programUpdateDue({custom:true,gen:2,curGen:2,week:8,ref:REF}),false,'programul e deja la zi');
+  eq(A.programUpdateDue({custom:false,gen:1,curGen:2,week:8,ref:REF}),false,'programul standard al ownerului nu se atinge');
+  eq(A.programUpdateDue({custom:true,gen:1,curGen:2,week:8,ref:REF,dismissedUntil:'2027-01-31'}),false,'amânat: tace până la dată');
+  eq(A.programUpdateDue({custom:true,gen:1,curGen:2,week:8,ref:REF,dismissedUntil:'2026-12-05'}),true,'după dată, propune din nou');
+  var D=function(key,label,names){return {key:key,label:label,list:names.map(function(x){var p=x.split('@');return {name:p[0],sets:3,target:p[1]||'10–15'};})};};
+  // sală, 4 zile: al doilea squat → spatele coapsei; tracțiunile ca accesoriu → ramat; ramatul de vineri, mutat joi → alt ramat
+  var o4=[D('luni','Piept',['Împins gantere bancă plată']),D('marti','Picioare',['Squat cu bara (back squat)','Goblet squat']),
+          D('joi','Spate',['Tracțiuni la helcometru (lat pulldown)','Tracțiuni la bară']),D('vineri','Full Body',['Presă picioare (leg press)','Ramat gantere sprijinit pe bancă înclinată'])];
+  var n4=[D('luni','Piept',['Împins gantere bancă plată']),D('marti','Picioare',['Squat cu bara (back squat)','Leg curl ȘEZÂND la aparat']),
+          D('joi','Spate',['Tracțiuni la helcometru (lat pulldown)','Ramat gantere sprijinit pe bancă înclinată']),D('vineri','Full Body',['Presă picioare (leg press)','Ramat la cablu șezând (seated row)'])];
+  ['Goblet squat','Leg curl ȘEZÂND la aparat','Tracțiuni la bară','Ramat gantere sprijinit pe bancă înclinată','Ramat la cablu șezând (seated row)','Tracțiuni la helcometru (lat pulldown)','Presă picioare (leg press)','Squat cu bara (back squat)'].forEach(function(n){assert(!!byN[n],'numele din test există în bibliotecă: '+n);});
+  var d4=A.programDiff(o4,n4,info),S=function(d){return d.days.map(function(x){return x.key+(x.from?'<'+x.from:'')+':'+x.changes.map(function(c){return c.kind+'/'+(c.why||'')+(c.at?'@'+c.at:'')+'/'+c.name+(c.old?'<'+c.old:'');}).join(';');}).join(' | ');};
+  eq(S(d4),'marti:swap/ham/Leg curl ȘEZÂND la aparat<Goblet squat | joi:swap/pull/Ramat gantere sprijinit pe bancă înclinată<Tracțiuni la bară | vineri:swap/once@joi/Ramat la cablu șezând (seated row)<Ramat gantere sprijinit pe bancă înclinată','4 zile la sală: cele trei schimbări, fiecare cu motivul ei');
+  eq(d4.reasons.join(','),'pull,ham,once','motivele, fiecare o dată, în ordinea fixă');
+  eq(d4.same,false,'programul diferă');eq(d4.days.length,3,'luni nu apare: nu s-a schimbat nimic');
+  eq(A.programDiff(o4,o4,info).same,true,'același program = nimic de propus');
+  eq(A.programDiff(o4,o4,info).reasons.length,0,'… și niciun motiv');
+  // exercițiul era de două ori pe săptămână (aceeași mișcare în două zile)
+  var oD=[D('luni','A',['Fandări în loc','Împins gantere bancă plată']),D('joi','B',['Fandări în loc'])];
+  var nD=[D('luni','A',['Fandări în loc','Împins gantere bancă plată']),D('joi','B',['Step-back lunges'])];
+  var dd=A.programDiff(oD,nD,info).days;
+  eq(dd.length+':'+dd[0].key+':'+dd[0].changes[0].why+':'+dd[0].changes[0].at,'1:joi:once:luni','exercițiul dublat: a doua zi primește altul, cu ziua în care rămâne');
+  // ținta proprie a exercițiului
+  var dt=A.programDiff([D('luni','A',['Genuflexiuni bodyweight@8–12'])],[D('luni','A',['Genuflexiuni bodyweight@12–25'])],info);
+  eq(dt.days[0].changes[0].kind+':'+dt.days[0].changes[0].oldTarget+'>'+dt.days[0].changes[0].target+':'+dt.reasons.join(),'target:8–12>12–25:reps','aceeași mișcare, țintă nouă');
+  var ds=A.programDiff([{key:'luni',label:'A',list:[{name:'X',sets:3,target:'8–12'}]}],[{key:'luni',label:'A',list:[{name:'X',sets:4,target:'8–12'}]}]);
+  eq(ds.days[0].changes[0].kind+':'+ds.days[0].changes[0].oldSets+'>'+ds.days[0].changes[0].sets,'target:3>4','și numărul de seturi se spune');
+  // 5 zile: antrenamentele se reașază (picioarele de marți trec miercuri)
+  var o5=[D('luni','Push',['a']),D('marti','Picioare',['b','c']),D('miercuri','Pull',['d']),D('joi','Upper',['e']),D('vineri','Lower',['f'])];
+  var n5=[D('luni','Push',['a']),D('marti','Pull',['d']),D('miercuri','Picioare',['b','c']),D('joi','Upper',['e2']),D('vineri','Lower',['f'])];
+  var m5=A.programDayMap(o5,n5);
+  eq([m5.luni,m5.marti,m5.miercuri,m5.joi,m5.vineri].join(),'luni,miercuri,marti,joi,vineri','zilele se potrivesc după numele antrenamentului');
+  var d5=A.programDiff(o5,n5);
+  eq(d5.days.map(function(x){return x.key+'<'+(x.from||'')+':'+x.changes.length;}).join(' '),'marti<miercuri:0 miercuri<marti:0 joi<:1','zilele mutate apar și fără schimbări de exerciții');
+  eq(d5.reasons.join(),'order,fit','motivul mutării + potrivirea');
+  // iese / intră fără pereche
+  var dio=A.programDiff([D('luni','A',['a','b'])],[D('luni','A',['a'])]).days[0].changes;
+  eq(dio.length+':'+dio[0].kind+':'+dio[0].name,'1:out:b','un exercițiu în minus se spune');
+  eq(A.programDiff([D('luni','A',['a','b'])],[D('luni','A',['a'])]).reasons.join(),'out','… cu motivul lui');
+  // varianta mai grea a aceluiași exercițiu; un exercițiu mare în locul unuia mic
+  var inf2=function(n){return {u:{pattern:'glute',harder:'v',big:true},v:{pattern:'glute',big:true},m:{pattern:'spate_post',big:false},r:{pattern:'pull',big:true}}[n]||null;};
+  var dh=A.programDiff([D('luni','A',['u','m'])],[D('luni','A',['v','r'])],inf2);
+  eq(dh.days[0].changes.map(function(c){return c.why+':'+c.name+'<'+c.old;}).join(' | ')+' · '+dh.reasons.join(),'hard:v<u | big:r<m · hard,big','varianta mai grea și exercițiul mare au motivul lor');
+  var dii=A.programDiff([D('luni','A',['a'])],[D('luni','A',['a','b'])]).days[0].changes;
+  eq(dii[0].kind+':'+dii[0].name,'in:b','unul nou, fără pereche, la fel');
+  // perechile se fac întâi în aceeași grupă de mișcare, nu după poziție
+  var dp=A.programDiff([D('luni','A',['Goblet squat','Tracțiuni la bară'])],[D('luni','A',['Ramat la cablu șezând (seated row)','Presă picioare (leg press)'])],info).days[0].changes;
+  eq(dp.map(function(c){return c.name+'<'+c.old;}).join(' | '),'Ramat la cablu șezând (seated row)<Tracțiuni la bară | Presă picioare (leg press)<Goblet squat','tras cu tras, picioare cu picioare');
+  // înlocuirile omului
+  var nm=function(id){return {r:'Ramat la cablu șezând (seated row)',x:'Presă picioare (leg press)',q:'Altceva',z:'Ramat gantere sprijinit pe bancă înclinată'}[id];};
+  var c1=A.programCarrySwaps(n4,{'luni|Împins gantere bancă plată':'q','marti|Goblet squat':'x','joi|Tracțiuni la helcometru (lat pulldown)':'z'},d4.map,nm);
+  eq(JSON.stringify(c1.swaps),'{"luni|Împins gantere bancă plată":"q"}','rămâne doar înlocuirea care mai are sens');
+  eq(c1.dropped.map(function(x){return x.orig;}).join(' | '),'Goblet squat | Tracțiuni la helcometru (lat pulldown)','originalul a plecat din zi, sau înlocuitorul e deja în altă zi');
+  var c5=A.programCarrySwaps(n5,{'marti|b':'q'},d5.map,nm);
+  eq(JSON.stringify(c5.swaps),'{"miercuri|b":"q"}','ziua mutată: înlocuirea merge cu antrenamentul ei');
+  eq(JSON.stringify(A.programCarrySwaps(n5,{'b':'q','zz':'q'},d5.map,nm).swaps),'{"b":"q"}','înlocuirile vechi, fără zi, rămân cât exercițiul e în program');
+  eq(JSON.stringify(A.programCarrySwaps(n5,{'marti|b':'q','joi|e2':'q'},d5.map,nm).swaps),'{"miercuri|b":"q"}','același înlocuitor nu ajunge în două zile');
+  eq(A.programCarrySwaps(n5,null,d5.map).dropped.length,0,'fără înlocuiri, nimic');
 })();
 
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');

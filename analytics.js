@@ -604,6 +604,104 @@ function rotationPending(plan,inPlan){
   var st=plan.st||{};
   return plan.items.filter(function(x){return !st[x.name]&&(!inPlan||!!inPlan[x.name]);});
 }
+// ═══ v175 — PROGRAMUL ADUS LA ZI ═══
+// Un program făcut de aplicație înainte ca generatorul să se schimbe (meta.gen mai mic decât cel de acum) NU se schimbă pe
+// tăcute: la sfârșit de ciclu antrenorul propune programul refăcut pe același profil și spune ce se schimbă și de ce.
+// o: {custom, gen (al programului salvat; lipsă = 1), curGen, week, later, dismissedUntil ('aaaa-ll-zz' | null), ref}
+function programUpdateDue(o){
+  o=o||{};
+  if(!o.custom||!((+o.curGen||0)>(+o.gen||1)))return false;
+  if(!cycleEdge(o.week,o.later))return false;
+  if(o.dismissedUntil&&isoOf(fromDayNum(dayNum(o.ref||new Date())))<=o.dismissedUntil)return false;
+  return true;
+}
+// Ce zi veche îi corespunde fiecărei zile noi: întâi aceeași cheie cu același nume, apoi același nume (la 5 zile ordinea
+// zilelor s-a schimbat), apoi aceeași cheie. zile: [{key, label, list}] → {cheiaNouă: cheiaVeche}
+function programDayMap(oldDays,newDays){
+  var used={},map={};
+  function pass(ok){
+    (newDays||[]).forEach(function(n){
+      if(map[n.key])return;
+      var m=null;(oldDays||[]).forEach(function(o){if(!m&&!used[o.key]&&ok(o,n))m=o;});
+      if(m){used[m.key]=1;map[n.key]=m.key;}
+    });
+  }
+  pass(function(o,n){return o.key===n.key&&o.label===n.label;});
+  pass(function(o,n){return o.label===n.label;});
+  pass(function(o,n){return o.key===n.key;});
+  return map;
+}
+// Ce se schimbă între programul de acum și cel refăcut, zi cu zi, cu motivul fiecărei schimbări.
+// zile: [{key, label, list:[{name, sets, target}]}] (doar zilele de antrenament, în ordinea săptămânii); infoOf(nume) → {pattern, sub, big, harder}
+// → {same, days:[{key, label, from (cheia veche, dacă antrenamentul s-a mutat în altă zi), changes:[
+//      {kind:'swap', name, old, why, at (ziua nouă în care e acum exercițiul vechi), sets, target} |
+//      {kind:'target', name, sets, target, oldSets, oldTarget} | {kind:'in', name, sets, target} | {kind:'out', name}]}],
+//    reasons:[coduri, fiecare o dată], map}
+// Motivele (why): 'ham' = spatele coapsei în locul unei a doua genuflexiuni · 'pull' = alt fel de tragere (de sus / spre tine) ·
+// 'once' = exercițiul vechi era (sau e acum) și în altă zi · 'hard' = varianta mai grea a celui vechi (infoOf → harder) ·
+// 'big' = un exercițiu mare în locul unuia mic (infoOf → big) · 'fit' = potrivire cu restul; pe zi: 'order' (mutată),
+// 'reps' (ținta sau seturile), 'out' (un exercițiu iese fără înlocuitor)
+var PROGRAM_REASONS=['order','pull','ham','once','hard','big','reps','out','fit'];
+function programDiff(oldDays,newDays,infoOf){
+  infoOf=infoOf||function(){return null;};
+  oldDays=oldDays||[];newDays=newDays||[];
+  var map=programDayMap(oldDays,newDays),oldBy={},where={},oldCount={},out=[],reasons={};
+  oldDays.forEach(function(d){oldBy[d.key]=d;(d.list||[]).forEach(function(e){oldCount[e.name]=(oldCount[e.name]||0)+1;});});
+  newDays.forEach(function(d){(d.list||[]).forEach(function(e){if(!where[e.name])where[e.name]=d.key;});});
+  newDays.forEach(function(n){
+    var o=oldBy[map[n.key]]||null,ch=[],moved=!!(o&&o.key!==n.key);
+    if(moved)reasons.order=1;
+    var ol=o?(o.list||[]):[],nl=n.list||[],oN={},nN={};
+    ol.forEach(function(e){oN[e.name]=e;});nl.forEach(function(e){nN[e.name]=e;});
+    var left=ol.filter(function(e){return !nN[e.name];}),pairs=[];
+    // perechi vechi → nou: întâi aceeași grupă de mișcare, apoi ce rămâne, în ordine
+    nl.filter(function(e){return !oN[e.name];}).forEach(function(c){
+      var ci=infoOf(c.name)||{},k=-1;
+      left.forEach(function(g,i){if(k<0&&ci.pattern&&(infoOf(g.name)||{}).pattern===ci.pattern)k=i;});
+      pairs.push({c:c,g:k>=0?left.splice(k,1)[0]:null});
+    });
+    pairs.forEach(function(p){if(!p.g&&left.length)p.g=left.shift();});
+    nl.forEach(function(e){
+      var p=null;pairs.forEach(function(x){if(x.c===e)p=x;});
+      if(p){
+        if(!p.g){ch.push({kind:'in',name:e.name,sets:e.sets,target:e.target});reasons.fit=1;return;}
+        var gi=infoOf(p.g.name)||{},ci=infoOf(e.name)||{},why='fit',at=null;
+        if(gi.pattern==='squat'&&ci.pattern==='hinge'&&ci.sub==='knee')why='ham';
+        else if(gi.pattern==='pull'&&ci.pattern==='pull'&&gi.sub&&ci.sub&&gi.sub!==ci.sub)why='pull';
+        else if(where[p.g.name]&&where[p.g.name]!==n.key){why='once';at=where[p.g.name];}
+        else if(oldCount[p.g.name]>1)why='once';
+        else if(gi.harder&&gi.harder===e.name)why='hard';
+        else if(ci.big===true&&gi.big===false)why='big';
+        reasons[why]=1;
+        ch.push({kind:'swap',name:e.name,old:p.g.name,why:why,at:at,sets:e.sets,target:e.target});
+        return;
+      }
+      var oe=oN[e.name];
+      if(oe&&(String(oe.target)!==String(e.target)||(+oe.sets||0)!==(+e.sets||0))){
+        ch.push({kind:'target',name:e.name,sets:e.sets,target:e.target,oldSets:oe.sets,oldTarget:oe.target});reasons.reps=1;
+      }
+    });
+    left.forEach(function(g){ch.push({kind:'out',name:g.name});reasons.out=1;});
+    if(moved||ch.length||!o)out.push({key:n.key,label:n.label,from:moved?o.key:null,changes:ch});
+  });
+  return {same:!out.length,days:out,reasons:PROGRAM_REASONS.filter(function(k){return reasons[k];}),map:map};
+}
+// Înlocuirile făcute de om (exercise_swaps: {'zi|Original': id} sau, cele vechi, {'Original': id}) care mai au sens în
+// programul refăcut: originalul e tot în ziua lui (după potrivirea zilelor), iar înlocuitorul nu e deja în altă zi.
+// nameOf(id) → numele înlocuitorului. → {swaps, dropped:[{key, orig}]}
+function programCarrySwaps(newDays,swaps,map,nameOf){
+  nameOf=nameOf||function(x){return x;};
+  var inv={},raw={},byKey={},out={},dropped=[],taken={};
+  Object.keys(map||{}).forEach(function(nk){inv[map[nk]]=nk;});
+  (newDays||[]).forEach(function(d){byKey[d.key]=d;(d.list||[]).forEach(function(e){raw[e.name]=d.key;});});
+  Object.keys(swaps||{}).forEach(function(k){
+    var i=k.indexOf('|'),od=i>=0?k.slice(0,i):null,orig=i>=0?k.slice(i+1):k,repl=nameOf(swaps[k]);
+    var nk=od===null?null:inv[od],has=od===null?!!raw[orig]:!!(nk&&byKey[nk]&&(byKey[nk].list||[]).some(function(e){return e.name===orig;}));
+    if(has&&repl&&!raw[repl]&&!taken[repl]){out[od===null?orig:nk+'|'+orig]=swaps[k];taken[repl]=1;}
+    else dropped.push({key:k,orig:orig});
+  });
+  return {swaps:out,dropped:dropped};
+}
 // Variantele unui exercițiu: aceeași mișcare (`pattern`; `wasPattern` = locul vechi al exercițiului în programele făcute
 // înainte), doar cu echipamentul omului, fără ce e deja în ziua aceea. Întâi cele de același fel (cu greutate / fără), apoi `prio`.
 // o: {avail:[echipament], gym, beginner, star, used:{nume:1}, max}. → {list:[{ex, bw}], more}
@@ -794,12 +892,10 @@ function weightTrend(measurements,ref){
   return {ma7:ma7,count7:w7.length,count14:last14,trendPerWeek:trend,enough:last14>=4&&w7.length>=1,last:pts.length?pts[pts.length-1]:null};
 }
 // Tracțiune / împingere: seturi directe; classify(name) → 'pull' | 'push' | null
-// classify(nume) → 'pull' | 'push' | null, sau {c:'pull'|'push', w} când exercițiul numără doar o parte din set (v175: pulloverul = ½)
 function pullPush(entries,classify){
   var pull=0,push=0;
   (entries||[]).forEach(function(e){
     var c=classify(e.name),s=+e.sets||0;
-    if(c&&typeof c==='object'){s*=(+c.w||0);c=c.c;}
     if(c==='pull')pull+=s;else if(c==='push')push+=s;
   });
   var ratio=push>0?Math.round(pull/push*100)/100:null;
@@ -1655,7 +1751,7 @@ var API={
   PAIN_ZONES:PAIN_ZONES,painZoneLabel:painZoneLabel,painFromText:painFromText,validRating:validRating,migrateDayNotes:migrateDayNotes,
   painAffects:painAffects,zonesFor:zonesFor,painLevel:painLevel,activePains:activePains,painFor:painFor,
   stagnationAdvice:stagnationAdvice,missedDays:missedDays,missedPlan:missedPlan,
-  ratingAvg:ratingAvg,deloadSignal:deloadSignal,cycleEdge:cycleEdge,levelUpDue:levelUpDue,LEVEL_UP:LEVEL_UP,rotationPick:rotationPick,rotationEdgeId:rotationEdgeId,rotationPlan:rotationPlan,rotationPending:rotationPending,swapAlternatives:swapAlternatives,swapStart:swapStart,stagnationCauses:stagnationCauses,measurementDue:measurementDue,energyVsTraining:energyVsTraining,weeklyVerdict:weeklyVerdict,
+  ratingAvg:ratingAvg,deloadSignal:deloadSignal,cycleEdge:cycleEdge,levelUpDue:levelUpDue,LEVEL_UP:LEVEL_UP,rotationPick:rotationPick,rotationEdgeId:rotationEdgeId,rotationPlan:rotationPlan,rotationPending:rotationPending,programUpdateDue:programUpdateDue,programDayMap:programDayMap,programDiff:programDiff,programCarrySwaps:programCarrySwaps,PROGRAM_REASONS:PROGRAM_REASONS,swapAlternatives:swapAlternatives,swapStart:swapStart,stagnationCauses:stagnationCauses,measurementDue:measurementDue,energyVsTraining:energyVsTraining,weeklyVerdict:weeklyVerdict,
   deloadEnd:deloadEnd,isoOf:isoOf,extendOverride:extendOverride,lowEnergy:lowEnergy,dayModeAuto:dayModeAuto,easyDays:easyDays,kcalAdvice:kcalAdvice,KCAL_ZONES:KCAL_ZONES,GOALS:GOALS,
   volumeMeasure:volumeMeasure,volumeStatus:volumeStatus,familyVolume:familyVolume,healthVolumeVerdict:healthVolumeVerdict,VOL_FAMILIES:VOL_FAMILIES,MOVE_FAMILY:MOVE_FAMILY,
   navyBF:navyBF,bodyCompTable:bodyCompTable,
