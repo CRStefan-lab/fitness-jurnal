@@ -1744,9 +1744,18 @@ body.on-azi .hdr-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rb-calclink{margin:16px 0 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .rb-dbic{width:40px;justify-content:center;color:var(--acc)}
 .rb-dbic svg{width:26px;height:26px}
+/* v177: în pauză ceasul e mai mic (ownerul: „ca să se vadă bine și graficul”); tot mare cât să se citească de la un braț */
+/* v177: în pauză ceasul e mai mic și are −15 s / +15 s alături (ownerul: „ca să se vadă bine și graficul”);
+   mărimea urmează înălțimea ecranului: ~58 px pe un telefon de 640, ~72 pe 800, cel mult 88 */
+.rb-clkrow{display:grid;grid-template-columns:72px 1fr 72px;align-items:center;gap:8px;margin-top:clamp(4px,1.6vh,16px)}
+.rb-clkrow .rb-clock{margin-top:0!important}
+.rb-clkrow .rb-clock small{font-size:15px}
+.rb-clkrow .rb-clock b{font-size:clamp(54px,9vh,88px)!important}
+.rb-clkadj{min-height:48px;padding:0 4px;font-size:15px;white-space:nowrap}
+.rb-clkrow+.rb-bar{margin-top:clamp(8px,1.6vh,16px)}
+body.ss-full .rb-bar~.rb-next{margin-top:clamp(10px,2.2vh,22px)}
+@media (max-width:340px){.rb-clkrow{grid-template-columns:62px 1fr 62px;gap:4px}.rb-clkadj{font-size:14px}}
 @media (max-height:700px){.rb-inp .rb-plrow{min-height:44px;padding:2px 0 4px}.rb-inp .rb-plrow small{display:none}}
-/* pe ecranele scunde, în pauză discurile au întâietate față de grafic, ca „Sunt gata” să rămână la vedere */
-@media (max-height:700px){.rb-restpl+.rb-restch{display:none}}
 </style>
 </head>
 <body class="on-azi">
@@ -5311,18 +5320,19 @@ function renderSession(ei){
     html+='<div class="rb-saved"><span>'+escHtml(key)+(ls?' · setul '+ls.n+' salvat: '+(isRIRRelevant(key)?rbTgt(ls.d.kg,ls.d.reps):rbNum(ls.d.reps)):'')+'</span>'+(canUndo?'<button onclick="undoLastSet()">Anulează setul</button>':'')+'</div>';
     var fwq=sessFwHtml(e,ei,ls,skipped);
     if(ls&&!fwq&&rbSetIsRecord(key,ls.n))html+='<p class="rb-coachline" style="margin-top:6px">'+RB_MEDAL+'<span>Record personal.</span></p>';
+    // v177: ceasul mai mic, cu −15 s / +15 s de o parte și de alta (un rând mai puțin), ca graficul de dedesubt să încapă
+    html+='<div class="rb-clkrow"><button class="rb-pill rb-clkadj" onclick="restTimerAdjust(-15)" aria-label="15 secunde mai puțin">−15 s</button>';
     html+='<div class="rb-clock"><small data-noi18n>'+(window.APP_LANG==='en'?'Rest':'Pauză')+'</small><b id="ssClk" aria-live="off">'+sessFmtClock(rem)+'</b></div>';
+    html+='<button class="rb-pill rb-clkadj" onclick="restTimerAdjust(15)" aria-label="15 secunde mai mult">+15 s</button></div>';
     html+='<div class="rb-bar"><i id="ssClkBar" style="width:'+Math.max(0,Math.min(100,(1-rem/(restTimerState.total||1))*100))+'%"></i></div>';
-    html+='<div class="rb-two" style="margin-top:18px"><button class="rb-pill" onclick="restTimerAdjust(-15)">−15 s</button><button class="rb-pill" onclick="restTimerAdjust(15)">+15 s</button></div>';
     html+=fwq;
     html+='<div class="rb-next"><span><small>Urmează</small><b>'+nxT+'</b></span><strong>'+nxV+'</strong></div>';
     // v177: în pauză schimbi discurile: calculatorul pentru setul care urmează stă chiar sub „Urmează”
-    var plRow=sessRestPlateHtml(list,nxEi,nxKg);html+=plRow;
+    html+=sessRestPlateHtml(list,nxEi,nxKg);
     // v164: sub „Urmează”, graficul exercițiului care urmează (același exercițiu sau următorul); nu și cât întreb cum a fost setul
     var nxCh=nxK&&!fwq?sessChartHtml(nxK,loadStore().rows):'';
     if(nxCh)html+='<section class="rb-restch">'+nxCh+'</section>';
-    // cu rândul discurilor, „Sună când se termină” face loc (rămâne doar când sunetul e oprit), ca „Sunt gata” să încapă
-    if(!fwq&&!(plRow&&getRestTimerCfg().sound))html+='<p class="rb-pnote">'+(getRestTimerCfg().sound?'Sună când se termină.':'Sunetul e oprit: te uiți la ceas.')+'</p>';
+    if(!fwq)html+='<p class="rb-pnote">'+(getRestTimerCfg().sound?'Sună când se termină.':'Sunetul e oprit: te uiți la ceas.')+'</p>';
     html+='<button class="rb-primary" style="margin-top:22px" onclick="sessRestGo()"><span>Sunt gata</span><small>sar pauza</small></button>';
     document.body.classList.add('ss-full');cont.innerHTML=html;return;
   }

@@ -69,6 +69,18 @@ var HT='Hip thrust cu bara pe bancă plată',BP='Împins cu bara la bancă (benc
     assert(rp&&rp.indexOf('25 + 5')>=0,'pauza după setul 1 are rândul discurilor pentru setul 2',rp);
     var gata=await page.evaluate(function(){var b=document.querySelector('#sesiune-content .rb-primary');var r=b.getBoundingClientRect();return r.bottom<=innerHeight;});
     assert(gata,'„Sunt gata” rămâne la vedere cu rândul discurilor');
+    // v177: ceasul mai mic, cu −15 s / +15 s alături: pe telefoane de 640 / 720 / 800 / 915 px graficul și „Sunt gata” încap amândouă
+    for(var vh of [[360,640],[360,720],[375,812],[412,915]]){
+      await page.setViewportSize({width:vh[0],height:vh[1]});await page.waitForTimeout(80);
+      var lay=await page.evaluate(function(){
+        var g=document.querySelector('#sesiune-content .rb-primary').getBoundingClientRect(),c=document.querySelector('.rb-restch'),cr=c&&c.offsetHeight?c.getBoundingClientRect():null,k=document.getElementById('ssClk').getBoundingClientRect();
+        return {gb:Math.round(g.bottom),gt:Math.round(g.top),cb:cr?Math.round(cr.bottom):null,clk:Math.round(k.height),h:innerHeight,adj:document.querySelectorAll('.rb-clkrow .rb-clkadj').length};
+      });
+      assert(lay.gb<=lay.h,'„Sunt gata” la vedere pe '+vh.join('×'),lay);
+      assert(lay.cb!==null&&lay.cb<=lay.gt,'graficul din pauză întreg, deasupra lui „Sunt gata”, pe '+vh.join('×'),lay);
+      assert(lay.adj===2,'−15 s și +15 s stau lângă ceas',lay);
+    }
+    await page.setViewportSize({width:375,height:812});await page.waitForTimeout(80);
     await shot('2-pauza');
     await page.click('.rb-restpl');
     var s1=await sheet();
