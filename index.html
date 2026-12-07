@@ -1732,6 +1732,8 @@ body.on-azi .hdr-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rb-mvnum{text-align:center;font-size:46px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
 .rb-mvq{grid-template-columns:1fr 1fr 1fr;margin-top:14px}
 .rb-rnd:disabled{opacity:.35}
+.rb-fin{font-size:30px;max-width:160px;display:block;margin:0 auto}
+.rb-prw small{display:block;font-size:14px;color:var(--muted)}
 </style>
 </head>
 <body class="on-azi">
@@ -4451,7 +4453,7 @@ function moveSet(dateRo,min){
   if(ch){saveStore(st);scheduleDriveSync();}
   return true;
 }
-function moveWeekTxt(w){return w.ok?'<span>'+w.total+' de minute săptămâna asta</span> · <span>acoperit</span>':'<span>'+w.total+' din '+w.target+' de minute săptămâna asta</span>';}
+function moveWeekTxt(w){return w.ok?'<span>'+roCount(w.total,'minut','minute')+' săptămâna asta</span> · <span>acoperit</span>':'<span>'+w.total+' din '+w.target+' de minute săptămâna asta</span>';}
 function moveSegs(w){return rbSegs(5,Math.min(5,Math.floor(w.total/Analytics.MOVE_WALK)));}
 function aziMoveHtml(c,training){
   var w=moveWeekNow(),td=w.days[todayIdx()];
@@ -4464,7 +4466,7 @@ function moveQuick(){
   if(!moveSet(today(),moveTodayMin()+Analytics.MOVE_WALK))return;
   aziDirty=true;if(navigator.vibrate)navigator.vibrate(15);
   var w=moveWeekNow();
-  showToast(w.ok?'Notat. Săptămâna asta ai '+w.total+' de minute de mișcare: e acoperită.':'Notat: '+Analytics.MOVE_WALK+' de minute. Săptămâna asta: '+w.total+' din '+w.target+'.',null,true);
+  showToast(w.ok?'Notat. Săptămâna asta ai '+roCount(w.total,'minut','minute')+' de mișcare: e acoperită.':'Notat: '+Analytics.MOVE_WALK+' de minute. Săptămâna asta: '+w.total+' din '+w.target+'.',null,true);
   renderToday();
 }
 var moveSt={di:0};
@@ -4477,9 +4479,9 @@ function moveDateOf(di){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate
 function moveSheetHtml(){
   var w=moveWeekNow(),ti=todayIdx(),di=moveSt.di,v=w.days[di],h='';
   h+='<div class="rb-mvtot"><b data-noi18n>'+w.total+'</b><span>din '+w.target+' de minute</span></div>'+moveSegs(w);
-  h+='<p class="rb-pnote">'+(w.ok?'Săptămâna e acoperită. Tot ce faci în plus e câștig.':(w.total?'Mai sunt '+w.left+' până la ținta săptămânii.':'Se adună din bucăți: și zece minute contează.'))+'</p>';
+  h+='<p class="rb-pnote">'+(w.ok?'Săptămâna e acoperită. Tot ce faci în plus e câștig.':(w.total?'Mai sunt '+roCount(w.left,'minut','minute')+' până la ținta săptămânii.':'Se adună din bucăți: și zece minute contează.'))+'</p>';
   h+='<div class="rb-mvwk" role="group" aria-label="Zilele săptămânii">';
-  for(var i=0;i<7;i++)h+='<button class="rb-mvd'+(i===di?' sel':'')+'" onclick="moveDay('+i+')" aria-pressed="'+(i===di)+'" aria-label="'+DP_LONG[i]+', '+w.days[i]+' minute"'+(i>ti?' disabled':'')+'><span>'+DP_SHORT[i]+'</span><b data-noi18n>'+(w.days[i]||'·')+'</b></button>';
+  for(var i=0;i<7;i++)h+='<button class="rb-mvd'+(i===di?' sel':'')+'" onclick="moveDay('+i+')" aria-pressed="'+(i===di)+'" aria-label="'+DP_LONG[i]+', '+w.days[i]+' min"'+(i>ti?' disabled':'')+'><span>'+DP_SHORT[i]+'</span><b data-noi18n>'+(w.days[i]||'·')+'</b></button>';
   h+='</div>';
   h+='<div class="rb-lab"><span>'+(di===ti?'Azi':DP_LONG[di])+'</span><span>minute de mișcare</span></div>';
   h+='<div class="rb-wbig"><button class="rb-rnd" onclick="moveStep(-5)" aria-label="Cu cinci minute mai puțin"'+(v?'':' disabled')+'>−</button><b class="rb-mvnum" data-noi18n>'+v+'</b><button class="rb-rnd" onclick="moveStep(5)" aria-label="Cu cinci minute mai mult">+</button></div>';
@@ -6754,6 +6756,7 @@ var MORNING_GUIDES={
   morn_flotari_lente:{vezi:'flotări clasice, coborâre lentă de 3 secunde',name:'Flotări lente',yt:'slow tempo push up form',how:'Flotare clasică dar cu tempo foarte lent: 3 sec coborâre, 1 sec pauză jos, 1 sec urcare. Corpul drept ca o scândură.',tip:'Scopul e ÎNVĂȚAREA mișcării, nu oboseala. Oprește-te cu 2-3 repetări înainte de eșec.',easier:'Scara: la perete → pe blat/masă → pe genunchi → complete. Coboară o treaptă când nu-ți ies repetările cu formă curată; urci înapoi când le faci pe toate lejer.'},
   morn_pike_pushup:{vezi:'corpul în V întors, fesele sus; coboară capul, nu pieptul',name:'Pike push-up',yt:'pike push up form',how:'Din poziția V inversat (fese sus), cobori capul spre podea îndoind coatele, apoi împingi înapoi.',tip:'Pregătește umerii pentru împinsul de seară.',easier:'Pe genunchi (fesele mai jos, pași mai mici) sau doar ține poziția V 20 sec — pattern-ul contează, nu adâncimea.'},
   morn_mob_umeri:{vezi:'cercuri cu brațele și alunecări cu brațele pe perete',name:'Mobilitate umeri',yt:'shoulder mobility routine arm circles wall slides',how:'Cercuri ample cu brațele (10 înainte + 10 înapoi), apoi brațele pe perete și aluneci în sus/jos (wall slides), apoi întinderi ușoare ale pieptului în cadru de ușă.',tip:'Lent și fără durere — cauți mobilitate, nu forțare.'},
+  morn_echilibru:{vezi:'în picioare, un picior ridicat de pe podea, lângă un perete sau un scaun',name:'Stat într-un picior',yt:'single leg stance balance exercise',how:'Stai drept lângă un perete sau un scaun. Ridici un picior de pe podea și ții 30 de secunde, cu privirea pe un punct fix. Apoi celălalt picior.',tip:'De la 60 de ani, echilibrul se antrenează separat de forță: exercițiile de echilibru făcute regulat scad căderile cu aproape un sfert, iar împreună cu forța cu o treime (Sherrington 2019). Un minut pe zi e începutul.',easier:'Ții un deget pe perete sau pe spătarul scaunului. Când e ușor, îl ridici.'},
   morn_kegel:{vezi:'contracții lente ale planșeului pelvin, nu ale fesierilor',name:'Kegel',yt:'kegel exercise how to do correctly',how:'Contractă mușchii planșeului pelvin (cei cu care ai opri urinarea) 3-5 sec, relaxează 3 sec. Repetă 10-15 ori.',tip:'Nu contracta fesierii sau abdomenul. Nimeni nu vede că îl faci — poți oriunde.'},
   morn_kegel_rapid:{vezi:'contracții scurte de o secundă, cu relaxare completă între ele',name:'Kegel rapid (quick flicks)',yt:'kegel quick flicks exercise',how:'Contracții SCURTE și puternice: strângi 1 sec, relaxezi complet 2 sec. 15 repetări. Antrenează fibrele rapide — cele care intervin la tuse, strănut, ridicat greutăți.',tip:'Complementar Kegel-ului clasic: acela lucrează rezistența, acesta reacția rapidă. Relaxarea completă între repetări e obligatorie.',easier:'Începe cu 8 repetări și crește treptat.'},
   morn_kegel_respiratie:{vezi:'respirație în burtă, contracția vine la finalul expirului',name:'Kegel cu respirație diafragmatică',yt:'diaphragmatic breathing pelvic floor exercise',how:'Culcat sau șezând: inspiri adânc în burtă (planșeul coboară, se relaxează) → expiri lent și contracți planșeul spre final. 10 respirații complete.',tip:'Cea mai funcțională variantă — planșeul lucrează sincronizat cu diafragma, exact ca în viața reală. Dacă ținei respirația, ai greșit.',easier:'5 respirații, doar coordonarea — fără forță în contracție.'},
@@ -6812,7 +6815,8 @@ var MORNING_SWAP_POOL={
   morn_plimbare:{name:'Plimbare exterior',target:'20–30 min',g:'recovery'},
   morn_bicicleta:{name:'Bicicletă / eliptică ușoară',target:'20–30 min',g:'recovery'},
   morn_yoga:{name:'Yoga / mobilitate ghidată',target:'15–20 min',g:'recovery'},
-  morn_foam_roll:{name:'Foam rolling',target:'8–10 min',g:'recovery'}
+  morn_foam_roll:{name:'Foam rolling',target:'8–10 min',g:'recovery'},
+  morn_echilibru:{name:'Stat într-un picior',target:'30 sec/picior',g:'echilibru'}
 };
 // Grupa 'pelvic': variante reale de antrenament al planșeului pelvin (rezistență /
 // fibre rapide / coordonare cu respirația / relaxare pt planșeu hiperton)
@@ -7502,11 +7506,180 @@ function aziCoachCardHtml(deloadShown){
   if(!deloadShown&&!currentWorkoutDate&&currentWorkoutDay===null){var c=stagCandidate();if(c)return stagCardHtml(c);}
   var pf=ppFixCandidate();if(pf)return ppFixCardHtml(pf);
   if(!currentWorkoutDate&&currentWorkoutDay===null){
+    // v176: varianta de 30 de minute (planul n-a ieșit două săptămâni) și minutul de echilibru de la 60 de ani vin înaintea
+    // celor de la capătul ciclului; verificarea de formă vine ultima, după ce programul ciclului nou e hotărât
+    var sp=shortCandidate();if(sp)return shortCardHtml(sp);
+    var bc=balCandidate();if(bc)return balCardHtml(bc);
     var lu=levelUpCandidate();if(lu)return levelUpCardHtml(lu);
     var pu=progUpdCandidate();if(pu)return progUpdCardHtml(pu);
     var rc=rotationCandidate();if(rc.length)return rotCardHtml(rc);
+    var fc=formCandidate();if(fc)return formCardHtml(fc);
   }
   return '';
+}
+// ═══ v176: VARIANTA DE 30 DE MINUTE, PROPUSĂ LA TIMP (Analytics.shortPlanDue: două săptămâni încheiate sub trei sferturi din plan) ═══
+function formLs(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
+function shortCandidate(){
+  return Analytics.shortPlanDue({weeks:weekStreakInfo().weeks,time:workoutTime(),dismissedUntil:formLs('short_dismiss'),ref:new Date()});
+}
+function shortCardHtml(c){
+  return '<div class="note coach-card"><strong>Două săptămâni la rând planul n-a ieșit întreg.</strong> <span>Se întâmplă când timpul e puțin. Îți pot scurta antrenamentele la cam 30 de minute: rămân exercițiile de bază, iar forța crește și așa. Revii oricând la programul întreg.</span><div class="btn-row note-btns"><button class="btn btn-acc" onclick="shortAccept()">Trec pe 30 de minute</button><button class="btn btn-ghost" onclick="shortDismiss()">Rămân cum sunt</button></div></div>';
+}
+function shortAccept(){
+  var snap=planRemember();
+  try{localStorage.setItem('workout_time','30');localStorage.setItem('short_dismiss',isoPlus(28));}catch(e){}
+  planSay('Antrenamente de cam 30 de minute: rămân exercițiile de bază. Programul întreg îl pui la loc din Plan, la „Timp pe antrenament”.',snap);
+  planReload();
+}
+function shortDismiss(){
+  try{localStorage.setItem('short_dismiss',isoPlus(28));}catch(e){}
+  showToast('Bine. Varianta scurtă o găsești oricând în Plan, la „Timp pe antrenament”.',null,true);renderToday();
+}
+// ═══ v176: UN MINUT DE ECHILIBRU DIMINEAȚA, DE LA 60 DE ANI (Sherrington 2019). Programele noi îl au din generator; la cele
+// de dinainte antrenorul îl propune o dată și, cu acordul omului, îl ține în `morning_extra` (pus peste rutină la pornire).
+function morningExtraIds(){try{var a=JSON.parse(localStorage.getItem('morning_extra')||'[]');return Array.isArray(a)?a.filter(function(x){return typeof x==='string'&&!!MORNING_SWAP_POOL[x];}):[];}catch(e){return [];}}
+function applyMorningExtra(){
+  var ids=morningExtraIds();if(!ids.length||!morningRoutines)return;
+  Object.keys(morningRoutines).forEach(function(dk){
+    var r=morningRoutines[dk];if(!r||!r.list)return;
+    ids.forEach(function(id){if(!r.list.some(function(x){return x.id===id;}))r.list=r.list.concat([{id:id,name:MORNING_SWAP_POOL[id].name,target:MORNING_SWAP_POOL[id].target}]);});
+  });
+}
+function balHas(){return Object.keys(morningRoutines||{}).some(function(dk){var r=morningRoutines[dk];return !!(r&&r.list&&r.list.some(function(x){return x.id==='morn_echilibru';}));});}
+function balCandidate(){
+  if(formAge()<ProgramGenerator.BALANCE_AGE)return null;
+  if(!morningShown()||!Object.keys(morningRoutines||{}).length||balHas())return null;
+  var d=formLs('bal_dismiss');if(d&&todayISO()<=d)return null;
+  return {};
+}
+function balCardHtml(){
+  return '<div class="note coach-card"><strong>Un minut de echilibru, dimineața.</strong> <span>De la 60 de ani, echilibrul se antrenează separat de forță: exercițiile de echilibru făcute regulat scad căderile cu aproape un sfert (Sherrington 2019).</span> <span>Îți adaug „Stat într-un picior”, 30 de secunde pe fiecare picior, la rutina de dimineață.</span><div class="btn-row note-btns"><button class="btn btn-acc" onclick="balAccept()">Adaug</button><button class="btn btn-ghost" onclick="balDismiss()">Nu acum</button></div></div>';
+}
+function balAccept(){
+  var snap=planRemember();
+  try{localStorage.setItem('morning_extra',JSON.stringify(['morn_echilibru']));localStorage.setItem('bal_dismiss',isoPlus(90));}catch(e){}
+  planSay('Am adăugat un minut de echilibru la rutina ta de dimineață.',snap);
+  planReload();
+}
+function balDismiss(){
+  try{localStorage.setItem('bal_dismiss',isoPlus(90));}catch(e){}
+  showToast('Bine. Te mai întreb peste trei luni.',null,true);renderToday();
+}
+// ═══ v176: VERIFICAREA DE FORMĂ (Analytics.formCheckDue / formWaist / formPulse / formHistory): talia față de înălțime,
+// pulsul de dimineață și, de la 50 de ani, echilibrul. Talia intră în măsurătoarea zilei; pulsul și echilibrul sunt rânduri
+// `forma` (exercise 'puls' / 'echilibru'). Cheile: form_done = capătul de ciclu la care s-a făcut, form_dismiss = amânarea.
+// Vârsta și înălțimea se folosesc doar dacă omul și le-a spus (nutBodyOk), nu cele puse din oficiu.
+function formAge(){return nutBodyOk()?(parseFloat(getProfile().age)||0):0;}
+function formHeight(){return nutBodyOk()?(parseFloat(getProfile().height)||0):0;}
+function formHist(){return Analytics.formHistory(loadStore().rows,getMeasurements());}
+function formEdgeId(){var w=getProgramWeek(),lt=laterCycle();return Analytics.cycleEdge(w,lt)?Analytics.rotationEdgeId(w,getCycleInfo().cycle):null;}
+function formCandidate(){
+  if(!aziHasWorked())return null;
+  var ok=Analytics.formCheckDue({week:getProgramWeek(),later:laterCycle(),cycle:getCycleInfo().cycle,doneId:formLs('form_done'),lastN:formHist().last,dismissedUntil:formLs('form_dismiss'),ref:new Date()});
+  return ok?{bal:Analytics.formBalanceAsk(formAge())}:null;
+}
+function formCardHtml(c){
+  return '<div class="note coach-card"><strong>Verificarea de formă.</strong> <span>La capăt de ciclu, două minute pentru repere de sănătate care nu țin de kilograme:</span> <span>'+(c.bal?'talia, pulsul de dimineață și echilibrul':'talia și pulsul de dimineață')+'</span>.<div class="btn-row note-btns"><button class="btn btn-acc" onclick="formOpen()">Fac verificarea</button><button class="btn btn-ghost" onclick="formDismiss()">Nu acum</button></div></div>';
+}
+function formDismiss(){
+  try{localStorage.setItem('form_dismiss',isoPlus(7));}catch(e){}
+  showToast('O găsești oricând în Progres, la „Forma ta”.',null,true);renderToday();
+}
+var formSt=null;
+function formOpen(){
+  formSt={waist:'',pulse:'',bal:null,askBal:Analytics.formBalanceAsk(formAge())};
+  openAziSheet('Verificarea de formă',formSheetHtml());
+  document.getElementById('aziSheet').classList.add('noact');
+}
+function formSheetHtml(){
+  var f=formSt,h=formHist(),ht=formHeight(),lw=h.waist.length?h.waist[h.waist.length-1].v:null,lp=h.pulse.length?h.pulse[h.pulse.length-1].v:null,s='';
+  s+='<p class="sh-help">'+(f.askBal?'Trei repere de sănătate care nu țin de kilogramele ridicate.':'Două repere de sănătate care nu țin de kilogramele ridicate.')+' <span>Completezi ce poți acum.</span></p>';
+  s+='<div class="rb-lab"><span>Talia</span><span>'+(lw!=null?'<span>data trecută:</span> <span data-noi18n>'+rbNum(lw)+'</span> cm':'în centimetri')+'</span></div>';
+  s+='<input class="rb-nval rb-fin" id="formWaist" type="text" inputmode="decimal" autocomplete="off" value="'+escHtml(f.waist)+'" aria-label="Talia, în centimetri">';
+  s+='<p class="rb-pnote"><span>La nivelul buricului, după ce dai aerul afară, fără să tragi burta.</span> '+(ht?'<span>Reperul: sub jumătate din înălțime. La tine, sub</span> <span data-noi18n>'+rbNum(Math.round(ht/2*10)/10)+'</span> cm.':'<span>Reperul e sub jumătate din înălțime; înălțimea o spui la Nutriție.</span>')+'</p>';
+  s+='<div class="rb-lab"><span>Pulsul de dimineață</span><span>'+(lp!=null?'<span>data trecută:</span> <span data-noi18n>'+lp+'</span>':'bătăi pe minut')+'</span></div>';
+  s+='<input class="rb-nval rb-fin" id="formPulse" type="text" inputmode="numeric" autocomplete="off" value="'+escHtml(f.pulse)+'" aria-label="Pulsul de dimineață, în bătăi pe minut">';
+  s+='<p class="rb-pnote">Dimineața, înainte să te ridici din pat: numeri bătăile 30 de secunde și înmulțești cu doi, sau îl citești de pe ceas. Dacă azi nu l-ai măsurat, lași gol și îl pui mâine.</p>';
+  if(f.askBal){
+    s+='<div class="rb-lab"><span>Echilibrul</span><span>10 secunde într-un picior</span></div>';
+    s+='<div class="rb-two" role="group" aria-label="Echilibrul"><button class="rb-pill'+(f.bal===1?' on':'')+'" onclick="formBal(1)" aria-pressed="'+(f.bal===1)+'">Am stat 10</button><button class="rb-pill'+(f.bal===0?' on':'')+'" onclick="formBal(0)" aria-pressed="'+(f.bal===0)+'">Încă nu</button></div>';
+    s+='<p class="rb-pnote">Lângă un perete sau un scaun, ca să te poți prinde. Ridici un picior și numeri până la zece, fără să te ții.</p>';
+  }
+  return s+'<button class="rb-primary c" style="margin-top:16px" onclick="formSave()">Păstrez</button>';
+}
+function formRead(){var a=document.getElementById('formWaist'),b=document.getElementById('formPulse');if(a)formSt.waist=a.value;if(b)formSt.pulse=b.value;}
+function formBal(v){formRead();formSt.bal=formSt.bal===v?null:v;var b=document.getElementById('aziSheetBody');if(b)b.innerHTML=formSheetHtml();}
+function formSave(){
+  if(!formSt)return;formRead();
+  var f=formSt,A=Analytics,hasW=!!String(f.waist).trim(),hasP=!!String(f.pulse).trim(),w=nutParse(f.waist),p=nutParse(f.pulse),t=today();
+  if(hasW&&!(w>=A.FORM_WAIST[0]&&w<=A.FORM_WAIST[1])){showToast('Talia: între 40 și 200 cm','var(--amber)');return;}
+  if(hasP&&!A.formPulse(p)){showToast('Pulsul: între 30 și 130 de bătăi pe minut','var(--amber)');return;}
+  if(!hasW&&!hasP&&f.bal===null){showToast('Completează măcar un reper.',null,true);return;}
+  if(hasW){
+    var ex=getMeasurements().find(function(r){return r.date===t;}),row={date:t,day:'',type:'masuratoare',note:ex?ex.note||'':''};
+    MEAS_FIELDS.forEach(function(fl){row[fl.id]=(ex&&ex[fl.id]!=null)?ex[fl.id]:null;});
+    row.waist=Math.round(w*10)/10;
+    if(!addRow(row))return;
+  }
+  if(hasP&&!addRow({date:t,day:'',type:'forma',exercise:'puls',set:'',reps:Math.round(p),kg:'',note:''}))return;
+  if(f.bal!==null&&!addRow({date:t,day:'',type:'forma',exercise:'echilibru',set:'',reps:f.bal,kg:'',note:''}))return;
+  var id=formEdgeId();if(id!==null)try{localStorage.setItem('form_done',String(id));}catch(e){}
+  formSt=null;closeAziSheet(true);aziDirty=true;
+  showTab('progres');progGo('forma');
+  showToast('Notat. Uite unde ești.',null,true);
+}
+// Progres → „Forma ta”
+function formSubTxt(){
+  var h=formHist(),p=[];
+  if(h.waist.length)p.push('<span>talie</span> <span data-noi18n>'+rbNum(h.waist[h.waist.length-1].v)+'</span> cm');
+  if(h.pulse.length)p.push('<span>puls</span> <span data-noi18n>'+h.pulse[h.pulse.length-1].v+'</span>');
+  return p.length?p.join(' · '):'repere de sănătate, în două minute';
+}
+function formTrend(cur,prev,unit){
+  if(!prev)return 'prima măsurătoare';
+  var d=Math.round((cur.v-prev.v)*10)/10;
+  if(d===0)return 'la fel ca data trecută';
+  return 'cu '+rbNum(Math.abs(d))+(unit?' '+unit:'')+(d<0?' mai puțin decât data trecută':' mai mult decât data trecută');
+}
+function progFormHtml(){
+  var A=Analytics,h=formHist(),ht=formHeight(),age=formAge(),s='';
+  var lw=h.waist.length?h.waist[h.waist.length-1]:null,pw=h.waist.length>1?h.waist[h.waist.length-2]:null;
+  var lp=h.pulse.length?h.pulse[h.pulse.length-1]:null,pp=h.pulse.length>1?h.pulse[h.pulse.length-2]:null;
+  var lb=h.balance.length?h.balance[h.balance.length-1]:null,showB=A.formBalanceAsk(age)||!!lb,any=!!(lw||lp||lb);
+  var dt=function(x){return x?progDate(A.fromDayNum(x.n)):'încă nenotat';};
+  s+='<p class="rb-lead">'+(any?'Reperele tale de sănătate, dincolo de kilograme.':'Câteva repere de sănătate care nu țin de kilogramele ridicate.')+'</p>';
+  // talia
+  var fw=lw?A.formWaist(lw.v,ht):null;
+  s+='<div class="rb-lab"><span>Talia față de înălțime</span><span>'+dt(lw)+'</span></div>';
+  if(lw)s+='<div class="rb-prw last"><span>'+(fw?{ok:'sub jumătate din înălțime',over:'peste jumătate din înălțime',high:'mult peste jumătate din înălțime'}[fw.st]:'fără înălțime n-o pot compara')+'<small>'+formTrend(lw,pw,'cm')+'</small></span><b><span data-noi18n>'+rbNum(lw.v)+'</span> cm</b></div>';
+  s+='<p class="rb-pnote"><span>Reperul de sănătate e talia sub jumătate din înălțime (NICE 2022).</span> '+(ht?'<span>La tine, sub</span> <span data-noi18n>'+rbNum(Math.round(ht/2*10)/10)+'</span> cm. ':'<span>Înălțimea o spui la Nutriție.</span> ')+'<span>Spune mai mult decât cântarul: grăsimea din jurul taliei e cea care apasă pe inimă.</span>'+(fw&&fw.st==='high'?' <span>La valoarea de acum merită și părerea medicului de familie.</span>':'')+'</p>';
+  // pulsul
+  var fp=lp?A.formPulse(lp.v):null;
+  s+='<div class="rb-lab" style="padding-top:18px"><span>Pulsul în repaus</span><span>'+dt(lp)+'</span></div>';
+  if(lp)s+='<div class="rb-prw last"><span>'+(fp&&fp.st==='high'?'peste 100 în repaus':'bătăi pe minut, dimineața')+'<small>'+formTrend(lp,pp,'')+'</small></span><b data-noi18n>'+lp.v+'</b></div>';
+  s+='<p class="rb-pnote"><span>Pe măsură ce inima se întărește, pulsul de dimineață scade; fiecare 10 bătăi în plus înseamnă un risc cu aproape o zecime mai mare (Zhang 2016).</span> <span>O noapte proastă, o răceală sau cafeaua îl urcă pentru o zi: contează drumul.</span>'+(fp&&fp.st==='high'?' <span>Peste 100 în repaus, dimineață după dimineață, e de spus medicului.</span>':'')+'</p>';
+  // echilibrul
+  if(showB){
+    s+='<div class="rb-lab" style="padding-top:18px"><span>Echilibrul</span><span>'+dt(lb)+'</span></div>';
+    if(lb)s+='<div class="rb-prw last"><span>10 secunde într-un picior</span><b>'+(lb.v?'reușit':'încă nu')+'</b></div>';
+    s+='<p class="rb-pnote">După 50 de ani, statul 10 secunde într-un picior e un semn bun de sănătate (Araujo 2022). Se antrenează ușor: 30 de secunde pe fiecare picior, în fiecare zi, lângă un perete.</p>';
+  }
+  // verificările dinainte
+  var by={},keys;
+  h.waist.forEach(function(x){(by[x.n]=by[x.n]||{}).w=x.v;});h.pulse.forEach(function(x){(by[x.n]=by[x.n]||{}).p=x.v;});h.balance.forEach(function(x){(by[x.n]=by[x.n]||{}).b=x.v;});
+  keys=Object.keys(by).map(Number).sort(function(a,b){return b-a;}).slice(0,6);
+  if(keys.length>1){
+    s+='<div class="rb-lab" style="padding-top:18px"><span>Verificările tale</span><span>cele mai noi sus</span></div>';
+    keys.forEach(function(n,i){
+      var o=by[n],p=[];
+      if(o.w!=null)p.push('<span>talie</span> <span data-noi18n>'+rbNum(o.w)+'</span>');
+      if(o.p!=null)p.push('<span>puls</span> <span data-noi18n>'+o.p+'</span>');
+      if(o.b!=null)p.push('<span>echilibru</span> <span>'+(o.b?'reușit':'încă nu')+'</span>');
+      s+='<div class="rb-prw'+(i===keys.length-1?' last':'')+'"><span>'+progDate(A.fromDayNum(n))+'<small>'+p.join(' · ')+'</small></span></div>';
+    });
+  }
+  s+='<button class="rb-primary c" style="margin-top:18px" onclick="formOpen()">'+(any?'Fac o verificare nouă':'Fac prima verificare')+'</button>';
+  return s+'<p class="rb-pnote">Antrenorul ți-o propune la sfârșitul fiecărui ciclu de opt săptămâni. Durează două minute.</p><div style="height:16px"></div>';
 }
 // ═══ v168: LA SFÂRȘITUL CICLULUI (săptămâna ușoară sau prima săptămână a ciclului următor) ═══
 function cyclesDoneNow(){var ci=getCycleInfo(),n=0;try{n=parseInt(localStorage.getItem('cycles_completed'),10)||0;}catch(e){}return Math.max(ci.cycle-1,n);}
@@ -8625,7 +8798,7 @@ function trendBarsHtml(vals){
 // Orice schimbare făcută de aici ține minte cum era înainte: „M-am răzgândit" (Analytics.planSnapshot / planRestoreOps).
 // Programele nu se reinventează: obiectivul, echipamentul și numărul de zile trec prin generatorul existent.
 // ═══════════════════════════════════════════════════════════════
-var PLAN_KEYS=['custom_program','user_profile','legacy_program','training_days','training_days_temp','exercise_swaps','rot_plan','program_cycle_start','cycles_completed','first_cycle_done','week_plans','workout_time'];
+var PLAN_KEYS=['custom_program','user_profile','legacy_program','training_days','training_days_temp','exercise_swaps','rot_plan','program_cycle_start','cycles_completed','first_cycle_done','week_plans','workout_time','morning_extra'];
 // v174: 'fit' = „Formă și sănătate" (mâncare de menținere), prima din listă: e scopul aplicației și alegerea pentru cine nu e sigur
 var PLAN_GOALS=[['fit','Formă și sănătate','te ții în formă, la greutatea de acum'],['slabit','Slăbit','păstrezi mușchiul cât dai jos'],['recomp','Tonifiere','mai puțină grăsime, mușchi la fel sau mai mult'],['masa','Masă musculară','mai mult mușchi, treptat']];
 var PLAN_GEAR=[['bodyweight','Doar corpul','fără niciun echipament'],['home_min','Gantere și bancă','acasă'],['gym','Sală completă','aparate, cabluri, bară']];
@@ -9538,6 +9711,7 @@ function progBodyHtml(){
   var h='<div class="rb-lab" style="padding-top:18px"><span>Corpul</span><span>cântarul e la Nutriție</span></div><div class="rb-prows">';
   h+=planRow('progGo(\'greutate\')','Greutate',ws);
   h+=planRow('progGo(\'masuratori\')','Măsurători',ms2);
+  h+=planRow('progGo(\'forma\')','Forma ta',formSubTxt());
   h+=planRow('progGo(\'poze\')','Poze','<span id="progPhotoSub">'+progPhotoTxt()+'</span>');
   progPhotoLoad();
   return h+'</div>';
@@ -9810,7 +9984,7 @@ function initProgres(){
   var c=document.getElementById('progres-content'),tab=document.getElementById('tab-progres');if(!c||!tab)return;
   var v=progSt.view;
   if(PROG_ADV[v]&&!advOn())v='main';
-  if(v!=='main'&&v!=='ex'&&v!=='all'&&v!=='greutate'&&v!=='repere'&&v!=='energie'&&v!=='rezumat'&&!PROG_OLD[v])v='main';
+  if(v!=='main'&&v!=='ex'&&v!=='all'&&v!=='greutate'&&v!=='repere'&&v!=='energie'&&v!=='forma'&&v!=='rezumat'&&!PROG_OLD[v])v='main';
   progSt.view=v;
   document.body.classList.toggle('prog-sub',curTabName==='progres'&&v!=='main');
   var h;
@@ -9820,6 +9994,7 @@ function initProgres(){
   else if(v==='greutate')h=progWeightHtml();
   else if(v==='repere')h=progRepereHtml();
   else if(v==='energie')h=progHead(PROG_TTL.energie[0],PROG_TTL.energie[1])+energyVsTrainingHtml()+'<div style="height:16px"></div>';
+  else if(v==='forma')h=progHead('Forma ta','repere de sănătate, dincolo de kilograme')+progFormHtml();
   else if(PROG_OLD[v])h=progHead(PROG_TTL[v][0],PROG_TTL[v][1],{masuratori:RB_TAPE_L,poze:RB_CAM_L}[v])+(v==='grasime'?progFatHtml():'');
   else h=progMainHtml();
   if(progSt.view!==v){v=progSt.view;document.body.classList.toggle('prog-sub',curTabName==='progres'&&v!=='main');}
@@ -10019,6 +10194,8 @@ function rzData(it){
   var s=Analytics.periodSummary(loadStore().rows,it.from,it.to,{isStrength:isRIRRelevant,defMin:planMin()||45,sessions:sess,meas:getMeasurements(),first:rzList().first});
   s.photos=((_progPhoto&&_progPhoto.dates)||[]).filter(function(d){return d>=it.from&&d<it.to;}).sort(function(a,b){return a-b;});
   s.comps=Analytics.liftComparisons(s.kg,it.key);
+  // v176: starea de bine, doar în rezumatul lunii: energia notată în zilele cu antrenament față de celelalte
+  s.feel=it.kind==='month'?Analytics.energyByTraining(loadStore().rows,it.from,it.to,isRIRRelevant):null;
   // recordurile se numără pe exerciții (cel mai nou al fiecăruia); cele de bază stau primele
   var base={};progPlanNames().base.forEach(function(n){base[n]=1;});
   s.recs=s.records.list.filter(function(r){return base[r.name];}).concat(s.records.list.filter(function(r){return !base[r.name];}));
@@ -10144,7 +10321,15 @@ function rzPages(it,s){
   if(s.recs.length)p.push('rec');
   if(s.kg>0||s.reps>0)p.push('total');
   if(rzBody(it,s).any)p.push('body');
+  if(s.feel)p.push('feel');
   p.push('coach');return p;
+}
+// v176: starea de bine (Analytics.energyByTraining). Spusă cinstit și când energia iese mai jos în zilele cu antrenament.
+function rzFeelSay(f){return {up:'În zilele cu antrenament ai avut mai multă energie.',same:'Energia ta e cam aceeași, cu sau fără antrenament.',down:'În zilele cu antrenament ai avut mai puțină energie.'}[f.st];}
+function rzFeelNote(f){return {up:'Mișcarea și starea bună merg împreună: e unul dintre efectele ei cele mai bine dovedite (Singh 2023).',same:'Antrenamentele nu te storc: e semn că dozajul ți se potrivește.',down:'Se întâmplă când te antrenezi după nopți scurte sau zile grele. Somnul și o zi de pauză ajută atunci mai mult decât un antrenament tras cu dinții.'}[f.st];}
+function rzFeelRows(f){
+  var r=function(t,g,last){return '<div class="rb-prw'+(last?' last':'')+'"><span>'+t+'<small>'+roCount(g.days,'zi notată','zile notate')+'</small></span><b data-noi18n>'+rbNum(g.energy)+'</b></div>';};
+  return r('Zilele cu antrenament',f.trained)+r('Celelalte zile',f.other,true);
 }
 // ── Varianta pe pagini ──
 function rzPagedHtml(it,s){
@@ -10173,6 +10358,8 @@ function rzPagedHtml(it,s){
   }else if(kind==='body'){
     var b=rzBody(it,s);
     body='<div class="rz-cap">Corpul</div>'+(b.big?'<b class="rz-num sm">'+b.big+'</b><p class="rz-s">'+b.say+'</p>'+rzBodyRows(b,1):'<div style="height:14px"></div>'+rzBodyRows(b,0));
+  }else if(kind==='feel'){
+    body='<div class="rz-cap">Cum te-ai simțit</div><h2 class="rz-t">'+rzFeelSay(s.feel)+'</h2><div class="rb-lab" style="padding-top:14px"><span>Energia notată de tine</span><span>media, din 10</span></div>'+rzFeelRows(s.feel)+'<p class="rb-pnote">'+rzFeelNote(s.feel)+'</p>';
   }else{
     cls=' rz-night';st=' style="background:'+skyNight()+'"';
     top='<div class="rb-sky rz-sky" aria-hidden="true">'+skyHtml('noapte','normal')+'</div>';
@@ -10201,6 +10388,7 @@ function rzLongHtml(it,s){
   if(it.kind==='cycle'){var cwt2=rzCycleWeeksTxt(it);if(cwt2)h+='<p class="rb-pnote" style="margin-top:14px">'+cwt2+'</p>';}
   else h+='<div class="rb-lab" style="padding-top:18px"><span>'+(mon?'Zilele lunii':'Pe luni')+'</span><span>'+tp+'</span></div>'+(mon?rzCalHtml(it.y,it.m):rzMonthsHtml(s));
   if(b.any)h+='<div class="rb-lab" style="padding-top:12px"><span>Corpul</span><span>'+(mon?'de la începutul lunii':'de la început')+'</span></div>'+rzBodyRows(b,0);
+  if(s.feel)h+='<div class="rb-lab" style="padding-top:12px"><span>Cum te-ai simțit</span><span>energia, media din 10</span></div>'+rzFeelRows(s.feel)+'<p class="rb-pnote"><span>'+rzFeelSay(s.feel)+'</span> <span>'+rzFeelNote(s.feel)+'</span></p>';
   h+='<div class="rb-sky rb-bleed rz-nsky" aria-hidden="true">'+skyHtml('noapte','normal')+'</div>';
   h+='<div class="rb-answer rb-bleed rz-night" style="background:'+skyNight()+'"><small>Antrenorul</small><p>'+rzSayTxt(it,s)+'</p></div>';
   h+='<button class="rb-primary c" style="margin-top:16px" onclick="rzClose()">Înapoi la Progres</button><button class="rb-textbtn" onclick="rzImage()">Păstrez ca imagine</button><button class="rb-textbtn" style="margin-top:-8px" onclick="rzMode(\'pagini\')">Văd varianta pe pagini</button>';
@@ -11449,7 +11637,7 @@ function todayDateForFile(){
 }
 
 // Backup complet: jurnalul + ce face programul utilizabil pe alt telefon (program, profil, zile, înlocuiri, ciclu)
-var BACKUP_KEYS=['prog_update_dismiss','week_log','cycle_log','return_skip','wk_read','ask_rate','scale_days','kcal_advice_last','rez_read','adv_mode','coach_care','backup_photos','week_plans','workout_time','show_goals','coach_tips','kcal_advice_until','target_overrides','stag_dismiss','nutrition_targets','custom_program','user_profile','legacy_program','training_days','training_days_temp','exercise_swaps','morning_swaps','program_cycle_start','cycles_completed','first_cycle_done','manual_deload_until','bar_weight','gear_load','ex_bar','gear_places','show_morning','app_theme','app_mode','app_lang',
+var BACKUP_KEYS=['form_done','form_dismiss','short_dismiss','bal_dismiss','morning_extra','prog_update_dismiss','week_log','cycle_log','return_skip','wk_read','ask_rate','scale_days','kcal_advice_last','rez_read','adv_mode','coach_care','backup_photos','week_plans','workout_time','show_goals','coach_tips','kcal_advice_until','target_overrides','stag_dismiss','nutrition_targets','custom_program','user_profile','legacy_program','training_days','training_days_temp','exercise_swaps','morning_swaps','program_cycle_start','cycles_completed','first_cycle_done','manual_deload_until','bar_weight','gear_load','ex_bar','gear_places','show_morning','app_theme','app_mode','app_lang',
   // v167: și setările pauzei dintre seturi, felul rezumatului și propunerile refuzate (altfel pe telefonul nou le puneai din nou)
   'rest_timer_enabled','rest_timer_sec','rest_timer_sound','rest_timer_melody','rest_timer_bg','keep_screen','rez_mode','missed_dismiss','missed_later','pp_dismiss','deload_dismissed_until','kp_used',
   // v168: propunerile de nivel următor și de schimbare a accesoriilor refuzate
@@ -13832,7 +14020,7 @@ function showWeeklyDigest(offset){
   if(d.streak)extra.push(weekStreakTxt(d.streak));
   if(d.morningDone)extra.push(roCount(d.morningDone,'dimineață bifată','dimineți bifate'));
   var dmv=moveWeekAt(offset||0);if(dmv.total)extra.push(roCount(dmv.total,'minut de mișcare','minute de mișcare'));
-  if(extra.length)html+='<p class="help c">'+extra.join(' · ')+'</p>';
+  if(extra.length)html+='<p class="help c">'+extra.map(function(x){return '<span>'+x+'</span>';}).join(' · ')+'</p>';
   // Energia și somnul, ca bare pe 10
   var bar=function(lbl,avg,cls){
     var v=parseFloat(avg)||0;
@@ -14466,6 +14654,7 @@ window.addEventListener('load',function(){
   safeRun(updateBackupPhotosUI);
   setTimeout(function(){safeRun(photoBackupRefresh);},2000); // pozele, pregătite pentru backup
   safeRun(function(){applyMode(localStorage.getItem('app_mode')||'');}); // sincronizează meta theme-color cu aspectul salvat
+  safeRun(applyMorningExtra); // v176: minutul de echilibru adăugat de antrenor (morning_extra)
   safeRun(applyMorningSwaps); // înlocuirile de dimineață, peste rutina activă
   safeRun(function(){checkTempPlanExpired();buildSynthWorkouts();applyDayPlan();}); // zilele temporare expirate + antrenamentele antrenorului (scurt, fără echipament) + săptămâna schimbată
   safeRun(initHeader);
