@@ -1694,6 +1694,10 @@ html[data-theme="contrast"] .pg-tile.dg-gold{background:none;border-color:var(--
 .rb-rir button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:84px;padding:6px 2px;border:1.5px solid var(--acc);border-radius:12px;background:none;color:var(--acc);font:inherit}
 .rb-rir button b{font-size:26px;line-height:1}
 .rb-rir button small{font-size:12px;line-height:1.2;color:var(--muted);text-align:center}
+/* v188: răspunsul dat, când îl schimbi: plin, ca să se vadă ce era */
+.rb-rir button.on{background:var(--acc);color:var(--acc-fg)}
+.rb-rir button.on small{color:var(--acc-fg)}
+.rb-rirnow b{color:var(--text);font-weight:700}
 .rir-btns.n5 .rest-timer-btn{min-width:0;flex:1;padding-left:0;padding-right:0}
 /* v170: seria pe săptămâni, lângă dată pe Azi */
 body.on-azi .hdr-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -5151,6 +5155,9 @@ function rbDoneHtml(c){
       if(!isRIRRelevant(key))note='făcut';
       else if(!last)note='prima dată';
       else{var df=rbE1(b.kg,b.reps)-rbE1(last.kg,last.reps);ar=df>0.001?RB_UP:(df>-0.001?RB_SAME:RB_DOWN);note=df>0.001?'mai mult ca data trecută':(df>-0.001?'ca data trecută':'mai puțin ca data trecută');}
+      // v188: și răspunsul la „câte mai puteai”, ca să se vadă că se poate schimba (atingi exercițiul)
+      var rvD=rirAskable(key)&&exComplete(e,ei)?rirToday(key):null;
+      if(rvD!=null)note='<span>'+note+'</span> · <span>mai puteai '+rirTxt(rvD)+'</span>';
     }
     body+='<button class="rb-ex" onclick="openSession('+ei+')">'+rbEqIcon(key)+'<span><b>'+escHtml(key)+'</b><small>'+(ar?'<span class="rb-ar">'+ar+'</span>':'')+note+'</small></span><strong>'+val+'</strong></button>';
   });
@@ -5414,10 +5421,15 @@ function renderSession(ei){
   if(rirPromptEx){
     var fe=null,fi=-1;list.forEach(function(x,i){if(x.name===rirPromptEx){fe=x;fi=i;}});
     html+='<p class="rb-pnote big">'+escHtml(rirPromptEx)+(fe?' · '+roCount(exDoneCount(fe,fi),'set făcut','seturi făcute'):'')+'</p>';
-    html+='<p class="rb-say" style="margin-top:10px;min-height:0">Câte repetări mai puteai face la ultimul set?</p><div style="height:14px"></div><div class="rb-rir" role="group" aria-label="Repetări rămase">';
-    [[0,'0','abia a ieșit'],[1,'1',''],[2,'2',''],[3,'3',''],[4,'4+','sau mai multe']].forEach(function(x){html+='<button onclick="saveRIR('+x[0]+')"'+(x[0]===4?' aria-label="4 sau mai multe"':'')+'><b>'+x[1]+'</b>'+(x[2]?'<small>'+x[2]+'</small>':'<small>&nbsp;</small>')+'</button>';});
+    // v188: aceeași întrebare când schimbi răspunsul de după (rirEdit): răspunsul dat e plin, iar „Rămâne cum era” nu schimbă nimic
+    var rEd=rirEdit&&rirEdit.key===rirPromptEx?rirEdit:null;
+    html+='<p class="rb-say" style="margin-top:10px;min-height:0">'+(rEd&&rEd.prev!=null?'Schimbi răspunsul: câte repetări mai puteai face la ultimul set?':'Câte repetări mai puteai face la ultimul set?')+'</p><div style="height:14px"></div><div class="rb-rir" role="group" aria-label="Repetări rămase">';
+    [[0,'0','abia a ieșit'],[1,'1',''],[2,'2',''],[3,'3',''],[4,'4+','sau mai multe']].forEach(function(x){var on=!!(rEd&&rEd.prev===x[0]);html+='<button onclick="saveRIR('+x[0]+')"'+(on?' class="on" aria-pressed="true"':'')+(x[0]===4?' aria-label="4 sau mai multe'+(on?', răspunsul tău de acum':'')+'"':(on?' aria-label="'+x[1]+', răspunsul tău de acum"':''))+'><b>'+x[1]+'</b>'+(x[2]?'<small>'+x[2]+'</small>':'<small>&nbsp;</small>')+'</button>';});
     html+='</div><p class="rb-pnote">Din răspuns iese ținta de data viitoare: aproape de limită urci puțin, cu mai multe în rezervă urci mai mult.</p>';
-    html+='<button class="rb-textbtn" onclick="dismissRIR()">Sar întrebarea</button>';
+    // v188: la exercițiile unde o parte poate obosi înaintea celeilalte, regula: notezi după partea mai slabă
+    if(exSidesMatter(rirPromptEx))html+='<p class="rb-pnote"><span>O parte a obosit înaintea celeilalte?</span> <span>Răspunzi după partea mai slabă, iar la repetări treci câte a făcut ea.</span></p>';
+    if(!rEd)html+='<p class="rb-pnote">Dacă te răzgândești, îl schimbi după, din exercițiu.</p>';
+    html+=rEd?'<button class="rb-textbtn" onclick="rirEditCancel()">'+(rEd.prev!=null?'Rămâne cum era':'Nu acum')+'</button>':'<button class="rb-textbtn" onclick="dismissRIR()">Sar întrebarea</button>';
     document.body.classList.add('ss-full');cont.innerHTML=html;return;
   }
   // 2. Pauza: ceasul mare; sunetul și numărătoarea sunt ale motorului de pauză
@@ -5433,6 +5445,8 @@ function renderSession(ei){
     }
     var canUndo=!!(undoCtx&&ls&&undoCtx.key===key&&undoCtx.setNum===ls.n&&undoCtx.date===getEffectiveDateRo());
     html+='<div class="rb-saved"><span>'+escHtml(key)+(ls?' · setul '+ls.n+' salvat: '+(isRIRRelevant(key)?rbTgt(ls.d.kg,ls.d.reps):rbNum(ls.d.reps)):'')+'</span>'+(canUndo?'<button onclick="undoLastSet()">Anulează setul</button>':'')+'</div>';
+    // v188: după ultimul set, răspunsul la „câte mai puteai” rămâne la vedere și se poate schimba
+    if(ls&&exComplete(e,ei)&&!skipped)html+=rirRowHtml(key,true);
     var fwq=sessFwHtml(e,ei,ls,skipped);
     if(ls&&!fwq&&rbSetIsRecord(key,ls.n))html+='<p class="rb-coachline" style="margin-top:6px">'+RB_MEDAL+'<span>Record personal.</span></p>';
     // v178: ceasul mai mic, cu −15 s / +15 s de o parte și de alta (un rând mai puțin), ca graficul de dedesubt să încapă
@@ -5507,6 +5521,7 @@ function renderSession(ei){
     }
   }else{
     html+='<p class="rb-lead" style="margin:14px 0 0">Ai terminat seturile din plan.</p><p class="rb-pnote">Ai greșit o cifră sau un set în plus? Atinge setul: îl corectezi sau îl ștergi.</p>';
+    html+=rirRowHtml(key,false);
     html+='<button class="rb-primary c" style="margin-top:14px" onclick="sessNextAfter()">Mai departe</button>';
     html+='<button class="rb-pill rb-extra" onclick="sessAddSet()"><span>Vreau încă un set</span><small>opțional, peste plan</small></button>';
   }
@@ -7141,8 +7156,37 @@ function updateRestTimerDur(){
 }
 
 var rirPromptEx=null;
+// ═══ v188: „CÂTE MAI PUTEAI?” SE POATE SCHIMBA DUPĂ (ownerul, 7 dec 2026: „după ce alegi, dispare; să-l poți schimba dacă te
+// răzgândești, mai ales că influențează exercițiile viitoare”). Răspunsul de azi stă sub seturi (exercițiul terminat), în pauza de
+// după ultimul set și pe ecranul de final; „Schimb” deschide aceeași întrebare, cu răspunsul dat plin. Se scrie peste rândul `rir`
+// al zilei (aceeași cheie), deci antrenorul (Coach.lastRIRNum) îl ia pe cel nou data viitoare. Nimic nou în formatul datelor.
+var rirEdit=null; // {key, prev: 0–4 | null} cât timp schimbi răspunsul
+// Exercițiile la care se pune întrebarea (aceeași regulă ca la salvarea ultimului set)
+function rirAskable(key){return isRIRRelevant(key)&&!aziDeloadDay&&!aziLightDay&&!aziReturn;}
+// Răspunsul de azi (0–4) sau null
+function rirToday(key){
+  var d=getEffectiveDateRo(),r=null;
+  loadStore().rows.forEach(function(x){if(x.type==='rir'&&x.date===d&&x.exercise===key)r=x;});
+  return r?Coach.rirValue(r):null;
+}
+function rirTxt(v){return v>=4?'4+':String(v);}
+// Rândul cu răspunsul și „Schimb” (sau „Spun acum”, dacă ai sărit întrebarea). rest = în pauză: doar dacă ai răspuns
+function rirRowHtml(key,rest){
+  if(!rirAskable(key))return '';
+  var rv=rirToday(key),sk=encKey(key);
+  if(rv==null&&rest)return '';
+  if(rv==null)return '<div class="rb-saved rb-rirnow"><span>Nu mi-ai spus câte mai puteai la ultimul set.</span><button onclick="rirEditOpen(\''+sk+'\')">Spun acum</button></div>';
+  return '<div class="rb-saved rb-rirnow"><span><span>La ultimul set mai puteai:</span> <b>'+rirTxt(rv)+'</b></span><button onclick="rirEditOpen(\''+sk+'\')" aria-label="Schimb răspunsul: câte mai puteai">Schimb</button></div>';
+}
+function rirEditOpen(keyEnc){
+  var key=decodeURIComponent(keyEnc);
+  if(!sessionOpen||!rirAskable(key))return;
+  rirEdit={key:key,prev:rirToday(key)};rirPromptEx=key;
+  renderSession(sessionExIdx);window.scrollTo(0,0);
+}
+function rirEditCancel(){rirPromptEx=null;rirEdit=null;if(sessionOpen)renderSession(sessionExIdx);}
 function showRIRPrompt(exName){
-  rirPromptEx=exName;
+  rirPromptEx=exName;rirEdit=null;
   if(sessionOpen){renderSession(sessionExIdx);window.scrollTo(0,0);return;} // în antrenament întrebarea e un ecran, nu o bandă
   var el=document.getElementById('rirPrompt');
   document.getElementById('rirPromptTitle').textContent='Câte mai puteai: '+exName.slice(0,28)+(exName.length>28?'…':'');
@@ -7152,6 +7196,7 @@ function showRIRPrompt(exName){
 }
 
 function dismissRIR(){
+  if(rirEdit){rirEditCancel();return;}
   var el=document.getElementById('rirPrompt');
   el.classList.remove('show');
   clearTimeout(el._t);
@@ -7166,11 +7211,21 @@ function saveRIR(val){
   if(!rirPromptEx)return;
   var idx=getEffectiveDayIdx(),num=typeof val==='number'?Math.max(0,Math.min(4,val)):null;
   var note=num!=null?Coach.rirNote(num):val;
+  // addRow înlocuiește răspunsul aceleiași zile la același exercițiu (cheia dată + exercițiu), deci schimbarea nu lasă două
   addRow({date:getEffectiveDateRo(),day:schedule[idx].day,type:'rir',exercise:rirPromptEx,set:'',reps:num!=null?num:'',kg:'',note:note});
   var el=document.getElementById('rirPrompt');
   el.classList.remove('show');
   clearTimeout(el._t);
-  rirPromptEx=null;
+  var wasEdit=rirEdit&&rirEdit.key===rirPromptEx?rirEdit:null;
+  rirPromptEx=null;rirEdit=null;
+  if(wasEdit&&sessionOpen){
+    // v188: răspunsul schimbat după: rămâi unde erai (exercițiul sau pauza); ținta de data viitoare se socotește din noul răspuns
+    var nv=num!=null?num:Coach.rirValue({note:note});
+    if(navigator.vibrate)navigator.vibrate(15);
+    renderSession(sessionExIdx);
+    showToast(wasEdit.prev===nv?'Rămâne '+rirTxt(nv)+'.':(wasEdit.prev==null?'Notat':'Schimbat')+': mai puteai '+rirTxt(nv)+'. Ținta de data viitoare ține cont de asta.',null,true);
+    return;
+  }
   if(sessionOpen){sessAfterFelt();return;}
   var rv=num!=null?num:Coach.rirValue({note:note});
   showToast(rv>=4?'Notat. Data viitoare îți propun mai mult.':rv<=1?'Notat. Data viitoare urci doar puțin.':'Notat. Mergi mai departe pe program.',null,true);
@@ -7369,6 +7424,8 @@ function kgConventionFor(e){
 
 // Exerciții unde diferența stânga/dreapta contează (izolări de braț, unilaterale de picior)
 var UNILATERAL_RX=/biceps|curl|triceps|lateral|fandăr|lunge|step-?back|step-?up|bulgar|split squat|un braț|o mână|concentr|kickback/i;
+// v188: o parte poate obosi înaintea celeilalte (unilaterale în bibliotecă sau după nume: brațe cu gantere, fandări)
+function exSidesMatter(name){var db=exDbOf(name);return !!((db&&db.unilateral)||UNILATERAL_RX.test(String(name||'')));}
 // ═══ v172: ÎNLOCUIRILE — variantele și fișa exercițiului ═══
 // v175: prin ProgramGenerator.byName, care recunoaște și numele vechi din programul standard (NAME_ALIAS)
 function exDbOf(name){return window.ProgramGenerator?ProgramGenerator.byName(name):null;}
@@ -7442,7 +7499,7 @@ function bwHarderOf(db){
 }
 // Ce notezi la un exercițiu
 function exLogTxt(db,name){
-  var uni=(db&&db.unilateral)||UNILATERAL_RX.test(name);
+  var uni=(db&&db.unilateral)||exSidesMatter(name);
   var t;
   if(db&&db.timeBased)t='Câte secunde ai ținut.';
   else if(isBodyweightEx(name))t='Doar repetările. Nu-ți cer greutate și nu apare calculatorul de discuri. Dacă ții totuși ceva în mâini, notezi și greutatea.';
@@ -7453,7 +7510,7 @@ function exLogTxt(db,name){
     else if(eq.indexOf('cablu')>=0||eq.indexOf('aparate')>=0)t='Cifra de pe plăcuțele aparatului și repetările.';
     else t='Greutatea și repetările.';
   }
-  return '<span>'+t+'</span>'+(uni?' <span>Începi cu partea mai slabă; cealaltă face exact la fel.</span>':'');
+  return '<span>'+t+'</span>'+(uni?' <span>Începi cu partea mai slabă; cealaltă face exact la fel.</span> <span>Dacă o parte nu termină repetările, notezi ce a făcut ea, iar la „câte mai puteai” răspunzi tot după ea.</span>':'');
 }
 // Cum crește un exercițiu
 function exGrowTxt(db,name,star,target){
