@@ -46,7 +46,7 @@ var HT='Hip thrust cu bara pe bancă plată',BP='Împins cu bara la bancă (benc
     await page.reload();
     await page.waitForFunction(function(){return typeof sessList==='function'&&sessList().length>0;});
     var en=lang==='en';
-    async function shot(n){if(SHOTS)await page.screenshot({path:path.join(SHOTS,'calc-'+lang+'-'+mode+'-'+n+'.png')});}
+    async function shot(n){if(SHOTS){await page.waitForTimeout(300);await page.screenshot({path:path.join(SHOTS,'calc-'+lang+'-'+mode+'-'+n+'.png')});}}
     var sheet=function(){return page.evaluate(function(){var m=document.getElementById('aziSheet');return {open:m.classList.contains('show'),ttl:document.getElementById('aziSheetTtl').innerText,txt:document.getElementById('aziSheetBody').innerText};});};
     var row=function(sel){return page.evaluate(function(s){var b=document.querySelector(s);return b?b.innerText:null;},sel);};
     var kgOf=function(name,n){return page.evaluate(function(a){var d=setData[a.n]&&setData[a.n][a.s];return d?parseFloat(d.kg):null;},{n:name,s:n});};
