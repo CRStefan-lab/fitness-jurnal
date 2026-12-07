@@ -1734,6 +1734,7 @@ body.on-azi .hdr-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rb-rnd:disabled{opacity:.35}
 .rb-fin{font-size:30px;max-width:160px;display:block;margin:0 auto}
 .rb-prw small{display:block;font-size:14px;color:var(--muted)}
+.rb-prw.rb-fh>span{text-align:left;white-space:normal}
 </style>
 </head>
 <body class="on-azi">
@@ -4458,8 +4459,8 @@ function moveSegs(w){return rbSegs(5,Math.min(5,Math.floor(w.total/Analytics.MOV
 function aziMoveHtml(c,training){
   var w=moveWeekNow(),td=w.days[todayIdx()];
   if(training)return '<div class="rb-move">'+rbRow('Mișcare',moveWeekTxt(w),'moveSheet()')+'</div>';
-  if(!td)return '<section class="rb-block rb-bleed">'+RB_WALK+'<span><b>Mersul</b><small>'+Analytics.MOVE_WALK+' de minute în pas alert</small>'+moveSegs(w)+'</span><button class="rb-pill on" onclick="moveQuick()">Am mers</button></section>';
-  return '<section class="rb-block rb-bleed">'+RB_WALK+'<span><b>Mersul</b><small><span>făcut</span> · '+moveWeekTxt(w)+'</small>'+moveSegs(w)+'</span><button class="rb-pill" onclick="moveSheet()">Văd</button></section>';
+  if(!td)return '<section class="rb-block rb-bleed">'+RB_WALK+'<span onclick="moveSheet()"><b>Mersul</b><small>'+Analytics.MOVE_WALK+' de minute în pas alert</small>'+moveSegs(w)+'</span><button class="rb-pill on" onclick="moveQuick()">Am mers</button></section>';
+  return '<section class="rb-block rb-bleed">'+RB_WALK+'<span onclick="moveSheet()"><b>Mersul</b><small><span>făcut</span> · '+moveWeekTxt(w)+'</small>'+moveSegs(w)+'</span><button class="rb-pill" onclick="moveSheet()">Văd</button></section>';
 }
 // O atingere în ziua de mers: 30 de minute pe azi (se pot potrivi din foaie)
 function moveQuick(){
@@ -7675,7 +7676,7 @@ function progFormHtml(){
       if(o.w!=null)p.push('<span>talie</span> <span data-noi18n>'+rbNum(o.w)+'</span>');
       if(o.p!=null)p.push('<span>puls</span> <span data-noi18n>'+o.p+'</span>');
       if(o.b!=null)p.push('<span>echilibru</span> <span>'+(o.b?'reușit':'încă nu')+'</span>');
-      s+='<div class="rb-prw'+(i===keys.length-1?' last':'')+'"><span>'+progDate(A.fromDayNum(n))+'<small>'+p.join(' · ')+'</small></span></div>';
+      s+='<div class="rb-prw rb-fh'+(i===keys.length-1?' last':'')+'"><span>'+progDate(A.fromDayNum(n))+'<small>'+p.join(' · ')+'</small></span></div>';
     });
   }
   s+='<button class="rb-primary c" style="margin-top:18px" onclick="formOpen()">'+(any?'Fac o verificare nouă':'Fac prima verificare')+'</button>';
