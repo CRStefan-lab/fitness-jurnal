@@ -487,13 +487,20 @@ var MORNING_EASY_SWAP={
   morn_plank:{name:'Plank (pe genunchi la nevoie)',target:'2×30 sec'},
   morn_plank_lateral:{name:'Plank lateral pe genunchi',target:'2×20 sec/parte'}
 };
+// v176: de la 60 de ani, un minut de echilibru în fiecare dimineață. Exercițiile de echilibru scad căderile cu ~24 %
+// (cu forța împreună ~34 %), iar forța singură nu are dovezi destule (Sherrington 2019, Cochrane). Stă în rutina de
+// dimineață, nu în antrenament: nu lungește nimic din ce se face cu greutăți.
+var BALANCE_AGE=60;
+var MORNING_BALANCE={id:'morn_echilibru',name:'Stat într-un picior',target:'30 sec/picior'};
 function morningFor(type,profile){
-  var t=MORNING_TEMPLATES[type]||MORNING_TEMPLATES.full;
-  if(profile.experience!=='incepator')return t;
-  return {label:t.label,sub:t.sub,duration:t.duration,list:t.list.map(function(it){
+  var t=MORNING_TEMPLATES[type]||MORNING_TEMPLATES.full,list=t.list;
+  if(profile.experience==='incepator')list=list.map(function(it){
     var sw=MORNING_EASY_SWAP[it.id];
     return sw?{id:it.id,name:sw.name,target:sw.target}:it;
-  })};
+  });
+  if(+profile.age>=BALANCE_AGE)list=list.concat([{id:MORNING_BALANCE.id,name:MORNING_BALANCE.name,target:MORNING_BALANCE.target}]);
+  if(list===t.list)return t;
+  return {label:t.label,sub:t.sub,duration:t.duration,list:list};
 }
 
 /* ───────────────────────────────────────────────────────────────
@@ -783,8 +790,9 @@ function generateProgram(profile){
 
   split.days.forEach(function(day){
     if(day.type==='recovery'){
+      // v176: ziua fără antrenament e „zi de mers" (30 de minute în pas alert, notate pe Azi ca minute de mișcare),
+      // deci „Pași parcurși" nu mai e o activitate din listă; programele mai vechi îl au încă, iar aplicația îl scoate la pornire
       exercises[day.key]={label:day.label,icon:day.icon,duration:'Ușor',list:[
-        {star:false,name:'Pași parcurși (țintă zilnică)',sets:1,target:'—'},
         {star:false,name:'Plank + Dead bug',sets:2,target:'30 sec + 10/parte'}
       ]};
       morningRoutines[day.key]=morningFor('recovery',profile);
@@ -922,7 +930,7 @@ var API={
   LOAD_REL:LOAD_REL,
   BW_HARDER:BW_HARDER,
   EQUIPMENT_PROFILES:EQUIPMENT_PROFILES,
-  MORNING_TEMPLATES:MORNING_TEMPLATES,
+  MORNING_TEMPLATES:MORNING_TEMPLATES,BALANCE_AGE:BALANCE_AGE,MORNING_BALANCE:MORNING_BALANCE,
   generateProgram:generateProgram,
   GEN:GEN,
   targetFor:targetFor,

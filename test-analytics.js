@@ -1489,5 +1489,78 @@ console.log('▸ v174 — măsura volumului după obiectiv');
   eq(A.programCarrySwaps(n5,null,d5.map).dropped.length,0,'fără înlocuiri, nimic');
 })();
 
+// ═══ v176 — formă și sănătate: minutele de mișcare, verificarea de formă, varianta scurtă, starea de bine ═══
+console.log('\n── v176: mișcarea, verificarea de formă, varianta de 30 de minute, energia ──');
+(function(){
+  var ref=new Date(2026,11,9); // miercuri, 9 dec 2026; săptămâna = 7–13 dec
+  var mv=function(d,m,ex){return {type:'miscare',date:d,exercise:ex||'min',reps:m};};
+  var w0=A.moveWeek([],ref);
+  eq(w0.total+'/'+w0.target+'/'+w0.left+'/'+w0.ok,'0/150/150/false','fără nimic notat: 0 din 150');
+  var w1=A.moveWeek([mv('07.12.2026',30),mv('09.12.2026','45'),mv('13.12.2026',20),mv('06.12.2026',60),mv('14.12.2026',60),{type:'antrenament',date:'08.12.2026',exercise:'Goblet squat',reps:10,kg:20}],ref);
+  eq(w1.days.join(),'30,0,45,0,0,0,20','minutele pe zile, doar din săptămâna cerută; forța nu se numără');
+  eq(w1.total+'/'+w1.left+'/'+w1.ok,'95/55/false','totalul și cât mai e până la 150');
+  eq(A.roDate(w1.mon),'07.12.2026','săptămâna începe lunea');
+  var w2=A.moveWeek([mv('07.12.2026',30),mv('08.12.2026',30),mv('10.12.2026',30),mv('12.12.2026',30),mv('13.12.2026',30)],ref);
+  eq(w2.total+'/'+w2.left+'/'+w2.ok,'150/0/true','cinci zile de mers de 30 de minute = ținta OMS');
+  eq(A.moveWeek([mv('07.12.2026',30,'mers'),mv('07.12.2026',20,'alt')],ref).days[0],50,'două feluri în aceeași zi se adună');
+  eq([A.moveMinutes('abc'),A.moveMinutes(-5),A.moveMinutes(29.6),A.moveMinutes(99999)].join(),'0,0,30,600','minutele ciudate: zero, rotunjit, plafon pe zi');
+  eq(A.moveWeek([mv('07.12.2026',99999),mv('07.12.2026',50,'alt')],ref).days[0],600,'o zi nu trece de plafon');
+  eq(A.MOVE_WALK*5,A.MOVE_TARGET,'cu două zile de forță, cele cinci zile de mers dau exact ținta');
+
+  // talia față de înălțime
+  eq(JSON.stringify(A.formWaist(84,175)),'{"v":84,"ratio":0.48,"limit":87.5,"st":"ok"}','talia sub jumătate din înălțime');
+  eq(A.formWaist(92,175).st+'/'+A.formWaist(106,175).st,'over/high','peste jumătate / de la 0,6');
+  eq(A.formWaist(87.5,175).st,'over','exact jumătate nu mai e „sub”');
+  eq(A.formWaist(84,0)+'/'+A.formWaist(0,175)+'/'+A.formWaist(300,175)+'/'+A.formWaist('x',175),'null/null/null/null','fără înălțime sau cu talie imposibilă: nimic');
+  // pulsul
+  eq(JSON.stringify(A.formPulse(64,70)),'{"v":64,"d":-6,"st":"ok"}','pulsul față de data trecută');
+  eq(JSON.stringify(A.formPulse('58')),'{"v":58,"d":null,"st":"ok"}','prima dată nu are cu ce se compara');
+  eq(A.formPulse(104,90).st,'high','peste 100 în repaus = de spus medicului');
+  eq(A.formPulse(20)+'/'+A.formPulse(200)+'/'+A.formPulse(''),'null/null/null','puls imposibil: nimic');
+  eq(A.formBalanceAsk(49)+'/'+A.formBalanceAsk(50)+'/'+A.formBalanceAsk(undefined),'false/true/false','echilibrul se întreabă de la 50 de ani');
+  // istoricul
+  var fr=function(d,k,v){return {type:'forma',date:d,exercise:k,reps:v};};
+  var fh=A.formHistory([fr('01.12.2026','puls',62),fr('06.10.2026','puls',68),fr('01.12.2026','echilibru',1),fr('06.10.2026','echilibru',0),fr('02.12.2026','puls',999),fr('02.12.2026','echilibru',5)],
+    [{date:'01.12.2026',waist:88},{date:'06.10.2026',waist:91},{date:'03.12.2026',weight:80,waist:null}]);
+  eq(fh.pulse.map(function(x){return x.v;}).join()+' · '+fh.balance.map(function(x){return x.v;}).join()+' · '+fh.waist.map(function(x){return x.v;}).join(),'68,62 · 0,1 · 91,88','de la cea mai veche; valorile imposibile nu intră');
+  eq(A.roDate(fh.last),'01.12.2026','ultima zi cu ceva notat');
+  eq(A.formHistory([],[]).last,null,'nimic notat');
+  // când se propune
+  eq(A.formCheckDue({week:8,later:false,cycle:1,ref:ref}),true,'săptămâna ușoară: se propune');
+  eq(A.formCheckDue({week:1,later:true,cycle:2,ref:ref}),true,'prima săptămână a ciclului următor: tot acolo');
+  eq(A.formCheckDue({week:1,later:false,cycle:1,ref:ref})+'/'+A.formCheckDue({week:5,later:true,cycle:2,ref:ref}),'false/false','nu la început și nu la mijloc de ciclu');
+  eq(A.formCheckDue({week:8,cycle:1,doneId:1,ref:ref})+'/'+A.formCheckDue({week:1,later:true,cycle:2,doneId:'1',ref:ref}),'false/false','o dată pe capăt de ciclu');
+  eq(A.formCheckDue({week:8,cycle:2,doneId:1,ref:ref}),true,'la capătul următor, din nou');
+  eq(A.formCheckDue({week:8,cycle:1,lastN:A.dayNum(ref)-5,ref:ref})+'/'+A.formCheckDue({week:8,cycle:1,lastN:A.dayNum(ref)-20,ref:ref}),'false/true','făcută de curând din Progres: nu se mai cere');
+  eq(A.formCheckDue({week:8,cycle:1,dismissedUntil:'2026-12-20',ref:ref})+'/'+A.formCheckDue({week:8,cycle:1,dismissedUntil:'2026-12-01',ref:ref}),'false/true','„Nu acum” amână');
+
+  // varianta de 30 de minute
+  var W=function(p,d,x,cur){return {p:p,d:d,x:x?1:0,cur:!!cur};};
+  eq(JSON.stringify(A.shortPlanDue({weeks:[W(4,4),W(4,2),W(4,1),W(4,0,0,1)],ref:ref})),'{"p":8,"d":3}','două săptămâni încheiate sub trei sferturi');
+  eq(A.shortPlanDue({weeks:[W(4,2),W(4,3),W(4,0,0,1)],ref:ref}),null,'trei din patru = exact trei sferturi, nu sub');
+  eq(JSON.stringify(A.shortPlanDue({weeks:[W(3,2),W(3,2),W(3,1,0,1)],ref:ref})),'{"p":6,"d":4}','două din trei, două săptămâni la rând');
+  eq(A.shortPlanDue({weeks:[W(4,1),W(4,4),W(4,0,0,1)],ref:ref})+'/'+A.shortPlanDue({weeks:[W(4,4),W(4,1),W(4,0,0,1)],ref:ref}),'null/null','o singură săptămână slabă nu ajunge');
+  eq(A.shortPlanDue({weeks:[W(4,1,1),W(4,1),W(4,0,0,1)],ref:ref}),null,'săptămâna cu boală sau durere nu se pune');
+  eq(A.shortPlanDue({weeks:[W(4,0),W(4,0),W(4,0,0,1)],ref:ref}),null,'două săptămâni fără niciun antrenament = pauză, nu lipsă de timp');
+  eq(A.shortPlanDue({weeks:[W(4,1),W(4,1,0,1)],ref:ref}),null,'săptămâna de acum nu se judecă');
+  eq(A.shortPlanDue({weeks:[W(4,1),W(4,1),W(4,0,0,1)],time:30,ref:ref}),null,'cine e deja pe 30 de minute nu mai primește propunerea');
+  eq(A.shortPlanDue({weeks:[W(4,1),W(4,1),W(4,0,0,1)],dismissedUntil:'2026-12-31',ref:ref}),null,'amânată');
+  eq(A.shortPlanDue({weeks:[W(1,0),W(1,0)],ref:ref})+'/'+A.shortPlanDue({}),'null/null','un singur antrenament plănuit sau nimic: nu se propune');
+
+  // energia în zilele cu antrenament
+  var rows=[],d;
+  var en=function(day,v,tr){rows.push({type:'rating',date:(day<10?'0':'')+day+'.11.2026',exercise:'energy',note:String(v)});if(tr)rows.push({type:'antrenament',date:(day<10?'0':'')+day+'.11.2026',exercise:'Goblet squat',set:1,reps:10,kg:20});};
+  [[2,8,1],[3,6,0],[4,7,1],[5,6,0],[6,8,1],[7,5,0],[9,7,1],[10,6,0]].forEach(function(x){en(x[0],x[1],x[2]);});
+  rows.push({type:'rating',date:'11.11.2026',exercise:'sleep',note:'3'},{type:'antrenament',date:'12.11.2026',exercise:'Pași parcurși (țintă zilnică)',set:1,reps:8000,kg:0},{type:'rating',date:'12.11.2026',exercise:'energy',note:'6'},{type:'rating',date:'02.12.2026',exercise:'energy',note:'1'});
+  d=A.energyByTraining(rows,new Date(2026,10,1),new Date(2026,11,1),function(n){return n.indexOf('Pași')<0;});
+  eq(JSON.stringify(d),'{"trained":{"days":4,"energy":7.5},"other":{"days":5,"energy":5.8},"d":1.7,"st":"up"}','media energiei în zilele cu forță față de celelalte; pașii nu fac zi de antrenament, somnul și luna următoare nu intră');
+  eq(A.energyByTraining(rows.slice(0,10),new Date(2026,10,1),new Date(2026,11,1)),null,'sub patru zile notate de un fel: nimic');
+  var same=[];[[2,7,1],[3,7,0],[4,6,1],[5,7,0],[6,7,1],[7,6,0],[9,7,1],[10,7,0]].forEach(function(x){same.push({type:'rating',date:'0'+x[0]+'.11.2026'.slice(0),exercise:'energy',note:String(x[1])});if(x[2])same.push({type:'antrenament',date:'0'+x[0]+'.11.2026',exercise:'a',set:1,reps:5,kg:5});});
+  same=same.map(function(r){r.date=r.date.replace(/^0(\d\d)\./,'$1.');return r;});
+  eq(A.energyByTraining(same,new Date(2026,10,1),new Date(2026,11,1)).st,'same','sub o jumătate de punct = cam la fel');
+  var down=rows.map(function(r){return r.type==='rating'&&r.exercise==='energy'?{type:r.type,date:r.date,exercise:r.exercise,note:String(11-(+r.note))}:r;});
+  eq(A.energyByTraining(down,new Date(2026,10,1),new Date(2026,11,1),function(n){return n.indexOf('Pași')<0;}).st,'down','și invers, spus cinstit');
+})();
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);

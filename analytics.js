@@ -1742,6 +1742,103 @@ function personalMilestones(rows,o){
   return out;
 }
 
+// ═══ v176 — FORMĂ ȘI SĂNĂTATE: mișcarea de anduranță, verificarea de formă, varianta scurtă propusă la timp, starea de bine ═══
+// MIȘCAREA care ridică pulsul (mers alert, bicicletă, înot). OMS 2020 cere cel puțin 150 de minute pe săptămână, PE LÂNGĂ
+// cele două zile de forță; cine le face pe amândouă are cel mai mic risc (Momma 2022). Antrenamentele de forță nu se numără
+// aici: altfel rândul ar ieși mereu „acoperit" și golul (anduranța) ar rămâne ascuns. Rândurile `miscare` țin minutele unei
+// zile în `reps`; zilele fără antrenament sunt „zile de mers" (MOVE_WALK minute).
+var MOVE_TARGET=150,MOVE_WALK=30,MOVE_DAY_MAX=600;
+function moveMinutes(v){var n=Math.round(parseFloat(v));return isFinite(n)&&n>0?Math.min(MOVE_DAY_MAX,n):0;}
+// Săptămâna (luni–duminică) în care cade `ref` → {mon, days:[7 × minute], total, target, left, ok}
+function moveWeek(rows,ref){
+  var rn=dayNum(ref||new Date()),mon=mondayOf(rn),days=[0,0,0,0,0,0,0];
+  (rows||[]).forEach(function(r){
+    if(!r||r.type!=='miscare')return;
+    var n=dayNum(r.date);if(n==null||n<mon||n>mon+6)return;
+    days[n-mon]=Math.min(MOVE_DAY_MAX,days[n-mon]+moveMinutes(r.reps));
+  });
+  var total=days.reduce(function(a,b){return a+b;},0);
+  return {mon:mon,days:days,total:total,target:MOVE_TARGET,left:Math.max(0,MOVE_TARGET-total),ok:total>=MOVE_TARGET};
+}
+// VERIFICAREA DE FORMĂ, la sfârșit de ciclu: trei repere de sănătate care nu țin de kilogramele ridicate.
+//  · talia sub jumătate din înălțime (NICE 2022: 0,5–0,59 = risc crescut, de la 0,6 = risc mare)
+//  · pulsul în repaus (Zhang 2016: fiecare 10 bătăi pe minut în plus ≈ 9 % risc în plus); peste 100 în repaus = de spus medicului
+//  · de la 50 de ani, statul 10 secunde într-un picior (Araujo 2022)
+var FORM_BAL_AGE=50,FORM_PULSE=[30,130],FORM_WAIST=[40,200],FORM_FRESH_DAYS=14;
+function formWaist(waist,height){
+  var w=parseFloat(waist),h=parseFloat(height);
+  if(!(w>=FORM_WAIST[0]&&w<=FORM_WAIST[1])||!(h>=120&&h<=230))return null;
+  var r=Math.round(w/h*100)/100;
+  return {v:w,ratio:r,limit:Math.round(h/2*10)/10,st:r>=0.6?'high':(r>=0.5?'over':'ok')};
+}
+function formPulse(v,prev){
+  var n=Math.round(parseFloat(v));
+  if(!(n>=FORM_PULSE[0]&&n<=FORM_PULSE[1]))return null;
+  var p=Math.round(parseFloat(prev));
+  return {v:n,d:(p>=FORM_PULSE[0]&&p<=FORM_PULSE[1])?n-p:null,st:n>100?'high':'ok'};
+}
+function formBalanceAsk(age){return +age>=FORM_BAL_AGE;}
+// Ce s-a notat la verificări, de la cea mai veche: rândurile `forma` (exercise 'puls' = bătăi pe minut, 'echilibru' = 1 ține
+// 10 secunde / 0 încă nu) și talia din măsurători → {pulse:[{n,v}], balance:[{n,v}], waist:[{n,v}], last: ultima zi cu ceva notat}
+function formHistory(rows,meas){
+  var out={pulse:[],balance:[],waist:[],last:null};
+  (rows||[]).forEach(function(r){
+    if(!r||r.type!=='forma')return;var n=dayNum(r.date);if(n==null)return;
+    if(r.exercise==='puls'){var p=formPulse(r.reps);if(p)out.pulse.push({n:n,v:p.v});}
+    else if(r.exercise==='echilibru'){var b=parseFloat(r.reps);if(b===0||b===1)out.balance.push({n:n,v:b});}
+  });
+  (meas||[]).forEach(function(m){var n=m?dayNum(m.date):null,w=m?parseFloat(m.waist):NaN;if(n!=null&&w>=FORM_WAIST[0]&&w<=FORM_WAIST[1])out.waist.push({n:n,v:w});});
+  ['pulse','balance','waist'].forEach(function(k){
+    out[k].sort(function(a,b){return a.n-b.n;});
+    if(out[k].length){var l=out[k][out[k].length-1].n;if(out.last===null||l>out.last)out.last=l;}
+  });
+  return out;
+}
+// Se propune la capătul ciclului (ca rotația), o dată pe capăt (doneId = capătul la care s-a făcut ultima), nu în zilele
+// de după o verificare făcută din Progres și nu cât e amânată
+function formCheckDue(o){
+  o=o||{};
+  if(!cycleEdge(o.week,o.later))return false;
+  if(o.doneId!=null&&o.doneId!==''&&+o.doneId===rotationEdgeId(o.week,o.cycle))return false;
+  var rn=dayNum(o.ref||new Date());
+  if(o.lastN!=null&&rn-o.lastN<FORM_FRESH_DAYS)return false;
+  if(o.dismissedUntil&&isoOfNum(rn)<=o.dismissedUntil)return false;
+  return true;
+}
+// VARIANTA SCURTĂ, PROPUSĂ LA TIMP. Lipsa de timp e piedica numită cel mai des (Hoare 2017), iar puțin tot crește forța
+// (Androulakis-Korakakis 2020). Când ultimele două săptămâni încheiate au ieșit fiecare sub trei sferturi din plan (fără
+// cele iertate: boală, durere), antrenorul propune antrenamentele de 30 de minute. weeks = lista din seria pe săptămâni
+// ({p plănuite, d făcute, x iertată, cur cea de acum}). Două săptămâni fără niciun antrenament = pauză, nu lipsă de timp.
+var SHORT_RATIO=0.75;
+function shortPlanDue(o){
+  o=o||{};
+  if(+o.time===30)return null;
+  if(o.dismissedUntil&&isoOfNum(dayNum(o.ref||new Date()))<=o.dismissedUntil)return null;
+  var w=(o.weeks||[]).filter(function(x){return x&&!x.cur;});
+  if(w.length<2)return null;
+  var a=w[w.length-2],b=w[w.length-1];
+  function low(x){var p=+x.p||0,d=+x.d||0;return !x.x&&p>=2&&d/p<SHORT_RATIO;}
+  if(!low(a)||!low(b)||!((+a.d||0)+(+b.d||0)))return null;
+  return {p:(+a.p)+(+b.p),d:(+a.d||0)+(+b.d||0)};
+}
+// STAREA DE BINE în rezumatul lunii: energia notată în zilele cu antrenament față de celelalte zile notate
+// (cel puțin 4 zile de fiecare fel; sub o jumătate de punct diferență = „cam la fel")
+function energyByTraining(rows,from,to,isStrength){
+  var a=dayNum(from),z=dayNum(to),tr={},en={};
+  if(a==null||z==null)return null;
+  (rows||[]).forEach(function(r){
+    if(!r)return;var n=dayNum(r.date);if(n==null||n<a||n>=z)return;
+    if(r.type==='antrenament'){if(!isStrength||isStrength(r.exercise))tr[n]=1;}
+    else if(r.type==='rating'&&r.exercise==='energy'){var v=validRating(r.note);if(v!==null)en[n]=v;}
+  });
+  var T=[],O=[];
+  Object.keys(en).forEach(function(n){(tr[n]?T:O).push(en[n]);});
+  if(T.length<4||O.length<4)return null;
+  function av(x){return Math.round(x.reduce(function(p,q){return p+q;},0)/x.length*10)/10;}
+  var at=av(T),ao=av(O),d=Math.round((at-ao)*10)/10;
+  return {trained:{days:T.length,energy:at},other:{days:O.length,energy:ao},d:d,st:d>=0.5?'up':(d<=-0.5?'down':'same')};
+}
+
 
 var API={
   parseRo:parseRo,dayNum:dayNum,fromDayNum:fromDayNum,weekdayOf:weekdayOf,mondayOf:mondayOf,roDate:roDate,
@@ -1770,6 +1867,9 @@ var API={
   chartGaps:chartGaps,rollingMean:rollingMean,weeklyPoints:weeklyPoints,chartTicks:chartTicks,chartRanges:chartRanges,
   PLATES_ALL:PLATES_ALL,PLATES_DEFAULT:PLATES_DEFAULT,plateLoad:plateLoad,loadableNear:loadableNear,loadStep:loadStep,findWeightNext:findWeightNext,gearClean:gearClean,barFor:barFor,
   GYM_GEAR:GYM_GEAR,DB_STEPS:DB_STEPS,gearDefault:gearDefault,placeNames:placeNames,isoPlus:isoPlus,placesClean:placesClean,placeNow:placeNow,placeById:placeById,placeChoose:placeChoose,placeDaysLeft:placeDaysLeft,placeAdd:placeAdd,placeDel:placeDel,
+  MOVE_TARGET:MOVE_TARGET,MOVE_WALK:MOVE_WALK,MOVE_DAY_MAX:MOVE_DAY_MAX,moveMinutes:moveMinutes,moveWeek:moveWeek,
+  FORM_BAL_AGE:FORM_BAL_AGE,FORM_PULSE:FORM_PULSE,FORM_WAIST:FORM_WAIST,formWaist:formWaist,formPulse:formPulse,formBalanceAsk:formBalanceAsk,formHistory:formHistory,formCheckDue:formCheckDue,
+  SHORT_RATIO:SHORT_RATIO,shortPlanDue:shortPlanDue,energyByTraining:energyByTraining,
   weekStreak:weekStreak,returnInfo:returnInfo,RETURN_GAP:RETURN_GAP,RETURN_RESTART:RETURN_RESTART,cycleCompare:cycleCompare,usualStart:usualStart,personalMilestones:personalMilestones
 };
 if(typeof module!=='undefined'&&module.exports){module.exports=API;}

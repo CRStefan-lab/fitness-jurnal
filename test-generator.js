@@ -410,5 +410,58 @@ console.log('\n▸ v175 — auditul: tras de sus + ramat, fără dubluri, spatel
   Object.keys(G.NAME_ALIAS).forEach(function(nm){assert(!G.EXERCISE_DB.some(function(e){return e.name===nm;})&&DB[G.NAME_ALIAS[nm]],'numele vechi nu ține locul unuia din bibliotecă: '+nm);});
 })();
 
+// ═══ v176 — PAZA SCOPULUI ═══
+// Aplicația e pentru oameni care vor să fie în formă și sănătoși, nu pentru culturism: antrenamente scurte și simple.
+// Orice schimbare a generatorului trebuie să treacă pe aici, pe TOATE combinațiile, la toate obiectivele și vârstele.
+console.log('\n▸ v176 — paza scopului: scurt, simplu, aceleași exerciții la orice obiectiv; echilibrul de la 60 de ani');
+(function(){
+  var n=0,bad={dur:[],sets:[],size:[],rec:[],morn:[],goal:[],bal:[],steps:[]},maxDur=0,maxSets=0;
+  ['M','F','N'].forEach(function(sex){[22,47,59,60,72].forEach(function(age){['incepator','intermediar'].forEach(function(xp){
+  [['bodyweight',false],['home_min',false],['home_min',true],['gym',false]].forEach(function(eq){G.allowedDays(eq[0]).forEach(function(d){['echilibrat','glute'].forEach(function(em){
+    var first=null;
+    ['fit','slabit','recomp','masa'].forEach(function(goal){
+      var r=G.generateProgram({sex:sex,age:age,height:170,weight:70,experience:xp,equipment:eq[0],hasBara:eq[1],days:d,goal:goal,emphasis:em,morningRoutine:true});n++;
+      var tag=[sex,age,xp,eq[0]+(eq[1]?'+bara':''),d,em,goal].join('/'),sig=[];
+      Object.keys(r.exercises).forEach(function(k){
+        var day=r.exercises[k],l=day.list.filter(function(e){return e.exId;});
+        sig.push(k+':'+day.list.map(function(e){return e.name+'|'+e.sets+'|'+e.target;}).join(','));
+        if(!l.length){
+          // ziua fără antrenament: doar ceva ușor, fără exerciții de bază și fără „Pași parcurși” (mersul se notează ca minute)
+          if(day.list.length>2||day.list.some(function(e){return e.star;}))bad.rec.push(tag+' '+k);
+          if(day.list.some(function(e){return /^Pași/.test(e.name);}))bad.steps.push(tag+' '+k);
+          return;
+        }
+        var m=/(\d+)/.exec(day.duration||''),du=m?+m[1]:0,sets=l.reduce(function(a,e){return a+e.sets;},0);
+        if(du>maxDur)maxDur=du;if(sets>maxSets)maxSets=sets;
+        if(!du||du>55)bad.dur.push(tag+' '+k+': '+day.duration);
+        if(sets>20)bad.sets.push(tag+' '+k+': '+sets);
+        if(l.length>(xp==='incepator'?4:5))bad.size.push(tag+' '+k+': '+l.length);
+      });
+      Object.keys(r.morningRoutines).forEach(function(k){
+        var ml=r.morningRoutines[k].list,hasB=ml.some(function(e){return e.id===G.MORNING_BALANCE.id;});
+        if(ml.length>(age>=G.BALANCE_AGE?5:4))bad.morn.push(tag+' '+k+': '+ml.length);
+        if(hasB!==(age>=G.BALANCE_AGE))bad.bal.push(tag+' '+k);
+        if(hasB&&ml[ml.length-1].id!==G.MORNING_BALANCE.id)bad.bal.push(tag+' '+k+' (nu e ultimul)');
+      });
+      sig=sig.join(' ; ');
+      if(first===null)first=sig;else if(sig!==first)bad.goal.push(tag);
+    });
+  });});});});});});
+  assert(!bad.dur.length,'niciun antrenament peste 55 de minute, în '+n+' programe (cel mai lung: '+maxDur+') ('+bad.dur.slice(0,3).join(' · ')+')');
+  assert(!bad.sets.length,'nicio zi cu peste 20 de seturi (cea mai plină: '+maxSets+') ('+bad.sets.slice(0,3).join(' · ')+')');
+  assert(!bad.size.length,'cel mult 5 exerciții pe zi, 4 la începători ('+bad.size.slice(0,3).join(' · ')+')');
+  assert(!bad.rec.length,'ziua fără antrenament rămâne ușoară: cel mult două activități, niciuna de bază ('+bad.rec.slice(0,3).join(' · ')+')');
+  assert(!bad.steps.length,'„Pași parcurși” nu mai e activitate în listă: ziua fără antrenament e zi de mers ('+bad.steps.slice(0,3).join(' · ')+')');
+  assert(!bad.morn.length,'dimineața are cel mult 4 mișcări (5 de la 60 de ani) ('+bad.morn.slice(0,3).join(' · ')+')');
+  assert(!bad.bal.length,'echilibrul e în fiecare dimineață de la 60 de ani, ultimul, și deloc sub 60 ('+bad.bal.slice(0,3).join(' · ')+')');
+  assert(!bad.goal.length,'obiectivul nu schimbă exercițiile, seturile sau țintele ('+bad.goal.slice(0,3).join(' · ')+')');
+  // șablonul de dimineață nu e atins de varianta pentru 60+
+  var r60=G.generateProgram({sex:'F',age:64,height:165,weight:68,experience:'incepator',equipment:'bodyweight',hasBara:false,days:3,goal:'fit',emphasis:'echilibrat',morningRoutine:true});
+  var r30=G.generateProgram({sex:'F',age:30,height:165,weight:68,experience:'incepator',equipment:'bodyweight',hasBara:false,days:3,goal:'fit',emphasis:'echilibrat',morningRoutine:true});
+  assert(r60.morningRoutines.luni.list.length===r30.morningRoutines.luni.list.length+1,'la 64 de ani dimineața are o mișcare în plus față de 30 de ani');
+  assert(G.MORNING_TEMPLATES.full.list.every(function(e){return e.id!==G.MORNING_BALANCE.id;}),'șablonul comun rămâne neschimbat');
+  assert(r60.morningRoutines.luni.list[r60.morningRoutines.luni.list.length-1].target==='30 sec/picior','un minut: 30 de secunde pe fiecare picior');
+})();
+
 console.log('══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 process.exit(fail?1:0);
