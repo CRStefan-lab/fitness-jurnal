@@ -94,6 +94,23 @@ var CASES=[
       // pe un singur rând (fără liniștirea de la sfârșit), ca „Sunt gata” să încapă și pe ecranele mici
       var one=await page.evaluate(function(){var t=document.querySelector('.rb-chtrend');if(!t)return null;var ok=t.querySelector('.rb-chok');if(ok)ok.style.display='none';var h=t.getBoundingClientRect().height,lh=parseFloat(getComputedStyle(t).lineHeight);if(ok)ok.style.display='';return h<=lh*1.5;});
       if(W>=360&&!(C.id==='urca'&&!C.today.length))assert(one,'propoziția încape pe un rând la '+W+' px',r.trend);
+      // v182: legătura spre pagina exercițiului din Progres (titlul graficului din pauză; „graficul tău” sub numele exercițiului, la set)
+      var lk=await page.evaluate(function(){var c=document.getElementById('sesiune-content');return {rest:!!c.querySelector('.rb-restch .rb-chlink'),set:!!c.querySelector('.rb-ttl .rb-chlink'),txt:(c.querySelector('.rb-ttl .rb-chlink')||{}).innerText||''};});
+      if(r.rest)assert(lk.rest,'în pauză, titlul graficului duce în Progres',lk);
+      else assert(lk.set&&lk.txt.indexOf(en?'your chart':'graficul tău')>=0,'la set, sub numele exercițiului: „graficul tău”',lk);
+      // v182: la set, un sfat din ghid la fiecare set (setul 1 = de ținut minte)
+      if(!r.rest){var cue=await page.evaluate(function(){var q=document.querySelector('#sesiune-content .rb-focus .rb-cuel');return q?q.textContent:'';});
+        assert(cue===(en?'Remember':'De ținut minte'),'la setul 1, sfatul „de ținut minte”',cue);}
+      if(C.id==='urca'||C.id==='la-fel'){
+        await page.click(r.rest?'.rb-restch .rb-chlink':'.rb-ttl .rb-chlink');await page.waitForTimeout(300);
+        var pg=await page.evaluate(function(){var bk=document.querySelector('#progres-content .rb-back');return {tab:curTabName,view:progSt.view,back:bk?bk.innerText:'',h1:(document.querySelector('#progres-content h1')||{}).innerText||''};});
+        assert(pg.tab==='progres'&&pg.view==='ex'&&pg.h1.length>3,'deschide pagina exercițiului din Progres',pg);
+        assert(pg.back.indexOf(en?'Back to workout':'Înapoi la antrenament')>=0,'sus scrie „Înapoi la antrenament”',pg.back);
+        if(C.id==='urca')await page.click('#progres-content .rb-back');else await page.goBack();
+        await page.waitForTimeout(400);
+        var bk=await page.evaluate(function(){return {tab:curTabName,rest:sessResting()};});
+        assert(bk.tab==='sesiune'&&bk.rest===r.rest,(C.id==='urca'?'butonul':'„înapoi” al telefonului')+' te duce înapoi exact unde erai în antrenament',bk);
+      }
       assert(!errors.length,'fără erori în pagină',errors);
       if(SHOTS){
         var f=path.join(SHOTS,lang+'-'+mode+'-'+C.id+'.png');

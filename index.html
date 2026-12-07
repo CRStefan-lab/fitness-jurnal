@@ -1680,6 +1680,13 @@ html[data-theme="contrast"] .pg-tile.dg-gold{background:none;border-color:var(--
 /* v178: sub graficul mic, ce face linia, într-o propoziție (separat de titlu) */
 .rb-chtrend{margin:4px 0 0;font-size:14px;line-height:1.4;color:var(--muted)}
 .rb-chtrend .nw{white-space:nowrap}
+.rb-cue.after{margin-top:8px}
+.rb-cue.in .rb-cuel{color:var(--muted);font-weight:600}
+.rb-cue.in .rb-cuel::after{content:':'}
+/* v182: legătura spre pagina exercițiului din Progres (titlul graficului din pauză, „graficul tău” de sub numele exercițiului) */
+.rb-chlink{position:relative;display:inline-flex;align-items:center;gap:2px;border:0;background:none;padding:0;margin:0;color:var(--acc);font:inherit;line-height:inherit;font-weight:600;cursor:pointer}
+.rb-chlink::before{content:'';position:absolute;left:-6px;right:-6px;top:-12px;bottom:-12px} /* atingerea prinde mai mult decât se vede */
+.rb-chlink svg{flex:none}
 @media (max-height:700px){.rb-restch .rb-chok{display:none}}
 /* v168: „Câte mai puteai?" — cinci butoane pe un rând (0 … 4+) */
 .rb-rir{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
@@ -4967,14 +4974,15 @@ var RB_EQ={
   saltea:rbIc('<rect x="3" y="16" width="22" height="6" rx="3"/><path d="M6 12h16"/>',28),
   corp:rbIc('<circle cx="14" cy="7" r="3"/><path d="M7 24c0-7 3-10 7-10s7 3 7 10"/>',28)
 };
+var RB_CHEV=rbIc('<path d="M6 4l4 4-4 4"/>',16,2.2);
 var RB_MEDAL=rbIc('<circle cx="11" cy="14" r="5"/><path d="M8 3l3 6 3-6"/>',22,1.8);
 var RB_UP=rbIc('<path d="M8 13V3M4 7l4-4 4 4"/>',16,1.8),RB_SAME=rbIc('<path d="M3 6h10M3 10h10"/>',16,1.8),RB_DOWN=rbIc('<path d="M8 3v10M4 9l4 4 4-4"/>',16,1.8);
 var RB_SETS=rbIc('<circle cx="11" cy="11" r="8"/><path d="M7 11l3 3 5-6"/>',22,1.6),RB_CLOCK=rbIc('<circle cx="11" cy="11" r="8"/><path d="M11 6v5l3 2"/>',22,1.6),RB_KG=rbIc('<path d="M6 9h10l2 10H4z"/><circle cx="11" cy="6" r="2"/>',22,1.6);
 // Ghidul exercițiului (biblioteca, apoi cel vechi) și echipamentul lui
 function rbGuideOf(name){
   var g=null;
-  if(window.ProgramGenerator){var d=exDbOf(name);if(d)g={tip:d.ghid&&d.ghid.tip,eq:d.equipment||[]};}
-  if(!g){var o=ghidEx.find(function(x){return x.name===name;});if(o)g={tip:o.tip,eq:null,tag:o.tag};}
+  if(window.ProgramGenerator){var d=exDbOf(name);if(d)g={tip:d.ghid&&d.ghid.tip,move:d.ghid&&d.ghid.move,err:d.ghid&&d.ghid.err,eq:d.equipment||[]};}
+  if(!g){var o=ghidEx.find(function(x){return x.name===name;});if(o)g={tip:o.tip,move:o.move,err:o.err,eq:null,tag:o.tag};}
   return g;
 }
 function rbEqIcon(name){
@@ -5242,7 +5250,7 @@ function sessChartHtml(key,rows){
       // v178: cifra din colțul graficului spune a cui e („azi:” / „ultima dată:”), ca să nu pară ținta de la „Urmează”
       var s=progChart(cp,'Ultimele dăți: '+rbTgt(d0.kg,d0.reps)+' → '+rbTgt(dN.kg,dN.reps)+'. Atinge ca să vezi fiecare zi.',{compact:true,start:'de la '+rbTgt(d0.kg,d0.reps),lastPre:dN.today?'azi:':'ultima dată:'});
       // v178: titlul și ce face linia stau separat: sus titlul și ce e un punct, sub grafic o propoziție întreagă (înainte „crește” stătea pe rândul titlului și se citea ca un sfat)
-      h+='<div class="rb-lab2"><span>'+(nn===2?'Ultimele două dăți':'Ultimele '+nn+' dăți')+'</span><span>cel mai bun set din fiecare zi</span></div>'+s+sessTrendHtml(key,rows,tb&&!aziLightDay&&!aziDeloadDay?tb:null);
+      h+='<div class="rb-lab2"><button class="rb-chlink" onclick="sessProgEx(\''+encKey(key)+'\')" aria-label="'+(nn===2?'Ultimele două dăți':'Ultimele '+nn+' dăți')+'. Deschide tot drumul exercițiului în Progres."><span>'+(nn===2?'Ultimele două dăți':'Ultimele '+nn+' dăți')+'</span>'+RB_CHEV+'</button><span>cel mai bun set din fiecare zi</span></div>'+s+sessTrendHtml(key,rows,tb&&!aziLightDay&&!aziDeloadDay?tb:null);
     }else h+='<div class="rb-lab2"><span>Data trecută, '+d0.d+'</span><span><b>'+rbTgt(d0.kg,d0.reps)+'</b></span></div>';
   }
   return h;
@@ -5278,8 +5286,15 @@ function sessFocusHtml(e,ei,p,rows){
     if(p.nums){var df=rbE1(ls.d.kg,ls.d.reps)-rbE1(p.nums.kg,p.nums.reps);line='Setul '+ls.n+': '+(df>0.001?'peste țintă.':(df>-0.001?'exact cât ținta.':'sub țintă. E în regulă, rămâi la greutatea asta și la setul următor.'))+lt;}
     else line='Setul '+ls.n+' e notat.'+lt;
   }
+  // v182: deasupra panoului de jos încap pe telefon două-trei rânduri. Vorba despre setul trecut rămâne doar când spune ceva de făcut
+  // sau de sărbătorit (record, sub țintă); „exact cât ținta” / „peste țintă” / „e notat” lasă locul sfatului (seturile rămase se văd în chenare)
+  if(line&&!medal&&!/sub țintă/.test(line))line='';
   if(line)h+='<p class="rb-coachline">'+(medal?RB_MEDAL:'')+'<span>'+line+'</span></p>';
-  else{var g=rbGuideOf(key),cue=g&&g.tip?rbCue(g.tip):'';if(cue)h+='<p class="rb-cue"><small>De ținut minte</small>'+cue+'</p>';}
+  // v182 (ownerul, 7 dec 2026: „acum că nu mai avem grafic, îl putem ține la toate”): un sfat din ghidul exercițiului la FIECARE set,
+  // altul de la un set la altul: setul 1 = de ținut minte, 2 = cum se mișcă, 3 = de evitat, apoi iar de la capăt (fără ce lipsește din ghid)
+  var g=rbGuideOf(key),cues=[];
+  if(g){if(g.tip)cues.push(['De ținut minte',g.tip]);if(g.move)cues.push(['Cum se mișcă',g.move]);if(g.err)cues.push(['De evitat',g.err]);}
+  if(cues.length){var cn=sessionEdit?sessionEdit.n:Math.min(dn+1,effS)||1,cq=cues[(cn-1)%cues.length];h+='<p class="rb-cue in'+(line?' after':'')+'"><span class="rb-cuel">'+cq[0]+'</span> '+rbCue(cq[1])+'</p>';}
   return h+'</section>';
 }
 // Sfatul scurt de sub seturi: dacă e lung, doar prima propoziție (restul e la „Cum se face")
@@ -5287,8 +5302,9 @@ function rbCue(t){
   t=String(t||'');
   if(window.APP_LANG==='en'&&I18N.on)t=I18N.T(t); // sfatul întreg are traducere; bucata tăiată n-ar avea
   if(t.length<=90)return '<span data-noi18n>'+t+'</span>';
+  // v182: cel mult ~90 de semne (două rânduri pe telefon), ca sfatul să încapă deasupra panoului de jos
   var x=t.replace(/<[^>]+>/g,''),m=x.match(/^.*?[.!?](?=\s|$)/);
-  return '<span data-noi18n>'+((m&&m[0].length>=20&&m[0].length<=140)?escHtml(m[0]):escHtml(x.slice(0,110).replace(/\s+\S*$/,''))+'…')+'</span>';
+  return '<span data-noi18n>'+((m&&m[0].length>=20&&m[0].length<=95)?escHtml(m[0]):escHtml(x.slice(0,85).replace(/[\s,;:(]+\S*$/,''))+'…')+'</span>';
 }
 // v162: înainte de setul 1, o bandă: încălzirea (sau, prima dată, cum găsești greutatea). Restul detaliilor sunt la „De ce așa?”.
 function sessWarmHtml(e,p,pn){
@@ -5421,7 +5437,7 @@ function renderSession(ei){
   }
   // 3. Setul
   var p=rbPlanOf(e,ei),pn=painForExercise(key),rows=loadStore().rows;
-  html+='<div class="rb-ttl sm">'+rbEqIcon(key)+'<span><h1>'+escHtml(key)+'</h1><small>'+escHtml(muscleLabelOf(key)||'')+(e.star?' · de bază':(e.custom?' · adăugat azi':(isRIRRelevant(key)?' · accesoriu':'')))+'</small></span></div>';
+  html+='<div class="rb-ttl sm">'+rbEqIcon(key)+'<span><h1>'+escHtml(key)+'</h1><small>'+escHtml(muscleLabelOf(key)||'')+(e.star?' · de bază':(e.custom?' · adăugat azi':(isRIRRelevant(key)?' · accesoriu':'')))+(isRIRRelevant(key)&&progSess(key).length?' · <button class="rb-chlink" onclick="sessProgEx(\''+encKey(key)+'\')" aria-label="Graficul tău la exercițiul ăsta, în Progres"><span>graficul tău</span>'+RB_CHEV+'</button>':'')+'</small></span></div>';
   if(skipped){
     html+='<p class="rb-lead">Sărit azi: '+escHtml(skipData[key]||'fără motiv')+'.</p><p class="rb-pnote">'+(done?roCount(done,'set salvat','seturi salvate')+' rămân în jurnal. ':'')+'Exercițiul se reia data viitoare.</p>';
     html+='<button class="rb-pill" style="margin-top:14px;align-self:flex-start" onclick="unskipExercise(\''+sk+'\')">Îl fac totuși</button>';
@@ -10125,8 +10141,8 @@ var RB_TAPE_L='<svg width="44" height="34" viewBox="0 0 44 34" fill="none" strok
 var RB_CAM_L='<svg width="44" height="34" viewBox="0 0 44 34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11h6l3-5h12l3 5h6v18H7z"/><circle cx="22" cy="19" r="5"/></svg>';
 var RB_GRAPH_L='<svg width="44" height="34" viewBox="0 0 44 34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 26l10-10 7 6 14-15M6 30h32"/></svg>';
 function progHead(title,sub,icon,back){
-  var b=back==='all'?['all','Înapoi la exerciții']:['main','Înapoi la Progres'];
-  return '<section class="rb-head cool rb-bleed"><button class="rb-back" onclick="progGo(\''+b[0]+'\')">'+RB_BACK+b[1]+'</button><div class="rb-ttl">'+(icon||RB_GRAPH_L)+'<span><h1>'+title+'</h1><small>'+sub+'</small></span></div></section>';
+  var b=back==='all'?['all','Înapoi la exerciții']:(back==='sess'?['sess','Înapoi la antrenament']:['main','Înapoi la Progres']);
+  return '<section class="rb-head cool rb-bleed"><button class="rb-back" onclick="'+(b[0]==='sess'?'progBackSess()':'progGo(\''+b[0]+'\')')+'">'+RB_BACK+b[1]+'</button><div class="rb-ttl">'+(icon||RB_GRAPH_L)+'<span><h1>'+title+'</h1><small>'+sub+'</small></span></div></section>';
 }
 // ── Graficul mare (v160): timpul real pe axa orizontală, lunile jos, pauzele punctate, atingi un punct și vezi ziua ──
 // pts = [{t: Date, v, lbl (data scurtă), txt (valoarea scrisă)}], în ordinea timpului
@@ -10243,6 +10259,10 @@ function progRangePills(cur,avail,fn){
 var PROG_HINT='<p class="rb-chhint">Atinge graficul ca să vezi fiecare zi.</p>';
 function progNWord(n){return ['','unul','două','trei','patru','cinci','șase','șapte','opt','nouă','zece'][n]||String(n);}
 // ── Pagina unui exercițiu ──
+// v182 (ideea ownerului, 7 dec 2026): din antrenament (titlul graficului din pauză, „graficul tău” de sub numele exercițiului)
+// direct la pagina exercițiului din Progres: graficul mare, recordul, toate dățile; sus „Înapoi la antrenament” (și butonul „înapoi” al telefonului)
+function sessProgEx(nameEnc){showTab('progres');progSt.from='sess';progSt.ex=decodeURIComponent(nameEnc);progSt.range='luna';progSt.allDates=false;progGo('ex');}
+function progBackSess(){progSt.from='main';progSt.view='main';if(sessList().length)openSession(sessionExIdx);else progGo('main');}
 function progEx(nameEnc){progSt.from=progSt.view==='all'?'all':'main';progSt.ex=decodeURIComponent(nameEnc);progSt.range='luna';progSt.allDates=false;progGo('ex');}
 function progRange(v){progSt.range=v;initProgres();}
 function progAllDates(){progSt.allDates=true;initProgres();}
