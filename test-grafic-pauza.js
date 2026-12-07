@@ -67,6 +67,15 @@ var CASES=[
         if(!C.today.length)renderSession(sessionExIdx);
       },C);
       await page.waitForTimeout(400);
+      // v181 (ideea ownerului): la set nu mai e niciun grafic, doar în pauză. Ca să verificăm totuși propoziția pentru „ultima dată”,
+      // punem graficul pe care l-ar arăta pauza (aceeași funcție) într-o cutie de probă.
+      var atSet=await page.evaluate(function(){
+        if(sessResting())return null;
+        var c=document.getElementById('sesiune-content'),had=!!c.querySelector('.rb-bigchart,.rb-chtrend,.rb-lab2');
+        var e=sessList()[sessionExIdx],d=document.createElement('div');d.className='rb-restch';d.innerHTML=sessChartHtml(e.name,loadStore().rows);c.appendChild(d);
+        return had;
+      });
+      if(atSet!==null)assert(atSet===false,'la set nu mai e graficul (doar în pauză)',atSet);
       var r=await page.evaluate(function(){
         var c=document.getElementById('sesiune-content'),tr=c.querySelector('.rb-chtrend'),lab=c.querySelector('.rb-lab2'),last=c.querySelector('.rb-chlast text');
         return {rest:sessResting(),trend:tr?tr.innerText:'',lab:lab?lab.innerText:'',last:last?last.textContent:'',txt:c.innerText,
@@ -90,9 +99,8 @@ var CASES=[
         var f=path.join(SHOTS,lang+'-'+mode+'-'+C.id+'.png');
         if(r.rest)await page.screenshot({path:f});
         else{
-          await page.evaluate(function(){document.querySelectorAll('#sesiune-content *').forEach(function(x){var p=getComputedStyle(x).position;if(p==='fixed'||p==='sticky')x.style.visibility='hidden';});});
-          var el=await page.$('.rb-focus');await el.screenshot({path:f});
-        } // la set, graficul stă sub foaia de jos: doar bucata lui
+          await page.screenshot({path:f});
+        } // la set: fără grafic (cutia de probă e la sfârșit, sub panou)
       }
       await ctx.close();
     }

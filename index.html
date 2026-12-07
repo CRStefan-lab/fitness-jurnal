@@ -1668,7 +1668,6 @@ html[data-theme="contrast"] .pg-tile.dg-gold{background:none;border-color:var(--
 /* ── GRAFICUL DIN ANTRENAMENT (v164): graficul mic se atinge ca cel din Progres; în pauză, al exercițiului care urmează ── */
 .rb-restch{margin-top:6px;margin-bottom:10px}
 .rb-restch .rb-bigchart{margin-top:4px}
-.rb-focus .rb-bigchart{margin-top:6px}
 /* pe ecranele scunde ceasul se strânge puțin ca „Sunt gata” să rămână la vedere; pe cele foarte scunde graficul din pauză nu apare */
 @media (max-height:760px){
   body.ss-full .rb-clock{margin-top:14px}
@@ -5230,7 +5229,7 @@ function sessWhy(){
   if(p.why&&p.why.length){_whyList=p.why;openWhySheet(ex);return;}
   openAziSheet('De ce așa?',ex+'<p class="sh-help">'+(p.first?'Nu ai mai făcut exercițiul ăsta, deci nu am de unde porni. Începi ușor și pui greutate de la un set la altul, până ajungi la una cu care ai mai putea face doar 2–3 repetări. De data viitoare pornesc de aici.':'Ținta vine din programul tău: '+escHtml(targetLblOf(e.target))+'.')+'</p>');
 }
-// Graficul ultimelor dăți ale unui exercițiu (sub seturi și, din v164, în pauză pentru ce urmează); azi intră doar dacă ai deja un set
+// Graficul ultimelor dăți ale unui exercițiu (din v181 doar în pauză, pentru ce urmează; înainte și sub seturi); azi intră doar dacă ai deja un set
 function sessChartHtml(key,rows){
   var hist=isRIRRelevant(key)?rbHistory(key,rows,5):[],h='';
   if(hist.length){
@@ -5269,7 +5268,8 @@ function sessTrendHtml(key,rows,tb){
   }
   return '<p class="rb-chtrend">'+s+'</p>';
 }
-// Sub seturi: o singură vorbă a antrenorului și graficul ultimelor dăți
+// Sub seturi: o singură vorbă a antrenorului. v181 (ideea ownerului, 7 dec 2026): graficul ultimelor dăți apare doar în pauză
+// (sub „Urmează”, pentru setul sau exercițiul care urmează) și în Progres; la set stătea sub panoul de jos, acoperit, fără niciun semn
 function sessFocusHtml(e,ei,p,rows){
   var key=e.name,ls=rbLastSavedSet(key),effS=effectiveSets(e,ei),dn=exDoneCount(e,ei),h='<section class="rb-focus">',line='',medal=false;
   if(ls&&rbIsRecordToday(key)){var bb=rbBestToday(key);line='Record personal: '+rbTgt(bb.kg,bb.reps)+'.';medal=true;}
@@ -5280,7 +5280,6 @@ function sessFocusHtml(e,ei,p,rows){
   }
   if(line)h+='<p class="rb-coachline">'+(medal?RB_MEDAL:'')+'<span>'+line+'</span></p>';
   else{var g=rbGuideOf(key),cue=g&&g.tip?rbCue(g.tip):'';if(cue)h+='<p class="rb-cue"><small>De ținut minte</small>'+cue+'</p>';}
-  h+=sessChartHtml(key,rows);
   return h+'</section>';
 }
 // Sfatul scurt de sub seturi: dacă e lung, doar prima propoziție (restul e la „Cum se face")
