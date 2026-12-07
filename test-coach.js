@@ -354,5 +354,57 @@ console.log('▸ Revenirea după pauză');
   eq(C.returnAdjustAcc({type:'add_rep',lastStr:'12×16',targetStr:'13 rep × 16 kg'},{factor:0.9,prev:{kg:20,reps:12}}).targetStr,'12 rep × 18 kg','accesoriu: tot din greutatea de dinainte');
 })();
 
+console.log('▸ Textul spune exact ținta (v187)');
+(function(){
+  // cazul raportat de owner (7 dec 2026): împins cu gantere deasupra capului, de două ori 3 kg × 10, interval 8–12
+  var OHP='Împins cu gantere deasupra capului';
+  var h=sets(OHP,10,3,10).concat(sets(OHP,3,3,10));
+  var r=C.starRec({rows:h,name:OHP,target:'8-12',week:4,plannedSets:3,today:TODAY});
+  eq(r.action+'|'+r.target+'|'+r.tag,'add_rep|3 kg × 12 rep|+2 REP','3 kg × 10 → 3 kg × 12: pasul obișnuit la exercițiile de bază e de două repetări');
+  var ch=C.targetChange(r.action,r.last,3,12);
+  eq(C.changeText(ch,r.action),'două repetări în plus','textul spune „două repetări în plus”, nu „o repetare în plus”');
+  eq(C.changeNote(ch),'+2 repetări','eticheta din listă: +2 repetări');
+  assert(r.tip.indexOf('două repetări')>=0&&r.tip.indexOf('pasul obișnuit')>=0,'„De ce așa?” spune câte și de ce: '+r.tip);
+  // „câte mai puteai” schimbă pasul, iar textul îl urmează
+  r=C.starRec({rows:h.concat([rirN(OHP,3,1)]),name:OHP,target:'8-12',week:4,plannedSets:3,today:TODAY});
+  eq(r.target+'|'+C.changeText(C.targetChange(r.action,r.last,3,11),r.action),'3 kg × 11 rep|o repetare în plus','aproape de limită: o repetare, și textul spune una');
+  r=C.starRec({rows:sets(OHP,3,3,8).concat([rirN(OHP,3,4)]),name:OHP,target:'8-12',week:4,plannedSets:3,today:TODAY});
+  eq(r.target+'|'+C.changeText(C.targetChange(r.action,r.last,3,11),r.action),'3 kg × 11 rep|trei repetări în plus','mai puteai 4+: trei repetări');
+  assert(r.tip.indexOf('trei repetări')>=0,'… și „De ce așa?” spune trei: '+r.tip);
+  r=C.starRec({rows:sets(OHP,3,3,11),name:OHP,target:'8-12',week:4,plannedSets:3,today:TODAY});
+  eq(r.target+'|'+r.tag,'3 kg × 12 rep|+1 REP','la o repetare de capăt: doar una');
+  assert(r.tip.indexOf('o repetare, până la 12, capătul de sus')>=0,'… și spune de ce doar una: '+r.tip);
+  // celelalte schimbări, socotite din cifre
+  var L={kg:20,reps:8};
+  eq(C.changeText(C.targetChange('add_kg',L,22.5,8),'add_kg'),'cu 2,5 kg mai greu','greutate în plus, cu virgulă');
+  eq(C.changeNote(C.targetChange('add_kg',L,22.5,8)),'+2,5 kg','eticheta: +2,5 kg');
+  eq(C.changeText(C.targetChange('hold',L,20,8),'hold'),'la fel ca data trecută','aceleași cifre');
+  eq(C.changeText(C.targetChange('pain_hold',L,20,8),'pain_hold'),'la fel ca data trecută','durere: aceleași cifre');
+  eq(C.changeText(C.targetChange('deload',L,18,8),'deload'),'săptămâna ușoară','săptămâna ușoară');
+  eq(C.changeText(C.targetChange('add_set',L,20,8),'add_set'),'un set în plus','setul în plus');
+  eq(C.changeText(C.targetChange('below_min',{kg:40,reps:3},40,5),'below_min'),'două repetări în plus, spre minimul de repetări','sub minim');
+  eq(C.changeText(C.targetChange('more_reps',{kg:3,reps:12},3,13),'more_reps'),'o repetare în plus','peste capătul de sus');
+  eq(C.changeText(C.targetChange('add_rep',{kg:0,reps:12},0,13),'add_rep'),'o repetare în plus','fără greutate');
+  eq(C.targetChange('add_rep',null,3,12),null,'fără istoric: nimic');
+  // invariant: la exercițiile de bază, eticheta +N REP, textul și „De ce așa?” spun același N ca cifrele
+  var bad=[],n=0;
+  ['6-10','8-12','10-15'].forEach(function(t){
+    [null,0,1,2,3,4].forEach(function(v){
+      for(var reps=1;reps<=16;reps++){
+        var rows=sets(GANT,3,20,reps);if(v!=null)rows.push(rirN(GANT,3,v));
+        [3,4,5,6].forEach(function(w){
+          var x=star(GANT,w,rows,{target:t});if(x.action!=='add_rep')return;n++;
+          var tr=parseInt(String(x.target).match(/(\d+)\s*rep/)[1],10),d=tr-x.last.reps,txt=C.changeText(C.targetChange(x.action,x.last,20,tr),x.action);
+          if(x.tag!=='+'+d+' REP')bad.push('eticheta '+x.tag+' ≠ +'+d);
+          if(txt!==C.repWords(d)+' în plus')bad.push('textul „'+txt+'” ≠ '+d);
+          if(d===1?!/o repetare|una singură|o singură repetare/.test(x.tip):x.tip.indexOf(C.repWords(d))<0)bad.push('„De ce așa?” nu spune '+d+': '+x.tip);
+        });
+      }
+    });
+  });
+  assert(n>50,'invariantul a văzut destule cazuri ('+n+')');
+  eq(bad.slice(0,3).join(' | '),'','textul, eticheta și „De ce așa?” spun câte repetări arată cifrele');
+})();
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);

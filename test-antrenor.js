@@ -161,6 +161,16 @@ function rir(name,daysAgo,v){return {type:'rir',date:ro(daysAgo),day:'LUNI',exer
   r=await rec(N,w,S);
   var shown=await page.evaluate(function(a){return sessTargetNums({name:a[0],star:true,sets:a[1]});},[N,S]);
   assert(shown&&shown.kg===20&&shown.reps===Math.min(mid+2,MAX),'antrenamentul precompletează ținta: 20 kg × '+Math.min(mid+2,MAX),shown);
+  // v187 (ownerul, 7 dec 2026: „3 kg × 10 → fă o repetare în plus, 3 kg × 12”): textul se socotește din cifre, iar deasupra stă „Ultima dată”
+  var plan=await page.evaluate(function(a){var e=null;Object.keys(exercises).forEach(function(dk){(exercises[dk].list||[]).forEach(function(x){if(x.name===a)e=x;});});var p=rbPlanOf(e,0);return {lead:p.lead,note:p.note,last:p.lastTxt};},N);
+  var addN=Math.min(mid+2,MAX)-mid,wordsN=addN===1?'o repetare':(addN===2?'două repetări':addN+' repetări');
+  assert(plan.lead==='<span>Azi:</span> 20 kg × '+(mid+addN)+' · <span>'+wordsN+' în plus</span>.','ecranul setului: „Azi: 20 kg × '+(mid+addN)+' · '+wordsN+' în plus”',plan.lead);
+  assert(plan.lead.indexOf('O repetare în plus')<0||addN===1,'nu mai scrie „O repetare în plus” când sunt două',plan.lead);
+  assert(plan.last==='20 kg × '+mid,'deasupra: „Ultima dată: 20 kg × '+mid+'”',plan.last);
+  assert(plan.note==='+'+addN+' '+(addN===1?'repetare':'repetări'),'lista antrenamentului: „+'+addN+' repetări”',plan.note);
+  await setup({profile:GYM,rows:sets(N,3,20,mid,S).slice(0,S-1).concat(sets(N,3,20,mid-1,S).slice(S-1)),keys:{program_cycle_start:iso(17)}});
+  plan=await page.evaluate(function(a){var e=null;Object.keys(exercises).forEach(function(dk){(exercises[dk].list||[]).forEach(function(x){if(x.name===a)e=x;});});return rbPlanOf(e,0).lastTxt;},N);
+  assert(/^20 kg × \d+ <span>în medie<\/span>$/.test(plan),'seturi diferite data trecută: „Ultima dată: … în medie”',plan);
 
 
   section('Sub minimul de repetări: aceeași greutate');

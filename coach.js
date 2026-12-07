@@ -45,7 +45,10 @@ function lastPerformance(rows,exerciseName,excludeDate){
   var maxKg=Math.max.apply(null,sets.map(function(s){return parseFloat(s.kg)||0;}));
   var atMaxKg=sets.filter(function(s){return parseFloat(s.kg)===maxKg;});
   var avgReps=atMaxKg.reduce(function(a,s){return a+(parseFloat(s.reps)||0);},0)/atMaxKg.length;
-  return {kg:maxKg,reps:Math.round(avgReps),date:datesSorted[0],setsCount:sets.length,sessions:datesSorted.length};
+  var rs2=atMaxKg.map(function(s){return parseFloat(s.reps)||0;});
+  // repsMin / repsMax: repetările seturilor la greutatea de sus (reps = media lor); dacă diferă, ecranul spune „în medie”
+  return {kg:maxKg,reps:Math.round(avgReps),date:datesSorted[0],setsCount:sets.length,sessions:datesSorted.length,
+    repsMin:Math.min.apply(null,rs2),repsMax:Math.max.apply(null,rs2)};
 }
 
 // „Cât de greu a fost" data trecută: 'easy' | 'ok' | 'hard' | null (fără azi și fără zilele ușoare)
@@ -101,6 +104,53 @@ function jumpPlan(lastKg,lastReps,inc,minRep,maxRep,nearOf){
 }
 // Câte repetări în plus la aceeași greutate, după „câte mai puteai" (null = nu s-a răspuns)
 function repStep(rv,def){if(rv==null)return def;if(rv<=1)return 1;if(rv>=4)return def+1;return def;}
+
+// v187: câte repetări, în cuvinte („o repetare”, „două repetări”…)
+var REP_WORDS=['','o repetare','două repetări','trei repetări','patru repetări','cinci repetări'];
+function repWords(n){n=Math.round(n);return REP_WORDS[n]||(n+' repetări');}
+
+// v187: CE SE SCHIMBĂ AZI față de data trecută, socotit din cifre (nu din eticheta regulii), ca textul să spună exact ținta.
+// act = acțiunea antrenorului după toate straturile; last = {kg, reps}; kg, reps = ținta de azi.
+// Întoarce {kind, n}: reps (n repetări în plus), kg (n kg mai greu), set, deload, light, return, same, fewer, lighter; sau null.
+function targetChange(act,last,kg,reps){
+  if(act==='deload'||act==='light'||act==='return'||act==='add_set')return {kind:act==='add_set'?'set':act};
+  if(!last)return null;
+  var lk=parseFloat(last.kg)||0,lr=parseFloat(last.reps)||0;kg=parseFloat(kg)||0;reps=parseFloat(reps)||0;
+  if(!(reps>0)&&!(kg>0))return null;
+  if(kg>lk+1e-9)return {kind:'kg',n:Math.round((kg-lk)*100)/100};
+  if(kg<lk-1e-9)return {kind:'lighter',n:Math.round((lk-kg)*100)/100};
+  if(reps>lr)return {kind:'reps',n:reps-lr};
+  if(reps<lr)return {kind:'fewer',n:lr-reps};
+  return {kind:'same'};
+}
+function kgTxt(v){return String(Math.round(v*100)/100).replace('.',',');}
+// Textul scurt al schimbării: „două repetări în plus”, „cu 2,5 kg mai greu”…
+function changeText(ch,act){
+  if(!ch)return '';
+  switch(ch.kind){
+    case 'reps':return repWords(ch.n)+' în plus'+(act==='below_min'?', spre minimul de repetări':'');
+    case 'kg':return 'cu '+kgTxt(ch.n)+' kg mai greu';
+    case 'set':return 'un set în plus';
+    case 'deload':return 'săptămâna ușoară';
+    case 'light':return 'zi ușoară';
+    case 'return':return 'mai ușor, după pauză';
+    case 'same':return 'la fel ca data trecută';
+    case 'fewer':return repWords(ch.n)+' mai puțin';
+    case 'lighter':return 'cu '+kgTxt(ch.n)+' kg mai ușor';
+  }
+  return '';
+}
+// Eticheta din lista exercițiilor: „+2 repetări”, „+2,5 kg”…
+function changeNote(ch){
+  if(!ch)return '';
+  if(ch.kind==='reps')return '+'+ch.n+' '+(ch.n===1?'repetare':'repetări');
+  if(ch.kind==='kg')return '+'+kgTxt(ch.n)+' kg';
+  if(ch.kind==='set')return '+1 set';
+  if(ch.kind==='deload')return 'săptămâna ușoară';
+  if(ch.kind==='light')return '90%';
+  if(ch.kind==='return')return 'după pauză';
+  return 'la fel';
+}
 
 // v168: SĂPTĂMÂNA UȘOARĂ = jumătate din seturi, 90% din greutate (Bell 2023: întâi scade volumul, greutatea doar puțin)
 var DELOAD={kg:0.9,sets:0.5,bwReps:0.8};
@@ -256,13 +306,18 @@ function starRec(o){
         tip:'Următoarea greutate, '+jp.kg+' kg, e cu '+jp.pct+'% mai grea: cu ea ar ieși doar '+jp.pred+' repetări. Mai faci una în plus la '+last.kg+' kg, până îți ies cel puțin '+minRep+' cu ea.'
       };
     }
-    var add=repStep(rv,2),newReps=Math.min(last.reps+add,maxRep);
+    // v187: pasul obișnuit la exercițiile de bază e de DOUĂ repetări (o dată pe săptămână); textul spune mereu câte și de ce
+    var add=repStep(rv,2),newReps=Math.min(last.reps+add,maxRep),nAdd=newReps-last.reps;
     return {
-      action:'add_rep',tag:'+'+(newReps-last.reps)+' REP',last:last,
+      action:'add_rep',tag:'+'+nAdd+' REP',last:last,
       target:last.kg+' kg × '+newReps+' rep',
       tip:rv!=null&&rv<=0?'Data trecută ultima repetare abia a ieșit, dar ai făcut repetările: urci cu una singură.'
         :rv!=null&&rv<=1?'Data trecută ai fost aproape de limită: urci cu o singură repetare.'
-        :'Săpt. '+week+': adaugi repetări la aceeași greutate; când ajungi la '+maxRep+', urci în greutate.'
+        :nAdd<add?'Urci cu '+repWords(nAdd)+', până la '+maxRep+', capătul de sus. Data viitoare urci în greutate.'
+        :(rv!=null&&rv>=4?'Data trecută mai puteai cel puțin 4: urci cu '+repWords(nAdd)+', nu cu două.'
+          :rv!=null?'Data trecută mai puteai '+rv+': urci cu '+repWords(nAdd)+', pasul obișnuit.'
+          :'Urci cu '+repWords(nAdd)+', pasul obișnuit la exercițiile de bază. Dacă după ultimul set îmi spui cât mai puteai, îl potrivesc: aproape de limită urci cu una, ușor urci cu trei.')
+          +' Când ajungi la '+maxRep+', urci în greutate.'
     };
   }
 
@@ -512,6 +567,6 @@ return {
   rirValue:rirValue,rirNote:rirNote,lastRIRNum:lastRIRNum,e1rm:e1rm,repsAt:repsAt,jumpPlan:jumpPlan,repStep:repStep,OVER_TOP:OVER_TOP,
   DELOAD:DELOAD,deloadSets:deloadSets,deloadKg:deloadKg,
   painAdjustRec:painAdjustRec,painAdjustAcc:painAdjustAcc,energyAdjustRec:energyAdjustRec,energyAdjustAcc:energyAdjustAcc,returnAdjustRec:returnAdjustRec,returnAdjustAcc:returnAdjustAcc,
-  stagnation:stagnation
+  stagnation:stagnation,repWords:repWords,targetChange:targetChange,changeText:changeText,changeNote:changeNote
 };
 });
