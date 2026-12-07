@@ -1735,6 +1735,20 @@ body.on-azi .hdr-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rb-fin{font-size:30px;max-width:160px;display:block;margin:0 auto}
 .rb-prw small{display:block;font-size:14px;color:var(--muted)}
 .rb-prw.rb-fh>span{text-align:left;white-space:normal}
+/* v177: ÎNCHIDEREA — un × mic în colțul de sus al fiecărei foi și ferestre (și al întrebărilor din Plan), mereu la vedere
+   cât derulezi; face exact ce face atingerea în afara foii (care merge în continuare) */
+.sh-xrow{position:sticky;top:0;height:0;z-index:6;display:flex;justify-content:flex-end;margin-right:-12px;pointer-events:none}
+.sh-x{pointer-events:auto;width:46px;height:46px;margin-top:-6px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center;color:var(--acc);flex:none}
+.sh-x i{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--acc);background:var(--bg);display:flex;align-items:center;justify-content:center}
+.sh-x:active i{background:var(--band)}
+.modal-content>.modal-ttl{padding-right:34px}
+@media (min-width:600px){.sh-xrow{margin-right:-10px}.sh-x{margin-top:-10px}
+  /* pe ecran mare o foaie lungă ieșea pe sus din ecran (centrată, fără derulare), cu tot cu ×: acum se derulează înăuntru */
+  .modal-content{max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto}}
+#onboarding:not(.ob-plan) .sh-xrow{display:none}
+#onboarding .sh-xrow{margin-right:-6px}
+#onboarding .sh-x{margin-top:calc(env(safe-area-inset-top) + 12px)}
+#onboarding.ob-plan .ob-hd{padding-right:48px}
 </style>
 </head>
 <body class="on-azi">
@@ -8589,7 +8603,7 @@ function obOpen(mode){
     gear:plan?(p.equipment||(isCustomProgram?null:'home_min')):null,bara:plan?(p.equipment?!!p.hasBara:!isCustomProgram):false,
     days:days,exp:plan?(p.experience||null):null,time:plan?workoutTime():null,prof:null,res:null,full:0,inGx:false,gx:obGxInit(plan)};
   obRender();
-  document.getElementById('onboarding').classList.add('show');
+  var ov=document.getElementById('onboarding');ov.classList.toggle('ob-plan',plan);ov.classList.add('show');
 }
 // Ecranul „Ganterele și discurile tale” (doar la „Gantere și bancă”): se scrie în gear_load la final
 function obGxInit(plan){
@@ -14562,6 +14576,20 @@ function a11yEnhance(root){
   if(root.matches&&root.matches(SEL)&&!root.hasAttribute('role')){root.setAttribute('role','button');root.tabIndex=0;}
 }
 // Modal deschis → restul aplicației devine inert (nu primește focus/clic), focusul intră în dialog și revine după
+// v177: ÎNCHIDEREA, o singură piesă pentru toate foile: × în colțul de sus al fiecărei ferestre (.modal) și al întrebărilor
+// din Plan (#onboarding, doar când vii din Plan: la prima pornire planul trebuie făcut). Pe foi face exact ce face atingerea
+// în afara lor (clic pe fundal → funcția de închidere a fiecăreia, cu tot ce face ea), deci o foaie nouă îl primește singură.
+var SH_X_ICO='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
+function shXHtml(fn,lbl){return '<div class="sh-xrow"><button type="button" class="sh-x" aria-label="'+(lbl||'Închide')+'" onclick="'+fn+'"><i>'+SH_X_ICO+'</i></button></div>';}
+function shXClose(b){var m=b&&b.closest&&b.closest('.modal');if(m)m.click();}
+function shXInit(){
+  [].forEach.call(document.querySelectorAll('.modal>.modal-content'),function(c){
+    if(!c.querySelector(':scope>.sh-xrow'))c.insertAdjacentHTML('afterbegin',shXHtml('shXClose(this)'));
+  });
+  var ob=document.querySelector('#onboarding>.onboarding-card');
+  if(ob&&!ob.querySelector(':scope>.sh-xrow'))ob.insertAdjacentHTML('afterbegin',shXHtml('obClose()','Renunț, planul rămâne cum era'));
+}
+shXInit();
 var _modalFocusStack=[],_modalCarry=null;
 function a11yModalWatch(){
   var app=document.getElementById('app');
@@ -14580,7 +14608,7 @@ function a11yModalWatch(){
         setTimeout(function(){
           var box=m.querySelector('.modal-content,.onboarding-card');
           // pe telefon nu deschidem tastatura singuri: focus pe dialog, nu pe primul câmp
-          var f=coarse?null:m.querySelector('input:not([type=hidden]):not([type=file]),select,textarea,button,[tabindex="0"],a[href]');
+          var f=coarse?null:m.querySelector('input:not([type=hidden]):not([type=file]),select,textarea,button:not(.sh-x),[tabindex="0"],a[href]');
           if(!f&&box){box.tabIndex=-1;f=box;}
           if(f)try{f.focus({preventScroll:true});}catch(e){}
         },40);
