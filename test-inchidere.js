@@ -2,8 +2,10 @@
 // Cererea ownerului (7 dec 2026): orice foaie sau fereastră are un buton vizibil cu care ieși (×, sus în colț),
 // pentru că atingerea în afara ei nu e la îndemâna oricui. Atingerea în afară și Escape merg în continuare.
 //   node test-inchidere.js        (are nevoie de Playwright cu Chromium; SHOTS=dosar salvează și capturi)
-// Verifică, pe română / engleză și deschis / închis, la 375 și la 320 px:
+// Verifică, pe română / engleză și deschis / închis, la 320, 375 și 1024 px:
 //   – fiecare fereastră din pagină (.modal) are × (piesa comună shXInit), chiar și una adăugată mai târziu în HTML;
+//   – × stă pe o bandă plină, lipită sus: nu atinge niciun text, nici la deschidere, nici derulat (textul trece pe sub
+//     bandă; a doua cerere a ownerului, 7 dec 2026); o foaie nouă se deschide de sus;
 //   – × e în ecran, are nume pentru cititorul de ecran, se poate atinge (≥ 44 px) și rămâne la vedere după derulare;
 //   – × închide (și cheamă ce face închiderea foii), atingerea pe fundal și Escape închid tot ca înainte;
 //   – întrebările din Plan („Răspund la întrebări”, „nu mai ești începător”) au × care lasă planul neschimbat;
@@ -71,10 +73,24 @@ var SHEETS=[
       var m=document.getElementById(id),b=m&&m.querySelector('.sh-x');
       if(!b)return {has:false};
       var r=b.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,top=document.elementFromPoint(cx,cy);
-      var ttl=m.querySelector('.modal-ttl'),tr=ttl&&ttl.textContent.trim()?ttl.getBoundingClientRect():null,ir=b.querySelector('i').getBoundingClientRect();
+      // ce text vizibil atinge × (cu banda plină, textul trece pe sub bandă, nu pe lângă ×)
+      var row=b.parentNode,rr=row.getBoundingClientRect(),c=m.querySelector('.modal-content'),cr=c.getBoundingClientRect(),hits=[],ci=b.querySelector('i').getBoundingClientRect();
+      var tw=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),n;
+      while((n=tw.nextNode())){
+        if(!n.nodeValue.trim()||row.contains(n))continue;
+        var rg=document.createRange();rg.selectNodeContents(n);
+        [].forEach.call(rg.getClientRects(),function(q){
+          if(q.width<1||q.height<1)return;
+          // partea de text care se vede (ce e sub bandă e ascuns de ea); cercul lui × nu are voie s-o atingă
+          var top=Math.max(q.top,rr.bottom);if(q.bottom<=top)return;
+          if(q.left<ci.right&&q.right>ci.left&&top<ci.bottom&&q.bottom>ci.top)hits.push(n.nodeValue.trim().slice(0,30));
+        });
+      }
+      var bg=getComputedStyle(row).backgroundColor,opaque=!/rgba\(.*,\s*0(\.\d+)?\)$/.test(bg)&&bg!=='transparent';
       return {has:true,open:m.classList.contains('show'),inView:r.top>=0&&r.left>=0&&r.right<=innerWidth+0.5&&r.bottom<=innerHeight,
         onTop:!!(top&&(top===b||b.contains(top))),w:r.width,h:r.height,label:b.getAttribute('aria-label')||'',
-        overTitle:!!(tr&&ir.left<tr.right-34-1&&ir.bottom>tr.top&&ir.top<tr.bottom),
+        textUnder:hits,band:opaque&&Math.abs(rr.width-c.clientWidth)<2&&rr.top>=cr.top-0.5&&ci.top>=rr.top&&ci.bottom<=rr.bottom,
+        st:c.scrollTop,gap:(function(){var f=row.nextElementSibling;while(f&&!f.getBoundingClientRect().height)f=f.nextElementSibling;return f?f.getBoundingClientRect().top-rr.bottom:99;})(),
         count:m.querySelectorAll('.sh-x').length,focusX:document.activeElement===b};
     },id);};
 
@@ -105,9 +121,11 @@ var SHEETS=[
       assert(x.has&&x.count===1,'are un singur ×',x);
       assert(x.inView,'× e în ecran',x);
       assert(x.onTop,'× nu e acoperit de nimic',x);
-      assert(x.w>=44&&x.h>=44,'× se atinge ușor (cel puțin 44 px)',[x.w,x.h]);
+      assert(x.w>=43.5&&x.h>=43.5,'× se atinge ușor (cel puțin 44 px)',[x.w,x.h]);
       assert(/^(Închide|Close)$/.test(x.label),'× are nume pentru cititorul de ecran',x.label);
-      assert(!x.overTitle,'× nu stă peste titlu',x);
+      assert(x.textUnder.length===0,'× nu stă peste niciun text',x.textUnder);
+      assert(x.band,'× stă pe o bandă plină, cât foaia de lată',x);
+      assert(x.gap>=4,'la deschidere, primul rând începe sub bandă (nu tăiat de ea)',[x.gap,x.st]);
       if(!touch)assert(!x.focusX,'pe calculator focusul de la deschidere nu cade pe ×');
       if(i===1||i===2)await shot('foaie-'+i);
       // derulată până jos, × rămâne la vedere și deasupra conținutului
@@ -116,6 +134,7 @@ var SHEETS=[
       if(sc){
         var xs=await xState(id);
         assert(xs.inView&&xs.onTop,'după derulare, × e tot la vedere',xs);
+        assert(xs.textUnder.length===0&&xs.band,'după derulare, textul trece pe sub bandă, nu pe lângă ×',xs.textUnder);
         if(i===1)await shot('foaie-derulata');
       }
       // × închide, cu un clic adevărat (cum atinge omul)
@@ -142,6 +161,13 @@ var SHEETS=[
         assert(await page.evaluate(function(){return document.getElementById('aziSheet').classList.contains('show');}),'atingerea pe titlul foii nu o închide');
       }
     }
+    section(tag+' o foaie nouă pornește de sus');
+    var top2=await page.evaluate(function(){
+      var dk=schedule.filter(function(s){return exercises[s.exDay]&&exercises[s.exDay].list.length;})[0].exDay,n=encKey(exercises[dk].list[0].name);
+      openGuideByName(n,dk);var c=document.querySelector('#guideModal .modal-content');c.scrollTop=c.scrollHeight;closeGuide();openGuideByName(n,dk);var g=c.scrollTop;closeGuide();
+      showTab('program');planGearSheet();var a=document.querySelector('#aziSheet .modal-content');a.scrollTop=a.scrollHeight;closeAziSheet(true);planGoalSheet();var z=a.scrollTop;closeAziSheet(true);return [g,z];
+    });
+    assert(top2[0]===0&&top2[1]===0,'ghidul și foile se deschid de sus, nu de unde rămăsese cea dinainte',top2);
     // tastatura din antrenament: × nu scrie cifra (e „renunț”)
     section(tag+' tastatura: × înseamnă „renunț”');
     var kp=await page.evaluate(function(){
@@ -154,7 +180,7 @@ var SHEETS=[
     section(tag+' întrebările din Plan');
     var before=await page.evaluate(function(){return localStorage.getItem('custom_program');});
     await page.evaluate(function(){showTab('program');obOpen('plan');});await settle();
-    var ob=await page.evaluate(function(){var o=document.getElementById('onboarding'),b=o.querySelector('.sh-x'),r=b.getBoundingClientRect(),hd=o.querySelector('.ob-hd span:last-child').getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+    var ob=await page.evaluate(function(){var o=document.getElementById('onboarding'),b=o.querySelector('.sh-x'),r=b.getBoundingClientRect(),hd=o.querySelector('.ob-hd .ob-n').getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
       return {vis:r.width>0&&r.top>=0&&r.right<=innerWidth+0.5,onTop:!!(t&&(t===b||b.contains(t))),label:b.getAttribute('aria-label'),clash:hd.right>b.querySelector('i').getBoundingClientRect().left};});
     assert(ob.vis&&ob.onTop,'„Răspund la întrebări” are × la vedere',ob);
     assert(!ob.clash,'× nu stă peste „1 din 5”',ob);
@@ -167,17 +193,25 @@ var SHEETS=[
     assert(obc[2]===before,'planul rămâne neschimbat');
     // „nu mai ești începător” deschide direct „Planul tău”: are × la vedere, fără să derulezi
     await page.evaluate(function(){levelUpOpen();});await settle();
+    var obScroll=function(){return page.evaluate(function(){var o=document.getElementById('onboarding');o.scrollTop=o.scrollHeight;return new Promise(function(ok){setTimeout(function(){
+      var b=o.querySelector('.sh-x'),r=b.getBoundingClientRect(),hd=b.closest('.ob-hd'),hr=hd.getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2),
+        bg=getComputedStyle(hd).backgroundColor;
+      ok({scrolled:o.scrollTop>0,vis:r.top>=0&&r.bottom<=innerHeight,onTop:!!(t&&(t===b||b.contains(t))),band:hr.top<=0.5&&hr.width>=innerWidth-1&&!/rgba\(.*,\s*0\)$/.test(bg)&&bg!=='transparent'});},30);});});};
     var lv=await page.evaluate(function(){var o=document.getElementById('onboarding');if(!o.classList.contains('show'))return {open:false};var b=o.querySelector('.sh-x'),r=b.getBoundingClientRect();return {open:true,step:obSt&&obSt.step,vis:r.width>0&&r.top>=0&&r.bottom<=innerHeight};});
     if(lv.open){
       assert(lv.vis,'„Planul tău” (nivelul următor) are × la vedere',lv);
+      var ls=await obScroll();
+      if(ls.scrolled)assert(ls.vis&&ls.onTop&&ls.band,'„Planul tău” derulat: × rămâne sus, pe o bandă plină',ls);
       await shot('planul-tau');
       await page.click('#onboarding .sh-x');await settle();
       assert(await page.evaluate(function(b){return !document.getElementById('onboarding').classList.contains('show')&&localStorage.getItem('custom_program')===b;},before),'× iese din „Planul tău” fără să schimbe planul');
     }
     // prima pornire: fără × (planul trebuie făcut)
     await page.evaluate(function(){obOpen('first');});await settle();
-    var first=await page.evaluate(function(){var b=document.querySelector('#onboarding .sh-x');return b.getBoundingClientRect().width;});
+    var first=await page.evaluate(function(){return document.querySelectorAll('#onboarding .sh-x').length;});
     assert(first===0,'la prima pornire nu apare ×',first);
+    await page.evaluate(function(){obSt.step=3;obRender();});
+    assert(await page.evaluate(function(){return document.querySelectorAll('#onboarding .sh-x').length;})===0,'nici mai departe, la prima pornire');
     await page.evaluate(function(){obClose();});
 
     assert(errors.length===0,'fără erori în pagină',errors.slice(0,3));

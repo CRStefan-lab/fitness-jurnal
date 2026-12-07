@@ -1735,20 +1735,28 @@ body.on-azi .hdr-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rb-fin{font-size:30px;max-width:160px;display:block;margin:0 auto}
 .rb-prw small{display:block;font-size:14px;color:var(--muted)}
 .rb-prw.rb-fh>span{text-align:left;white-space:normal}
-/* v177: ÎNCHIDEREA — un × mic în colțul de sus al fiecărei foi și ferestre (și al întrebărilor din Plan), mereu la vedere
-   cât derulezi; face exact ce face atingerea în afara foii (care merge în continuare) */
-.sh-xrow{position:sticky;top:0;height:0;z-index:6;display:flex;justify-content:flex-end;margin-right:-12px;pointer-events:none}
-.sh-x{pointer-events:auto;width:46px;height:46px;margin-top:-6px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center;color:var(--acc);flex:none}
-.sh-x i{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--acc);background:var(--bg);display:flex;align-items:center;justify-content:center}
+/* v177: ÎNCHIDEREA — un × mic în colțul de sus al fiecărei foi și ferestre (și al întrebărilor din Plan), pe o bandă a lui:
+   banda stă lipită sus cât derulezi și e plină, deci textul trece PE SUB ea, nu pe lângă × (cererea ownerului: × nu intră peste text).
+   × face exact ce face atingerea în afara foii (care merge în continuare). Mânerul foii (liniuța) e desenat pe bandă. */
+.sh-xrow{position:sticky;top:-20px;z-index:6;height:44px;margin:-20px -20px 6px;padding:0 6px;display:flex;align-items:center;justify-content:flex-end;background:var(--bg)}
+#kpSheet .sh-xrow{margin-top:-18px;top:-18px}
+.modal-content::before{display:none}
+.sh-x{width:44px;height:44px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center;color:var(--acc);flex:none}
+.sh-x i{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--acc);background:var(--bg);display:flex;align-items:center;justify-content:center}
 .sh-x:active i{background:var(--band)}
-.modal-content>.modal-ttl{padding-right:34px}
-@media (min-width:600px){.sh-xrow{margin-right:-10px}.sh-x{margin-top:-10px}
-  /* pe ecran mare o foaie lungă ieșea pe sus din ecran (centrată, fără derulare), cu tot cu ×: acum se derulează înăuntru */
-  .modal-content{max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto}}
-#onboarding:not(.ob-plan) .sh-xrow{display:none}
-#onboarding .sh-xrow{margin-right:-6px}
-#onboarding .sh-x{margin-top:calc(env(safe-area-inset-top) + 12px)}
-#onboarding.ob-plan .ob-hd{padding-right:48px}
+@media (max-width:599px){
+  /* lipită de marginea de sus a foii: „top” = minus spațiul de sus al foii (altfel rămâne o fâșie prin care se vede textul) */
+  .sh-xrow{margin-top:-10px;top:-10px}
+  #kpSheet .sh-xrow{margin-top:-18px;top:-18px}
+  .sh-xrow::before{content:'';position:absolute;left:50%;top:10px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--bd2)}
+}
+/* pe ecran mare o foaie lungă ieșea pe sus din ecran (centrată, fără derulare), cu tot cu ×: acum se derulează înăuntru */
+@media (min-width:600px){.modal-content{max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto}}
+/* întrebările din Plan: antetul (Înapoi · 2 din 5 · ×) e banda, lipită sus și plină */
+#onboarding.ob-plan .ob-hd{position:sticky;top:0;z-index:6;background:var(--bg);margin:0 calc(-1 * var(--gut));padding:calc(env(safe-area-inset-top) + 8px) var(--gut) 8px}
+.ob-hd .ob-hdr{display:flex;align-items:center;gap:6px}
+.ob-hd.ob-xonly{justify-content:flex-end}
+.ob-hd .sh-x{margin-right:-8px}
 </style>
 </head>
 <body class="on-azi">
@@ -5445,11 +5453,14 @@ function kpOk(){
 // ── Foile (sheet-uri) din Azi și din meniul ședinței ──
 var aziSheetOnClose=null;
 function openAziSheet(title,bodyHtml,onClose){
+  // o foaie nouă pornește de sus (înainte o lua de unde rămăsese derulată cea dinainte); reîmprospătarea foii deschise își păstrează locul
+  var sh=document.getElementById('aziSheet'),fresh=!sh.classList.contains('show');
   document.getElementById('aziSheet').classList.remove('noact');
   document.getElementById('aziSheetTtl').textContent=title;
   document.getElementById('aziSheetBody').innerHTML=bodyHtml;
   aziSheetOnClose=onClose||null;
   document.getElementById('aziSheet').classList.add('show');
+  if(fresh){var mc=sh.querySelector('.modal-content');if(mc)mc.scrollTop=0;} // după ce se vede: ascunsă, derularea nu se poate schimba
 }
 function closeAziSheet(noRefresh){
   var m=document.getElementById('aziSheet');
@@ -7141,7 +7152,7 @@ function openGuideByName(nameEnc,exDay){
   var gdk=guideDay||((daysWithExercise(name).indexOf(todayExDay())>=0)?todayExDay():daysWithExercise(name)[0])||null;
   body.innerHTML='<div class="rb-fisa">'+exFisaHtml(name,{dk:gdk})+(gdk&&canSwapEx(name,gdk)?'<div class="rb-opts" style="margin-top:14px"><button class="rb-opt last" onclick="closeGuide();planSt.swapAll=true;planExSheet(\''+gdk+'\',\''+encKey(name)+'\')"><span><b>Vreau alt exercițiu în locul lui</b><small>variante pentru aceiași mușchi, cu ce înseamnă fiecare</small></span>'+RB_CHEV+'</button></div>':'')+'</div>';
   setGuideVideo(g&&g.yt?g.yt:name+' exercise form',g&&g.vezi);
-  document.getElementById('guideModal').classList.add('show');
+  document.getElementById('guideModal').classList.add('show');(function(c){if(c)c.scrollTop=0;})(document.querySelector('#guideModal .modal-content')); // ghidul pornește de sus
 }
 
 function openMorningGuide(id){
@@ -7164,7 +7175,7 @@ function openMorningGuide(id){
     body.innerHTML='<p style="color:var(--muted)">Execută controlat, fără durere.</p>';
     setGuideVideo(id.replace('morn_','').replace(/_/g,' ')+' exercise form');
   }
-  document.getElementById('guideModal').classList.add('show');
+  document.getElementById('guideModal').classList.add('show');(function(c){if(c)c.scrollTop=0;})(document.querySelector('#guideModal .modal-content')); // ghidul pornește de sus
 }
 
 // VIDEO (v126). Căutarea pe YouTube e în engleză și conține varianta pe care o predăm (ex. „torso parallel to floor"
@@ -8638,7 +8649,7 @@ function obGxSave(){
   gearSaveTo('acasa',{bars:bars,handle:x.handle,plates:pl,dbStep:x.handle===0?x.step:g.dbStep});
 }
 function obClose(){obSt=null;document.getElementById('onboarding').classList.remove('show');}
-function obHead(n){var hm=obSt&&obSt.gear==='home_min';if(hm&&n>=3&&!(obSt.step===2))n++;return '<div class="ob-hd"><button class="rb-back" onclick="obBack()">'+RB_BACK+'Înapoi</button><span>'+n+' din '+(hm?6:5)+'</span></div>';}
+function obHead(n){var hm=obSt&&obSt.gear==='home_min';if(hm&&n>=3&&!(obSt.step===2))n++;return '<div class="ob-hd"><button class="rb-back" onclick="obBack()">'+RB_BACK+'Înapoi</button><span class="ob-hdr"><span class="ob-n">'+n+' din '+(hm?6:5)+'</span>'+obXBtn()+'</span></div>';}
 function obAllowed(){return (window.ProgramGenerator&&ProgramGenerator.allowedDays)?ProgramGenerator.allowedDays(obSt.gear||'gym'):[2,3,4,5,6];}
 function obDayList(){var a=[];obSt.days.forEach(function(v,i){if(v)a.push(i);});return a;}
 function obDayNote(){
@@ -8696,7 +8707,7 @@ function obRender(){
     h+='</div><p class="rb-pnote">Mai bine scurt și făcut decât lung și sărit.</p>';
   }else{
     var res=o.res,pr=o.prof,keys=obWorkKeys(res),list=pr.dayList,min=o.time===30?30:o.full;
-    h=sky+'<section class="rb-coach"><div class="rb-cap"><span>Planul tău</span><span></span></div>';
+    h=(o.mode==='plan'?'<div class="ob-hd ob-xonly">'+obXBtn()+'</div>':'')+sky+'<section class="rb-coach"><div class="rb-cap"><span>Planul tău</span><span></span></div>';
     h+='<p class="rb-say rb-say0">Gata. '+planGoalLbl(pr.goal)+', '+pr.days+' zile pe săptămână'+(min?', cam '+roCount(min,'minut','minute'):'')+'.</p></section>';
     h+='<div class="rb-lab" style="padding-top:14px"><span>O săptămână obișnuită</span><span>'+planNAntr(keys.length)+'</span></div>';
     for(var i=0;i<7;i++){
@@ -14577,18 +14588,19 @@ function a11yEnhance(root){
 }
 // Modal deschis → restul aplicației devine inert (nu primește focus/clic), focusul intră în dialog și revine după
 // v177: ÎNCHIDEREA, o singură piesă pentru toate foile: × în colțul de sus al fiecărei ferestre (.modal) și al întrebărilor
-// din Plan (#onboarding, doar când vii din Plan: la prima pornire planul trebuie făcut). Pe foi face exact ce face atingerea
+// din Plan (în antetul lor, `obHead` / `obXBtn`, doar când vii din Plan: la prima pornire planul trebuie făcut). Pe foi face exact ce face atingerea
 // în afara lor (clic pe fundal → funcția de închidere a fiecăreia, cu tot ce face ea), deci o foaie nouă îl primește singură.
 var SH_X_ICO='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
-function shXHtml(fn,lbl){return '<div class="sh-xrow"><button type="button" class="sh-x" aria-label="'+(lbl||'Închide')+'" onclick="'+fn+'"><i>'+SH_X_ICO+'</i></button></div>';}
+function shXBtn(fn,lbl){return '<button type="button" class="sh-x" aria-label="'+(lbl||'Închide')+'" onclick="'+fn+'"><i>'+SH_X_ICO+'</i></button>';}
+function shXHtml(fn,lbl){return '<div class="sh-xrow">'+shXBtn(fn,lbl)+'</div>';}
 function shXClose(b){var m=b&&b.closest&&b.closest('.modal');if(m)m.click();}
 function shXInit(){
   [].forEach.call(document.querySelectorAll('.modal>.modal-content'),function(c){
     if(!c.querySelector(':scope>.sh-xrow'))c.insertAdjacentHTML('afterbegin',shXHtml('shXClose(this)'));
   });
-  var ob=document.querySelector('#onboarding>.onboarding-card');
-  if(ob&&!ob.querySelector(':scope>.sh-xrow'))ob.insertAdjacentHTML('afterbegin',shXHtml('obClose()','Renunț, planul rămâne cum era'));
 }
+var OB_X_LBL='Renunț, planul rămâne cum era';
+function obXBtn(){return obSt&&obSt.mode==='plan'?shXBtn('obClose()',OB_X_LBL):'';}
 shXInit();
 var _modalFocusStack=[],_modalCarry=null;
 function a11yModalWatch(){
