@@ -315,6 +315,17 @@ G.EXERCISE_DB.forEach(function(e){
   assert(e.ghid&&typeof e.ghid.vezi==='string'&&e.ghid.vezi.length>10&&e.ghid.vezi.length<110,'reper vezi: '+e.id);
 });
 
+// v184: textele din „Cum se face” stau singure: fără trimiteri la alt exercițiu („ca la …”), la ghid sau la „Cum se face”
+// (foaia în care sunt), iar la exercițiile pe bancă poziția băncii se spune direct, în „Ce îți trebuie” (`ghid.banca`)
+console.log('\n▸ v184 — textele din „Cum se face” fără trimiteri; banca spusă direct');
+G.EXERCISE_DB.forEach(function(e){
+  var g=e.ghid||{};
+  ['start','move','err','tip','vezi'].forEach(function(k){
+    if(g[k])assert(!/\b(ca|la fel ca)( la)? (împins|glute|genuflex|flotăr|ramat|fandăr|exercițiul)|Cum se face|\bghidul?\b|vezi /i.test(g[k]),'fără trimiteri: '+e.id+'.'+k+' = '+g[k]);
+  });
+  if(e.equipment.indexOf('banca')>=0)assert(typeof g.banca==='string'&&g.banca.length>=4&&g.banca.length<60&&/^(plată|înclinată|aproape)/.test(g.banca),'banca spusă direct: '+e.id);
+});
+
 // ═══ v175: CORECTURILE DIN AUDITUL DUPĂ STUDII ═══
 console.log('\n▸ v175 — auditul: tras de sus + ramat, fără dubluri, spatele coapsei, ordinea zilelor, intervale proprii');
 (function(){

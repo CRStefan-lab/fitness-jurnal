@@ -162,7 +162,8 @@ function bwRec(o){
   // v175: fără greutate, efortul vine doar din repetări. Cine trece clar de capătul de sus primește varianta mai grea din
   // prima săptămână, iar cine „mai putea 4 sau mai multe" nu mai stă pe loc în săptămânile de tehnică: atât de departe de
   // limită, setul contează puțin (Robinson 2024).
-  var harder={action:'harder',tag:'VARIANTĂ ↑',last:last,target:reps+' rep — treci la varianta mai grea (vezi ghidul)',tip:'Ai depășit clar intervalul ('+minRep+'–'+maxRep+'). Deschide ghidul și alege progresia următoare.'};
+  // v184: varianta mai grea e numită aici (o.harder), nu „vezi ghidul”: în aplicație nu mai e niciun buton „ghid”
+  var harder={action:'harder',tag:'VARIANTĂ ↑',last:last,target:reps+' rep — treci la varianta mai grea',tip:'Ai depășit clar intervalul ('+minRep+'–'+maxRep+'). '+(o.harder?'Varianta mai grea: '+o.harder+'.':'Varianta mai grea e scrisă la „Cum se face”, sub „Cum crește”.')};
   if(week<=2&&!later){
     if(reps>=maxRep+3)return harder;
     if(rv!=null&&rv>=4){var up=repStep(rv,2);return {action:'add_rep',tag:'+'+up+' REP',last:last,target:(reps+up)+' rep',tip:'Data trecută mai puteai cel puțin 4. Fără greutate, un set atât de departe de limită contează puțin: urci de pe acum cu '+up+' repetări.'};}
@@ -190,7 +191,7 @@ function starRec(o){
   var last=lastPerformance(rows,exerciseName,o.today);
   if(last&&!(parseFloat(last.kg)>0)){
     return bwRec({week:week,plannedSets:plannedSets,last:last,minRep:minRep,maxRep:maxRep,later:later,manualDeload:o.manualDeload,
-      rv:week<=6?lastRIRNum(rows,exerciseName,o.today):null});
+      rv:week<=6?lastRIRNum(rows,exerciseName,o.today):null,harder:o.harder});
   }
 
   // Săptămâna ușoară acceptată din propunere: are prioritate peste tot
@@ -204,7 +205,7 @@ function starRec(o){
   if(!last){
     return {
       action:'start',tag:'START',
-      target:'Începe cu greutate ușoară (cum o găsești — mai jos)',
+      target:'Începe cu o greutate ușoară',
       tip:'Set 1 cu cea mai mică opțiune (gantere mici / bara goală). Mai puteai face lejer 5+ repetări? Urcă puțin la setul următor. Te oprești unde rămân doar 2-3 „în rezervor" — aia e greutatea ta de start.'
     };
   }

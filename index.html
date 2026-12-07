@@ -7164,7 +7164,7 @@ var MORNING_GUIDES={
   morn_superman:{vezi:'culcat pe burtă, brațele și picioarele urcă în același timp',name:'Superman',yt:'superman exercise form',how:'Pe burtă, ridici simultan brațele și picioarele, ții 2 sec, cobori lent.',tip:'Privirea în podea, gâtul neutru.',easier:'Ridică doar brațele (picioarele rămân jos), sau alternativ: braț drept + picior stâng, apoi invers.'},
   morn_scapular:{vezi:'brațele rămân întinse; se mișcă doar omoplații',name:'Scapular push-ups',yt:'scapular push up form',how:'În poziție de flotare cu brațele ÎNTINSE, doar strângi și depărtezi omoplații (mișcare mică).',tip:'Trezește mușchii dintre omoplați pentru ziua de spate.'},
   morn_bicicleta:{name:'Bicicletă / eliptică ușoară',yt:'zone 2 easy cycling stationary bike',how:'Pedalezi 20–30 min în ritm conversațional — poți vorbi fără să gâfâi. Rezistență mică, cadență constantă.',tip:'Cardio ușor = circulație și recuperare, nu antrenament. Dacă transpiri abundent, ai mers prea tare.',easier:'10–15 min e suficient la început.'},
-  morn_yoga:{name:'Yoga / mobilitate ghidată',yt:'yoga for recovery 15 minutes',how:'15–20 min de flow lent (salut la soare, pisică-vacă, porumbel, câine cu fața în jos). Respiri adânc pe fiecare poziție.',tip:'Caută „yoga for recovery 15 min” pe YouTube. Fără poziții dureroase — mobilitate, nu performanță.',easier:'Doar 5 poziții ținute câte 60 sec.'},
+  morn_yoga:{name:'Yoga / mobilitate ghidată',yt:'yoga for recovery 15 minutes',how:'15–20 min de flow lent (salut la soare, pisică-vacă, porumbel, câine cu fața în jos). Respiri adânc pe fiecare poziție.',tip:'Fără poziții dureroase: cauți mobilitate, nu performanță.',easier:'Doar 5 poziții ținute câte 60 sec.'},
   morn_foam_roll:{name:'Foam rolling',yt:'foam rolling full body routine',how:'Rulezi lent (2-3 cm/sec) pe rolă: coapse față/spate, fesieri, gambe, spate superior. 45–60 sec pe zonă, insiști pe punctele sensibile.',tip:'NU rula pe lombari sau articulații. Disconfort da, durere ascuțită nu — atunci treci mai departe.',easier:'Fără rolă: minge de tenis pe talpă și fesieri.'},
   morn_mob_toracic:{vezi:'în patru labe, o mână la ceafă, cotul se rotește spre tavan',name:'Mobilitate toracică',yt:'thoracic rotation quadruped cat cow',how:'În 4 labe, o mână la ceafă, rotești cotul spre tavan și înapoi ×8/parte. Apoi cat-cow ×10.',tip:'Rotația toracică bună = ramat sigur.'}
 };
@@ -7366,7 +7366,7 @@ function bwHarderOf(db){
   var DB=ProgramGenerator.EXERCISE_DB,h=null;
   if(db.regressionOf)h=DB.find(function(x){return x.id===db.regressionOf;});
   if(h)return h.name;
-  return (ProgramGenerator.BW_HARDER||{})[db.id]||'mai rar: 3 secunde la coborâre';
+  return (ProgramGenerator.BW_HARDER||{})[db.id]||'mai rar, cu 3 secunde la coborâre';
 }
 // Ce notezi la un exercițiu
 function exLogTxt(db,name){
@@ -7436,7 +7436,8 @@ function exFisaHtml(name,o){
     var pw=prev?'':exPlanWhy(db,it);
     if(pw)h+=sec('De ce e în plan',pw);
   }
-  if(db)h+=sec('Ce îți trebuie',exEqTxt(db)+(db.equipment.indexOf('banca')>=0&&g&&/\d+\s*°|\d+–\d+°/.test(g.start)?' <span>Unghiul băncii e la „Cum se face”.</span>':''));
+  // v184: cum stă banca se spune aici, nu „e la Cum se face” (foaia ESTE „Cum se face”; ownerul: „poate crea confuzie”)
+  if(db)h+=sec('Ce îți trebuie',exEqTxt(db)+(db.equipment.indexOf('banca')>=0&&db.ghid&&db.ghid.banca?' <span>Banca:</span> <span>'+db.ghid.banca+'</span>.':''));
   if(rr)h+=sec('Cum crește',exGrowTxt(db,name,star,slot?(prev?altTargetOf(slot,db):slot.target):''));
   if(rr)h+=sec('Ce notezi',exLogTxt(db,name));
   if(g){
@@ -13592,7 +13593,7 @@ function buildWarmupHint(exerciseName,e){
 
 // Exerciții fără greutate (kg=0): progresia se face pe repetări, nu pe kg
 function bwRecommendation(name,week,plannedSets,firstStar,last,minRep,maxRep){
-  return Coach.bwRec({week:week,plannedSets:plannedSets,last:last,minRep:minRep,maxRep:maxRep,later:laterCycle(effRefDate()),manualDeload:isManualDeload(),rv:week<=6?Coach.lastRIRNum(loadStore().rows,name,getEffectiveDateRo()):null});
+  return Coach.bwRec({week:week,plannedSets:plannedSets,last:last,minRep:minRep,maxRep:maxRep,later:laterCycle(effRefDate()),manualDeload:isManualDeload(),rv:week<=6?Coach.lastRIRNum(loadStore().rows,name,getEffectiveDateRo()):null,harder:bwHarderOf(exDbOf(name))});
 }
 
 // v157: regulile stau în coach.js (Coach.starRec); aici se adună starea: programul, jurnalul, ziua, ciclul, săptămâna ușoară
@@ -13600,7 +13601,7 @@ function getRecommendation(exerciseName,week,plannedSets,firstStar){
   var meta=findExerciseMeta(exerciseName);
   if(!meta)return null;
   return Coach.starRec({rows:loadStore().rows,name:exerciseName,target:meta.ex.target,week:week,plannedSets:plannedSets,
-    today:getEffectiveDateRo(),later:laterCycle(effRefDate()),manualDeload:isManualDeload(),equip:exEquip(exerciseName),nearOf:loadNearOf(exerciseName)});
+    today:getEffectiveDateRo(),later:laterCycle(effRefDate()),manualDeload:isManualDeload(),equip:exEquip(exerciseName),nearOf:loadNearOf(exerciseName),harder:bwHarderOf(exDbOf(exerciseName))});
 }
 
 

@@ -106,6 +106,9 @@ function rowsBefore(now){
     sh=await txt(page,'#aziSheet');
     ['Ce îți trebuie|What you need','Cum crește|How it progresses','Ce notezi|What you log','În locul lui|Instead of'].forEach(function(k){var w=k.split('|')[en?1:0];assert(sh.indexOf(w)>=0,'fișa variantei are „'+w+'”',sh.slice(0,1200));});
     assert(/4[,.]5 kg/.test(sh),'fișa spune greutatea de pornire (4,5 kg din 6 kg × 13)',sh.slice(0,1200));
+    // v184: cum stă banca se spune la „Ce îți trebuie”, nu „e la Cum se face” (foaia e chiar „Cum se face”)
+    assert(sh.indexOf(en?'Bench: inclined at 30–45°':'Banca: înclinată la 30–45°')>=0,'fișa spune direct cum stă banca',sh.slice(0,1200));
+    assert(!/Unghiul băncii|bench angle is under/.test(sh),'fără trimiterea la „Cum se face” din „Cum se face”',sh.slice(0,1200));
     if(en)assert(!/Ce îți trebuie|Cum crește|Ce notezi|În locul lui|Pornești|Greșeala/.test(sh),'în engleză fișa nu are text românesc',sh.slice(0,1200));
     await shot(page,lang+'-3-fisa');
     assert(page._errors.length===0,'fără erori în pagină',page._errors);

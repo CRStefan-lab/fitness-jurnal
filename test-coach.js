@@ -195,6 +195,10 @@ console.log('▸ Fără greutate');
   eq(b(3,h.concat([rir(bw,3,'easy')])).target,'13 rep','ușor: +3 repetări');
   eq(b(3,h.concat([rir(bw,3,'hard')])).action+'|'+b(3,h.concat([rir(bw,3,'hard')])).target,'add_rep|11 rep','la limită: +1, nu pe loc');
   eq(b(5,sets(bw,3,0,15)).action,'harder','peste interval: varianta mai grea');
+  // v184: varianta mai grea e numită, fără „vezi ghidul” (nu mai există niciun buton „ghid”)
+  var hv=C.starRec({rows:sets(bw,3,0,15),name:bw,target:'8-12',week:5,plannedSets:3,today:TODAY,later:false,manualDeload:false,equip:[],harder:'Flotări cu picioarele ridicate'});
+  eq(hv.tip.indexOf('Varianta mai grea: Flotări cu picioarele ridicate.')>=0,true,'varianta mai grea numită în sfat');
+  eq(/ghid/i.test(hv.tip+hv.target)||/ghid/i.test(b(5,sets(bw,3,0,15)).tip),false,'nicio trimitere la „ghid”');
   eq(b(8,h).target,'8 rep · fă doar 2 din 3 seturi','săpt. 8: jumătate din seturi');
   eq(b(1,h).action,'stabilize','săpt. 1: consolidezi');
   // v175: efortul vine din repetări
