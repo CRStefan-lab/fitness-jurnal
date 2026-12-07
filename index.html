@@ -1778,6 +1778,37 @@ body.ss-full .rb-bar~.rb-next{margin-top:clamp(10px,2.2vh,22px)}
 .rb-gearh{margin:26px 0 4px;font-size:19px;font-weight:700;line-height:1.3;color:var(--text)}
 .rb-gearhp{margin:0}
 @media (max-height:700px){.rb-inp .rb-plrow{min-height:44px;padding:2px 0 4px}.rb-inp .rb-plrow small{display:none}}
+/* v180: ÎNAPOI LA ANTRENAMENT — ceasul pauzei, când ieși din antrenament, are dedesubt rândul „Înapoi la antrenament”
+   (atins el, ceasul sau cifrele = te întorci unde erai); după pauză, cât antrenamentul e început, rămâne doar rândul (.wk), cu × */
+.rest-timer{flex-wrap:wrap;row-gap:0;cursor:pointer}
+.rest-timer .rest-timer-btn{cursor:pointer}
+.rt-back{flex:0 0 100%;min-width:0;box-sizing:content-box;display:flex;align-items:center;gap:10px;margin:12px -14px -12px;padding:10px 14px;min-height:28px;background:none;border:0;border-top:1px solid var(--line);color:var(--acc);text-align:left;font:inherit;cursor:pointer}
+.rt-back:active{background:var(--acc-soft)}
+.rt-bk{flex:1;min-width:0;display:flex;flex-direction:column}
+.rt-bk b{font-size:15px;font-weight:700;line-height:1.25}
+.rt-bk small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.rt-bk small:empty{display:none}
+.rt-back svg,.rt-hide svg{width:20px;height:20px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rt-hide{display:none;width:48px;align-self:stretch;flex-shrink:0;background:none;border:0;border-left:1px solid var(--line);color:var(--muted);align-items:center;justify-content:center;cursor:pointer}
+.rest-timer.wk{flex-wrap:nowrap;padding:0;align-items:stretch}
+.rest-timer.wk .rt-ring,.rest-timer.wk .rest-timer-info,.rest-timer.wk .rest-timer-btn,.rest-timer.wk .rest-timer-icon{display:none}
+.rest-timer.wk .rt-back{flex:1 1 auto;margin:0;border-top:0;padding:11px 14px}
+.rest-timer.wk .rt-hide{display:flex}
+.rest-timer-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* telefon îngust: cercul lasă locul cifrelor (−15 s intra peste ele); cât a trecut din pauză se vede pe linia de sus */
+@media (max-width:379px){
+  .rest-timer:not(.wk) .rt-ring{display:none}
+  .rest-timer:not(.wk) #restTimerBar{display:block}
+  .rest-timer .rest-timer-btn{padding-left:9px;padding-right:9px}
+  .rest-timer .rest-timer-time{font-size:28px}
+}
+/* bara nu acoperă finalul ecranului: se poate derula pe deasupra ei; notificările urcă peste ea */
+body:not(.in-session):has(.rest-timer.show){padding-bottom:calc(214px + env(safe-area-inset-bottom))}
+body:not(.in-session):has(.rest-timer.show.wk){padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+body.has-upd:not(.in-session):has(.rest-timer.show){padding-bottom:calc(286px + env(safe-area-inset-bottom))}
+body.has-upd:not(.in-session):has(.rest-timer.show.wk){padding-bottom:calc(222px + env(safe-area-inset-bottom))}
+body:has(.rest-timer.show) .toast{bottom:calc(210px + env(safe-area-inset-bottom))}
+body:has(.rest-timer.show.wk) .toast{bottom:calc(146px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body class="on-azi">
@@ -2115,6 +2146,7 @@ body.ss-full .rb-bar~.rb-next{margin-top:clamp(10px,2.2vh,22px)}
       </div>
       <label class="sw"><input type="checkbox" id="restTimerToggle" aria-label="Cronometrul de pauză" onchange="toggleRestTimer()"><span class="slider"></span></label>
     </div>
+    <p class="rb-pnote">Dacă ieși din antrenament în timpul pauzei, ceasul vine cu tine jos, pe orice ecran. „Înapoi la antrenament” te duce exact unde erai. După pauză, cât antrenamentul e început, rămâne doar rândul acesta, ca să te întorci dintr-o atingere.</p>
     <div class="notif-row" id="restTimerDurRow">
       <div style="flex:1">
         <div class="notif-lbl">Cât ține pauza</div>
@@ -2389,11 +2421,13 @@ body.ss-full .rb-bar~.rb-next{margin-top:clamp(10px,2.2vh,22px)}
   <span class="rest-timer-icon" id="restTimerIcon"></span>
   <div class="rest-timer-info">
     <div class="rest-timer-time" id="restTimerTime">1:30</div>
-    <div class="rest-timer-lbl" id="restTimerLbl">Pauză recomandată</div>
+    <div class="rest-timer-lbl" id="restTimerLbl">pauză</div>
   </div>
   <button class="rest-timer-btn rt-minus" onclick="restTimerAdjust(-15)">−15s</button>
   <button class="rest-timer-btn" onclick="restTimerAdjust(15)">+15s</button>
   <button class="rest-timer-btn rt-go" onclick="stopRestTimer()" aria-label="Oprește pauza">Gata</button>
+  <button class="rt-back" id="rtBack" onclick="restBackToWorkout()"><span class="rt-bk"><b>Înapoi la antrenament</b><small id="rtBackSub"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button class="rt-hide" id="rtHide" onclick="wkBarHide()" aria-label="Ascund până la următorul set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -3377,6 +3411,7 @@ function showTab(name,btn){
   if(name!=='nutritie')document.body.classList.remove('nut-sub');
   if(name!=='progres')document.body.classList.remove('rz-on');
   document.body.classList.toggle('sub-screen',subScr);
+  wkBarInit();wkBarUpdate();
   if(name==='azi'){aziDirty=false;renderToday();}
   if(name==='lista')renderLista();
   if(name==='dimineata')renderDimineata();
@@ -6692,10 +6727,11 @@ function startRestTimer(isStar,forceSecs){
   restTimerState.finished=false;
   if(cfg.sound){scheduleRestBeep(secs);startBgTrack(secs);startKeepAlive();} // melodia programată + pista de fundal (ecran stins); iOS: pagina activă
   var el=document.getElementById('restTimer');
-  el.classList.remove('done');
+  el.classList.remove('done','wk');
   el.classList.add('show');
+  wkBarInit();wkBarUpdate();
   document.getElementById('restTimerIcon').textContent='';
-  document.getElementById('restTimerLbl').textContent='Pauză recomandată';
+  document.getElementById('restTimerLbl').textContent='pauză'; // v180: scurt, ca să nu se rupă pe două rânduri lângă butoane
   tickRestTimer();
   clearInterval(restTimerState.interval);
   restTimerState.interval=setInterval(tickRestTimer,250);
@@ -6750,7 +6786,7 @@ function restTimerDone(){
     });
   }
   restTimerState.deadline=null;
-  restTimerState.hideT=setTimeout(function(){el.classList.remove('show');},4000);
+  restTimerState.hideT=setTimeout(function(){el.classList.remove('show','done');wkBarUpdate();},4000);
 }
 
 function restTimerAdjust(delta){
@@ -6769,7 +6805,65 @@ function stopRestTimer(){
   cancelRestBeep();
   stopBgTrack();
   stopKeepAlive();
-  document.getElementById('restTimer').classList.remove('show');
+  var el=document.getElementById('restTimer');
+  clearTimeout(restTimerState.hideT);
+  el.classList.remove('show','done');
+  wkBarUpdate();
+}
+
+// v180: întoarcerea în antrenament. Când ieși din antrenament, ceasul pauzei rămâne jos, pe orice ecran,
+// cu rândul „Înapoi la antrenament”; atins (rândul, ceasul sau cifrele) te duce exact unde erai: în pauză,
+// la întrebarea „câte mai puteai” sau la setul următor. După pauză, cât antrenamentul e început
+// (un set salvat azi în ultimele WK_BAR_MIN minute și mai e ceva de făcut), rămâne doar rândul (bara subțire, .wk),
+// în afară de Azi, unde e deja „Continuă antrenamentul”. × o ascunde până la următorul set salvat.
+var WK_BAR_MIN=30,wkBarHidden=0,wkBarT=null;
+function restBackToWorkout(){
+  var list=sessList();if(!list.length)return;
+  var here=sessionKey===sessDayKey();
+  openSession(here&&(sessResting()||rirPromptEx)?sessionExIdx:-1);
+}
+// Antrenamentul de azi e în curs? {last: ora ultimului set} sau null
+function wkInProgress(){
+  var d=getEffectiveDateRo(),last=0;
+  loadStore().rows.forEach(function(r){if(r.type==='antrenament'&&r.date===d){var t=r.ts||r.sts||0;if(t>last)last=t;}});
+  if(!last||Date.now()-last>WK_BAR_MIN*60000)return null;
+  var list;try{list=sessList();}catch(e){return null;}
+  if(!list.length||aziCurrentIdx(list)<0)return null;
+  return {last:last};
+}
+// Ce scrie sub „Înapoi la antrenament”: ce urmează (exercițiul în care erai, dacă nu e gata, altfel următorul)
+function rtBackSubHtml(){
+  var list;try{list=sessList();}catch(e){return '';}
+  if(!list.length)return '';
+  var ei=sessionKey===sessDayKey()?sessionExIdx:aziCurrentIdx(list),e=list[ei];
+  if(!e)return '';
+  if(skipData[e.name]===undefined&&!exComplete(e,ei))return '<span>Urmează:</span> <span>'+escHtml(e.name)+'</span>';
+  var nx=nextOpenEx(list,ei);
+  return nx>=0?'<span>Urmează:</span> <span>'+escHtml(list[nx].name)+'</span>':'<span>Urmează finalul antrenamentului</span>';
+}
+function wkBarUpdate(){
+  var el=document.getElementById('restTimer');if(!el)return;
+  clearTimeout(wkBarT);
+  var resting=!!restTimerState.deadline||(el.classList.contains('show')&&el.classList.contains('done'));
+  var sub=document.getElementById('rtBackSub');
+  if(resting){el.classList.remove('wk');if(sub)sub.innerHTML=rtBackSubHtml();return;}
+  var wk=(!sessionOpen&&curTabName!=='azi'&&curTabName!=='lista')?wkInProgress():null;
+  if(wk&&wk.last<=wkBarHidden)wk=null;
+  el.classList.toggle('wk',!!wk);
+  el.classList.toggle('show',!!wk);
+  if(!wk)return;
+  if(sub)sub.innerHTML=rtBackSubHtml();
+  wkBarT=setTimeout(wkBarUpdate,Math.max(1000,wk.last+WK_BAR_MIN*60000-Date.now()+500));
+}
+function wkBarHide(){
+  var wk=wkInProgress();wkBarHidden=wk?wk.last:Date.now();
+  wkBarUpdate();
+}
+function wkBarInit(){
+  var el=document.getElementById('restTimer');if(!el||el._wkInit)return;
+  el._wkInit=1;
+  // ceasul și cifrele duc și ele înapoi (butoanele își fac treaba lor)
+  el.addEventListener('click',function(ev){if(ev.target.closest&&ev.target.closest('button'))return;restBackToWorkout();});
 }
 
 function initRestTimerUI(){
