@@ -1718,6 +1718,20 @@ body.on-azi .hdr-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #guideBody .rb-fisa{font-size:15px}
 .rb-bwnote{padding:8px 0 12px}
 .rb-inl{border:0;background:none;padding:0;color:var(--acc);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+/* v176: FORMĂ ȘI SĂNĂTATE — mișcarea săptămânii (rândul de pe Azi, foaia), verificarea de formă */
+.rb-move{margin-top:8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.rb-move .rb-rowlink{min-height:58px}
+.rb-mvtot{display:flex;align-items:baseline;gap:10px;margin-top:2px}
+.rb-mvtot b{font-size:46px;line-height:1.1;font-variant-numeric:tabular-nums}
+.rb-mvtot span{font-size:16px;color:var(--muted)}
+.rb-mvwk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:14px}
+.rb-mvd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;padding:4px 0;border:1.5px solid var(--line);border-radius:8px;background:none;color:var(--text);font-size:13px}
+.rb-mvd b{font-size:16px;font-variant-numeric:tabular-nums}
+.rb-mvd.sel{border-color:var(--acc);background:var(--band)}
+.rb-mvd:disabled{opacity:.4}
+.rb-mvnum{text-align:center;font-size:46px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
+.rb-mvq{grid-template-columns:1fr 1fr 1fr;margin-top:14px}
+.rb-rnd:disabled{opacity:.35}
 </style>
 </head>
 <body class="on-azi">
@@ -2233,7 +2247,7 @@ body.on-azi .hdr-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     <div class="card-bd"><div style="padding-top:10px;font-size:12px;line-height:1.6;color:var(--text)">
       <p><strong>Amplitudine completă, cu accent pe întindere.</strong> Mușchiul crește cel mai mult lucrat în poziția întinsă — coboară adânc și controlat la fiecare exercițiu. (Wolf 2023, Kassiano 2023)</p>
       <p><strong>Pauze: 90s la accesorii, 2-3 min la exercițiile de bază.</strong> Sub 60s pierzi creștere. Timerul "Auto" face asta pentru tine. (Singer 2024)</p>
-      <p><strong>Cât e destul.</strong> Pentru sănătate și formă: două zile de forță pe săptămână, cu tot corpul lucrat și cel puțin 4 seturi la împins, la tras și la picioare, din exerciții mari, care lucrează mai mulți mușchi odată. (OMS 2020, Iversen 2021) Pentru creșterea mușchiului: 10–20 de seturi pe mușchi pe săptămână; peste, fiecare set aduce tot mai puțin. (Pelland 2025, 67 de studii)</p>
+      <p><strong>Cât e destul.</strong> Pentru sănătate și formă: două zile de forță pe săptămână, cu tot corpul lucrat și cel puțin 4 seturi la împins, la tras și la picioare, din exerciții mari, care lucrează mai mulți mușchi odată. (OMS 2020, Iversen 2021) Pe lângă forță, cel puțin 150 de minute pe săptămână de mers alert sau altă mișcare care ridică pulsul: de aceea zilele fără antrenament sunt zile de mers. (OMS 2020, Momma 2022) Pentru creșterea mușchiului: 10–20 de seturi pe mușchi pe săptămână; peste, fiecare set aduce tot mai puțin. (Pelland 2025, 67 de studii)</p>
       <p><strong>Cum face aplicația un program.</strong> Fiecare zi începe cu un exercițiu mare și are cel mult cinci exerciții (patru pentru cine abia începe). Un exercițiu stă într-o singură zi pe săptămână, ca antrenorul să-i poată urmări creșterea. Când ai cu ce, spatele primește și o tragere de sus, și una spre tine: lucrează părți diferite ale lui. Exercițiile fără greutate au ținte mai lungi, fiindcă primele repetări sunt ușoare. Un program făcut mai demult nu se schimbă singur: la sfârșit de ciclu antrenorul îți arată ce ar potrivi și de ce, iar tu hotărăști.</p>
       <p><strong>Aceleași exerciții 6-12 săptămâni.</strong> Variația nu crește mușchiul — progresia da. De-asta ciclul de 8 săptămâni păstrează exercițiile fixe. (Kassiano 2024)</p>
       <p><strong>Aproape de eșec, nu la eșec.</strong> Oprește-te cu 1-3 repetări "în rezervor" la majoritatea seturilor — crești la fel, recuperezi mai bine.</p>
@@ -2640,6 +2654,20 @@ var customMeta=null;
     customMeta=p.meta||null;
     isCustomProgram=true;
   }catch(e){console.error('applyCustomProgram failed',e);}
+})();
+// v176: ZIUA DE MERS. Ziua fără antrenament (niciun exercițiu de bază) e „zi de mers": 30 de minute în pas alert, notate ca
+// minute de mișcare (rândul `miscare`, vezi aziMoveHtml). „Pași parcurși" nu mai e o activitate din lista zilei: programele
+// noi nu-l mai au, iar din cele mai vechi (cel standard și cele făcute înainte de v176) îl scoatem aici, la pornire.
+// Programul păstrat nu se rescrie, iar ce s-a notat la „Pași parcurși" rămâne în jurnal.
+function isWalkEx(name){return /^Pași parcurși/.test(String(name||''));}
+(function applyWalkDays(){
+  try{
+    Object.keys(exercises).forEach(function(dk){
+      var d=exercises[dk];
+      if(!d||!d.list||d.list.some(function(e){return e.star;}))return;
+      d.list=d.list.filter(function(e){return !isWalkEx(e.name);});
+    });
+  }catch(e){console.error('applyWalkDays failed',e);}
 })();
 
 // ═══════════════════════════════════════════════════════════════
@@ -3067,6 +3095,10 @@ function addRow(row){
     s.rows=s.rows.filter(function(r){
       return !(r.type==='durere' && r.date===row.date && r.exercise===row.exercise);
     });
+  }
+  if(row.type==='miscare'||row.type==='forma'){
+    // v176: minutele de mișcare ale zilei și reperele de formă (puls, echilibru): câte unul pe zi și pe fel
+    s.rows=s.rows.filter(function(r){return !(r.type===row.type&&r.date===row.date&&r.exercise===row.exercise);});
   }
   if(row.type==='masuratoare'){
     // o măsurătoare per zi — suprascriem
@@ -3741,12 +3773,13 @@ function aziSentence(c){
     var mvT=aziMovedTo();if(mvT)return '<span>Antrenamentul ăsta l-ai făcut</span> '+movedDayTxt(mvT.j,mvT.d)+'.';
     return 'Nimic notat în ziua asta. Poți adăuga acum.';
   }
+  var walked=moveTodayMin()>0;
   if(aziDayDone(c)){
-    if(c.isRecovery)return 'Gata pe azi. Odihnă bună.';
+    if(c.isRecovery)return walked?'Gata pe azi. Odihnă bună.':'Mișcarea ușoară e făcută. Mai rămâne mersul: 30 de minute în pas alert.';
     if(c.totalSetsExpected===0)return 'Ai sărit tot azi. Exercițiile se reiau data viitoare.';
     return 'Gata pe azi: '+setsTxt;
   }
-  if(!training)return c.ex.list.length?'Azi e zi de recuperare: mișcare ușoară, fără greutăți.':'Azi e zi liberă. Odihna face parte din plan.';
+  if(!training)return walked?(c.ex.list.length?'Mersul de azi e făcut. Mai ai puțină mișcare ușoară, fără greutăți.':'Mersul de azi e făcut. Odihna face parte din plan.'):(c.ex.list.length?'Azi e zi de mers: 30 de minute în pas alert, apoi puțină mișcare ușoară.':'Azi e zi de mers: 30 de minute în pas alert.');
   if(m==='pauza')return (!picked&&auto==='pauza')?'Mi-ai spus că ești răcit, așa că azi e pauză. Antrenamentul ți-l propun din nou în zilele următoare.':'Azi pauză. Antrenamentul te așteaptă în zilele următoare.';
   if(deloadNow())return 'Săptămână ușoară, din program: greutăți și seturi mai puține, ca mușchii să se refacă.';
   var ret=returnNow();
@@ -4403,6 +4436,72 @@ function aziWeekHtml(c){
   return html+'</div>';
 }
 // Somnul și energia se cer abia după primul antrenament: până atunci n-au ce schimba, iar omul nou vede întâi antrenamentul
+// ═══ v176: MIȘCAREA care ridică pulsul (mers alert, bicicletă, înot). Regula: Analytics.moveWeek (150 de minute pe săptămână,
+// OMS 2020; forța se numără separat, în Jurnal). Rândul `miscare` {exercise:'min', reps: minutele zilei}, unul pe zi.
+var RB_WALK='<svg width="44" height="34" viewBox="0 0 44 34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="5" r="2.6"/><path d="M23 11l-6 5-1 6M23 11l1 9-6 10M24 20l6 4 1 7M24 13l5 4 5 1"/></svg>';
+var _mvW=null,_mvWK='';
+function moveWeekNow(){var k=_storeVer+'|'+todayISO();if(!_mvW||_mvWK!==k){_mvW=Analytics.moveWeek(loadStore().rows,new Date());_mvWK=k;}return _mvW;}
+function moveTodayMin(){return moveWeekNow().days[todayIdx()];}
+function moveSet(dateRo,min){
+  min=Analytics.moveMinutes(min);
+  var d=parseRoDate(dateRo);
+  if(min>0)return addRow({date:dateRo,day:d?DP_DAY_NAMES[(d.getDay()+6)%7]:'',type:'miscare',exercise:'min',set:'',reps:min,kg:'',note:''});
+  var st=loadStore(),ch=false;
+  st.rows=st.rows.filter(function(r){var m=r.type==='miscare'&&r.date===dateRo;if(m){markDeleted(st,r);ch=true;}return !m;});
+  if(ch){saveStore(st);scheduleDriveSync();}
+  return true;
+}
+function moveWeekTxt(w){return w.ok?'<span>'+w.total+' de minute săptămâna asta</span> · <span>acoperit</span>':'<span>'+w.total+' din '+w.target+' de minute săptămâna asta</span>';}
+function moveSegs(w){return rbSegs(5,Math.min(5,Math.floor(w.total/Analytics.MOVE_WALK)));}
+function aziMoveHtml(c,training){
+  var w=moveWeekNow(),td=w.days[todayIdx()];
+  if(training)return '<div class="rb-move">'+rbRow('Mișcare',moveWeekTxt(w),'moveSheet()')+'</div>';
+  if(!td)return '<section class="rb-block rb-bleed">'+RB_WALK+'<span><b>Mersul</b><small>'+Analytics.MOVE_WALK+' de minute în pas alert</small>'+moveSegs(w)+'</span><button class="rb-pill on" onclick="moveQuick()">Am mers</button></section>';
+  return '<section class="rb-block rb-bleed">'+RB_WALK+'<span><b>Mersul</b><small><span>făcut</span> · '+moveWeekTxt(w)+'</small>'+moveSegs(w)+'</span><button class="rb-pill" onclick="moveSheet()">Văd</button></section>';
+}
+// O atingere în ziua de mers: 30 de minute pe azi (se pot potrivi din foaie)
+function moveQuick(){
+  if(!moveSet(today(),moveTodayMin()+Analytics.MOVE_WALK))return;
+  aziDirty=true;if(navigator.vibrate)navigator.vibrate(15);
+  var w=moveWeekNow();
+  showToast(w.ok?'Notat. Săptămâna asta ai '+w.total+' de minute de mișcare: e acoperită.':'Notat: '+Analytics.MOVE_WALK+' de minute. Săptămâna asta: '+w.total+' din '+w.target+'.',null,true);
+  renderToday();
+}
+var moveSt={di:0};
+function moveSheet(){
+  moveSt.di=todayIdx();
+  openAziSheet('Mișcarea săptămânii',moveSheetHtml());
+  document.getElementById('aziSheet').classList.add('noact');
+}
+function moveDateOf(di){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-todayIdx()+di);return d.toLocaleDateString('ro-RO');}
+function moveSheetHtml(){
+  var w=moveWeekNow(),ti=todayIdx(),di=moveSt.di,v=w.days[di],h='';
+  h+='<div class="rb-mvtot"><b data-noi18n>'+w.total+'</b><span>din '+w.target+' de minute</span></div>'+moveSegs(w);
+  h+='<p class="rb-pnote">'+(w.ok?'Săptămâna e acoperită. Tot ce faci în plus e câștig.':(w.total?'Mai sunt '+w.left+' până la ținta săptămânii.':'Se adună din bucăți: și zece minute contează.'))+'</p>';
+  h+='<div class="rb-mvwk" role="group" aria-label="Zilele săptămânii">';
+  for(var i=0;i<7;i++)h+='<button class="rb-mvd'+(i===di?' sel':'')+'" onclick="moveDay('+i+')" aria-pressed="'+(i===di)+'" aria-label="'+DP_LONG[i]+', '+w.days[i]+' minute"'+(i>ti?' disabled':'')+'><span>'+DP_SHORT[i]+'</span><b data-noi18n>'+(w.days[i]||'·')+'</b></button>';
+  h+='</div>';
+  h+='<div class="rb-lab"><span>'+(di===ti?'Azi':DP_LONG[di])+'</span><span>minute de mișcare</span></div>';
+  h+='<div class="rb-wbig"><button class="rb-rnd" onclick="moveStep(-5)" aria-label="Cu cinci minute mai puțin"'+(v?'':' disabled')+'>−</button><b class="rb-mvnum" data-noi18n>'+v+'</b><button class="rb-rnd" onclick="moveStep(5)" aria-label="Cu cinci minute mai mult">+</button></div>';
+  h+='<div class="rb-three rb-mvq"><button class="rb-pill" onclick="moveStep(10)">+10</button><button class="rb-pill" onclick="moveStep(20)">+20</button><button class="rb-pill" onclick="moveStep(30)">+30</button></div>';
+  h+='<p class="rb-pnote">Se numără mersul alert, bicicleta, înotul, dansul: tot ce îți ridică pulsul, dar te lasă să vorbești. Plimbarea lentă nu intră.</p>';
+  h+='<p class="rb-pnote"><b>De ce 150?</b> <span>Organizația Mondială a Sănătății recomandă cel puțin 150 de minute pe săptămână, pe lângă cele două zile de forță. Cine le face pe amândouă are cel mai mic risc de boală (Momma 2022).</span> <span>Antrenamentele cu greutăți se numără separat, în Jurnal.</span></p>';
+  return h+'<button class="rb-primary c" style="margin-top:16px" onclick="closeAziSheet()">Gata</button>';
+}
+function moveDay(i){if(i>todayIdx())return;moveSt.di=i;moveSheetRefresh();}
+function moveStep(d){
+  var w=moveWeekNow(),di=moveSt.di;
+  if(!moveSet(moveDateOf(di),Math.max(0,w.days[di]+d)))return;
+  aziDirty=true;moveSheetRefresh();
+}
+function moveSheetRefresh(){var b=document.getElementById('aziSheetBody');if(b)b.innerHTML=moveSheetHtml();}
+// Jurnal („Ce ai lucrat”) și bilanțul săptămânii: minutele săptămânii privite
+function moveWeekAt(off){var d=new Date();d.setDate(d.getDate()+(off||0)*7);return Analytics.moveWeek(loadStore().rows,d);}
+function volMoveNote(off){
+  var w=moveWeekAt(off);
+  return '<p class="vol-note vol-move"><b><span>Mișcare:</span></b> <span>'+w.total+' din '+w.target+' de minute</span> <span>de mers alert sau altceva care ridică pulsul'+(w.ok?': acoperit':'')+'. Le notezi pe Azi. Se numără separat de forță (OMS 2020).</span></p>';
+}
+
 function aziHasWorked(){return loadStore().rows.some(function(r){return r.type==='antrenament';});}
 function renderToday(){
   var c=aziCtx(),cont=document.getElementById('azi-content'),html='';
@@ -4434,7 +4533,7 @@ function renderToday(){
   // v166: scena e doar decor (aria-hidden); în dreapta etichetei stă săptămâna din program, nu numele scenei
   html+='<div class="rb-sky rb-bleed" aria-hidden="true">'+skyHtml(time,skyMd)+'</div>';
   // Antrenorul: o frază, somnul și energia, două butoane egale
-  var capL=dateOverride?'Altă zi':(done?'Antrenamentul de azi':(!training?'Zi de recuperare':(picked?'Ai ales tu':'Antrenorul propune')));
+  var capL=dateOverride?'Altă zi':(done?'Antrenamentul de azi':(!training?'Zi de mers':(picked?'Ai ales tu':'Antrenorul propune')));
   html+='<section class="rb-coach"><div class="rb-cap"><span>'+capL+'</span><span>'+(dateOverride?'':aziWeekLbl(dl))+'</span></div>';
   html+='<p class="rb-say">'+aziSentence(c)+'</p>';
   if(askRateOn()&&aziHasWorked())html+=aziDotsRow(RB_MOON,'Somn','sleep')+aziDotsRow(RB_BOLT,'Energie','energy');
@@ -4466,12 +4565,17 @@ function renderToday(){
   else if(done)wsub=c.totalSetsExpected===0?'sărit azi':(roCount(c.setsToday,'set','seturi')+(rc?' · '+(rc===1?'un record':rc+' recorduri'):(c.isRecovery?'':' făcute')));
   else if(started)wsub=(c.isRecovery?'activitatea ':'exercițiul ')+Math.min(c.nEx,c.doneEx+1)+' din '+c.nEx;
   else wsub=c.isRecovery?roCount(c.nEx,'activitate ușoară','activități ușoare'):(escHtml(ex.label)+' · '+roCount(c.nEx,'exercițiu','exerciții')+(/\d/.test(c.durTxt)?' · '+escHtml(c.durTxt):''));
+  // v176: ziua fără antrenament e zi de mers: blocul „Mersul” vine înaintea recuperării și are el butonul plin până e bifat;
+  // în zilele de antrenament, minutele săptămânii sunt un singur rând, sub antrenament
+  var mvHtml=over?'':aziMoveHtml(c,training),walkFirst=!over&&!training&&!moveTodayMin();
+  if(!training)html+=mvHtml;
   if(ex.list.length){
-    html+='<section class="rb-block cool rb-bleed">'+RB_DB+'<span><b>'+(c.isRecovery?'Recuperarea':'Antrenamentul')+'</b><small>'+wsub+'</small>'+rbSegs(Math.max(1,c.nEx),done?c.nEx:c.doneEx)+'</span>'+(mvB?'<button class="rb-pill" onclick="aziGoDate(\''+mvB.iso+'\')">Văd</button>':'<button class="rb-pill'+(done||paused?'':' on')+'" onclick="showTab(\'lista\')">'+(done||paused?'Văd':(started?'Continui':'Încep'))+'</button>')+'</section>';
+    html+='<section class="rb-block cool rb-bleed">'+RB_DB+'<span><b>'+(c.isRecovery?'Recuperarea':'Antrenamentul')+'</b><small>'+wsub+'</small>'+rbSegs(Math.max(1,c.nEx),done?c.nEx:c.doneEx)+'</span>'+(mvB?'<button class="rb-pill" onclick="aziGoDate(\''+mvB.iso+'\')">Văd</button>':'<button class="rb-pill'+(done||paused||walkFirst?'':' on')+'" onclick="showTab(\'lista\')">'+(done||paused?'Văd':(started?'Continui':'Încep'))+'</button>')+'</section>';
   }
   if(goalsShown()&&checkItems.length){
     html+='<section class="rb-block rb-bleed">'+RB_LIST+'<span><b>Obiectivele mele</b><small>'+(c.checkDone>=checkItems.length?'toate bifate':c.checkDone+' din '+checkItems.length+' bifate')+'</small>'+rbSegs(checkItems.length,c.checkDone)+'</span><button class="rb-pill" onclick="aziChip(\'obiective\')">'+(c.checkDone?'Văd':'Bifez')+'</button></section>';
   }
+  if(training)html+=mvHtml;
   html+=aziMemHtml(c);
   // Altă zi: o dată trecută sau antrenamentul altei zile
   html+='<div class="rb-other">'+rbRow('Altă zi','notezi pentru o dată trecută sau faci alt antrenament','document.getElementById(\'dateDrawer\').classList.toggle(\'open\')');
@@ -10776,6 +10880,7 @@ function volHealthHtml(data,m){
   html+='<div class="vol-hint">'+volHealthHint(data,m)+'</div>'+volTailHtml(data,true);
   if(sm>0)html+='<p class="vol-note vol-small"><b><span>Exerciții mici:</span></b> <span>'+roCount(sm,'set','seturi')+'</span> <span>la exerciții care lucrează un singur mușchi, cum sunt cele pentru brațe, umeri sau gambe'+(pr?', cu ce mai ai programat':'')+'. Ajută, dar nu intră în cele trei rânduri de sus.</span></p>';
   html+='<p class="vol-note">Pentru sănătate și formă ajung două zile de forță pe săptămână în care lucrezi tot corpul (OMS 2020), cu cel puțin '+m.lo+' seturi la împins, la tras și la picioare (Iversen 2021). Se numără exercițiile mari, cele care lucrează mai mulți mușchi odată: împins, ramat, genuflexiuni, îndreptări. Mai multe seturi cresc mai mult mușchiul, dar obiectivul tău nu le cere. Zona verde de pe fiecare bară e ținta.</p>';
+  html+=volMoveNote(currentWeekOffset);
   html+='<p class="vol-note">Cu „Masă musculară” ales în Plan, aici apare măsura pe fiecare mușchi.</p>';
   if(advOn()){
     var sc2=12;data.groups.forEach(function(g){var mx=Math.max(g.val,g.proj||0);if(mx+2>sc2)sc2=Math.ceil(mx)+2;});
@@ -11946,6 +12051,8 @@ function rowKey(r){
     if(r.type==='skip') return r.date+'|s|'+r.exercise;
     if(r.type==='masuratoare') return r.date+'|m';
     if(r.type==='durere') return r.date+'|p|'+(r.exercise||'');
+    if(r.type==='miscare') return r.date+'|mv|'+(r.exercise||'');
+    if(r.type==='forma') return r.date+'|f|'+(r.exercise||'');
     return r.date+'|x|'+(r.exercise||'');
 }
 // Ștergere marcată (tombstone) — altfel, la sync, celălalt device ar aduce rândul înapoi
@@ -11963,6 +12070,7 @@ function sanitizeRows(rows){
   return (Array.isArray(rows)?rows:[]).filter(function(r){return r&&typeof r==='object'&&typeof r.type==='string'&&RO_DATE_RX.test(String(r.date));}).map(function(r){
     if(r.type==='antrenament'){r.set=parseInt(r.set)||1;r.reps=parseFloat(r.reps)||0;r.kg=parseFloat(r.kg)||0;r.exercise=String(r.exercise||'');}
     else if(r.type==='masuratoare'){MEAS_FIELDS.forEach(function(f){var v=parseFloat(r[f.id]);r[f.id]=isFinite(v)?v:null;});r.note=r.note==null?'':String(r.note);}
+    else if(r.type==='miscare'||r.type==='forma'){r.reps=parseFloat(r.reps)||0;r.exercise=String(r.exercise||'');}
     else if(r.exercise!=null)r.exercise=String(r.exercise);
     if(r.type==='durere')r.ex=String(r.ex||'');
     if(r.day!=null)r.day=String(r.day);
@@ -13723,6 +13831,7 @@ function showWeeklyDigest(offset){
   var extra=[];
   if(d.streak)extra.push(weekStreakTxt(d.streak));
   if(d.morningDone)extra.push(roCount(d.morningDone,'dimineață bifată','dimineți bifate'));
+  var dmv=moveWeekAt(offset||0);if(dmv.total)extra.push(roCount(dmv.total,'minut de mișcare','minute de mișcare'));
   if(extra.length)html+='<p class="help c">'+extra.join(' · ')+'</p>';
   // Energia și somnul, ca bare pe 10
   var bar=function(lbl,avg,cls){
