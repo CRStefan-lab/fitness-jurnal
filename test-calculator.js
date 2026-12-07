@@ -217,6 +217,12 @@ var HT='Hip thrust cu bara pe bancă plată',BP='Împins cu bara la bancă (benc
     await page.waitForTimeout(100);
     var r4=await row();
     assert(r4&&r4.indexOf(en?'On each side of the dumbbell:':'Pe fiecare parte a ganterei:')>=0,'cu mânerul de 2 kg, rândul devine calculatorul pentru ganteră',r4);
+    // Acasă (celălalt loc al unui plan de sală): nu știm ce gantere sunt → întrebarea stă la fiecare set, nu doar la primul
+    // (ownerul, 7 dec 2026: „era selectat acasă” și la setul 4 nu apărea nimic sub greutate)
+    await page.evaluate(function(){placePick('alt');renderSession(sessionExIdx);});
+    await page.waitForTimeout(100);
+    var q=await page.evaluate(function(){var b=document.querySelector('.rb-inp .rb-plrow');return {t:b?b.innerText:null,set:firstOpenSetOf(sessList()[sessionExIdx],sessionExIdx),pl:placeNowId()};});
+    assert(q.pl==='alt'&&q.set>=2&&q.t&&q.t.indexOf(en?'Do your dumbbells take plates?':'Ganterele tale sunt cu discuri?')>=0,'Acasă, la setul '+q.set+': întrebarea despre gantere e tot acolo',q);
     assert(errors.length===0,'fără erori în pagină (gantere)',errors);
     await ctx.close();
   }
