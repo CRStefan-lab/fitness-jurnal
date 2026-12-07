@@ -12,9 +12,9 @@
 //     prima pornire nu-l are (planul trebuie făcut);
 //   – pe calculator, focusul de la deschidere nu cade pe ×;
 //   – foile deschise una din alta (Echipament → bara / mânerul / alt loc / calculator, calculator → barele de aici,
-//     variantele → o variantă și „Cum se face”, Spune-i antrenorului → Mă doare / Altceva, pasul 2 de la ștergere):
+//     variantele → o variantă și „Cum se face”, Spune-i antrenorului → Mă doare / Altceva, Cum te simți azi → Spune-i antrenorului, pasul 2 de la ștergere):
 //     ×, atingerea în afară, Escape și „Înapoi” te duc în foaia de dinainte, unde erai derulat; „Păstrez” la fel;
-//     o acțiune terminată închide tot; ecranele (Plan, Progres, Setări, Jurnal) te pun la „Înapoi” unde erai (v184).
+//     o acțiune terminată închide tot; ecranele (Plan, Progres, Setări, Jurnal) te pun la „Înapoi” unde erai (v185).
 var fs=require('fs'),path=require('path');
 var pw;try{pw=require('playwright');}catch(e){console.log('Lipsește Playwright (npm i playwright). Verificările închiderii nu au rulat.');process.exit(1);}
 var ROOT=__dirname,NOW='2026-12-03T10:00:00',SHOTS=process.env.SHOTS||'';
@@ -181,7 +181,7 @@ var SHEETS=[
     });
     assert(kp[0]&&kp[1]===false,'× închide tastatura fără să schimbe greutatea',kp);
 
-    // ── v184: FOILE DESCHISE UNA DIN ALTA (cererea ownerului din 7 dec 2026: × din „Bara” îl scotea din Echipament,
+    // ── v185: FOILE DESCHISE UNA DIN ALTA (cererea ownerului din 7 dec 2026: × din „Bara” îl scotea din Echipament,
     // iar după „Păstrez” Echipamentul se deschidea sus și trebuia să derulezi din nou). ×, atingerea în afară, Escape
     // și „Înapoi” te duc în foaia de dinainte, exact unde erai; o acțiune terminată închide tot.
     var S=function(){return page.evaluate(function(){var sh=document.getElementById('aziSheet'),c=sh.querySelector('.modal-content');
@@ -222,6 +222,10 @@ var SHEETS=[
     await tap('#aziSheet .rb-gearrow.add');var p5=await PY();
     await page.keyboard.press('Escape');await settle();
     var e5=await S();assert(e5.open&&e5.ttl===e0.ttl&&p5>40&&near(e5.y,p5),'Escape te întoarce în Echipament',e5);
+    // „Gata” de jos, la fel ca ×: înapoi în foaia de dinainte
+    await tap('#aziSheet .rb-gearrow.add');var p5b=await PY();
+    await tap('#aziSheet .sh-done');
+    var e5b=await S();assert(e5b.open&&e5b.ttl===e0.ttl&&e5b.depth===0&&near(e5b.y,p5b),'„Gata” din foaia barei: înapoi în Echipament, unde erai',e5b);
     // „Înapoi” din foaia barei
     await tap('#aziSheet .rb-gearrow.add');var p6=await PY();
     await tap('#aziSheet .rb-textbtn',T(['Înapoi','Back'],EN));
@@ -318,6 +322,18 @@ var SHEETS=[
     assert(t4.open&&t4.ttl===t0.ttl&&/dormit/.test(saved),'„Altceva”: × păstrează nota și te întoarce în listă',[t4,saved]);
     await page.click('#aziSheet .sh-x');await settle();
     assert(!(await S()).open,'× din listă o închide');
+
+    section(tag+' Cum te simți azi → Spune-i antrenorului: × înapoi, cu ce scriseseși');
+    await page.evaluate(function(){showTab('azi');aziChip('stare');});await settle();
+    var f0=await S();
+    await page.fill('#noteEnergy','cafea târziu');
+    await page.evaluate(function(){var b=[].filter.call(document.querySelectorAll('#aziSheet button'),function(b){return /openTellCoach/.test(b.getAttribute('onclick')||'');})[0];b.click();});await settle();
+    var f1=await S();assert(f1.depth===1&&f1.ttl!==f0.ttl,'„Spune-i antrenorului” se deschide din „Cum te simți azi”',f1);
+    await page.click('#aziSheet .sh-x');await settle();
+    var f2=await S(),nv=await page.evaluate(function(){var i=document.getElementById('noteEnergy');return i?i.value:null;});
+    assert(f2.open&&f2.ttl===f0.ttl&&f2.depth===0&&nv==='cafea târziu','× te întoarce în „Cum te simți azi”, cu nota scrisă',[f2,nv]);
+    await page.click('#aziSheet .sh-x');await settle();
+    assert(await page.evaluate(function(){return !document.getElementById('aziSheet').classList.contains('show')&&rateNoteData.energy==='cafea târziu';}),'nota rămâne salvată după închidere');
 
     section(tag+' Iau totul de la capăt: pasul 2 → × înapoi la pasul 1');
     await page.evaluate(function(){showTab('setari');setResetSheet();});await settle();

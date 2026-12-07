@@ -2466,7 +2466,7 @@ body:has(.rest-timer.show.wk) .toast{bottom:calc(146px + env(safe-area-inset-bot
   <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="aziSheetTtl">
     <div class="modal-ttl" id="aziSheetTtl"></div>
     <div id="aziSheetBody"></div>
-    <button class="btn btn-ghost sh-done" onclick="closeAziSheet()">Gata</button>
+    <button class="btn btn-ghost sh-done" onclick="aziSheetDismiss()">Gata</button>
   </div>
 </div>
 
@@ -5565,7 +5565,7 @@ function kpOk(){
 
 // ── Foile (sheet-uri) din Azi și din meniul ședinței ──
 var aziSheetOnClose=null;
-// v184: FOILE DESCHISE UNA DIN ALTA (Echipament → Bara, Variantele → o variantă, Spune-i antrenorului → Mă doare…).
+// v185: FOILE DESCHISE UNA DIN ALTA (Echipament → Bara, Variantele → o variantă, Spune-i antrenorului → Mă doare…).
 // Foaia din care pleci se pune deoparte (aziSub, chemată chiar înainte de deschiderea celei noi): cum se reface (reopen,
 // pentru foile care se schimbă din cea nouă, de ex. Echipamentul după ce pui o bară; altfel se pune la loc exact cum era),
 // unde erai derulat și ce face la închidere. ×, atingerea în afară și Escape (aziSheetDismiss) te duc ÎNAPOI în ea, unde
@@ -5589,7 +5589,9 @@ function aziSheetBack(fallback){
   var sh=document.getElementById('aziSheet'),mc=sh.querySelector('.modal-content');
   if(e.reopen){try{e.reopen();}catch(x){console.error(x);}}
   else{
-    document.getElementById('aziSheetTtl').innerHTML=e.ttl;document.getElementById('aziSheetBody').innerHTML=e.body;
+    var bd=document.getElementById('aziSheetBody');
+    document.getElementById('aziSheetTtl').innerHTML=e.ttl;
+    if(e.frag){bd.innerHTML='';bd.appendChild(e.frag);}else bd.innerHTML=e.body;
     sh.classList.toggle('noact',e.noact);aziSheetOnClose=e.onClose;
   }
   if(!sh.classList.contains('show'))return;
@@ -5602,6 +5604,11 @@ function i18nNow(el){if(window.I18N&&I18N.tree)try{I18N.tree(el);}catch(x){}}
 function aziSheetDismiss(){if(aziSheetStack.length)aziSheetBack();else closeAziSheet();}
 function openAziSheet(title,bodyHtml,onClose){
   var sh=document.getElementById('aziSheet'),fresh=!sh.classList.contains('show')||_aziSubNew,mc=sh.querySelector('.modal-content'),y=mc?mc.scrollTop:0;
+  if(_aziSubNew){
+    // foaia de dinainte se păstrează întreagă (cu ce ai scris în ea), nu doar ca text: o pui la loc exact cum era
+    var top=aziSheetStack[aziSheetStack.length-1],bd=document.getElementById('aziSheetBody');
+    if(top&&!top.reopen&&!top.frag){top.frag=document.createDocumentFragment();while(bd.firstChild)top.frag.appendChild(bd.firstChild);}
+  }
   _aziSubNew=false;
   if(!sh.classList.contains('show'))aziSheetStack=[];
   document.getElementById('aziSheet').classList.remove('noact');
@@ -7613,7 +7620,7 @@ function closeGuide(){
   // deschis dintr-o foaie (de ex. „Cum se face” din foaia exercițiului): te întorci în ea, unde erai
   if(_guideRet){var r=_guideRet,sh=document.getElementById('aziSheet');_guideRet=null;aziSheetStack=r;sh.classList.add('show');aziSheetBack();}
 }
-// v184: foaia de acum se pune deoparte cât e deschis Ghidul (nu se închide de tot), ca × din Ghid să te aducă înapoi în ea
+// v185: foaia de acum se pune deoparte cât e deschis Ghidul (nu se închide de tot), ca × din Ghid să te aducă înapoi în ea
 var _guideRet=null;
 function aziToGuide(){
   var sh=document.getElementById('aziSheet');if(!sh.classList.contains('show'))return;
@@ -9461,7 +9468,7 @@ function planMainHtml(){
   return h+planWeekNote(planIso(mon),w)+rowsH+'<div style="height:16px"></div>';
 }
 function planWeek(k){planSt.week=k;initProgram();}
-// v184: ÎNAPOI UNDE ERAI. Ecranele dintr-o filă (Plan, Progres, Nutriție, Setări) țin minte, pe drumul în care ai intrat,
+// v185: ÎNAPOI UNDE ERAI. Ecranele dintr-o filă (Plan, Progres, Nutriție, Setări) țin minte, pe drumul în care ai intrat,
 // cât erai de derulat în fiecare; „Înapoi” te pune exact acolo (înainte te ducea mereu sus și trebuia să derulezi din nou).
 // Un ecran nou pornește de sus; același ecran refăcut rămâne unde e.
 var _scrStack={};
