@@ -5697,7 +5697,8 @@ function aziChip(kind){
     h+='<input class="rate-note-input" type="text" id="noteEnergy" aria-label="Notă la energie" placeholder="De ce? (somn prost, zi grea, cafea târziu)" value="'+escHtml(rateNoteData.energy||'')+'" onchange="saveRateNote(\'energy\',this.value)">';
     h+='<div class="rating-row"><div class="rating-label">Somn</div><input type="range" min="1" max="10" value="'+sl+'" class="rating-slider" id="ratSleep" aria-label="Calitate somn" oninput="updateRating(\'sleep\',this.value)"><div class="rating-value" id="ratSleepVal">'+sl+'/10</div></div>';
     h+='<input class="rate-note-input" type="text" id="noteSleep" aria-label="Notă la somn" placeholder="Notă somn (5 ore, trezit de 3 ori)" value="'+escHtml(rateNoteData.sleep||'')+'" onchange="saveRateNote(\'sleep\',this.value)">';
-    h+='<p class="sh-help">Te doare ceva? Notează din rândul „Te doare ceva?" de pe Azi sau, în antrenament, din meniul exercițiului.</p>';
+    // v184: rândul „Te doare ceva?” nu mai există (din lotul 6 e „Spune-i antrenorului”): butonul duce direct acolo
+    h+='<p class="sh-help">Te doare ceva? Spune-i antrenorului: îți potrivește antrenamentul.</p><button class="btn btn-ghost" onclick="closeAziSheet(true);openTellCoach()">Spune-i antrenorului</button>';
     if(isTrainingExDay(schedule[idx].exDay))h+='<button class="btn btn-ghost" onclick="closeAziSheet();openDayModeSheet()">Cum faci antrenamentul azi: '+(deloadNow()&&dayMode()!=='pauza'?'deload':DAY_MODES[dayMode()].lbl.toLowerCase())+'</button>';
     openAziSheet('Cum te simți azi',h,function(){
       var ne=document.getElementById('noteEnergy'),ns=document.getElementById('noteSleep');
@@ -13758,7 +13759,7 @@ function initExerSelect(){
   loadStore().rows.forEach(function(r){if(r.type==='antrenament'&&r.exercise)exercises[r.exercise]=true;});
   var names=Object.keys(exercises).sort();
   if(!names.length){
-    sel.innerHTML='<option value="">— Salvează seturi în tab «Azi» pentru a vedea progresul —</option>';
+    sel.innerHTML='<option value="">— Fă un antrenament și aici vezi progresul —</option>';
     sel.disabled=true;
   }else{
     sel.disabled=false;
@@ -13894,7 +13895,7 @@ function openAddSet(dayName,exerEnc,setNum){
     return r.type==='antrenament' && (r.date===dayName||r.day===dayName) && r.exercise===exer;
   });
   if(!existingRow){
-    showToast('Adaugă măcar 1 set de la tab Azi cu data potrivită','var(--acc2)');
+    showToast('Adaugă întâi un set din antrenamentul acelei zile, pe Azi.','var(--acc2)');
     return;
   }
   editCtx={date:existingRow.date,day:existingRow.day,exercise:exer,set:setNum,isNew:true};
