@@ -10,7 +10,11 @@
 //   – × închide (și cheamă ce face închiderea foii), atingerea pe fundal și Escape închid tot ca înainte;
 //   – întrebările din Plan („Răspund la întrebări”, „nu mai ești începător”) au × care lasă planul neschimbat;
 //     prima pornire nu-l are (planul trebuie făcut);
-//   – pe calculator, focusul de la deschidere nu cade pe ×.
+//   – pe calculator, focusul de la deschidere nu cade pe ×;
+//   – foile deschise una din alta (Echipament → bara / mânerul / alt loc / calculator, calculator → barele de aici,
+//     variantele → o variantă și „Cum se face”, Spune-i antrenorului → Mă doare / Altceva, pasul 2 de la ștergere):
+//     ×, atingerea în afară, Escape și „Înapoi” te duc în foaia de dinainte, unde erai derulat; „Păstrez” la fel;
+//     o acțiune terminată închide tot; ecranele (Plan, Progres, Setări, Jurnal) te pun la „Înapoi” unde erai (v184).
 var fs=require('fs'),path=require('path');
 var pw;try{pw=require('playwright');}catch(e){console.log('Lipsește Playwright (npm i playwright). Verificările închiderii nu au rulat.');process.exit(1);}
 var ROOT=__dirname,NOW='2026-12-03T10:00:00',SHOTS=process.env.SHOTS||'';
@@ -176,6 +180,170 @@ var SHEETS=[
       var r=[String(sessCtx().v.kg)===String(before),document.getElementById('kpSheet').classList.contains('show')];closeSession();return r;
     });
     assert(kp[0]&&kp[1]===false,'× închide tastatura fără să schimbe greutatea',kp);
+
+    // ── v184: FOILE DESCHISE UNA DIN ALTA (cererea ownerului din 7 dec 2026: × din „Bara” îl scotea din Echipament,
+    // iar după „Păstrez” Echipamentul se deschidea sus și trebuia să derulezi din nou). ×, atingerea în afară, Escape
+    // și „Înapoi” te duc în foaia de dinainte, exact unde erai; o acțiune terminată închide tot.
+    var S=function(){return page.evaluate(function(){var sh=document.getElementById('aziSheet'),c=sh.querySelector('.modal-content');
+      return {open:sh.classList.contains('show'),ttl:document.getElementById('aziSheetTtl').textContent.trim(),y:Math.round(c.scrollTop),depth:aziSheetStack.length,guide:document.getElementById('guideModal').classList.contains('show')};});};
+    var tap=async function(sel,txt){var l=page.locator(sel);if(txt)l=l.filter({hasText:txt});await l.first().scrollIntoViewIfNeeded();await l.first().click();await settle();};
+    var scrollSheetTo=function(sel){return page.evaluate(function(sel){var c=document.querySelector('#aziSheet .modal-content'),el=c.querySelector(sel);if(!el)return -1;c.scrollTop=el.offsetTop-120;return Math.round(c.scrollTop);},sel);};
+    var near=function(a,b){return Math.abs(a-b)<=6;};
+    // unde era derulată foaia de dinainte în clipa în care s-a deschis cea nouă (atingerea poate derula puțin până la buton)
+    var PY=function(){return page.evaluate(function(){var t=aziSheetStack[aziSheetStack.length-1];return t?Math.round(t.y):-1;});};
+    var T=function(ro,en){return en?ro[1]:ro[0];};
+    var EN=lang==='en';
+    await page.evaluate(function(){showTab('program');window.scrollTo(0,0);});await settle();
+
+    section(tag+' Echipament → Bara / Mânerul / Alt loc / Calculatorul: × te întoarce, unde erai');
+    await page.evaluate(function(){planGearSheet();});await settle();
+    var y0=await scrollSheetTo('.rb-gearrow.add');await settle();
+    var e0=await S();
+    assert(e0.open&&e0.depth===0&&y0>40,'Echipamentul e deschis și derulat până la bare',[e0,y0]);
+    await tap('#aziSheet .rb-gearrow.add');
+    var e1=await S(),p1=await PY();
+    assert(e1.depth===1&&e1.y===0&&e1.ttl!==e0.ttl,'„+ Adaug o bară” se deschide ca foaie din Echipament, de sus',e1);
+    await page.click('#aziSheet .sh-x');await settle();
+    var e2=await S();
+    assert(e2.open&&e2.ttl===e0.ttl&&e2.depth===0,'× din „Bară nouă” te întoarce în Echipament (nu-l închide)',e2);
+    assert(p1>40&&near(e2.y,p1)&&near(p1,e0.y),'… exact unde erai derulat',[e2.y,p1,e0.y]);
+    // „Păstrez” (cererea ownerului): bara nouă, înapoi în Echipament, unde erai
+    await tap('#aziSheet .rb-gearrow.add');var p3=await PY();
+    await page.fill('#gbName','Bara test');await page.fill('#gbKg','12');
+    await tap('#aziSheet .rb-primary');
+    var e3=await S();
+    var hasBar=await page.evaluate(function(){return /Bara test/.test(document.getElementById('aziSheetBody').textContent);});
+    assert(e3.open&&e3.ttl===e0.ttl&&e3.depth===0&&hasBar,'„Păstrez” la bară: înapoi în Echipament, cu bara nouă',[e3,hasBar]);
+    assert(p3>40&&near(e3.y,p3),'… și nu mai sare sus',[e3.y,p3]);
+    // atingerea în afară și Escape fac la fel
+    await tap('#aziSheet .rb-gearrow.add');var p4=await PY();
+    await page.mouse.click(4,4);await settle();
+    var e4=await S();assert(e4.open&&e4.ttl===e0.ttl&&p4>40&&near(e4.y,p4),'atingerea în afara foii din Echipament te întoarce în el, unde erai',e4);
+    await tap('#aziSheet .rb-gearrow.add');var p5=await PY();
+    await page.keyboard.press('Escape');await settle();
+    var e5=await S();assert(e5.open&&e5.ttl===e0.ttl&&p5>40&&near(e5.y,p5),'Escape te întoarce în Echipament',e5);
+    // „Înapoi” din foaia barei
+    await tap('#aziSheet .rb-gearrow.add');var p6=await PY();
+    await tap('#aziSheet .rb-textbtn',T(['Înapoi','Back'],EN));
+    var e6=await S();assert(e6.open&&e6.ttl===e0.ttl&&p6>40&&near(e6.y,p6),'„Înapoi” din foaia barei: în Echipament, unde erai',e6);
+    // mânerul ganterei: alegi, înapoi unde erai
+    var yH=await scrollSheetTo('.rb-opts .rb-opt');await settle();
+    var eh0=await S();
+    var hasDb=await page.evaluate(function(){return [].some.call(document.querySelectorAll('#aziSheet .rb-opt'),function(b){return /gearDbSheet/.test(b.getAttribute('onclick')||'');});});
+    if(hasDb){
+      await page.evaluate(function(){var b=[].filter.call(document.querySelectorAll('#aziSheet .rb-opt'),function(b){return /gearDbSheet/.test(b.getAttribute('onclick')||'');})[0];b.scrollIntoView({block:'center'});});
+      await settle();var eh1=await S();
+      await page.locator('#aziSheet .rb-opt').filter({hasText:T(['Cu discuri','With plates'],EN)}).first().click();await settle();
+      var eh2=await S(),ph=await PY();assert(eh2.depth===1&&eh2.y===0,'„Cu discuri” deschide mânerul ca foaie din Echipament',eh2);
+      await page.locator('#aziSheet .rb-pill').filter({hasText:'2,5'}).or(page.locator('#aziSheet .rb-pill').filter({hasText:'2.5'})).first().click();await settle();
+      var eh3=await S();assert(eh3.open&&eh3.ttl===e0.ttl&&eh3.depth===0&&ph>40&&near(eh3.y,ph),'mânerul ales: înapoi în Echipament, unde erai',[eh3,ph]);
+    }
+    // calculatorul din Echipament → „Barele și discurile de aici” → × → calculator → × → Echipament → × închide
+    await page.evaluate(function(){document.querySelector('#aziSheet .modal-content').scrollTop=0;});await settle();
+    var yc=await scrollSheetTo('.rb-calclink');await settle();var ec0=await S();
+    if(yc>=0){
+      await tap('#aziSheet .rb-calclink');
+      var ec1=await S();assert(ec1.depth===1&&ec1.y===0,'calculatorul se deschide din Echipament, de sus',ec1);
+      var hasGl=await page.locator('#aziSheet .rb-gearlink').count();
+      if(hasGl){
+        await tap('#aziSheet .rb-gearlink');
+        var ec2=await S();assert(ec2.depth===2,'„Barele și discurile de aici” se deschide din calculator',ec2);
+        await page.click('#aziSheet .sh-x');await settle();
+        var ec3=await S();assert(ec3.open&&ec3.ttl===ec1.ttl&&ec3.depth===1,'× te întoarce în calculator',ec3);
+      }
+      await page.click('#aziSheet .sh-x');await settle();
+      var ec4=await S();assert(ec4.open&&ec4.ttl===e0.ttl&&ec4.depth===0&&near(ec4.y,ec0.y),'× din calculator te întoarce în Echipament, unde erai',[ec4,ec0.y]);
+    }
+    // + Alt loc: × înapoi; locul nou păstrat → înapoi în Echipament, pe locul nou
+    await page.evaluate(function(){document.querySelector('#aziSheet .modal-content').scrollTop=0;});await settle();
+    await tap('#aziSheet .rb-places .rb-pill.add');
+    var ea1=await S();assert(ea1.depth===1,'„+ Alt loc” se deschide din Echipament',ea1);
+    await page.click('#aziSheet .sh-x');await settle();
+    var ea2=await S();assert(ea2.open&&ea2.ttl===e0.ttl&&ea2.depth===0,'× din „Alt loc” te întoarce în Echipament',ea2);
+    await tap('#aziSheet .rb-places .rb-pill.add');
+    await page.fill('#plName','La Andrei');await tap('#aziSheet .rb-primary');
+    var ea3=await S(),sel=await page.evaluate(function(){var b=document.querySelector('#aziSheet .rb-places .rb-pill.on');return b?b.textContent:'';});
+    assert(ea3.open&&ea3.ttl===e0.ttl&&ea3.depth===0&&/Andrei/.test(sel),'locul nou: înapoi în Echipament, cu locul nou ales',[ea3,sel]);
+    // reîmprospătarea foii (un disc atins) o lasă unde e
+    var yd=await scrollSheetTo('.rb-plchips.disc');await settle();var ed0=await S();
+    await page.locator('#aziSheet .rb-plchips.disc .rb-pill').nth(1).click();await settle();
+    var ed1=await S();assert(near(ed1.y,ed0.y),'un disc atins în Echipament nu sare sus',[ed1.y,ed0.y]);
+    await shot('echipament-inapoi');
+    // × din Echipament închide tot
+    await page.click('#aziSheet .sh-x');await settle();
+    var ez=await S();assert(!ez.open&&ez.depth===0,'× din Echipament îl închide',ez);
+    assert(await page.evaluate(function(){return _gearPlan===false;}),'… și ce face închiderea lui');
+    // o acțiune terminată dintr-o foaie din foaie închide tot (și foile de dedesubt își fac închiderea)
+    var all=await page.evaluate(function(){planGearSheet();gearSub();gearBarEdit(-1);var d=aziSheetStack.length;closeAziSheet(true);return [d,aziSheetStack.length,_gearPlan,document.getElementById('aziSheet').classList.contains('show')];});
+    assert(all[0]===1&&all[1]===0&&all[2]===false&&all[3]===false,'închiderea de tot golește și foile de dedesubt',all);
+
+    section(tag+' Variantele unui exercițiu → o variantă / Cum se face');
+    var hasAlt=await page.evaluate(function(){showTab('program');var dk=schedule.filter(function(s){return exercises[s.exDay]&&exercises[s.exDay].list.some(function(e){var o=swapOptions(e.name,s.exDay,99);return o&&o.alts.length>1;});})[0];
+      if(!dk)return false;dk=dk.exDay;var e=exercises[dk].list.filter(function(e){var o=swapOptions(e.name,dk,99);return o&&o.alts.length>1;})[0];planExSheet(dk,encKey(e.name),1);return true;});
+    await settle();
+    if(hasAlt){
+      var yv=await page.evaluate(function(){var c=document.querySelector('#aziSheet .modal-content'),b=[].filter.call(c.querySelectorAll('.rb-opt'),function(b){return /planAltView/.test(b.getAttribute('onclick')||'');});var el=b[b.length-1];c.scrollTop=el.offsetTop-200;return Math.round(c.scrollTop);});
+      await settle();var v0=await S();
+      await page.evaluate(function(){var b=[].filter.call(document.querySelectorAll('#aziSheet .rb-opt'),function(b){return /planAltView/.test(b.getAttribute('onclick')||'');});b[b.length-1].click();});await settle();
+      var v1=await S();assert(v1.depth===1&&v1.y===0,'o variantă se deschide din listă, de sus',v1);
+      await page.click('#aziSheet .sh-x');await settle();
+      var v2=await S();assert(v2.open&&v2.ttl===v0.ttl&&near(v2.y,v0.y),'× din variantă: înapoi în listă, unde erai',[v2,v0.y]);
+      await page.evaluate(function(){var b=[].filter.call(document.querySelectorAll('#aziSheet .rb-opt'),function(b){return /planAltView/.test(b.getAttribute('onclick')||'');});b[b.length-1].click();});await settle();
+      await tap('#aziSheet .rb-textbtn',T(['Înapoi la variante','Back to the options'],EN));
+      var v3=await S();assert(v3.open&&v3.ttl===v0.ttl&&near(v3.y,v0.y),'„Înapoi la variante”: în listă, unde erai',[v3,v0.y]);
+      // Cum se face → Ghidul → × → înapoi în foaia exercițiului
+      await page.evaluate(function(){document.querySelector('#aziSheet .modal-content').scrollTop=0;});await settle();
+      await page.evaluate(function(){var b=[].filter.call(document.querySelectorAll('#aziSheet .rb-opt'),function(b){return /aziToGuide/.test(b.getAttribute('onclick')||'');})[0];b.click();});await settle();
+      var g1=await S();assert(g1.guide&&!g1.open,'„Cum se face” deschide Ghidul',g1);
+      await page.click('#guideModal .sh-x');await settle();
+      var g2=await S();assert(!g2.guide&&g2.open&&g2.ttl===v0.ttl,'× din Ghid te întoarce în foaia exercițiului',g2);
+      await page.click('#aziSheet .sh-x');await settle();
+      assert(!(await S()).open,'× din foaia exercițiului o închide');
+    }
+
+    section(tag+' Spune-i antrenorului → Mă doare / Altceva');
+    await page.evaluate(function(){showTab('azi');openTellCoach();});await settle();
+    var t0=await S();
+    await page.evaluate(function(){var b=[].filter.call(document.querySelectorAll('#aziSheet .rb-tell'),function(b){return /openCarePain\('lovit'/.test(b.getAttribute('onclick')||'');})[0];b.click();});await settle();
+    var t1=await S();assert(t1.depth===1&&t1.ttl!==t0.ttl,'„M-am lovit” se deschide din listă',t1);
+    await page.click('#aziSheet .sh-x');await settle();
+    var t2=await S();assert(t2.open&&t2.ttl===t0.ttl&&t2.depth===0,'× te întoarce în „Spune-i antrenorului”',t2);
+    await page.evaluate(function(){var b=[].filter.call(document.querySelectorAll('#aziSheet .rb-tell'),function(b){return /openCarePain\('lovit'/.test(b.getAttribute('onclick')||'');})[0];b.click();});await settle();
+    await tap('#aziSheet .rb-textbtn',T(['Înapoi','Back'],EN));
+    var t3=await S();assert(t3.open&&t3.ttl===t0.ttl&&t3.depth===0,'„Înapoi” te întoarce în listă (nu o deschide a doua oară)',t3);
+    await page.evaluate(function(){var b=[].filter.call(document.querySelectorAll('#aziSheet .rb-tell'),function(b){return /tellNote/.test(b.getAttribute('onclick')||'');})[0];b.click();});await settle();
+    await page.fill('#tellNoteIn','am dormit puțin');
+    await page.click('#aziSheet .sh-x');await settle();
+    var t4=await S(),saved=await page.evaluate(function(){return rateNoteData.energy||'';});
+    assert(t4.open&&t4.ttl===t0.ttl&&/dormit/.test(saved),'„Altceva”: × păstrează nota și te întoarce în listă',[t4,saved]);
+    await page.click('#aziSheet .sh-x');await settle();
+    assert(!(await S()).open,'× din listă o închide');
+
+    section(tag+' Iau totul de la capăt: pasul 2 → × înapoi la pasul 1');
+    await page.evaluate(function(){showTab('setari');setResetSheet();});await settle();
+    var r0=await S();
+    await tap('#aziSheet .rb-textbtn',T(['Șterg tot','Delete everything'],EN));
+    var r1=await S();assert(r1.depth===1,'pasul 2 se deschide din pasul 1',r1);
+    await page.click('#aziSheet .sh-x');await settle();
+    var r2=await S();assert(r2.open&&r2.depth===0&&r2.ttl===r0.ttl,'× din pasul 2 te întoarce la pasul 1 (nu se șterge nimic)',r2);
+    await page.click('#aziSheet .sh-x');await settle();
+
+    section(tag+' Ecranele: „Înapoi” te pune unde erai');
+    await page.setViewportSize({width:w,height:420});await settle();
+    var scr=await page.evaluate(function(){
+      var out={};
+      function down(){var y=Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,400));window.scrollTo(0,y);return window.scrollY;}
+      showTab('program');var y=down();var dk=schedule.filter(function(s){return exercises[s.exDay]&&exercises[s.exDay].list.length;})[0].exDay;
+      planDay(schedule.map(function(s){return s.exDay;}).indexOf(dk));var inY=window.scrollY;planGo('main');out.plan=[y,window.scrollY,inY];
+      showTab('progres');y=down();progGo('forma');inY=window.scrollY;progGo('main');out.prog=[y,window.scrollY,inY];
+      showTab('setari');y=down();setGo('copie');inY=window.scrollY;setGo('main');out.set=[y,window.scrollY,inY];
+      showTab('progres');y=down();jurOpen();inY=window.scrollY;jurBack();out.jur=[y,window.scrollY,inY];
+      showTab('azi');window.scrollTo(0,0);return out;
+    });
+    Object.keys(scr).forEach(function(k){var a=scr[k];
+      if(a[0]>0){assert(a[2]===0,k+': ecranul nou pornește de sus',a);assert(Math.abs(a[1]-a[0])<=2,k+': „Înapoi” te pune unde erai',a);}
+    });
+    await page.setViewportSize({width:w,height:740});await settle();
 
     section(tag+' întrebările din Plan');
     var before=await page.evaluate(function(){return localStorage.getItem('custom_program');});
