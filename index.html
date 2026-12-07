@@ -1832,6 +1832,11 @@ body.has-upd:not(.in-session):has(.rest-timer.show){padding-bottom:calc(286px + 
 body.has-upd:not(.in-session):has(.rest-timer.show.wk){padding-bottom:calc(222px + env(safe-area-inset-bottom))}
 body:has(.rest-timer.show) .toast{bottom:calc(210px + env(safe-area-inset-bottom))}
 body:has(.rest-timer.show.wk) .toast{bottom:calc(146px + env(safe-area-inset-bottom))}
+/* v189: ACTUALIZAREA NU ÎNTRERUPE ANTRENAMENTUL — în antrenament butonul „Versiune nouă” nu apare niciodată
+   (stătea peste „Salvează”); cât antrenamentul e început, așteaptă (updHold) și apare la final. */
+body.in-session .upd-pill{display:none}
+/* deasupra filelor de jos, fără să le atingă (bara de file are ~75 px) */
+.upd-pill{bottom:calc(88px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body class="on-azi">
@@ -7000,6 +7005,7 @@ function rtBackSubHtml(){
   return nx>=0?'<span>Urmează:</span> <span>'+escHtml(list[nx].name)+'</span>':'<span>Urmează finalul antrenamentului</span>';
 }
 function wkBarUpdate(){
+  updSync(); // v189: butonul de actualizare urmează aceleași stări (pauza, antrenamentul început)
   var el=document.getElementById('restTimer');if(!el)return;
   clearTimeout(wkBarT);
   var resting=!!restTimerState.deadline||(el.classList.contains('show')&&el.classList.contains('done'));
@@ -7039,6 +7045,73 @@ function restRestore(){
   clearInterval(restTimerState.interval);
   restTimerState.interval=setInterval(tickRestTimer,250);
 }
+
+// v189: ÎNTOARCEREA ÎN ANTRENAMENT DUPĂ O REÎNCĂRCARE (o actualizare, Android care oprește aplicația în fundal,
+// o reîncărcare de mână). Până acum aplicația pornea pe Azi: antrenamentul deschis, ziua aleasă („Fă antrenamentul ăsta
+// azi”), cifrele schimbate și nesalvate, seturile adăugate și „câte mai puteai” se pierdeau (erau doar în memorie).
+// Acum, cât antrenamentul e în curs, starea lui se scrie în `sess_run` (doar pe telefon, nu intră în copie) când aplicația
+// trece în fundal sau se închide; la pornire, dacă nu au trecut WK_BAR_MIN minute, aplicația se întoarce exact acolo,
+// iar pauza continuă din `rest_run` (v180). Antrenamentul încheiat sau închis de tine nu se redeschide.
+var SESS_RUN='sess_run',sessSnapOff=false;
+function sessSnapLive(){
+  if(sessionOpen||restTimerState.deadline||rirPromptEx)return true;
+  try{return !!wkInProgress();}catch(e){return false;}
+}
+function sessSnapSave(){
+  if(sessSnapOff)return;
+  try{
+    if(!sessSnapLive()){localStorage.removeItem(SESS_RUN);return;}
+    var dr=getEffectiveDateRo(),drafts={},extra={},fw={},k,s;
+    for(k in setData){var d=setData[k];if(!d)continue;
+      for(s in d){var v=d[s];if(v&&!v.savedOnServer&&(v.touched||(v.preFilled&&!v.fromTarget))){(drafts[k]=drafts[k]||{})[s]={reps:v.reps,kg:v.kg,touched:!!v.touched};}}}
+    for(k in extraSets){if(k.indexOf(dr+'|')===0)extra[k]=extraSets[k];}
+    for(k in sessFwAns){if(k.indexOf(dr+'|')===0)fw[k]=sessFwAns[k];}
+    localStorage.setItem(SESS_RUN,JSON.stringify({ts:Date.now(),date:dr,wd:currentWorkoutDate,wday:currentWorkoutDay,wauto:workoutDateAuto,
+      open:sessionOpen,i:sessionExIdx,rir:rirPromptEx,re:(rirEdit&&rirEdit.key===rirPromptEx)?rirEdit:null,drafts:drafts,extra:extra,fw:fw,bw:sessBwKg,y:sessionOpen?Math.round(window.scrollY||0):0}));
+  }catch(e){}
+}
+// Datele se înlocuiesc (import, întoarcerea la o copie, „Iau totul de la capăt”, program nou): nu ne mai întoarcem
+function sessSnapStop(){sessSnapOff=true;try{localStorage.removeItem(SESS_RUN);}catch(e){}}
+var _sessResume=null;
+// La pornire, înainte de restRestore: ziua antrenamentului și ce era doar în memorie
+function sessResume(){
+  var r=null;try{r=JSON.parse(localStorage.getItem(SESS_RUN)||'null');}catch(e){}
+  try{localStorage.removeItem(SESS_RUN);}catch(e){}
+  if(!r||!r.ts||!r.date||Date.now()-r.ts>WK_BAR_MIN*60000||r.ts>Date.now()+60000)return;
+  var wd=r.wd||null;
+  // pornit înainte de miezul nopții, fără o zi aleasă: rămâne pe ziua în care a început (ca checkDayChanged)
+  if(!wd&&r.date!==today()){var pd=parseRoDate(r.date);if(!pd)return;wd=pd.getFullYear()+'-'+String(pd.getMonth()+1).padStart(2,'0')+'-'+String(pd.getDate()).padStart(2,'0');r.wauto=true;}
+  if(wd===todayISO())wd=null;
+  currentWorkoutDate=wd;currentWorkoutDay=(r.wday==null?null:r.wday|0);workoutDateAuto=!!r.wauto;
+  if(getEffectiveDateRo()!==r.date){currentWorkoutDate=null;currentWorkoutDay=null;workoutDateAuto=false;return;}
+  preloadToday();
+  var dr=r.date,k,s;
+  for(k in (r.drafts||{})){
+    if(!setData[k])setData[k]={};
+    for(s in r.drafts[k]){var cur=setData[k][s];if(cur&&cur.savedOnServer)continue;var v=r.drafts[k][s];
+      setData[k][s]={reps:v.reps,kg:v.kg,touched:!!v.touched,preFilled:!v.touched,fromTarget:false};}
+  }
+  for(k in (r.extra||{})){if(k.indexOf(dr+'|')===0)extraSets[k]=r.extra[k];}
+  for(k in (r.fw||{})){if(k.indexOf(dr+'|')===0)sessFwAns[k]=r.fw[k];}
+  for(k in (r.bw||{}))sessBwKg[k]=r.bw[k];
+  sessionKey=sessDayKey();sessionExIdx=r.i|0;
+  if(r.rir){var has=false;try{has=sessList().some(function(e){return e.name===r.rir;});}catch(e){}if(has){rirPromptEx=r.rir;rirEdit=(r.re&&r.re.key===r.rir)?{key:r.re.key,prev:r.re.prev}:null;}}
+  _sessResume=r;
+  renderToday();
+}
+// După restRestore și navInit: antrenamentul deschis se redeschide unde erai (pauza, „câte mai puteai”, setul)
+function sessResumeOpen(){
+  var r=_sessResume;_sessResume=null;
+  if(!r||!r.open)return;
+  if(document.querySelector('.onboarding.show'))return;
+  var list;try{list=sessList();}catch(e){return;}
+  if(!list.length)return;
+  var i=r.i|0;if(i<0||i>=list.length)i=0;
+  openSession(i);
+  if(r.y)setTimeout(function(){window.scrollTo(0,r.y);},0);
+}
+window.addEventListener('pagehide',sessSnapSave);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')sessSnapSave();});
 
 // v180: BUTONUL „ÎNAPOI” AL TELEFONULUI. Înainte aplicația nu avea istoric, deci „înapoi” ieșea din ea de oriunde
 // (și în pauză). Acum, cât nu ești pe Azi (sau ai o foaie deschisă), aplicația ține o intrare a ei în istoric:
@@ -9272,7 +9345,7 @@ function obDone(){
     planSay('Plan făcut din ce ai spus la început. Îl schimbi de aici, oricând.',null);
   }
   try{sessionStorage.setItem('rb_tab','program');}catch(e){}
-  location.reload(); // aplicare curată a programului nou
+  sessSnapStop();location.reload(); // aplicare curată a programului nou
 }
 // Numele vechi, păstrate pentru locurile care le cheamă
 function maybeShowOnboarding(){
@@ -12349,7 +12422,7 @@ function importJSON(ev){
         showToast(back?'Nu am putut importa: telefonul n-a avut loc să scrie jurnalul. Ce aveai a rămas neschimbat.':'Nu am putut importa tot: telefonul n-a avut loc. Te întorci la ce aveai din Copie de siguranță, la „Înainte de ultima schimbare”.','var(--amber)');
         return;
       }
-      _storeObj=null;_storeVer++;
+      _storeObj=null;_storeVer++;sessSnapStop();
       showToast('Import reușit: '+obj.rows.length+' rânduri');
       restorePhotos(photos).then(function(r){
         if(r.failed)alert('Jurnalul a fost importat, dar pozele din backup nu au putut fi salvate (spațiu plin?).');
@@ -12366,6 +12439,7 @@ function resetAllDo(){
   snapSaveBefore('reset').then(resetAllGo);
 }
 function resetAllGo(){
+  sessSnapStop();
   localStorage.removeItem(STORAGE_KEY);
   // Starea derivată din jurnal (ciclu, deload, digest, backup) — altfel antrenorul ar crede că ești în săpt. 6
   ['program_cycle_start','manual_deload_until','deload_dismissed_until','digest_shown_week','last_backup_ts','cycles_completed','first_cycle_done','coach_care','plan_undo','rez_read','kcal_advice_last','kcal_advice_until','custom_extras','week_log','cycle_log','return_skip','wk_read'].forEach(function(k){localStorage.removeItem(k);});
@@ -15067,6 +15141,7 @@ function restoreSnapshotDo(dateIso){
         showToast('Nu am reușit. Ce aveai a rămas neschimbat.','var(--amber)');
         return;
       }
+      sessSnapStop();
       showToast('M-am întors la copia aceea. Reîncarc…','var(--green)');
       fsaAfterReplace().then(function(){setTimeout(function(){location.reload();},600);});
     };
@@ -15077,20 +15152,37 @@ function restoreSnapshotDo(dateIso){
 
 // SW UPDATE BANNER
 var _pendingSW=null,_hadSWController=false,_userWantsUpdate=false,_swActivated=false;
+// v189: butonul stătea peste „Salvează” în antrenament, iar o atingere din greșeală reîncărca aplicația pe Azi.
+// Acum versiunea nouă AȘTEAPTĂ cât antrenamentul e în curs (antrenamentul deschis, pauza, „câte mai puteai”,
+// sau un set azi în ultimele 30 de minute și mai e ceva de făcut: wkInProgress) și apare după: pe ecranul „Gata”
+// de la final sau după 30 de minute fără set, deasupra filelor de jos, unde nu acoperă nimic. Dacă totuși se reîncarcă (din Setări, de mână,
+// Android o oprește), aplicația se întoarce în antrenament: vezi sessSnapSave / sessResume.
+var _updReady=false,_updT=null;
+function updHold(){
+  if(sessionOpen||restTimerState.deadline||rirPromptEx)return true;
+  try{return !!wkInProgress();}catch(e){return false;}
+}
+function updSync(){
+  var b=document.getElementById('updateBanner');if(!b)return;
+  clearTimeout(_updT);_updT=null;
+  var show=_updReady&&!updHold();
+  b.classList.toggle('show',show);
+  document.body.classList.toggle('has-upd',show);
+  if(_updReady&&!show)_updT=setTimeout(updSync,30000); // antrenamentul se încheie și singur (30 de minute fără set)
+}
 function showUpdateBanner(sw){
   if(sw)_pendingSW=sw;
-  var b=document.getElementById('updateBanner');
-  if(b.classList.contains('show'))return;
-  b.classList.add('show');
-  document.body.classList.add('has-upd');
+  if(_updReady)return;
+  _updReady=true;
+  updSync();
 }
+
 // Mulți nu observă butonul: dacă o versiune nouă așteaptă și revii în aplicație după cel puțin un minut,
 // fără un antrenament deschis și fără o fereastră deschisă, o încărcăm singuri (seturile sunt deja salvate).
 var _hiddenAt=0;
 document.addEventListener('visibilitychange',function(){
   if(document.visibilityState==='hidden'){_hiddenAt=Date.now();return;}
-  var b=document.getElementById('updateBanner');
-  if(!b||!b.classList.contains('show')||sessionOpen)return;
+  if(!_updReady||updHold())return;
   if(document.querySelector('.modal.show,.onboarding.show'))return;
   if(_hiddenAt&&Date.now()-_hiddenAt>60000)applyUpdate();
 });
@@ -15160,8 +15252,10 @@ function a11yModalWatch(){
   a11yEnhance(document.body);
 }
 function applyUpdate(){
+  _updReady=false;clearTimeout(_updT);
   document.getElementById('updateBanner').classList.remove('show');
   document.body.classList.remove('has-upd');
+  sessSnapSave(); // după reîncărcare te întorci unde erai (antrenamentul, pauza)
   if(_pendingSW&&!_swActivated){
     _userWantsUpdate=true;
     _pendingSW.postMessage({type:'SKIP_WAITING'});
@@ -15174,6 +15268,7 @@ function applyUpdate(){
 
 function manualUpdateCheck(){
   if(!('serviceWorker' in navigator)){showToast('Browser nu suportă SW','var(--red)');return;}
+  if(_updReady){applyUpdate();return;} // ai cerut-o tu: o versiune care așteaptă se încarcă acum (te întorci unde erai)
   showToast('Verific update-uri...');
   navigator.serviceWorker.getRegistration().then(function(reg){
     if(!reg){showToast('SW neînregistrat','var(--acc2)');return;}
@@ -15181,7 +15276,7 @@ function manualUpdateCheck(){
       if(reg.installing||reg.waiting){showToast('Versiune nouă găsită — se instalează…','var(--acc2)');return;}
       // Dacă apare update, showUpdateBanner e apelat automat. Dacă nu, informăm.
       setTimeout(function(){
-        if(!document.getElementById('updateBanner').classList.contains('show')&&!reg.installing&&!reg.waiting){
+        if(!_updReady&&!reg.installing&&!reg.waiting){
           showToast('Ești pe ultima versiune ✓');
         }
       },1500);
@@ -15244,8 +15339,10 @@ window.addEventListener('load',function(){
   setInterval(checkDayChanged,60000); // check la fiecare 60s și când app e deschis
   safeRun(initProgram);
   safeRun(initGhid);
+  safeRun(sessResume); // v189: după o reîncărcare, ziua antrenamentului și ce era doar în memorie
   safeRun(restRestore); // v180: pauza începută înainte să se închidă aplicația continuă
   safeRun(navInit); // v180: butonul „înapoi” al telefonului rămâne în aplicație
+  safeRun(sessResumeOpen); // v189: și antrenamentul deschis se redeschide unde erai
   // măsurători: setează data implicit azi
   var mDate=document.getElementById('measDate');
   if(mDate){
