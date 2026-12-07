@@ -1742,6 +1742,8 @@ body.on-azi .hdr-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rb-plin i{font-style:normal;font-size:17px;color:var(--muted)}
 .rb-plwhere{margin-top:14px}
 .rb-calclink{margin:16px 0 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.rb-dbic{width:40px;justify-content:center;color:var(--acc)}
+.rb-dbic svg{width:26px;height:26px}
 @media (max-height:700px){.rb-inp .rb-plrow{min-height:44px;padding:2px 0 4px}.rb-inp .rb-plrow small{display:none}}
 /* pe ecranele scunde, în pauză discurile au întâietate față de grafic, ca „Sunt gata” să rămână la vedere */
 @media (max-height:700px){.rb-restpl+.rb-restch{display:none}}
@@ -4847,7 +4849,7 @@ function sessStep(field,dir){
   var nv=field==='kg'?sessKgStep(c.e,cur,dir):Math.max(0,cur+dir);
   sessSetVal(c,field,nv);
   var inp=document.getElementById(field==='kg'?'ssKg':'ssReps');if(inp)inp.textContent=rbNum(nv);
-  if(lb)sessPlateRefresh(lb,nv);
+  if(field==='kg')sessPlRowRefresh(c.e,nv);
   if(navigator.vibrate)navigator.vibrate(15);
 }
 // Atingere pe un set salvat = îl corectezi; a doua atingere pe același set renunță
@@ -5366,8 +5368,7 @@ function renderSession(ei){
       if(kpHint)html+='<p class="rb-kphint" id="ssKpHint">Atinge cifra ca să scrii orice greutate, de exemplu 18,5.</p>';
       // v177: calculatorul de discuri are un loc fix: rândul de sub „Greutate”, la FIECARE set (înainte se strângea după setul 1
       // într-un subtitlu pe care oamenii nu-l mai recunoșteau ca buton)
-      if(lb)html+='<button class="rb-plrow" id="ssPlRow" onclick="sessPlateSheet()">'+plateRowInner(lb,v.kg)+'</button>';
-      else if(isDumbbellEx(e)&&gearGet().handle==null)html+='<button class="rb-plrow" onclick="gearSheet()"><span class="rb-plic">'+plateHalfSvg([5,2.5],0.62)+'</span><span><b>Ganterele tale sunt cu discuri?</b><small>Spune-mi și îți arăt ce pui pe ele</small></span>'+RB_CHEV+'</button>';
+      html+=sessPlRowHtml(e,v.kg);
     }
     html+='<div class="rb-step last"><span><b>'+(rr?'Repetări':'Cât ai făcut')+'</b><small>'+(rbTargetTxt(e)?'ținta '+escHtml(String(e.target)):'')+'</small></span><button class="rb-rnd" onclick="sessStep(\'reps\',-1)" aria-label="Mai puține">−</button><button class="rb-num" id="ssReps" onclick="kpOpen(\'reps\')" aria-label="Repetări. Atinge ca să scrii altă cifră.">'+rbNum(v.reps)+'</button><button class="rb-rnd" onclick="sessStep(\'reps\',1)" aria-label="Mai multe">+</button></div>';
     if(sessionEdit){
@@ -5925,7 +5926,7 @@ function placeRefresh(){
   var sh=document.getElementById('aziSheet'),open=sh&&sh.classList.contains('show');
   if(open&&_plSheet==='calc')plateSheetRedraw();
   else if(open&&_plSheet==='place')placeSheet();
-  if(sessionOpen){var c=sessCtx();if(c){var lb=loadBaseOf(c.e);if(lb)sessPlateRefresh(lb,parseFloat(c.v.kg)||0);}}
+  if(sessionOpen){var c=sessCtx();if(c)sessPlRowRefresh(c.e,parseFloat(c.v.kg)||0);}
   else if(curTabName==='lista'||curTabName==='azi')renderToday();
 }
 var _plSheet=null;
@@ -6015,8 +6016,28 @@ function plateRowInner(lb,kg){
   if(placeNowId()!=='acasa')sm=placeNameHtml(placeNowId())+' · '+sm;
   return '<span class="rb-plic">'+plateHalfSvg(kg>0?Analytics.plateLoad(kg,lb.base,lb.plates).per:[],0.62)+'</span><span><b>'+big+'</b><small>'+sm+'</small></span>'+RB_CHEV;
 }
-function sessPlateRefresh(lb,kg){
-  var r=document.getElementById('ssPlRow');if(r)r.innerHTML=plateRowInner(lb,kg);
+// Rândul de sub „Greutate” (v177: la fiecare set): discurile pe bară sau pe ganterele cu discuri; la ganterele fixe perechea de luat
+// (cu drumul spre „Barele și discurile mele”, dacă de fapt sunt cu discuri); la ganterele despre care nu știm, întrebarea
+function sessPlRowHtml(e,kg){
+  var lb=loadBaseOf(e);
+  if(lb&&lb.kind!=='fix')return '<button class="rb-plrow" id="ssPlRow" onclick="sessPlateSheet()">'+plateRowInner(lb,kg)+'</button>';
+  if(!isDumbbellEx(e))return '';
+  var g=gearGet();
+  if(g.handle==null)return '<button class="rb-plrow" onclick="gearSheet(placeNowId())"><span class="rb-plic">'+plateHalfSvg([5,2.5],0.62)+'</span><span><b>Ganterele tale sunt cu discuri?</b><small>Spune-mi și îți arăt ce pui pe ele</small></span>'+RB_CHEV+'</button>';
+  return '<button class="rb-plrow" id="ssPlRow" onclick="gearSheet(placeNowId())">'+dbFixRowInner(g,kg)+'</button>';
+}
+function dbFixRowInner(g,kg){
+  kg=parseFloat(kg)||0;
+  var big=kg>0?'<span>Iei perechea de</span> <span data-noi18n>'+rbNum(kg)+'</span> kg':'Gantere fixe';
+  var sm=(kg>0?'<span>gantere fixe</span>'+(g.dbStep?', <span>din '+rbNum(g.dbStep)+' în '+rbNum(g.dbStep)+' kg</span>':'')+' · ':'')+'<span>sunt cu discuri? atinge și schimbi</span>';
+  if(placeNowId()!=='acasa')sm=placeNameHtml(placeNowId())+' · '+sm;
+  return '<span class="rb-plic rb-dbic">'+RB_EQ.gantere+'</span><span><b>'+big+'</b><small>'+sm+'</small></span>'+RB_CHEV;
+}
+function sessPlRowRefresh(e,kg){
+  var r=document.getElementById('ssPlRow');if(!r||!e)return;
+  var lb=loadBaseOf(e);
+  if(lb&&lb.kind!=='fix')r.innerHTML=plateRowInner(lb,kg);
+  else if(isDumbbellEx(e)&&gearGet().handle===0)r.innerHTML=dbFixRowInner(gearGet(),kg);
 }
 // Rândul din pauză: exercițiul care urmează (același sau următorul), dacă are bară sau gantere cu discuri
 function sessRestPlateHtml(list,ei,kg){

@@ -152,8 +152,66 @@ var HT='Hip thrust cu bara pe bancă plată',BP='Împins cu bara la bancă (benc
     assert(errors.length===0,'fără erori în pagină',errors);
     await ctx.close();
   }
+  // Ganterele (luni, 30 noiembrie 2026: împins cu gantere pe bancă înclinată). La sală ganterele sunt fixe din oficiu:
+  // rândul spune perechea de luat la fiecare set și duce la „Barele și discurile mele”; cu discuri, devine calculatorul.
+  async function dbRun(lang,mode){
+    var ctx=await browser.newContext({viewport:{width:375,height:812},locale:'ro-RO',deviceScaleFactor:SHOTS?2:1});
+    await ctx.route('http://app.local/**',function(r){
+      var p=new URL(r.request().url()).pathname.replace(/^\//,'')||'index.html',f=path.join(ROOT,p);
+      if(!fs.existsSync(f))return r.fulfill({status:404,body:''});
+      r.fulfill({status:200,body:fs.readFileSync(f),headers:{'content-type':TYPES[p.split('.').pop()]||'application/octet-stream'}});
+    });
+    await ctx.route(/^(?!http:\/\/app\.local)/,function(r){return r.abort();});
+    var page=await ctx.newPage(),errors=[],en=lang==='en';
+    page.on('pageerror',function(e){errors.push(e.message);});
+    page.on('dialog',function(d){d.dismiss().catch(function(){});});
+    await page.clock.install({time:new Date('2026-11-30T10:00:00')});
+    await page.goto('http://app.local/index.html');
+    await page.evaluate(function(a){
+      localStorage.clear();
+      localStorage.setItem('user_profile',JSON.stringify(a.p));
+      localStorage.setItem('custom_program',JSON.stringify(ProgramGenerator.generateProgram(a.p)));
+      localStorage.setItem('onboarding_done','1');
+      localStorage.setItem('training_days',JSON.stringify({days:[0,1,2,3,4,5,6]}));
+      localStorage.setItem('app_lang',a.lang);localStorage.setItem('app_mode',a.mode);
+      localStorage.setItem('ask_rate','0');localStorage.setItem('kp_used','1');
+    },{p:GYM,lang:lang,mode:mode});
+    await page.reload();
+    await page.waitForFunction(function(){return typeof sessList==='function'&&sessList().length>0;});
+    var ix=await page.evaluate(function(){var i=-1;sessList().forEach(function(e,j){if(i<0&&isDumbbellEx(e)&&isRIRRelevant(e.name))i=j;});return i;});
+    assert(ix>=0,'luni e un exercițiu cu gantere',ix);
+    await page.evaluate(function(i){var e=sessList()[i],st=loadStore();for(var s=1;s<=3;s++)st.rows.push({type:'antrenament',date:'23.11.2026',day:'LUNI',exercise:e.name,set:s,reps:8,kg:24,ts:Date.now()-6e8});saveStore(st);},ix);
+    await page.reload();
+    await page.waitForFunction(function(){return typeof sessList==='function'&&sessList().length>0;});
+    await page.evaluate(function(i){openSession(i);},ix);
+    await page.waitForTimeout(150);
+    var row=function(){return page.evaluate(function(){var b=document.getElementById('ssPlRow');return b?b.innerText:null;});};
+    var r1=await row();
+    assert(r1&&r1.indexOf(en?'Take the pair of':'Iei perechea de')>=0&&r1.indexOf(en?'fixed dumbbells':'gantere fixe')>=0&&r1.indexOf('24')>=0,'ganterele fixe: setul 1 spune perechea de 24 kg',r1);
+    await page.evaluate(function(){sessSave();sessRestGo();});
+    await page.waitForTimeout(150);
+    var r2=await row();
+    assert(r2&&r2.indexOf('24')>=0,'și la setul 2 rândul e tot acolo',r2);
+    await page.evaluate(function(){sessStep('kg',1);});
+    var r3=await row();
+    assert(r3&&r3.indexOf('25')>=0,'+ schimbă perechea din rând',r3);
+    if(SHOTS){await page.waitForTimeout(300);await page.screenshot({path:path.join(SHOTS,'calc-'+lang+'-'+mode+'-7-gantere-fixe.png')});}
+    await page.click('#ssPlRow');
+    var sh=await page.evaluate(function(){return document.getElementById('aziSheetBody').innerText;});
+    assert(sh.indexOf(en?'With plates':'Cu discuri')>=0,'rândul duce la ganterele tale (cu discuri / fixe)',sh.slice(0,200));
+    await page.evaluate(function(){gearHandle(2);});
+    await page.waitForTimeout(100);
+    await page.evaluate(function(){closeAziSheet();});
+    await page.waitForTimeout(100);
+    var r4=await row();
+    assert(r4&&r4.indexOf(en?'On each side of the dumbbell:':'Pe fiecare parte a ganterei:')>=0,'cu mânerul de 2 kg, rândul devine calculatorul pentru ganteră',r4);
+    assert(errors.length===0,'fără erori în pagină (gantere)',errors);
+    await ctx.close();
+  }
   await run('ro','light');
   await run('en','dark');
+  await dbRun('ro','light');
+  await dbRun('en','dark');
   await browser.close();
   console.log('\n'+pass+' trecute, '+fail+' FAIL');
   process.exit(fail?1:0);
