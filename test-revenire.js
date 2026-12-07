@@ -9,7 +9,12 @@
 //   – „Gata” de pe ceas oprește pauza și lasă doar rândul (bara subțire), care duce la setul următor;
 //   – pauza terminată în afara antrenamentului trece și ea în bara subțire; pe Azi bara subțire nu apare
 //     (acolo e „Continuă antrenamentul”); × o ascunde până la următorul set; după 30 de minute fără set dispare singură;
-//   – antrenamentul terminat nu mai lasă nicio bară.
+//   – antrenamentul terminat nu mai lasă nicio bară;
+//   – butonul „înapoi” al telefonului (cererea din 7 dec 2026: în pauză te scotea din aplicație și ceasul se pierdea):
+//     închide foaia deschisă, iese din antrenament (pauza continuă jos), urcă dintr-un ecran de detaliu, apoi la Azi;
+//     pe Azi, cu antrenamentul început, întâi un mesaj scurt, apoi iese; fără antrenament iese din prima;
+//   – pauza supraviețuiește închiderii aplicației (reîncărcare): ceasul continuă din ora de final, „Înapoi la antrenament”
+//     duce în pauză; pauza terminată cât aplicația era închisă nu mai apare.
 var fs=require('fs'),path=require('path');
 var pw;try{pw=require('playwright');}catch(e){console.log('Lipsește Playwright (npm i playwright). Verificările nu au rulat.');process.exit(1);}
 var ROOT=__dirname,NOW='2026-12-03T10:00:00',SHOTS=process.env.SHOTS||'';
@@ -177,8 +182,112 @@ var GYM={sex:'M',age:35,height:178,weight:82,experience:'intermediar',equipment:
     assert(!errors.length,tag+' fără erori în pagină',errors);
     await ctx.close();
   }
+
+  // ── butonul „înapoi” al telefonului și pauza care supraviețuiește închiderii ──
+  async function runBack(lang,w,h){
+    var ctx=await browser.newContext({viewport:{width:w,height:h},locale:'ro-RO',hasTouch:true,isMobile:true});
+    await ctx.route('http://app.local/**',function(r){
+      var p=new URL(r.request().url()).pathname.replace(/^\//,'')||'index.html',f=path.join(ROOT,p);
+      if(!fs.existsSync(f))return r.fulfill({status:404,body:''});
+      r.fulfill({status:200,body:fs.readFileSync(f),headers:{'content-type':TYPES[p.split('.').pop()]||'application/octet-stream'}});
+    });
+    await ctx.route(/^(?!http:\/\/app\.local)/,function(r){return r.abort();});
+    var page=await ctx.newPage(),errors=[];
+    page.on('pageerror',function(e){errors.push(e.message);});
+    page.on('dialog',function(d){d.dismiss().catch(function(){});});
+    await page.clock.install({time:new Date(NOW)});
+    await page.goto('http://app.local/index.html');
+    await page.evaluate(function(a){
+      localStorage.clear();
+      var prog=ProgramGenerator.generateProgram(a.p);
+      localStorage.setItem('user_profile',JSON.stringify(Object.assign({bodySet:1},a.p)));
+      localStorage.setItem('custom_program',JSON.stringify(prog));
+      localStorage.setItem('onboarding_done','1');localStorage.setItem('installHintDismissed','1');
+      localStorage.setItem('training_days',JSON.stringify({days:[0,1,2,3,4,5,6]}));
+      localStorage.setItem('app_lang',a.lang);localStorage.setItem('ask_rate','0');localStorage.setItem('kp_used','1');
+    },{p:GYM,lang:lang});
+    await page.reload();
+    await page.waitForFunction(function(){return typeof sessList==='function'&&typeof navBackAction==='function';});
+    await page.evaluate(function(){
+      var st=loadStore(),l=sessList();
+      l.forEach(function(e){for(var s=1;s<=3;s++)st.rows.push({date:'26.11.2026',day:'JOI',type:'antrenament',exercise:e.name,set:s,reps:10,kg:isRIRRelevant(e.name)?20:0,note:'',ts:Date.parse('2026-11-26T10:00:00')});});
+      localStorage.setItem(STORAGE_KEY,JSON.stringify(st));
+    });
+    var URL0='http://app.local/index.html';
+    async function boot(){await page.goto(URL0);await page.waitForFunction(function(){return typeof navBackAction==='function';});await page.clock.runFor(800);}
+    async function settle(){await page.clock.runFor(400);await page.waitForTimeout(60);}
+    async function back(){await page.evaluate(function(){history.back();});await page.waitForTimeout(80);await settle();}
+    var st=function(){return page.evaluate(function(){
+      var el=document.getElementById('restTimer'),t=document.getElementById('toast');
+      return {tab:curTabName,inSession:document.body.classList.contains('in-session'),resting:sessResting(),bar:getComputedStyle(el).display!=='none',wk:el.classList.contains('wk'),
+        modal:!!document.querySelector('.modal.show'),guard:!!(history.state&&history.state.fjNav),toast:t.classList.contains('show')?t.textContent:'',
+        left:restTimerState.deadline?Math.round((restTimerState.deadline-Date.now())/1000):null,clk:!!document.getElementById('ssClk'),progView:progSt.view};
+    });};
+    var tag='['+lang+', '+w+'×'+h+', butonul „înapoi”]';
+    section(tag);
+    await boot();
+    var s=await st();
+    assert(s.tab==='azi'&&!s.guard,'pe Azi, fără antrenament: aplicația nu ține nimic în istoric („înapoi” iese)',s);
+    // o foaie deschisă → „înapoi” o închide; apoi Plan → Azi
+    await page.evaluate(function(){showTab('program');});await settle();
+    await page.evaluate(function(){planGoalSheet();});await settle();
+    s=await st();
+    assert(s.modal&&s.guard,'cu o foaie deschisă aplicația ține o intrare în istoric',s);
+    await back();s=await st();
+    assert(!s.modal&&s.tab==='program'&&s.guard,'„înapoi” închide foaia și rămâi în Plan',s);
+    await back();s=await st();
+    assert(s.tab==='azi'&&!s.guard,'încă un „înapoi” duce la Azi',s);
+    // ecran de detaliu → ecranul principal al filei
+    await page.evaluate(function(){showTab('progres');progGo('forma');});await settle();
+    await back();s=await st();
+    assert(s.tab==='progres'&&s.progView==='main','dintr-un ecran de detaliu „înapoi” urcă la ecranul filei',s);
+    await back();s=await st();
+    assert(s.tab==='azi','apoi la Azi',s.tab);
+    // antrenamentul: „înapoi” în pauză iese din antrenament, nu din aplicație
+    var ei0=await page.evaluate(function(){var l=sessList();for(var j=0;j<l.length;j++)if(isRIRRelevant(l[j].name))return j;return 0;});
+    await page.evaluate(function(i){openSession(i);},ei0);await settle();
+    await page.evaluate(function(){[].slice.call(document.querySelectorAll('#sesiune-content .rb-primary')).filter(function(x){return /sessSave\(\)/.test(x.getAttribute('onclick')||'');})[0].click();});await settle();
+    s=await st();
+    assert(s.inSession&&s.resting&&s.guard,'în pauză, în antrenament',s);
+    await back();s=await st();
+    assert(!s.inSession&&s.resting&&s.bar&&!s.wk&&page.url()===URL0,'„înapoi” în pauză te scoate din antrenament, nu din aplicație; ceasul e jos',s);
+    while(s.tab!=='azi'){await back();s=await st();}
+    assert(s.guard,'pe Azi, în pauză, aplicația mai ține o intrare (pentru întrebare)',s);
+    await back();s=await st();
+    assert(page.url()===URL0&&s.toast.indexOf(lang==='en'?'once more':'Încă o dată')>=0,'primul „înapoi” pe Azi doar întreabă',s.toast);
+    if(SHOTS){await page.clock.runFor(300);await page.screenshot({path:path.join(SHOTS,lang+'-'+w+'-4-azi-inapoi.png')});}
+    // pauza supraviețuiește închiderii aplicației
+    var left0=s.left;
+    await page.clock.runFor(5000);
+    await boot();
+    s=await st();
+    assert(s.resting&&s.bar&&Math.abs(s.left-(left0-6))<=2,'după închidere și redeschidere ceasul continuă de unde era',{left0:left0,s:s});
+    await page.click('#rtBack');await settle();
+    s=await st();
+    assert(s.inSession&&s.resting&&s.clk,'și „Înapoi la antrenament” duce în pauză',s);
+    await back();
+    while((await st()).tab!=='azi')await back();
+    // pauza terminată cât aplicația era închisă nu mai apare
+    var left1=(await st()).left;
+    await page.evaluate(function(){/* ieșirea: pagina se descarcă */});
+    await page.clock.runFor((left1+30)*1000);
+    await boot();
+    s=await st();
+    assert(!s.resting&&!(s.bar&&!s.wk),'pauza terminată cât aplicația era închisă nu mai apare',s);
+    var rr=await page.evaluate(function(){return localStorage.getItem('rest_run');});
+    assert(rr===null,'termenul pauzei se șterge',rr);
+    // al doilea „înapoi” pe Azi iese (antrenament început → întâi întrebarea)
+    s=await st();
+    if(s.guard){await back();}
+    await page.goBack({waitUntil:'commit'}).catch(function(){});
+    assert(page.url()!==URL0,'al doilea „înapoi” pe Azi iese din aplicație',page.url());
+    assert(!errors.length,tag+' fără erori în pagină',errors);
+    await ctx.close();
+  }
   var combos=[['ro','light',412,915],['ro','dark',375,740],['ro','light',320,640],['en','light',375,740],['en','dark',320,640]];
   for(var i=0;i<combos.length;i++)await run.apply(null,combos[i]);
+  await runBack('ro',375,740);
+  await runBack('en',320,640);
   await browser.close();
   console.log('\n'+(fail?'✗':'✓')+' întoarcerea în antrenament: '+pass+' trecute · '+fail+' FAIL');
   process.exit(fail?1:0);

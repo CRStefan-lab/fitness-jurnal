@@ -2150,7 +2150,7 @@ body:has(.rest-timer.show.wk) .toast{bottom:calc(146px + env(safe-area-inset-bot
       </div>
       <label class="sw"><input type="checkbox" id="restTimerToggle" aria-label="Cronometrul de pauză" onchange="toggleRestTimer()"><span class="slider"></span></label>
     </div>
-    <p class="rb-pnote">Dacă ieși din antrenament în timpul pauzei, ceasul vine cu tine jos, pe orice ecran. „Înapoi la antrenament” te duce exact unde erai. După pauză, cât antrenamentul e început, rămâne doar rândul acesta, ca să te întorci dintr-o atingere.</p>
+    <p class="rb-pnote">Dacă ieși din antrenament în timpul pauzei, ceasul vine cu tine jos, pe orice ecran. „Înapoi la antrenament” te duce exact unde erai. După pauză, cât antrenamentul e început, rămâne doar rândul acesta, ca să te întorci dintr-o atingere. Butonul „înapoi” al telefonului te scoate din antrenament, nu din aplicație, iar ceasul merge mai departe și dacă închizi aplicația.</p>
     <div class="notif-row" id="restTimerDurRow">
       <div style="flex:1">
         <div class="notif-lbl">Cât ține pauza</div>
@@ -3415,7 +3415,7 @@ function showTab(name,btn){
   if(name!=='nutritie')document.body.classList.remove('nut-sub');
   if(name!=='progres')document.body.classList.remove('rz-on');
   document.body.classList.toggle('sub-screen',subScr);
-  wkBarInit();wkBarUpdate();
+  wkBarInit();wkBarUpdate();navSyncSoon();
   if(name==='azi'){aziDirty=false;renderToday();}
   if(name==='lista')renderLista();
   if(name==='dimineata')renderDimineata();
@@ -6752,6 +6752,7 @@ function startRestTimer(isStar,forceSecs){
   restTimerState.total=secs;
   restTimerState.deadline=Date.now()+secs*1000;
   restTimerState.finished=false;
+  restRunSave();
   if(cfg.sound){scheduleRestBeep(secs);startBgTrack(secs);startKeepAlive();} // melodia programată + pista de fundal (ecran stins); iOS: pagina activă
   var el=document.getElementById('restTimer');
   el.classList.remove('done','wk');
@@ -6813,6 +6814,7 @@ function restTimerDone(){
     });
   }
   restTimerState.deadline=null;
+  restRunSave();
   restTimerState.hideT=setTimeout(function(){el.classList.remove('show','done');wkBarUpdate();},4000);
 }
 
@@ -6820,6 +6822,7 @@ function restTimerAdjust(delta){
   if(!restTimerState.deadline)return;
   restTimerState.deadline+=delta*1000;
   restTimerState.total=Math.max(1,restTimerState.total+delta);
+  restRunSave();
   var remA=(restTimerState.deadline-Date.now())/1000;
   if(restSched)scheduleRestBeep(remA);
   if(bgTrack)startBgTrack(remA);
@@ -6829,6 +6832,7 @@ function restTimerAdjust(delta){
 function stopRestTimer(){
   clearInterval(restTimerState.interval);
   restTimerState.deadline=null;
+  restRunSave();
   cancelRestBeep();
   stopBgTrack();
   stopKeepAlive();
@@ -6882,6 +6886,92 @@ function wkBarUpdate(){
   if(sub)sub.innerHTML=rtBackSubHtml();
   wkBarT=setTimeout(wkBarUpdate,Math.max(1000,wk.last+WK_BAR_MIN*60000-Date.now()+500));
 }
+// v180: pauza ține minte termenul (cheia rest_run, doar pe telefon, nu intră în copie): dacă aplicația se închide
+// (butonul „înapoi” al telefonului, o actualizare, Android o oprește în fundal), la redeschidere ceasul continuă
+// de unde a rămas, socotit din ora de final; dacă pauza s-a terminat între timp, nu mai apare.
+// Sunetul nu se reprogramează (are nevoie de o atingere); la final rămâne vibrația și încercarea de sunet de rezervă.
+var REST_RUN='rest_run';
+function restRunSave(){
+  try{
+    if(restTimerState.deadline)localStorage.setItem(REST_RUN,JSON.stringify({d:restTimerState.deadline,t:restTimerState.total,k:sessionKey,i:sessionExIdx}));
+    else localStorage.removeItem(REST_RUN);
+  }catch(e){}
+}
+function restRestore(){
+  var r=null;try{r=JSON.parse(localStorage.getItem(REST_RUN)||'null');}catch(e){}
+  if(!r||!r.d)return;
+  if(r.d<=Date.now()){try{localStorage.removeItem(REST_RUN);}catch(e){}return;}
+  if(restTimerState.deadline)return;
+  if(r.k&&r.k===sessDayKey()){sessionKey=r.k;sessionExIdx=r.i|0;}
+  restTimerState.total=r.t||90;restTimerState.deadline=r.d;restTimerState.finished=false;
+  var el=document.getElementById('restTimer');
+  el.classList.remove('done','wk');el.classList.add('show');
+  document.getElementById('restTimerLbl').textContent='pauză';
+  wkBarInit();wkBarUpdate();
+  tickRestTimer();
+  clearInterval(restTimerState.interval);
+  restTimerState.interval=setInterval(tickRestTimer,250);
+}
+
+// v180: BUTONUL „ÎNAPOI” AL TELEFONULUI. Înainte aplicația nu avea istoric, deci „înapoi” ieșea din ea de oriunde
+// (și în pauză). Acum, cât nu ești pe Azi (sau ai o foaie deschisă), aplicația ține o intrare a ei în istoric:
+// „înapoi” face ce face butonul de întoarcere al ecranului: închide foaia (ca ×), iese din antrenament (pauza
+// continuă jos, cu „Înapoi la antrenament”), urcă dintr-un ecran de detaliu, apoi duce la Azi. Doar de pe Azi iese
+// (cu antrenamentul început, după o confirmare scurtă: navExitAsk).
+// Pe Azi, cu antrenamentul început (pauză sau un set în ultimele 30 de minute), primul „înapoi” doar întreabă
+// (un mesaj scurt), al doilea, în 3 secunde, iese; ceasul continuă oricum. Butonul Acasă iese mereu.
+var navGuard=false,navIgnore=false,navSyncT=null,navExitArm=0,NAV_EXIT_MS=3000;
+function navExitAsk(){
+  navExitArm=Date.now();
+  showToast(restTimerState.deadline?'Încă o dată „înapoi” și ieși. Ceasul pauzei merge mai departe.':'Încă o dată „înapoi” și ieși. Antrenamentul te așteaptă.',null,true);
+  setTimeout(navSync,NAV_EXIT_MS+100);
+}
+function navVis(b){return !!(b&&b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden');}
+function navBackAction(){
+  var mods=[].filter.call(document.querySelectorAll('.modal.show'),navVis);
+  if(mods.length){var top=mods[mods.length-1];return function(){top.click();};}
+  var ob=document.getElementById('onboarding');
+  if(ob&&ob.classList.contains('show')){
+    var ob1=[].filter.call(ob.querySelectorAll('.rb-back'),navVis)[0];
+    if(ob1)return function(){ob1.click();};
+    return ob.classList.contains('ob-plan')?function(){obClose();}:null; // prima pornire: planul trebuie făcut
+  }
+  if(sessionOpen)return function(){closeSession();};
+  var sec=document.querySelector('.sec.act');
+  var bk=sec?[].filter.call(sec.querySelectorAll('.rb-back,.rz-close'),navVis)[0]:null;
+  if(bk)return function(){bk.click();};
+  var up={setari:function(){setBack();},ghid:function(){showTab('program');},istoric:function(){showTab('progres');}}[curTabName];
+  if(up)return up;
+  if(curTabName&&curTabName!=='azi')return function(){showTab('azi');};
+  if(Date.now()-navExitArm>NAV_EXIT_MS&&(restTimerState.deadline||wkInProgress()))return navExitAsk;
+  return null;
+}
+function navSync(){
+  clearTimeout(navSyncT);navSyncT=null;
+  var want=!!navBackAction();
+  try{
+    if(want&&!navGuard){history.pushState({fjNav:1},'');navGuard=true;}
+    else if(!want&&navGuard&&history.state&&history.state.fjNav){navGuard=false;navIgnore=true;history.back();} // pe Azi: un singur „înapoi” iese
+  }catch(e){}
+}
+function navSyncSoon(){clearTimeout(navSyncT);navSyncT=setTimeout(navSync,60);}
+function navInit(){
+  navGuard=!!(history.state&&history.state.fjNav);
+  window.addEventListener('popstate',function(){
+    if(navIgnore){navIgnore=false;return;}
+    navGuard=!!(history.state&&history.state.fjNav);
+    var act=navBackAction();
+    if(act){try{act();}catch(e){console.error(e);}}
+    navSyncSoon();
+  });
+  document.addEventListener('click',navSyncSoon,true);
+  document.addEventListener('keydown',function(ev){if(ev.key==='Escape')navSyncSoon();},true);
+  // foile deschise sau închise din cod (fără atingere)
+  var mo=new MutationObserver(navSyncSoon);
+  [].forEach.call(document.querySelectorAll('.modal,.onboarding'),function(m){mo.observe(m,{attributes:true,attributeFilter:['class']});});
+  navSync();
+}
+
 function wkBarHide(){
   var wk=wkInProgress();wkBarHidden=wk?wk.last:Date.now();
   wkBarUpdate();
@@ -14957,6 +15047,8 @@ window.addEventListener('load',function(){
   setInterval(checkDayChanged,60000); // check la fiecare 60s și când app e deschis
   safeRun(initProgram);
   safeRun(initGhid);
+  safeRun(restRestore); // v180: pauza începută înainte să se închidă aplicația continuă
+  safeRun(navInit); // v180: butonul „înapoi” al telefonului rămâne în aplicație
   // măsurători: setează data implicit azi
   var mDate=document.getElementById('measDate');
   if(mDate){
