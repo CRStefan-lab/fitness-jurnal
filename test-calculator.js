@@ -58,15 +58,18 @@ var HT='Hip thrust cu bara pe bancă plată',BP='Împins cu bara la bancă (benc
     await page.evaluate(function(i){openSession(i);},order);
     await page.waitForTimeout(200);
     var r1=await row('#ssPlRow');
-    assert(r1&&r1.indexOf(en?'On each side:':'Pe fiecare parte:')>=0&&r1.indexOf('25 + 5')>=0,'setul 1: rândul arată discurile (80 kg = 25 + 5 pe parte)',r1);
-    assert(r1&&r1.indexOf(en?'open the calculator':'deschide calculatorul')>=0,'rândul spune că deschide calculatorul',r1);
+    // v183 (ownerul: „2 + 2” nu se înțelege): discurile în cuvinte, pe fiecare capăt, și socoteala întreagă dedesubt
+    assert(r1&&r1.indexOf(en?'On each end:':'La fiecare capăt:')>=0&&r1.indexOf(en?'one 25 kg plate and one 5 kg plate':'un disc de 25 kg și un disc de 5 kg')>=0,'setul 1: rândul spune discurile în cuvinte (80 kg = un disc de 25 și unul de 5 la fiecare capăt)',r1);
+    assert(r1&&r1.indexOf(en?'+ plates 60 kg = 80 kg':'+ discurile 60 kg = 80 kg')>=0,'rândul arată socoteala: bara 20 + discurile 60 = 80 kg',r1);
+    var gw=await page.evaluate(function(){var d=document.createElement('div');d.innerHTML=plateWordsHtml([10,10,2.5,1.25]);return d.textContent;});
+    assert(gw===(en?'2 discuri de 10 kg, un disc de 2,5 kg și un disc de 1,25 kg':'2 discuri de 10 kg, un disc de 2,5 kg și un disc de 1,25 kg').replace(/,(\d)/g,en?'.$1':',$1'),'discurile se adună pe greutăți: „2 discuri de 10 kg, …”',gw);
     await shot('1-set1');
     await page.evaluate(function(){sessSave();});
     await page.waitForTimeout(150);
 
     section('['+lang+', '+mode+'] în pauză, sub „Urmează”');
     var rp=await row('.rb-restpl');
-    assert(rp&&rp.indexOf('25 + 5')>=0,'pauza după setul 1 are rândul discurilor pentru setul 2',rp);
+    assert(rp&&rp.indexOf(en?'one 25 kg plate and one 5 kg plate':'un disc de 25 kg și un disc de 5 kg')>=0,'pauza după setul 1 are rândul discurilor pentru setul 2',rp);
     var gata=await page.evaluate(function(){var b=document.querySelector('#sesiune-content .rb-primary');var r=b.getBoundingClientRect();return r.bottom<=innerHeight;});
     assert(gata,'„Sunt gata” rămâne la vedere cu rândul discurilor');
     // v178: ceasul mai mic, cu −15 s / +15 s alături: pe telefoane de 640 / 720 / 800 / 915 px graficul și „Sunt gata” încap amândouă
@@ -100,7 +103,7 @@ var HT='Hip thrust cu bara pe bancă plată',BP='Împins cu bara la bancă (benc
 
     section('['+lang+', '+mode+'] la setul 2 rândul e tot acolo');
     var r2=await row('#ssPlRow');
-    assert(r2&&r2.indexOf('25 + 5 + 1')>=0,'setul 2: rândul arată discurile pentru 82,5',r2);
+    assert(r2&&r2.indexOf(en?'one 25 kg plate, one 5 kg plate and one 1.25 kg plate':'un disc de 25 kg, un disc de 5 kg și un disc de 1,25 kg')>=0,'setul 2: rândul arată discurile pentru 82,5',r2);
     await shot('4-set2');
     await page.click('#ssPlRow');
     var s2=await sheet();
@@ -122,7 +125,7 @@ var HT='Hip thrust cu bara pe bancă plată',BP='Împins cu bara la bancă (benc
     var nxt=await page.evaluate(function(){return {next:(document.querySelector('.rb-next')||{}).innerText||'',row:(document.querySelector('.rb-restpl')||{}).innerText||'',resting:sessResting()};});
     assert(nxt.resting,'după ultimul set e pauză',nxt);
     if(nxt.next.indexOf(en?'Barbell bench press':BP)>=0||nxt.next.indexOf('bench press')>=0){
-      assert(nxt.row.indexOf('20 + 1')>=0,'rândul din pauză e pentru exercițiul următor (62,5 kg = 20 + 1,25)',nxt.row);
+      assert(nxt.row.indexOf(en?'one 20 kg plate and one 1.25 kg plate':'un disc de 20 kg și un disc de 1,25 kg')>=0,'rândul din pauză e pentru exercițiul următor (62,5 kg = 20 + 1,25)',nxt.row);
       await page.click('.rb-restpl');
       var s3=await sheet();
       assert(s3.txt.indexOf('62')>=0,'calculatorul e pentru împinsul de la bancă',s3.txt.slice(0,60));
@@ -146,7 +149,7 @@ var HT='Hip thrust cu bara pe bancă plată',BP='Împins cu bara la bancă (benc
     assert(s4.open&&s4.ttl===(en?'Plate calculator':'Calculatorul de discuri'),'Plan → Echipament → Calculatorul de discuri',s4.ttl);
     await page.fill('#plFreeKg','100');
     var s5=await sheet();
-    assert(s5.txt.indexOf('25 + 15')>=0,'100 kg pe bara mare = 25 + 15 pe parte',s5.txt);
+    assert(s5.txt.indexOf(en?'On each end of the bar, put:':'La fiecare capăt al barei pui:')>=0&&s5.txt.indexOf(en?'one 25 kg plate and one 15 kg plate':'un disc de 25 kg și un disc de 15 kg')>=0&&s5.txt.indexOf('= 100 kg')>=0,'100 kg pe bara mare = 25 + 15 pe parte',s5.txt);
     await page.evaluate(function(){sessPlateStep(1);});
     var v=await page.evaluate(function(){return document.getElementById('plFreeKg').value;});
     assert(/102[.,]5/.test(v),'+ urcă la următoarea greutate care se poate pune',v);
@@ -215,8 +218,19 @@ var HT='Hip thrust cu bara pe bancă plată',BP='Împins cu bara la bancă (benc
     await page.waitForTimeout(100);
     await page.evaluate(function(){closeAziSheet();});
     await page.waitForTimeout(100);
+    var r4n=await row();
+    assert(r4n&&r4n.indexOf(en?"kg can't be made exactly with your plates":'kg nu iese exact cu discurile tale')>=0&&r4n.indexOf('24')>=0,'25 kg pe mânerul de 2 kg nu iese: rândul o spune și dă cele mai apropiate',r4n);
+    await page.evaluate(function(){sessStep('kg',-1);});
     var r4=await row();
-    assert(r4&&r4.indexOf(en?'On each side of the dumbbell:':'Pe fiecare parte a ganterei:')>=0,'cu mânerul de 2 kg, rândul devine calculatorul pentru ganteră',r4);
+    if(SHOTS){await page.waitForTimeout(300);await page.screenshot({path:path.join(SHOTS,'calc-'+lang+'-gantera-rand.png')});}
+    assert(r4&&r4.indexOf(en?'On each end:':'La fiecare capăt:')>=0&&r4.indexOf(en?'One dumbbell: handle 2 kg + plates':'O ganteră: mânerul 2 kg + discurile')>=0,'cu mânerul de 2 kg, rândul devine calculatorul pentru ganteră (o ganteră: mânerul 2 kg + discurile …)',r4);
+    await page.evaluate(function(){sessPlateSheet();});
+    await page.waitForTimeout(150);
+    var dbs=await page.evaluate(function(){return document.getElementById('aziSheetBody').textContent;});
+    assert(dbs.indexOf(en?'On each end of the dumbbell, put:':'La fiecare capăt al ganterei pui:')>=0&&dbs.indexOf(en?'load the second one the same way':'a doua se încarcă la fel')>=0,'calculatorul pentru ganteră spune ce pui la fiecare capăt și că a doua se încarcă la fel',dbs.slice(0,160));
+    if(SHOTS){await page.waitForTimeout(500);await page.screenshot({path:path.join(SHOTS,'calc-'+lang+'-gantera-calculator.png')});}
+    await page.evaluate(function(){closeAziSheet();});
+    await page.waitForTimeout(100);
     // Acasă (celălalt loc al unui plan de sală): nu știm ce gantere sunt → întrebarea stă la fiecare set, nu doar la primul
     // (ownerul, 7 dec 2026: „era selectat acasă” și la setul 4 nu apărea nimic sub greutate)
     await page.evaluate(function(){placePick('alt');renderSession(sessionExIdx);});
