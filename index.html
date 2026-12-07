@@ -1678,6 +1678,10 @@ html[data-theme="contrast"] .pg-tile.dg-gold{background:none;border-color:var(--
 }
 @media (max-height:700px){body.ss-full .rb-clock{margin-top:8px}body.ss-full .rb-clock b{font-size:76px}}
 @media (max-height:620px){.rb-restch{display:none}}
+/* v178: sub graficul mic, ce face linia, într-o propoziție (separat de titlu) */
+.rb-chtrend{margin:4px 0 0;font-size:14px;line-height:1.4;color:var(--muted)}
+.rb-chtrend .nw{white-space:nowrap}
+@media (max-height:700px){.rb-restch .rb-chok{display:none}}
 /* v168: „Câte mai puteai?" — cinci butoane pe un rând (0 … 4+) */
 .rb-rir{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
 .rb-rir button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:84px;padding:6px 2px;border:1.5px solid var(--acc);border-radius:12px;background:none;color:var(--acc);font:inherit}
@@ -5197,15 +5201,38 @@ function sessChartHtml(key,rows){
   if(hist.length){
     var data=hist.map(function(x){return {d:rbShortDate(x.t),t:x.t,kg:x.kg,reps:x.reps};}),tb=rbBestToday(key);
     if(tb&&!aziLightDay&&!aziDeloadDay)data.push({d:'azi',t:parseRoDate(getEffectiveDateRo()),kg:parseFloat(tb.kg)||0,reps:parseFloat(tb.reps)||0,today:true});
-    var d0=data[0],dN=data[data.length-1],up=rbE1(dN.kg,dN.reps)>rbE1(d0.kg,d0.reps)+0.001,nn=data.length;
+    var d0=data[0],dN=data[data.length-1],nn=data.length;
     if(nn>=2){
       // v164: același grafic ca în Progres, mai scund: atingi un punct și vezi ziua și setul
       var cp=data.map(function(x){return {t:x.t,v:rbE1(x.kg,x.reps),lbl:x.d,txt:rbTgt(x.kg,x.reps)};});
-      var s=progChart(cp,'Ultimele dăți: '+rbTgt(d0.kg,d0.reps)+' → '+rbTgt(dN.kg,dN.reps)+'. Atinge ca să vezi fiecare zi.',{compact:true,start:'de la '+rbTgt(d0.kg,d0.reps)});
-      h+='<div class="rb-lab2"><span>'+(nn===2?'Ultimele două dăți':'Ultimele '+nn+' dăți')+'</span><span>'+(up?'crește':'fără record nou')+'</span></div>'+s;
+      // v178: cifra din colțul graficului spune a cui e („azi:” / „ultima dată:”), ca să nu pară ținta de la „Urmează”
+      var s=progChart(cp,'Ultimele dăți: '+rbTgt(d0.kg,d0.reps)+' → '+rbTgt(dN.kg,dN.reps)+'. Atinge ca să vezi fiecare zi.',{compact:true,start:'de la '+rbTgt(d0.kg,d0.reps),lastPre:dN.today?'azi:':'ultima dată:'});
+      // v178: titlul și ce face linia stau separat: sus titlul și ce e un punct, sub grafic o propoziție întreagă (înainte „crește” stătea pe rândul titlului și se citea ca un sfat)
+      h+='<div class="rb-lab2"><span>'+(nn===2?'Ultimele două dăți':'Ultimele '+nn+' dăți')+'</span><span>cel mai bun set din fiecare zi</span></div>'+s+sessTrendHtml(key,rows,tb&&!aziLightDay&&!aziDeloadDay?tb:null);
     }else h+='<div class="rb-lab2"><span>Data trecută, '+d0.d+'</span><span><b>'+rbTgt(d0.kg,d0.reps)+'</b></span></div>';
   }
   return h;
+}
+// v178: ce face linia, spus întreg, sub grafic. Aceeași regulă ca pagina exercițiului din Progres (Analytics.exTrend),
+// pe TOATE dățile (nu doar pe cele din grafic), ca cele două ecrane să nu se contrazică: „în urcare” doar dacă ultima dată
+// e peste cea de acum două antrenamente și recordul e printre ultimele două; altfel spune care e recordul și de când.
+// Vechea regulă (ultimul punct față de primul din grafic) spunea „crește” și când linia stătea pe loc de patru ori.
+function sessTrendHtml(key,rows,tb){
+  var all=rbHistory(key,rows,100000).map(function(x){return {t:x.t,kg:x.kg,reps:x.reps};});
+  if(tb)all.push({t:parseRoDate(getEffectiveDateRo()),kg:parseFloat(tb.kg)||0,reps:parseFloat(tb.reps)||0,today:true});
+  var E=Analytics.exScore;all=all.filter(function(x){return x.t&&E(x)>0;}); // ca în exTrend: fără zilele goale
+  var tr=Analytics.exTrend(all),n=tr.n,s='',last=tr.last,best=tr.best;if(n<2)return '';
+  // pe un singur rând pe telefoanele obișnuite (ca „Sunt gata” să rămână la vedere și pe 640 px); liniștirea „E normal o vreme.” se ascunde pe ecranele scunde
+  var day=function(x){var d=x.t.toLocaleDateString('ro-RO',{day:'numeric',month:'short'});return '<span class="nw" data-noi18n>'+d+'</span>'+(/\.$/.test(d)?'':'.');};
+  var ok=' <span class="rb-chok">E normal o vreme.</span>';
+  if(tr.state==='new')s='<span>Abia ai început: încă nu se vede direcția.</span>';
+  else if(tr.state==='up')s='<span>'+(last.today?'În urcare: azi, peste ce ai făcut pe':'În urcare: ultima dată, peste ce ai făcut pe')+'</span> '+day(all[n-3]);
+  else{
+    var k=0;for(var i=n-1;i>=0&&Math.abs(E(all[i])-E(best))<0.001;i--)k++;
+    if(k>=2&&k===tr.flatN)s='<span>De '+k+' ori la rând, cât recordul: '+rbTgt(best.kg,best.reps)+'.</span>'+ok;
+    else s='<span>Recordul rămâne '+rbTgt(best.kg,best.reps)+', de pe</span> '+day(best)+ok;
+  }
+  return '<p class="rb-chtrend">'+s+'</p>';
 }
 // Sub seturi: o singură vorbă a antrenorului și graficul ultimelor dăți
 function sessFocusHtml(e,ei,p,rows){
@@ -9959,7 +9986,7 @@ function progChart(pts,aria,o){
     });
   }
   var lx=nn>1?342:X[0],anc=nn>1?'end':'middle';
-  h+='<g class="rb-chlast"><text x="'+lx+'" y="20" text-anchor="'+anc+'" style="fill:var(--text);font-size:15px;font-weight:700">'+(tr?o.trendTxt(tr[nn-1]):pts[nn-1].txt)+'</text></g>';
+  h+='<g class="rb-chlast"><text x="'+lx+'" y="20" text-anchor="'+anc+'" style="fill:var(--text);font-size:15px;font-weight:700">'+(o.lastPre?'<tspan>'+o.lastPre+'</tspan> ':'')+(tr?o.trendTxt(tr[nn-1]):pts[nn-1].txt)+'</text></g>';
   // jos: prima zi, apoi lunile (fără ultima zi); fără nicio lună: prima și ultima zi
   var ty=BASE+(o.compact?18:19),a0=pts[0].ax||pts[0].lbl,lab='<text x="'+L+'" y="'+ty+'" style="fill:var(--muted);font-size:13px">'+a0+'</text>',right=L+a0.length*7+10;
   if(ticks.length)ticks.forEach(function(k){
@@ -10066,7 +10093,7 @@ function progExHtml(){
     h+='<div class="rb-pbox" style="margin-top:14px"><span><span>De '+fn+' antrenamente n-ai mai trecut de recordul tău aici ('+rbTgt(t.best.kg,t.best.reps)+').</span> <span>Se întâmplă tuturor și de obicei trece singur.</span>'+(can?' <span>Dacă vrei, îl înlocuiesc cu alt exercițiu pentru aceiași mușchi; ce ai notat rămâne.</span>':'')+'</span>'+(can?'<button class="rb-undo" onclick="progSwap(\''+encKey(name)+'\')">Aleg alt exercițiu</button>':'')+'</div>';
   }
   var rev=d.slice().reverse(),show=progSt.allDates?rev:rev.slice(0,12);
-  h+='<div class="rb-lab" style="padding-top:18px"><span>Toate dățile</span><span>cel mai bun set din zi</span></div>';
+  h+='<div class="rb-lab" style="padding-top:18px"><span>Toate dățile</span><span>cel mai bun set din fiecare zi</span></div>';
   show.forEach(function(x,i){h+='<div class="rb-prw'+(i===show.length-1?' last':'')+'"><span>'+progDate(x.t,true)+'</span><b>'+(x===t.best?RB_MEDAL:'')+rbTgt(x.kg,x.reps)+'</b></div>';});
   if(rev.length>show.length)h+='<button class="rb-textbtn" onclick="progAllDates()">Toate cele '+rev.length+'</button>';
   return h+'<div style="height:16px"></div>';
