@@ -71,6 +71,8 @@ var CUR=parseInt(/fitness-v(\d+)/.exec(SW)[1],10),NEXT=CUR+1;
     assert(t.main==='v'+CUR,'Setări: „v'+CUR+'”',t.main);
     assert(t.info==='v'+CUR,'Starea aplicației: „v'+CUR+'”',t.info);
     assert(!t.wait,'nicio versiune nu așteaptă',t.wait);
+    assert(!(await page.evaluate(function(){return document.querySelector('.settings-gear').classList.contains('upd');})),'fără punct pe rotiță');
+    assert((await page.evaluate(function(){return localStorage.getItem('ver_seen');}))===String(CUR),'versiunea văzută e ținută minte');
     assert(/Caut o versiune nouă acum|Check for a new version now/i.test(t.btn)||t.btn.length>0,'butonul obișnuit',t.btn);
 
     section('['+lang+'] o versiune nouă se instalează cât ești în antrenament');
@@ -90,6 +92,10 @@ var CUR=parseInt(/fitness-v(\d+)/.exec(SW)[1],10),NEXT=CUR+1;
     assert(lang==='ro'?/așteaptă$/.test(t.main):/waiting$/.test(t.main),'scrie „așteaptă”'+(lang==='en'?' (în engleză)':''),t.main);
     assert(t.info===t.main,'Starea aplicației spune la fel',t.info);
     assert(lang==='ro'?/după antrenament/.test(t.wait)&&/unde erai/.test(t.wait):/after your workout/.test(t.wait),'spune că se pune după antrenament și că acum te întoarce unde erai',t.wait);
+    var dot=await page.evaluate(function(){var g=document.querySelector('.settings-gear');return {on:g.classList.contains('upd'),aria:g.getAttribute('aria-label'),
+      vis:getComputedStyle(g,'::after').content!=='none'&&getComputedStyle(g,'::after').width==='9px'};});
+    assert(dot.on&&dot.vis,'punctul galben e pe rotiță cât versiunea nouă așteaptă (și în antrenament)',dot);
+    assert(lang==='ro'?dot.aria==='Setări, te așteaptă o versiune nouă':/new version is waiting/.test(dot.aria),'cititorul de ecran spune de ce e punctul',dot.aria);
     assert(lang==='ro'?t.btn==='Pun versiunea nouă acum':/Install the new version now/.test(t.btn),'butonul: „Pun versiunea nouă acum”',t.btn);
 
     section('['+lang+'] „Pun versiunea nouă acum”');
@@ -99,6 +105,14 @@ var CUR=parseInt(/fitness-v(\d+)/.exec(SW)[1],10),NEXT=CUR+1;
     t=await verTexts();
     assert(t.run===NEXT,'după reîncărcare pagina merge cu v'+NEXT,t.run);
     assert(t.main==='v'+NEXT&&!t.wait,'Setări: doar „v'+NEXT+'”',t);
+    var after=await page.evaluate(async function(){await new Promise(function(r){setTimeout(r,1200);});
+      return {dot:document.querySelector('.settings-gear').classList.contains('upd'),toast:document.querySelector('#toast .t-msg')?document.querySelector('#toast .t-msg').textContent:'',seen:localStorage.getItem('ver_seen')};});
+    assert(!after.dot,'după ce o pui, punctul pleacă',after);
+    assert(lang==='ro'?after.toast==='Ai acum versiunea '+NEXT+'.':after.toast==='You now have version '+NEXT+'.','o singură dată, după actualizare: „Ai acum versiunea '+NEXT+'.”',after.toast);
+    assert(after.seen===String(NEXT),'ține minte noua versiune',after.seen);
+    await page.reload();await ready();await sleep(1500);
+    var again=await page.evaluate(function(){var t=document.getElementById('toast');return t&&t.classList.contains('show')?t.textContent:'';});
+    assert(again.indexOf(String(NEXT))<0,'la următoarea deschidere nu mai spune nimic',again);
     await ctx.close();
   }
   assert(!errors.length,'nicio eroare în pagină',errors);

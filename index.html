@@ -1945,6 +1945,10 @@ body.in-session .upd-pill{display:none}
 .rb-wkrows b{display:block;font-size:14px;color:var(--muted);font-weight:600;margin-bottom:2px}
 .rb-wkrows span{color:var(--text)}
 .rb-lastln span[data-noi18n]{white-space:nowrap}
+/* v198: PUNCTUL DE PE ROTIȚĂ — o versiune nouă e pe telefon și așteaptă (și cât antrenamentul e în curs) (ideea ownerului, 8 dec 2026);
+   același punct galben ca pe fila Nutriție. */
+.settings-gear.upd::after{content:"";position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 2px var(--bg)}
+#setVerRow{cursor:pointer}
 </style>
 </head>
 <body class="on-azi">
@@ -9530,7 +9534,7 @@ function setMainHtml(){
   h+=lab('Despre')+'<div class="rb-prows">';
   h+='<div class="rb-prow"><a class="rb-rowlink" href="./privacy.html" target="_blank" rel="noopener"><span>Confidențialitate<small>ce se păstrează și ce nu</small></span>'+RB_CHEV+'</a></div>';
   h+=planRow('setGo(\'despre\')','Starea aplicației','versiune și actualizare')+'</div>';
-  h+='<div class="rb-setrow" hidden><span>Versiune</span><span id="setVer"></span></div>';
+  h+='<div class="rb-setrow" id="setVerRow" hidden onclick="setGo(\'despre\')"><span>Versiune</span><span id="setVer"></span></div>';
   return h+'<div style="height:16px"></div>';
 }
 function setSubHtml(v){return '<section class="rb-head rb-head0"><button class="rb-back" onclick="setGo(\'main\')">'+RB_BACK+'Înapoi la Setări</button></section><p class="rb-say rb-say0" style="margin-top:16px">'+SET_SUB[v][1]+'</p>';}
@@ -15702,9 +15706,24 @@ function updSync(){
   var b=document.getElementById('updateBanner');if(!b)return;
   clearTimeout(_updT);_updT=null;
   var show=_updReady&&!updHold();
+  updDotSync();
   b.classList.toggle('show',show);
   document.body.classList.toggle('has-upd',show);
   if(_updReady&&!show)_updT=setTimeout(updSync,30000); // antrenamentul se încheie și singur (30 de minute fără set)
+}
+// v198: punctul de pe rotiță cât o versiune nouă așteaptă (și în antrenament, unde butonul nu apare): Setări → Versiune
+// spune care și o pune la cerere. Atingerea rotiței nu schimbă nimic altceva.
+function updDotSync(){
+  var g=document.querySelector('.settings-gear');if(!g)return;
+  g.classList.toggle('upd',!!_updReady);
+  g.setAttribute('aria-label',_updReady?'Setări, te așteaptă o versiune nouă':'Setări');
+}
+// După o actualizare, o singură dată: „Ai acum versiunea N.” (cheia `ver_seen`, doar pe telefon)
+function verSeenCheck(){
+  if(!_runVer)return;
+  var seen=0;try{seen=parseInt(localStorage.getItem('ver_seen'),10)||0;}catch(e){}
+  try{localStorage.setItem('ver_seen',String(_runVer));}catch(e){}
+  if(seen&&_runVer>seen)setTimeout(function(){showToast('Ai acum versiunea '+_runVer+'.','var(--green)');},900);
 }
 function showUpdateBanner(sw){
   if(sw)_pendingSW=sw;
@@ -15902,7 +15921,7 @@ window.addEventListener('load',function(){
     // Atingerea mementoului de copie (v167): service worker-ul aduce aplicația în față și cere „Copie de siguranță”
     navigator.serviceWorker.addEventListener('message',function(ev){
       var d=ev.data||{};
-      if(d.type==='VER'){if(!_runVer)_runVer=appVerNum(d.v);return;}
+      if(d.type==='VER'){if(!_runVer){_runVer=appVerNum(d.v);verSeenCheck();}return;}
       if(d.type==='NOTIF_OPEN'&&d.action==='backup'&&!sessionOpen&&!document.querySelector('.onboarding.show'))setOpen('copie');
     });
     navigator.serviceWorker.register('./sw.js').then(function(reg){
