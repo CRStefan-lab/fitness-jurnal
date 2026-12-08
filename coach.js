@@ -102,6 +102,45 @@ function jumpPlan(lastKg,lastReps,inc,minRep,maxRep,nearOf){
   if(lastReps>=maxRep+OVER_TOP)return {jump:true,forced:true,kg:kg,raw:raw,reps:Math.max(1,pred),pct:Math.round((kg/lastKg-1)*100)};
   return {jump:false,kg:kg,raw:raw,reps:lastReps+1,pred:Math.max(0,pred),pct:Math.round((kg/lastKg-1)*100)};
 }
+// v199 (ownerul, 8 dec 2026: o utilizatoare făcea 7 kg × 20 la ridicări pe vârfuri, iar antrenorul îi cerea 6 kg × 17):
+// ținta pornea DOAR de la ultima ședință, deci o ședință mult sub ce făcuse omul (o greutate scăzută din greșeală, ca după
+// săptămâna ușoară luată drept ședință obișnuită de o versiune veche, sau o zi proastă) trăgea totul în jos, iar antrenorul
+// urca de acolo câte o repetare. Acum ține minte cea mai bună ședință obișnuită din ultimele RECENT_DAYS zile; dacă la
+// greutatea de data trecută ea arată cel puțin RECENT_GAP repetări în plus (Epley), ținta revine direct la ce ai făcut atunci.
+var RECENT_DAYS=56,RECENT_GAP=3;
+function sessionsOf(rows,exerciseName,todayRo){
+  var ref=todayRo?parseRo(todayRo):null,byDate={};
+  normalRows((rows||[]).filter(function(r){
+    if(r.type!=='antrenament'||r.exercise!==exerciseName||r.date===todayRo)return false;
+    var d=parseRo(r.date);return !(ref&&d&&d>ref);
+  })).forEach(function(r){if(!isDlRow(r))(byDate[r.date]=byDate[r.date]||[]).push(r);});
+  return Object.keys(byDate).map(function(d){
+    var sets=byDate[d],kg=Math.max.apply(null,sets.map(function(s){return parseFloat(s.kg)||0;}));
+    var at=sets.filter(function(s){return (parseFloat(s.kg)||0)===kg;});
+    var reps=Math.round(at.reduce(function(a,s){return a+(parseFloat(s.reps)||0);},0)/at.length);
+    return {date:d,kg:kg,reps:reps,t:parseRo(d)};
+  });
+}
+// Cea mai bună ședință obișnuită (după 1RM estimat) din ultimele RECENT_DAYS zile, fără azi; null dacă nu e niciuna cu greutate
+function recentBest(rows,exerciseName,todayRo,days){
+  var ref=todayRo?parseRo(todayRo):new Date(),lim=(days||RECENT_DAYS)*864e5,best=null;
+  sessionsOf(rows,exerciseName,todayRo).forEach(function(s){
+    if(!(s.kg>0)||!s.reps||!s.t||ref-s.t>lim)return;
+    if(!best||e1rm(s.kg,s.reps)>e1rm(best.kg,best.reps)+1e-9||(Math.abs(e1rm(s.kg,s.reps)-e1rm(best.kg,best.reps))<1e-9&&s.t>best.t))best=s;
+  });
+  return best;
+}
+// Revii la nivelul recent? last = ultima ședință obișnuită; skipDate = ședința la care omul a spus „pornesc de la data trecută”.
+// Întoarce {kg, reps, date, lastKg, lastReps} sau null. Nu coboară niciodată greutatea și nu sare peste ce ai făcut deja.
+function catchUp(rows,exerciseName,todayRo,last,skipDate){
+  if(!last||!(parseFloat(last.kg)>0))return null;
+  var b=recentBest(rows,exerciseName,todayRo);
+  if(!b||b.date===last.date||b.date===skipDate||b.kg<last.kg)return null;
+  if(repsAt(e1rm(b.kg,b.reps),last.kg)<last.reps+RECENT_GAP-1e-9)return null;
+  return {kg:b.kg,reps:b.reps,date:b.date,lastKg:last.kg,lastReps:last.reps};
+}
+function catchTxt(cu){return kgTxt(cu.kg)+' kg × '+cu.reps;}
+
 // Câte repetări în plus la aceeași greutate, după „câte mai puteai" (null = nu s-a răspuns)
 function repStep(rv,def){if(rv==null)return def;if(rv<=1)return 1;if(rv>=4)return def+1;return def;}
 
@@ -260,6 +299,15 @@ function starRec(o){
     };
   }
 
+  // v199: ultima ședință e mult sub ce ai făcut în ultimele 8 săptămâni → revii direct acolo (în săpt. 7, cu setul în plus)
+  var cu=week<8?catchUp(rows,exerciseName,o.today,last,o.catchSkip):null;
+  if(cu){
+    var cuTip='În ultimele săptămâni ai făcut '+catchTxt(cu)+', iar data trecută '+catchTxt({kg:cu.lastKg,reps:cu.lastReps})+'. Forța de atunci nu se pierde în câteva săptămâni, așa că revii direct la ea, nu urci câte puțin. Dacă azi nu iese, notează cât ai făcut și pornesc de acolo.';
+    if(week===7&&plannedSets)return {action:'add_set',tag:'+1 SET',last:last,catchUp:cu,
+      target:'se adaugă 1 set → '+cu.reps+' rep × '+cu.kg+' kg × '+(plannedSets+1)+' seturi',tip:cuTip+' Săpt. 7: și un set în plus.'};
+    return {action:'catch_up',tag:'REVII',last:last,catchUp:cu,target:cu.kg+' kg × '+cu.reps+' rep',tip:cuTip};
+  }
+
   if(week===1&&later){
     return {
       action:'stabilize',tag:'REVENIRE',last:last,
@@ -376,6 +424,16 @@ function accessoryRec(o){
     };
   }
 
+  // v199: ultima ședință e mult sub ce ai făcut în ultimele 8 săptămâni → revii direct acolo, nu câte o repetare
+  var cuA=catchUp(rows,exerciseName,o.today,last,o.catchSkip);
+  if(cuA)return {
+    type:'catch_up',catchUp:cuA,
+    lastStr:last.reps+'×'+last.kg+'kg',
+    targetStr:cuA.reps+' rep × '+cuA.kg+' kg',
+    why:'în ultimele săptămâni ai făcut '+catchTxt(cuA)+', așa că revii direct acolo, nu urci câte o repetare',
+    color:'var(--green)'
+  };
+
   var inc=accessoryIncrement(exerciseName,maxRep,o.equip);
   // v168: „la limită" nu mai ține pe loc; contează repetările. „Câte mai puteai" doar mărește sau micșorează pasul.
   var rv=lastRIRNum(rows,exerciseName,o.today);
@@ -483,7 +541,7 @@ function energyAdjustAcc(a,mode,picked){
   }
   var lm=String(a.lastStr||'').match(/(\d+)×([\d.]+)/);if(!lm)return a;
   if(m==='usor')return {type:'light',lastStr:a.lastStr,targetStr:lm[1]+' rep × '+(Math.round(parseFloat(lm[2])*0.9*2)/2)+' kg',why:'zi ușoară: 90% din greutate',pain:a.pain};
-  if(a.type!=='in_range'&&a.type!=='at_max'&&a.type!=='over_top')return a;
+  if(a.type!=='in_range'&&a.type!=='at_max'&&a.type!=='over_top'&&a.type!=='catch_up')return a;
   return {type:'hold',lastStr:a.lastStr,targetStr:lm[1]+' rep × '+lm[2]+' kg',why:picked?'ai ales să menții azi':'energie mică azi, menții',pain:a.pain};
 }
 
@@ -567,6 +625,7 @@ return {
   rirValue:rirValue,rirNote:rirNote,lastRIRNum:lastRIRNum,e1rm:e1rm,repsAt:repsAt,jumpPlan:jumpPlan,repStep:repStep,OVER_TOP:OVER_TOP,
   DELOAD:DELOAD,deloadSets:deloadSets,deloadKg:deloadKg,
   painAdjustRec:painAdjustRec,painAdjustAcc:painAdjustAcc,energyAdjustRec:energyAdjustRec,energyAdjustAcc:energyAdjustAcc,returnAdjustRec:returnAdjustRec,returnAdjustAcc:returnAdjustAcc,
+  recentBest:recentBest,catchUp:catchUp,RECENT_DAYS:RECENT_DAYS,RECENT_GAP:RECENT_GAP,
   stagnation:stagnation,repWords:repWords,targetChange:targetChange,changeText:changeText,changeNote:changeNote
 };
 });

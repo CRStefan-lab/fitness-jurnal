@@ -28,12 +28,12 @@ var LAT_G='Ridicări laterale cu gantere';             // accesoriu cu gantere (
 function star(name,week,rows,opt){
   opt=opt||{};
   return C.starRec({rows:rows,name:name,target:opt.target||'6-10',week:week,plannedSets:opt.sets===undefined?4:opt.sets,today:TODAY,
-    later:!!opt.later,manualDeload:!!opt.manual,equip:opt.equip!==undefined?opt.equip:equipOf(name)});
+    later:!!opt.later,manualDeload:!!opt.manual,equip:opt.equip!==undefined?opt.equip:equipOf(name),catchSkip:opt.catchSkip});
 }
 function acc(name,rows,opt){
   opt=opt||{};
   return C.accessoryRec({rows:rows,name:name,target:opt.target||'10-15',sets:opt.sets||3,today:TODAY,week:opt.week||4,
-    manualDeload:!!opt.manual,equip:opt.equip!==undefined?opt.equip:equipOf(name)});
+    manualDeload:!!opt.manual,equip:opt.equip!==undefined?opt.equip:equipOf(name),catchSkip:opt.catchSkip});
 }
 
 console.log('══════ TESTE ANTRENOR (coach.js) ══════\n');
@@ -404,6 +404,60 @@ console.log('▸ Textul spune exact ținta (v187)');
   });
   assert(n>50,'invariantul a văzut destule cazuri ('+n+')');
   eq(bad.slice(0,3).join(' | '),'','textul, eticheta și „De ce așa?” spun câte repetări arată cifrele');
+})();
+
+// ── v199. Revii la ce ai făcut în ultimele 8 săptămâni (nu urci câte o repetare de la o ședință mult mai slabă)
+console.log('▸ Revii la nivelul recent (v199)');
+(function(){
+  var CALF='Ridicări pe vârfuri cu gantere',GOB='Goblet squat';
+  // cazul utilizatoarei: 7 kg × 20, săptămâna ușoară 5 × 20, apoi (din greșeală) 6 × 15, 6 × 16
+  var rows=sets(CALF,30,7,20).concat(sets(CALF,16,5,20,2,{dl:1}),sets(CALF,9,6,15),sets(CALF,2,6,16));
+  var a=acc(CALF,rows,{target:'15–20',week:3});
+  eq(a.type,'catch_up','accesoriu: revine la nivelul recent');eq(a.targetStr,'20 rep × 7 kg','ținta = 7 kg × 20, ce a făcut');
+  eq(a.catchUp&&a.catchUp.date,ro(30),'spune ziua de atunci');
+  assert(/7 kg × 20/.test(a.why),'motivul spune 7 kg × 20');
+  eq(acc(CALF,rows,{target:'15–20',week:3,catchSkip:ro(30)}).type,'in_range','„pornesc de la data trecută”: o repetare în plus, ca înainte');
+  eq(acc(CALF,rows,{target:'15–20',week:8}).type,'deload','săptămâna ușoară rămâne săptămâna ușoară');
+  // ședința ușoară nu e niciodată „cea mai bună”
+  var rows2=sets(CALF,16,9,20,2,{dl:1}).concat(sets(CALF,9,6,15),sets(CALF,2,6,16));
+  eq(acc(CALF,rows2,{target:'15–20'}).type,'in_range','seturile din săptămâna ușoară nu contează');
+  // o zi proastă (sub 3 repetări diferență) nu schimbă nimic
+  var rows3=sets(GANT,9,20,10).concat(sets(GANT,2,20,8));
+  eq(acc(GANT,rows3,{target:'8-12'}).type,'in_range','o zi puțin mai slabă: regula obișnuită');
+  // mai vechi de 8 săptămâni: nu
+  var rows4=sets(CALF,60,7,20).concat(sets(CALF,9,6,15),sets(CALF,2,6,16));
+  eq(acc(CALF,rows4,{target:'15–20'}).type,'in_range','peste 8 săptămâni: nu mai contează');
+  // greutatea nu coboară niciodată: o ședință mai ușoară cu multe repetări nu trage în jos
+  var rows5=sets(CALF,20,5,30).concat(sets(CALF,2,7,15));
+  eq(acc(CALF,rows5,{target:'15–20'}).type,'in_range','nu coboară greutatea');
+  // aceeași greutate, mai multe repetări înainte
+  var rows6=sets(CALF,20,6,20).concat(sets(CALF,2,6,15));
+  eq(acc(CALF,rows6,{target:'15–20'}).targetStr,'20 rep × 6 kg','aceeași greutate: revine la repetările de atunci');
+  // felul zilei „menții” ține pe loc și revenirea
+  eq(C.energyAdjustAcc(a,'mentii').type,'hold','energie mică: menții, nu sari');
+  // exercițiu de bază: 10 kg × 8, săptămâna ușoară, apoi 8 kg × 8 → 8 kg × 13
+  var g=sets(GOB,35,10,8,4).concat(sets(GOB,21,8,8,3,{dl:1}),sets(GOB,14,8,8,4),sets(GOB,7,8,12,4),sets(GOB,1,8,13,4));
+  var r=star(GOB,3,g,{target:'8-12',later:true});
+  eq(r.action,'catch_up','de bază: revine');eq(r.target,'10 kg × 8 rep','10 kg × 8');eq(r.tag,'REVII','eticheta');
+  assert(/10 kg × 8/.test(r.tip)&&/8 kg × 13/.test(r.tip),'tip-ul spune ce a făcut atunci și data trecută');
+  eq(star(GOB,1,g,{target:'8-12',later:true}).action,'catch_up','și în săptămâna 1 (revenire)');
+  var r7=star(GOB,7,g,{target:'8-12',later:true,sets:4});
+  eq(r7.action,'add_set','săptămâna 7: setul în plus rămâne');assert(/10 kg × 5 seturi/.test(r7.target),'… la 10 kg ('+r7.target+')');
+  eq(star(GOB,8,g,{target:'8-12',later:true}).action,'deload','săptămâna 8: săptămâna ușoară');
+  eq(star(GOB,3,g,{target:'8-12',later:true,catchSkip:ro(35)}).action,'add_kg','„pornesc de la data trecută”: regula obișnuită');
+  // invariant: o istorie care doar crește nu revine niciodată; când revine, ținta e o ședință făcută, în ultimele 8 săptămâni
+  var bad=[],n=0;
+  [GANT,BARA,CALF].forEach(function(name){
+    for(var k0=10;k0<=40;k0+=10)for(var r0=6;r0<=14;r0+=2)for(var d=0;d<=3;d++){
+      var h=[];for(var i=0;i<6;i++)h=h.concat(sets(name,42-i*7,k0+(i>2?2.5:0),r0+(i%3)));
+      [1,3,5,7].forEach(function(w){n++;var x=star(name,w,h,{target:'6-10',later:true});if(x.action==='catch_up')bad.push('crește dar revine '+name+' '+k0+' '+r0);});
+      var low=h.concat(sets(name,1,k0-d*2.5>0?k0-d*2.5:k0,Math.max(1,r0-4)));
+      [3,5].forEach(function(w){n++;var y=star(name,w,low,{target:'6-10',later:true});
+        if(y.action==='catch_up'){var kg=y.catchUp.kg,mx=Math.max.apply(null,low.filter(function(z){return C.parseRo(z.date)>=C.parseRo(ro(56));}).map(function(z){return z.kg;}));
+          if(kg>mx||!low.some(function(z){return z.date===y.catchUp.date&&z.kg===kg;}))bad.push('revine la ceva nefăcut '+name);}});
+    }
+  });
+  eq(bad.slice(0,3).join(' | '),'','în '+n+' situații: istoria care crește nu revine; revenirea e mereu la o ședință făcută');
 })();
 
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
