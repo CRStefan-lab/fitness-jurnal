@@ -983,6 +983,10 @@ body.on-azi .install-hint,body.sub-screen .hdr,body.sub-screen .install-hint{dis
 /* Cerul zilei */
 .rb-sky{height:130px;padding-left:0;padding-right:0;background:var(--band);overflow:hidden}
 .rb-sky svg{display:block;width:100%;height:130px}
+/* v200: pe telefoanele scunde desenul de pe Azi e mai jos (e decor), ca tot cartonașul antrenamentului, cu butonul „Încep”, să se vadă fără derulare; sub 650 px păsările ar ieși tăiate, deci nu se desenează */
+@media (max-height:680px){#azi-content .rb-sky,#azi-content .rb-sky svg{height:100px}}
+@media (max-height:650px){#azi-content .rb-sky,#azi-content .rb-sky svg{height:72px}#azi-content .rb-sky .sky-birds{display:none}}
+@media (max-height:600px){#azi-content .rb-sky,#azi-content .rb-sky svg{height:24px}#azi-content .rb-two .rb-pill{height:42px}#azi-content .rb-week{padding-bottom:6px}#azi-content .rb-coach{padding-top:8px}#azi-content .rb-say{font-size:21px;min-height:0}}
 /* Antrenorul */
 .rb-coach{display:flex;flex-direction:column;padding:14px 0 4px}
 .rb-cap{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted)}
@@ -1858,6 +1862,37 @@ body.ss-full .rb-bar~.rb-next{margin-top:clamp(10px,2.2vh,22px)}
 #sesiune-content.fit4 .rb-focus:not(:has(.rb-coachline)){display:none}
 #sesiune-content.fit5 .rb-inp .rb-plrow small{display:none}
 #sesiune-content.fit5 .rb-ttlk{display:none}
+/* v200 (ownerul, 8 dec 2026: „da” la telefoanele foarte mici): fit6 = treapta pentru ecranele foarte scunde (320×568). Nu mai ascunde
+   nimic: strânge tot (bara de sus, titlul, butoanele, panoul de jos, rândul de la capăt), ca ținta, cele două butoane și chenarele
+   seturilor să stea deasupra panoului fără derulare. fit7 = ultima treaptă: încălzirea pe litere mai mici. */
+#sesiune-content.fit6 .rb-shd{min-height:42px}
+#sesiune-content.fit6 .rb-shd .rb-back{height:40px;font-size:15px;padding:0 14px 0 8px}
+#sesiune-content.fit6 .rb-rail.ss-rail{margin:0 0 -4px}
+#sesiune-content.fit6 .rb-rail.ss-rail button{height:26px;padding:10px 0}
+#sesiune-content.fit6 .rb-ttl.sm{margin-top:0}
+#sesiune-content.fit6 .rb-ttl.sm h1{font-size:21px}
+#sesiune-content.fit6 .rb-ttl.sm small{font-size:14px}
+#sesiune-content.fit6 .rb-lastln{margin-top:5px;font-size:13px}
+#sesiune-content.fit6 .rb-lead{margin:6px 0 2px;font-size:18px;line-height:1.25}
+#sesiune-content.fit6 .rb-leadch{font-size:15px;margin-top:0}
+#sesiune-content.fit6 .rb-two{margin-top:6px!important;gap:8px}
+#sesiune-content.fit6 .rb-two .rb-pill{height:40px;font-size:15px;padding:0 8px}
+#sesiune-content.fit6 .rb-warm{margin-top:6px;padding-top:6px;padding-bottom:6px}
+#sesiune-content.fit6 .rb-sets{margin-top:6px;gap:6px}
+#sesiune-content.fit6 .rb-sets.big>div,#sesiune-content.fit6 .rb-sets.big>button{height:50px}
+#sesiune-content.fit6 .rb-focus{padding:5px 0}
+#sesiune-content.fit6 .rb-inp{padding-top:0;padding-bottom:8px;bottom:calc(45px + env(safe-area-inset-bottom))}
+#sesiune-content.fit6 .rb-step{min-height:54px;grid-template-columns:1fr 46px 80px 46px;gap:6px}
+#sesiune-content.fit6 .rb-step b{font-size:16px}
+#sesiune-content.fit6 .rb-step small{display:block;font-size:13px;line-height:1.2}
+#sesiune-content.fit6 .rb-step .rb-rnd{width:46px;height:46px;font-size:24px}
+#sesiune-content.fit6 .rb-step .rb-num{height:46px;font-size:32px}
+#sesiune-content.fit6 .rb-inp .rb-plrow{min-height:38px;padding:2px 0 3px;gap:8px}
+#sesiune-content.fit6 .rb-inp .rb-plrow b{font-size:14.5px;line-height:1.25}
+#sesiune-content.fit6 .rb-inp .rb-primary{height:48px;margin-top:8px!important;font-size:17px}
+#sesiune-content.fit6 .rb-foot2 button{height:44px;font-size:14.5px;line-height:1.15}
+#sesiune-content.fit7 .rb-warm .hint{font-size:13.5px;line-height:1.3}
+#sesiune-content.fit7 .rb-lastln{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 body.ss-full #sesiune-content.fit1 .rb-chok,body.ss-full #sesiune-content.fit1 .rb-snd{display:none}
 body.ss-full #sesiune-content.fit1 .rb-next{padding:10px 0}
 body.ss-full #sesiune-content.fit1 .rb-restch{margin-bottom:4px}
@@ -3852,7 +3887,7 @@ var SKY=(function(){
     var op=time==='noapte'?'.3':'.9';
     if(md==='mentii')s+='<g opacity="'+op+'"><rect x="140" y="30" width="150" height="8" rx="4" fill="'+cloud+'"/><rect x="198" y="44" width="110" height="6" rx="3" fill="'+cloud+'"/><rect x="34" y="38" width="90" height="6" rx="3" fill="'+cloud+'"/></g>';
     if(md==='usor')s+='<g opacity="'+(time==='noapte'?'.3':'1')+'"><rect width="390" height="130" fill="'+cloud+'" opacity=".4"/><rect x="-20" y="70" width="270" height="12" rx="6" fill="'+cloud+'" opacity=".8"/><rect x="170" y="88" width="260" height="10" rx="5" fill="'+cloud+'" opacity=".75"/><rect x="30" y="106" width="230" height="8" rx="4" fill="'+cloud+'" opacity=".7"/></g>';
-    if(md==='normal'&&time!=='noapte')s+='<path d="M150 30l7-5l7 5M176 22l6-4l6 4" fill="none" stroke="'+h[2]+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+    if(md==='normal'&&time!=='noapte')s+='<path class="sky-birds" d="M150 30l7-5l7 5M176 22l6-4l6 4" fill="none" stroke="'+h[2]+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
     return '<svg viewBox="0 0 390 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+s+'</svg>';
   }
   return {scene:scene,night:night};
@@ -5911,7 +5946,7 @@ function sessFitOver(c){
 }
 function sessFit(){
   var c=document.getElementById('sesiune-content');if(!c)return;
-  var L=['fit1','fit2','fit3','fit4','fit5'],i;
+  var L=['fit1','fit2','fit3','fit4','fit5','fit6','fit7'],i;
   for(i=0;i<L.length;i++)c.classList.remove(L[i]);
   if(!sessionOpen||rirPromptEx||!c.offsetParent)return;
   if(window.APP_LANG==='en')i18nNow(c); // în engleză textele au altă lungime: se măsoară după traducere

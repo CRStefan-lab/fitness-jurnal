@@ -1,6 +1,6 @@
 // Service Worker — toată aplicația pornește din copia de pe telefon, a versiunii instalate întregi (vezi „PORNIREA DIN
 // TELEFON" mai jos); atingerea notificărilor deschide aplicația.
-const CACHE = 'fitness-v199-nivel-recent';
+const CACHE = 'fitness-v200-ecrane-mici';
 const PRECACHE = ['./', './index.html', './manifest.json', './generator.js', './analytics.js', './coach.js', './privacy.html', './i18n-en.js',
   './fonts/atkinson-next-latin-ext.woff2',
   './fonts/atkinson-next-latin.woff2',

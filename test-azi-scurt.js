@@ -80,9 +80,9 @@ var FULL_EN='On your main exercises you progress based on how last time went: re
   var iA=idx(a.blocks,'Antrenamentul'),iD=idx(a.blocks,'Dimineața');
   assert(iA>=0&&iD>iA,'„Antrenamentul” vine înaintea „Dimineții”',a.blocks);
   assert(iD>=0&&a.blocks[iD].low&&!a.blocks[iD].warm,'„Dimineața” e rând simplu (fără fondul cald)',a.blocks[iD]);
-  // 360×640 e în afara acestei paze: acolo butonul e tăiat cu ~25 px de bara de jos (înainte de v195 era cu totul sub ea)
-  var sizes=[[360,640],[360,740],[375,667],[390,844],[412,915]];
-  for(var i=1;i<sizes.length;i++){
+  // v200: și pe 360×640 (acolo desenul de sus e mai scund)
+  var sizes=[[320,568],[360,640],[360,740],[375,667],[390,844],[412,915]];
+  for(var i=0;i<sizes.length;i++){
     await page.setViewportSize({width:sizes[i][0],height:sizes[i][1]});await page.waitForTimeout(200);
     var z=await page.evaluate(azi),b=z.blocks[idx(z.blocks,'Antrenamentul')];
     assert(b&&b.btnBottom-z.cards<=z.navTop,'pe '+sizes[i].join('×')+', seara, fără cartonașe de la antrenor, butonul „Încep” al antrenamentului se vede fără derulare (cu somnul și energia pe ecran)',{btn:b&&b.btnBottom,cards:z.cards,nav:z.navTop});
