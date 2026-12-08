@@ -407,7 +407,7 @@ input:checked + .slider:before{transform:translateX(20px);background:#fff}
 .why-list{display:flex;flex-direction:column;gap:10px;margin-top:4px}
 .why-row{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45}
 .why-row>b{flex:0 0 22px;height:22px;border-radius:50%;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:12px}
-.why-row>div{flex:1;min-width:0}.why-row .ss-inl{display:inline-block;margin:6px 0 0}
+.why-row>div{flex:1;min-width:0}.why-row .ss-inl{display:table;margin:8px 0 0}
 
 .dm-list{display:flex;flex-direction:column;gap:8px;margin:2px 0 12px}
 .dm-opt{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--bd2);background:var(--s1);color:var(--text);min-height:56px}
@@ -3713,16 +3713,18 @@ function aziTarget(e,firstStar,week){
     m=String(rec.target).match(/([\d.]+)\s*kg/);r=String(rec.target).match(/(\d+)\s*rep/);
     var base=String(rec.tag||'').replace(/\s*⚡/,'').trim();
     lbl=AZI_TAG[base]||base.toLowerCase();
-    up=/^add_|^over_top$/.test(rec.action);
+    // v199: revenirea la nivelul recent se spune ca diferență față de data trecută („+2 kg”), ca la accesorii
+    if(rec.action==='catch_up'&&rec.last&&m){var dKg=parseFloat(m[1])-parseFloat(rec.last.kg);lbl=dKg>0?'+'+rbNum(dKg)+' kg':(r?'+'+(parseInt(r[1],10)-rec.last.reps)+' rep':lbl);}
+    up=/^add_|^over_top$|^catch_up$/.test(rec.action);
   }else{
     var a=getAccessoryRec(e.name,e);if(!a)return null;
     m=a.targetStr.match(/([\d.]+)\s*kg/);r=a.targetStr.match(/(\d+)\s*rep/);
     var lm=a.lastStr.match(/(\d+)×([\d.]+)/);
     lbl={deload:'deload',hold:'repeți',below_min:'atinge minimul',light:'zi ușoară'}[a.type];
     if(!lbl&&a.bw&&r)lbl=a.type==='harder'?'variantă mai grea':(parseInt(r[1],10)>a.lastReps?'+'+(parseInt(r[1],10)-a.lastReps)+' rep':'');
-    if(!lbl&&lm&&m&&r)lbl=a.type==='at_max'?'+'+rbNum(parseFloat(m[1])-parseFloat(lm[2]))+' kg':'+'+(parseInt(r[1],10)-parseInt(lm[1],10))+' rep';
+    if(!lbl&&lm&&m&&r)lbl=(a.type==='at_max'||(a.type==='catch_up'&&parseFloat(m[1])>parseFloat(lm[2])))?'+'+rbNum(parseFloat(m[1])-parseFloat(lm[2]))+' kg':'+'+(parseInt(r[1],10)-parseInt(lm[1],10))+' rep';
     if(!lbl)lbl='ca data trecută';
-    up=a.type==='at_max'||a.type==='in_range'||a.type==='over_top';
+    up=a.type==='at_max'||a.type==='in_range'||a.type==='over_top'||a.type==='catch_up';
   }
   if(!m&&!r)return null;
   return {v:m?parseFloat(m[1]):r[1],u:m?'kg':'rep',lbl:'azi: '+(up?'<em class="ag-up">'+lbl+'</em>':lbl)};
@@ -5282,7 +5284,9 @@ function rbPlanOf(e,ei){
   // sau în minus): ținta e întreagă pe un rând, „Azi: 4 seturi de 22 kg × 11”, iar schimbarea față de ultima dată pe rândul de sub ea
   else if(o.nums){var chT=ch?Coach.changeText(ch,act):(act==='harder'?'mai greu azi':''),nS=effectiveSets(e,ei);
     // v194: ultima dată a fost săptămâna ușoară (sau o zi ușoară, revenirea): rândul schimbării spune față de ce zi e ținta
-    if(ref&&ch&&/^(same|reps|kg|fewer|lighter)$/.test(ch.kind))chT=(ch.kind==='same'&&ref.easy)?'ca înainte de săptămâna ușoară':(ch.kind==='same'?'la fel ca pe':'<span>'+chT+'</span> <span>față de</span>')+' <span data-noi18n>'+rbShortDate(ref.t)+'</span>';
+    var cuR=(o.rec&&o.rec.catchUp&&act==='catch_up')?o.rec.catchUp:(o.acc&&o.acc.type==='catch_up'?o.acc.catchUp:null);
+    if(cuR)chT='<span>cât ai făcut pe</span> <span data-noi18n>'+rbShortDate(parseRoDate(cuR.date))+'</span>';
+    else if(ref&&ch&&/^(same|reps|kg|fewer|lighter)$/.test(ch.kind))chT=(ch.kind==='same'&&ref.easy)?'ca înainte de săptămâna ușoară':(ch.kind==='same'?'la fel ca pe':'<span>'+chT+'</span> <span>față de</span>')+' <span data-noi18n>'+rbShortDate(ref.t)+'</span>';
     o.lead='<span>Azi:</span> '+(nS>0?'<span class="rb-leadn">'+roCount(nS,'set de','seturi de')+'</span> ':'')+rbTgt(o.nums.kg,o.nums.reps)+(chT?'<span class="rb-leadch"><span>'+chT+'</span>'+(/\.(<\/span>)*$/.test(chT)?'':'.')+'</span>':'.');}
   else o.lead=tl?'Ținta: '+tl+'.':'Notezi cât ai făcut.';
   return o;
@@ -12773,7 +12777,9 @@ var BACKUP_KEYS=['form_done','form_dismiss','short_dismiss','bal_dismiss','morni
   // v167: și setările pauzei dintre seturi, felul rezumatului și propunerile refuzate (altfel pe telefonul nou le puneai din nou)
   'rest_timer_enabled','rest_timer_sec','rest_timer_sound','rest_timer_melody','rest_timer_bg','keep_screen','rez_mode','missed_dismiss','missed_later','pp_dismiss','deload_dismissed_until','kp_used',
   // v168: propunerile de nivel următor și de schimbare a accesoriilor refuzate
-  'level_dismiss','rot_dismiss','rot_plan'];
+  'level_dismiss','rot_dismiss','rot_plan',
+  // v199: „pornesc de la data trecută” la revenirea spre nivelul recent
+  'catch_skip'];
 function buildBackup(){
   var s=loadStore(),set={};
   BACKUP_KEYS.forEach(function(k){var v=localStorage.getItem(k);if(v!==null)set[k]=v;});
@@ -13826,6 +13832,7 @@ var _getRecBase=getRecommendation,_getAccBase=getAccessoryRec;
 getRecommendation=function(n,w,p,f){
   var r0=_getRecBase(n,w,p,f);if(!r0)return r0;
   var why=[baseWhyRec(r0,w)],it=rangeItemFor(n);
+  if(r0.catchUp)why[0].undo=catchUndo(n,r0.catchUp);
   if(it)why.push(rangeWhy(it));
   var r1=painAdjustRec(r0,n);if(r1.action==='pain_hold')why.push(painWhy(r1.pain));
   var r2=energyAdjustRec(r1,p);if(r2.action==='energy_hold'||r2.action==='light')why.push(energyWhy());
@@ -13835,7 +13842,7 @@ getRecommendation=function(n,w,p,f){
 };
 getAccessoryRec=function(n,m){
   var a0=_getAccBase(n,m);if(!a0)return a0;
-  var why=[{text:a0.type==='deload'?(a0.bw?'Săptămâna ușoară: mai puține repetări, mai puține seturi.':'Săptămâna ușoară: greutăți mai mici, mai puține seturi.'):(a0.bw?'Fără greutate crești pe repetări: '+a0.why+'.'+(a0.type==='harder'?'':' Dacă ținta iese ușor, mergi mai departe până când mai puteai două sau trei: de acolo vine efortul, nu dintr-un număr fix.'):'Întâi crești repetările, apoi greutatea: '+a0.why+'.')}],it=rangeItemFor(n);
+  var why=[a0.type==='catch_up'?{text:'Revii la nivelul tău: '+a0.why+'. Forța de atunci nu se pierde în câteva săptămâni. Dacă azi nu iese, notează cât ai făcut și pornesc de acolo.',undo:catchUndo(n,a0.catchUp)}:{text:a0.type==='deload'?(a0.bw?'Săptămâna ușoară: mai puține repetări, mai puține seturi.':'Săptămâna ușoară: greutăți mai mici, mai puține seturi.'):(a0.bw?'Fără greutate crești pe repetări: '+a0.why+'.'+(a0.type==='harder'?'':' Dacă ținta iese ușor, mergi mai departe până când mai puteai două sau trei: de acolo vine efortul, nu dintr-un număr fix.'):'Întâi crești repetările, apoi greutatea: '+a0.why+'.')}],it=rangeItemFor(n);
   if(it)why.push(rangeWhy(it));
   var a1=painAdjustAcc(a0,n);if(a1!==a0&&a1.pain)why.push(painWhy(a1.pain));
   var a2=energyAdjustAcc(a1);if(a2!==a1)why.push(energyWhy());
@@ -13865,6 +13872,18 @@ function returnWhy(ret){
   var pc=returnPcts(ret);
   return {text:'Ultimul antrenament a fost acum '+roCount(ret.gap,'zi','zile')+'. '+(ret.week===1?'Săptămâna asta faci '+pc[0]+'% din greutățile de dinainte, săptămâna viitoare '+pc[1]+'%.':'Săptămâna asta faci '+pc[1]+'% din greutățile de dinainte.')+(ret.restart?' După mai mult de trei luni, o parte din forță se reface, așa că apoi crești de la ce faci acum, nu de la greutățile vechi.':' Apoi revii la ce făceai. Ce faci acum nu schimbă țintele de după.'),
     undo:{label:'Merg direct pe greutățile de dinainte',fn:'returnSkip()'}};
+}
+// v199: revenirea la nivelul din ultimele 8 săptămâni (Coach.catchUp). „Pornesc de la data trecută” = catch_skip
+// {exercițiu: ziua ședinței la care nu mai revine}: omul a coborât greutatea cu intenție, iar antrenorul nu mai insistă
+// (până apare o ședință mai bună sau aceea iese din cele 8 săptămâni).
+function catchSkipAll(){try{return JSON.parse(localStorage.getItem('catch_skip')||'{}')||{};}catch(e){return {};}}
+function catchSkipOf(name){return catchSkipAll()[name]||null;}
+function catchUndo(name,cu){return {label:'Pornesc de la data trecută',fn:"catchSkip('"+encKey(name)+"','"+cu.date+"')"};}
+function catchSkip(nameEnc,date){
+  var m=catchSkipAll();m[decodeURIComponent(nameEnc)]=date;
+  try{localStorage.setItem('catch_skip',JSON.stringify(m));}catch(e){}
+  closeAziSheet(true);showToast('Pornești de la data trecută.',null,true);
+  renderToday();if(sessionOpen)renderSession(sessionExIdx);
 }
 function returnSkip(){
   var ret=returnNow();if(!ret)return;
@@ -14351,7 +14370,7 @@ function getRecommendation(exerciseName,week,plannedSets,firstStar){
   var meta=findExerciseMeta(exerciseName);
   if(!meta)return null;
   return Coach.starRec({rows:loadStore().rows,name:exerciseName,target:meta.ex.target,week:week,plannedSets:plannedSets,
-    today:getEffectiveDateRo(),later:laterCycle(effRefDate()),manualDeload:isManualDeload(),equip:exEquip(exerciseName),nearOf:loadNearOf(exerciseName),harder:bwHarderOf(exDbOf(exerciseName))});
+    today:getEffectiveDateRo(),later:laterCycle(effRefDate()),manualDeload:isManualDeload(),equip:exEquip(exerciseName),nearOf:loadNearOf(exerciseName),harder:bwHarderOf(exDbOf(exerciseName)),catchSkip:catchSkipOf(exerciseName)});
 }
 
 
@@ -14377,7 +14396,7 @@ function getAccessoryIncrement(name,maxRep){return Coach.accessoryIncrement(name
 function getAccessoryRec(exerciseName,exMeta){
   return Coach.accessoryRec({rows:loadStore().rows,name:exerciseName,target:exMeta.target,sets:exMeta.sets,today:getEffectiveDateRo(),
     week:getProgramWeek(currentWorkoutDate?parseRoDate(currentWorkoutDate):null),manualDeload:isManualDeload(),equip:exEquip(exerciseName),nearOf:loadNearOf(exerciseName),
-    bw:isBodyweightEx(exerciseName)});
+    bw:isBodyweightEx(exerciseName),catchSkip:catchSkipOf(exerciseName)});
 }
 
 
