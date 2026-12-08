@@ -1837,6 +1837,20 @@ body:has(.rest-timer.show.wk) .toast{bottom:calc(146px + env(safe-area-inset-bot
 body.in-session .upd-pill{display:none}
 /* deasupra filelor de jos, fără să le atingă (bara de file are ~75 px) */
 .upd-pill{bottom:calc(88px + env(safe-area-inset-bottom))}
+
+/* v190: SEMNUL PENTRU CORECTARE ȘI ȘTERGERE (ownerul, 8 dec 2026: „o mică iconiță să se vadă șterg setul”).
+   Setul salvat poartă creionul cifrelor din antrenament (atingi = corectezi sau ștergi), iar „Șterg setul” are un coș. */
+.rb-sets.big>button.ok{position:relative}
+.rb-sets.big>button.ok::after{content:"";position:absolute;right:6px;top:6px;width:12px;height:12px;background:var(--acc);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.2 1.8a1.6 1.6 0 0 1 2.3 0l.7.7a1.6 1.6 0 0 1 0 2.3l-8.4 8.4-3.3.8.8-3.3z' fill='black'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.2 1.8a1.6 1.6 0 0 1 2.3 0l.7.7a1.6 1.6 0 0 1 0 2.3l-8.4 8.4-3.3.8.8-3.3z' fill='black'/%3E%3C/svg%3E") center/contain no-repeat;opacity:.75}
+.rb-sets.big.n5>button.ok::after{right:4px;top:4px;width:10px;height:10px}
+@media (max-width:360px){.rb-sets.big>button.ok::after{right:4px;top:4px;width:10px;height:10px}}
+.rb-delbtn{gap:6px}
+.rb-delbtn svg{flex:none}
+/* v190: în pauză intri în exercițiu: rândul „setul N salvat” se atinge (creionul); sus, ceasul pauzei în locul lui „1 din 5” */
+.rb-saved .rb-peeklink{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:6px;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:400;text-align:left;white-space:normal}
+.rb-peeklink::after{content:"";flex:none;width:12px;height:12px;background:var(--acc);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.2 1.8a1.6 1.6 0 0 1 2.3 0l.7.7a1.6 1.6 0 0 1 0 2.3l-8.4 8.4-3.3.8.8-3.3z' fill='black'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.2 1.8a1.6 1.6 0 0 1 2.3 0l.7.7a1.6 1.6 0 0 1 0 2.3l-8.4 8.4-3.3.8.8-3.3z' fill='black'/%3E%3C/svg%3E") center/contain no-repeat;opacity:.75}
+.rb-peekpill{display:inline-flex;align-items:center;gap:6px;height:46px;padding:0 10px 0 16px;border:1.5px solid var(--acc);border-radius:999px;background:var(--s2);color:var(--acc);font-size:16px;font-weight:600}
+.rb-peekpill b{color:var(--text);font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body class="on-azi">
@@ -4830,9 +4844,10 @@ function aziCurrentIdx(list){
   return -1;
 }
 function startWorkout(){openSession(-1);}
-function openSession(ei){
+function openSession(ei,peek){
   var list=sessList();
   if(!list.length)return;
+  sessPeek=!!peek&&sessResting();
   if(ei==null||ei<0||ei>=list.length){ei=aziCurrentIdx(list);if(ei<0)ei=0;}
   var changed=!sessionOpen||ei!==sessionExIdx;
   sessionEdit=null;
@@ -4841,6 +4856,18 @@ function openSession(ei){
   renderSession(ei);
   if(changed)window.scrollTo(0,0);
 }
+// v190: în pauză poți intra în exercițiile de azi (ownerul, 8 dec 2026: „dacă timer-ul e pornit nu pot intra în
+// antrenament să mai modific ceva”). Din listă, din bara de sus sau din rândul „setul N salvat” al pauzei se deschide
+// ecranul exercițiului (corectezi, ștergi, adaugi), cu ceasul pauzei sus, în locul lui „1 din 5” (atins = înapoi la
+// pauză). Ceasul nu se atinge: merge mai departe, iar când se termină, rămâi unde erai. Exercițiul din pauză = sessPeekFrom.
+var sessPeek=false,sessPeekFrom=0;
+function sessRestIdx(){return sessPeek?sessPeekFrom:sessionExIdx;}
+function sessPeekOpen(ei,same){
+  if(!sessResting()||(!same&&ei===sessRestIdx())){openSession(ei);return;}
+  if(!sessPeek)sessPeekFrom=sessionExIdx;
+  openSession(ei,true);
+}
+function sessPeekBack(){sessionEdit=null;openSession(sessRestIdx());}
 function closeSession(){
   showTab('lista');window.scrollTo(0,0);
 }
@@ -4962,6 +4989,7 @@ function sessPickSet(n){
 function sessSave(){
   var ei=sessionExIdx,e=sessList()[ei];if(!e)return;
   sessDelUndo=null;
+  if(!sessionEdit)sessPeek=false;
   var key=e.name;if(!setData[key])setData[key]={};
   var n,orig=null;
   if(sessionEdit){
@@ -4997,6 +5025,8 @@ var RB_EQ={
   corp:rbIc('<circle cx="14" cy="7" r="3"/><path d="M7 24c0-7 3-10 7-10s7 3 7 10"/>',28)
 };
 var RB_CHEV=rbIc('<path d="M6 4l4 4-4 4"/>',16,2.2);
+// v190: coșul de lângă „Șterg setul” (ownerul, 8 dec 2026: „un semn să se vadă șterg setul”)
+var RB_TRASH=rbIc('<path d="M3 5h12M7.5 5V3h3v2M4.5 5l.8 10.5h7.4L13.5 5M7.5 8v5M10.5 8v5"/>',18,1.7);
 var RB_MEDAL=rbIc('<circle cx="11" cy="14" r="5"/><path d="M8 3l3 6 3-6"/>',22,1.8);
 var RB_UP=rbIc('<path d="M8 13V3M4 7l4-4 4 4"/>',16,1.8),RB_SAME=rbIc('<path d="M3 6h10M3 10h10"/>',16,1.8),RB_DOWN=rbIc('<path d="M8 3v10M4 9l4 4 4-4"/>',16,1.8);
 var RB_SETS=rbIc('<circle cx="11" cy="11" r="8"/><path d="M7 11l3 3 5-6"/>',22,1.6),RB_CLOCK=rbIc('<circle cx="11" cy="11" r="8"/><path d="M11 6v5l3 2"/>',22,1.6),RB_KG=rbIc('<path d="M6 9h10l2 10H4z"/><circle cx="11" cy="6" r="2"/>',22,1.6);
@@ -5096,7 +5126,7 @@ function rbListRowsHtml(c){
     else if(ls)val=rbNum(ls.d.reps);
     else if(p.nums)val=rbTgt(p.nums.kg,p.nums.reps);
     else val=rr?'—':'';
-    h+='<button class="rb-ex'+(ei===c.curIdx?' first':'')+(comp||isSk?' done':'')+'" onclick="openSession('+ei+')">'+rbEqIcon(key)+'<span><b>'+escHtml(key)+'</b><small>'+note+'</small></span><strong>'+val+'</strong></button>';
+    h+='<button class="rb-ex'+(ei===c.curIdx?' first':'')+(comp||isSk?' done':'')+'" onclick="sessPeekOpen('+ei+')">'+rbEqIcon(key)+'<span><b>'+escHtml(key)+'</b><small>'+note+'</small></span><strong>'+val+'</strong></button>';
   });
   return h;
 }
@@ -5164,7 +5194,7 @@ function rbDoneHtml(c){
       var rvD=rirAskable(key)&&exComplete(e,ei)?rirToday(key):null;
       if(rvD!=null)note='<span>'+note+'</span> · <span>mai puteai '+rirTxt(rvD)+'</span>';
     }
-    body+='<button class="rb-ex" onclick="openSession('+ei+')">'+rbEqIcon(key)+'<span><b>'+escHtml(key)+'</b><small>'+(ar?'<span class="rb-ar">'+ar+'</span>':'')+note+'</small></span><strong>'+val+'</strong></button>';
+    body+='<button class="rb-ex" onclick="sessPeekOpen('+ei+')">'+rbEqIcon(key)+'<span><b>'+escHtml(key)+'</b><small>'+(ar?'<span class="rb-ar">'+ar+'</span>':'')+note+'</small></span><strong>'+val+'</strong></button>';
   });
   var mins=(t0&&t1&&!c.dateOverride)?Math.max(1,Math.round((t1-t0)/60000)):null;if(mins!==null&&mins>240)mins=null;
   var msg;
@@ -5251,11 +5281,13 @@ function doneImage(){
 function sessResting(){return !!restTimerState.deadline;}
 function sessFmtClock(s){s=Math.max(0,s);return Math.floor(s/60)+':'+(s%60<10?'0':'')+(s%60);}
 function sessHeadHtml(list,ei){
-  var h='<div class="rb-shd"><button class="rb-back" onclick="closeSession()">'+RB_BACK+'Antrenament</button><span>'+(ei+1)+' din '+list.length+'</span></div>';
+  // v190: cât ai intrat într-un exercițiu din pauză, în locul lui „1 din 5” stă ceasul pauzei, care te duce înapoi la ea
+  var pk=sessPeek&&sessResting()?'<button class="rb-peekpill" onclick="sessPeekBack()" aria-label="Înapoi la pauză"><span>Pauză</span> <b id="ssPeekClk" aria-live="off">'+sessFmtClock(Math.ceil((restTimerState.deadline-Date.now())/1000))+'</b>'+RB_CHEV+'</button>':'<span>'+(ei+1)+' din '+list.length+'</span>';
+  var h='<div class="rb-shd"><button class="rb-back" onclick="closeSession()">'+RB_BACK+'Antrenament</button>'+pk+'</div>';
   h+='<div class="rb-rail ss-rail" style="grid-template-columns:repeat('+list.length+',1fr)">';
   list.forEach(function(x,i){
     var on=skipData[x.name]!==undefined||exComplete(x,i)||i===ei;
-    h+='<button class="'+(on?'on':'')+'" onclick="openSession('+i+')" aria-label="Exercițiul '+(i+1)+': '+escHtml(x.name)+'"'+(i===ei?' aria-current="step"':'')+'><i></i></button>';
+    h+='<button class="'+(on?'on':'')+'" onclick="sessPeekOpen('+i+')" aria-label="Exercițiul '+(i+1)+': '+escHtml(x.name)+'"'+(i===ei?' aria-current="step"':'')+'><i></i></button>';
   });
   return h+'</div>';
 }
@@ -5437,8 +5469,9 @@ function renderSession(ei){
     html+=rEd?'<button class="rb-textbtn" onclick="rirEditCancel()">'+(rEd.prev!=null?'Rămâne cum era':'Nu acum')+'</button>':'<button class="rb-textbtn" onclick="dismissRIR()">Sar întrebarea</button>';
     document.body.classList.add('ss-full');cont.innerHTML=html;return;
   }
-  // 2. Pauza: ceasul mare; sunetul și numărătoarea sunt ale motorului de pauză
-  if(sessResting()){
+  // 2. Pauza: ceasul mare; sunetul și numărătoarea sunt ale motorului de pauză (v190: nu și când ai intrat în exercițiu)
+  if(!sessResting())sessPeek=false;
+  if(sessResting()&&!sessPeek){
     var ls=rbLastSavedSet(key),rem=Math.ceil((restTimerState.deadline-Date.now())/1000),nxT,nxV='',nxK=null,nxEi=-1,nxKg=0;
     if(!skipped&&!exComplete(e,ei)){
       var nset=firstOpenSetOf(e,ei),pv=sessPrefill(e,nset);
@@ -5449,7 +5482,8 @@ function renderSession(ei){
       else nxT='Finalul antrenamentului';
     }
     var canUndo=!!(undoCtx&&ls&&undoCtx.key===key&&undoCtx.setNum===ls.n&&undoCtx.date===getEffectiveDateRo());
-    html+='<div class="rb-saved"><span>'+escHtml(key)+(ls?' · setul '+ls.n+' salvat: '+(isRIRRelevant(key)?rbTgt(ls.d.kg,ls.d.reps):rbNum(ls.d.reps)):'')+'</span>'+(canUndo?'<button onclick="undoLastSet()">Anulează setul</button>':'')+'</div>';
+    var lsTxt=escHtml(key)+(ls?' · setul '+ls.n+' salvat: '+(isRIRRelevant(key)?rbTgt(ls.d.kg,ls.d.reps):rbNum(ls.d.reps)):'');
+    html+='<div class="rb-saved">'+(ls?'<button class="rb-peeklink" onclick="sessPeekOpen(sessionExIdx,1)" aria-label="'+lsTxt+'. Atinge ca să corectezi sau să ștergi un set; pauza merge mai departe."><span>'+lsTxt+'</span></button>':'<span>'+lsTxt+'</span>')+(canUndo?'<button onclick="undoLastSet()">Anulează setul</button>':'')+'</div>';
     // v188: după ultimul set, răspunsul la „câte mai puteai” rămâne la vedere și se poate schimba
     if(ls&&exComplete(e,ei)&&!skipped)html+=rirRowHtml(key,true);
     var fwq=sessFwHtml(e,ei,ls,skipped);
@@ -5494,7 +5528,7 @@ function renderSession(ei){
     var sd=setData[key][s],isS=!!(sd&&sd.savedOnServer),ed=!!(sessionEdit&&sessionEdit.n===s);
     if(isS||ed){
       var hasKg=isS&&parseFloat(sd.kg)>0;
-      html+='<button class="'+(ed?'cur':'ok')+'" onclick="sessPickSet('+s+')" aria-label="Setul '+s+(isS?': '+(isRIRRelevant(key)?rbTgt(sd.kg,sd.reps):rbNum(sd.reps)):'')+'. Atinge ca să corectezi."><small>Set '+s+'</small>'+(ed?'<b class="w">corectezi</b><i>&nbsp;</i>':(hasKg?'<b>'+rbNum(sd.kg)+'</b><i>× '+rbNum(sd.reps)+'</i>':'<b>'+rbNum(sd.reps)+'</b><i>'+(isRIRRelevant(key)?'repetări':'&nbsp;')+'</i>'))+'</button>';
+      html+='<button class="'+(ed?'cur':'ok')+'" onclick="sessPickSet('+s+')" aria-label="Setul '+s+(isS?': '+(isRIRRelevant(key)?rbTgt(sd.kg,sd.reps):rbNum(sd.reps)):'')+'. Atinge ca să corectezi sau să ștergi."><small>Set '+s+'</small>'+(ed?'<b class="w">corectezi</b><i>&nbsp;</i>':(hasKg?'<b>'+rbNum(sd.kg)+'</b><i>× '+rbNum(sd.reps)+'</i>':'<b>'+rbNum(sd.reps)+'</b><i>'+(isRIRRelevant(key)?'repetări':'&nbsp;')+'</i>'))+'</button>';
     }else html+='<div class="'+(s===act&&!sessionEdit?'cur':'')+'"><small>Set '+s+'</small>'+(s===act&&!sessionEdit?'<b class="w">acum</b>':'<b>—</b>')+'<i>&nbsp;</i></div>';
   }
   html+='</div>';
@@ -5517,8 +5551,8 @@ function renderSession(ei){
     }
     html+='<div class="rb-step last"><span><b>'+(rr?'Repetări':'Cât ai făcut')+'</b><small>'+(rbTargetTxt(e)?'ținta '+escHtml(String(e.target)):'')+'</small></span><button class="rb-rnd" onclick="sessStep(\'reps\',-1)" aria-label="Mai puține">−</button><button class="rb-num" id="ssReps" onclick="kpOpen(\'reps\')" aria-label="Repetări. Atinge ca să scrii altă cifră.">'+rbNum(v.reps)+'</button><button class="rb-rnd" onclick="sessStep(\'reps\',1)" aria-label="Mai multe">+</button></div>';
     if(sessionEdit){
-      html+='<p class="rb-pnote">Corectezi setul '+sessionEdit.n+'. Pune ce ai făcut de fapt.</p>';
-      html+='<button class="rb-primary" style="margin-top:12px" onclick="sessSave()"><span>Salvează din nou setul '+sessionEdit.n+'</span><small>corectare</small></button><div class="rb-textrow"><button class="rb-textbtn" onclick="sessPickSet('+sessionEdit.n+')">Renunț la corectare</button><button class="rb-textbtn" onclick="sessDelSet('+sessionEdit.n+')">Șterg setul '+sessionEdit.n+'</button></div>';
+      html+='<p class="rb-pnote">Corectezi setul '+sessionEdit.n+'. Pune ce ai făcut de fapt sau șterge-l.</p>';
+      html+='<button class="rb-primary" style="margin-top:12px" onclick="sessSave()"><span>Salvează din nou setul '+sessionEdit.n+'</span><small>corectare</small></button><div class="rb-textrow"><button class="rb-textbtn" onclick="sessPickSet('+sessionEdit.n+')">Renunț la corectare</button><button class="rb-textbtn rb-delbtn" onclick="sessDelSet('+sessionEdit.n+')">'+RB_TRASH+'<span>Șterg setul '+sessionEdit.n+'</span></button></div>';
     }else{
       if(v.preFilled&&!v.touched)html+='<p class="rb-pnote">'+(v.fromSwap?'<span>Socotit din</span> '+escHtml(v.fromSwap)+'.':v.fromTarget?'Completat din țintă.':(act>1?'Completat din setul dinainte.':'Completat din ședința trecută.'))+'</p>';
       html+='<button class="rb-primary" style="margin-top:12px" onclick="sessSave()"><span>Salvează setul '+act+'</span><small>'+(act<effS?'apoi pauză':'ultimul')+'</small></button>';
@@ -5538,6 +5572,7 @@ function renderSession(ei){
 function sessRestGo(){stopRestTimer();sessRestEnded();}
 function sessRestEnded(){
   if(!sessionOpen)return;
+  if(sessPeek){sessPeek=false;renderSession(sessionExIdx);return;}
   var list=sessList(),e=list[sessionExIdx];
   if(!rirPromptEx&&e&&(skipData[e.name]!==undefined||exComplete(e,sessionExIdx))){var nx=nextOpenEx(list,sessionExIdx);if(nx>=0){openSession(nx);return;}}
   renderSession(sessionExIdx);
@@ -6921,6 +6956,7 @@ function updateRestTimerDisplay(remaining){
   var ring=document.getElementById('restTimerRing');
   // v143: ceasul mare din antrenament (doar afișare; la final ecranul se întoarce la set)
   var big=document.getElementById('ssClk');
+  var pk=document.getElementById('ssPeekClk');if(pk)pk.textContent=sessFmtClock(s);
   if(big){big.textContent=sessFmtClock(s);var bb=document.getElementById('ssClkBar');if(bb&&restTimerState.total)bb.style.width=Math.max(0,Math.min(100,(1-s/restTimerState.total)*100))+'%';}
   if(remaining<=0&&!restTimerState.finished&&sessionOpen)setTimeout(sessRestEnded,0);
   if(ring&&restTimerState.total){var RC=2*Math.PI*18;ring.setAttribute('stroke-dasharray',RC.toFixed(1));ring.setAttribute('stroke-dashoffset',(RC*(1-Math.max(0,Math.min(1,s/restTimerState.total)))).toFixed(1));}
@@ -10513,7 +10549,7 @@ function progNWord(n){return ['','unul','două','trei','patru','cinci','șase','
 // v182 (ideea ownerului, 7 dec 2026): din antrenament (titlul graficului din pauză, „graficul tău” de sub numele exercițiului)
 // direct la pagina exercițiului din Progres: graficul mare, recordul, toate dățile; sus „Înapoi la antrenament” (și butonul „înapoi” al telefonului)
 function sessProgEx(nameEnc){showTab('progres');progSt.from='sess';progSt.ex=decodeURIComponent(nameEnc);progSt.range='luna';progSt.allDates=false;progGo('ex');}
-function progBackSess(){progSt.from='main';progSt.view='main';if(sessList().length)openSession(sessionExIdx);else progGo('main');}
+function progBackSess(){progSt.from='main';progSt.view='main';if(sessList().length)openSession(sessionExIdx,sessPeek);else progGo('main');}
 function progEx(nameEnc){progSt.from=progSt.view==='all'?'all':'main';progSt.ex=decodeURIComponent(nameEnc);progSt.range='luna';progSt.allDates=false;progGo('ex');}
 function progRange(v){progSt.range=v;initProgres();}
 function progAllDates(){progSt.allDates=true;initProgres();}

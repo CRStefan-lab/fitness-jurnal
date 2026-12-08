@@ -163,7 +163,7 @@ var LAT='Ridicări laterale cu gantere',TRI='Extensii triceps deasupra capului l
     await page.evaluate(function(){closeSession();});
     await page.waitForTimeout(200);
     // după locul în listă (în engleză și numele exercițiilor se traduc)
-    var fin=await page.evaluate(function(a){var out={},l=sessList().map(function(e){return e.name;});a.forEach(function(n){var b=document.querySelector('.rb-ex[onclick="openSession('+l.indexOf(n)+')"]');out[n]=b?b.innerText:null;});return out;},[LAT,TRI]);
+    var fin=await page.evaluate(function(a){var out={},l=sessList().map(function(e){return e.name;});a.forEach(function(n){var b=document.querySelector('.rb-ex[onclick="sessPeekOpen('+l.indexOf(n)+')"]');out[n]=b?b.innerText:null;});return out;},[LAT,TRI]);
     assert(fin[LAT]&&fin[LAT].indexOf(en?'4+ left':'mai puteai 4+')>=0,'finalul arată „mai puteai 4+” la ridicări',fin);
     assert(fin[TRI]&&fin[TRI].indexOf(en?'3 left':'mai puteai 3')>=0,'finalul arată „mai puteai 3” la triceps',fin[TRI]);
     await shot('5-final');
