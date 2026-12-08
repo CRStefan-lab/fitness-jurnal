@@ -167,11 +167,13 @@ function rir(name,daysAgo,v){return {type:'rir',date:ro(daysAgo),day:'LUNI',exer
   // v193: ținta spune și numărul de seturi, iar schimbarea stă pe rândul de dedesubt (.rb-leadch)
   assert(/^<span>Azi:<\/span> <span class="rb-leadn">\d+ seturi de<\/span> /.test(plan.lead)&&plan.lead.indexOf('</span> 20 kg × '+(mid+addN)+'<span class="rb-leadch"><span>'+wordsN+' în plus</span>.</span>')>0,'ecranul setului: „Azi: N seturi de 20 kg × '+(mid+addN)+'” și dedesubt „'+wordsN+' în plus”',plan.lead);
   assert(plan.lead.indexOf('O repetare în plus')<0||addN===1,'nu mai scrie „O repetare în plus” când sunt două',plan.lead);
-  assert(plan.last==='20 kg × '+mid,'deasupra: „Ultima dată: 20 kg × '+mid+'”',plan.last);
+  // v191: „Ultima dată” spune și ziua și câte seturi ai făcut („Ultima dată (30 nov.): 4 seturi, 20 kg × 8”)
+  var lastPlain=String(plan.last||'').replace(/<[^>]+>/g,'');
+  assert(/^Ultima dată \(\d+ [a-zăâîșț]+\.?\): \d+ seturi?, 20 kg × /.test(lastPlain)&&lastPlain.slice(-('20 kg × '+mid).length)==='20 kg × '+mid,'deasupra: „Ultima dată (ziua): N seturi, 20 kg × '+mid+'”',lastPlain);
   assert(plan.note==='+'+addN+' '+(addN===1?'repetare':'repetări'),'lista antrenamentului: „+'+addN+' repetări”',plan.note);
   await setup({profile:GYM,rows:sets(N,3,20,mid,S).slice(0,S-1).concat(sets(N,3,20,mid-1,S).slice(S-1)),keys:{program_cycle_start:iso(17)}});
   plan=await page.evaluate(function(a){var e=null;Object.keys(exercises).forEach(function(dk){(exercises[dk].list||[]).forEach(function(x){if(x.name===a)e=x;});});return rbPlanOf(e,0).lastTxt;},N);
-  assert(/^20 kg × \d+ <span>în medie<\/span>$/.test(plan),'seturi diferite data trecută: „Ultima dată: … în medie”',plan);
+  assert(/20 kg × \d+ <span>în medie<\/span>$/.test(plan)&&/^<span>Ultima dată<\/span>/.test(plan),'seturi diferite data trecută: „Ultima dată (ziua): … în medie”',plan);
 
 
   section('Sub minimul de repetări: aceeași greutate');
