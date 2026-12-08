@@ -164,7 +164,8 @@ function rir(name,daysAgo,v){return {type:'rir',date:ro(daysAgo),day:'LUNI',exer
   // v187 (ownerul, 7 dec 2026: „3 kg × 10 → fă o repetare în plus, 3 kg × 12”): textul se socotește din cifre, iar deasupra stă „Ultima dată”
   var plan=await page.evaluate(function(a){var e=null;Object.keys(exercises).forEach(function(dk){(exercises[dk].list||[]).forEach(function(x){if(x.name===a)e=x;});});var p=rbPlanOf(e,0);return {lead:p.lead,note:p.note,last:p.lastTxt};},N);
   var addN=Math.min(mid+2,MAX)-mid,wordsN=addN===1?'o repetare':(addN===2?'două repetări':addN+' repetări');
-  assert(plan.lead==='<span>Azi:</span> 20 kg × '+(mid+addN)+' · <span>'+wordsN+' în plus</span>.','ecranul setului: „Azi: 20 kg × '+(mid+addN)+' · '+wordsN+' în plus”',plan.lead);
+  // v193: ținta spune și numărul de seturi, iar schimbarea stă pe rândul de dedesubt (.rb-leadch)
+  assert(/^<span>Azi:<\/span> <span class="rb-leadn">\d+ seturi de<\/span> /.test(plan.lead)&&plan.lead.indexOf('</span> 20 kg × '+(mid+addN)+'<span class="rb-leadch"><span>'+wordsN+' în plus</span>.</span>')>0,'ecranul setului: „Azi: N seturi de 20 kg × '+(mid+addN)+'” și dedesubt „'+wordsN+' în plus”',plan.lead);
   assert(plan.lead.indexOf('O repetare în plus')<0||addN===1,'nu mai scrie „O repetare în plus” când sunt două',plan.lead);
   assert(plan.last==='20 kg × '+mid,'deasupra: „Ultima dată: 20 kg × '+mid+'”',plan.last);
   assert(plan.note==='+'+addN+' '+(addN===1?'repetare':'repetări'),'lista antrenamentului: „+'+addN+' repetări”',plan.note);

@@ -4,7 +4,8 @@
 //   - în pauză, „Sunt gata” se vede întreg fără derulare, cu graficul întreg deasupra lui;
 //   - iar ce contează rămâne pe ecran: încălzirea, chenarele seturilor, discurile, sfatul (de la o înălțime în sus).
 // Plus regula „întreg când e nou, strâns când se repetă”:
-//   chenarele seturilor apar după primul set (până atunci „· 4 seturi” în subtitlu), recordul se spune o dată (în pauză;
+//   chenarele seturilor apar după primul set (numărul lor îl spune ținta: „Azi: 4 seturi de 22 kg × 11”, cu schimbarea pe rândul
+//   de dedesubt, v193), recordul se spune o dată (în pauză;
 //   la set doar dacă pauza e oprită), socoteala discurilor doar la primul set al exercițiului, „Completat din…” nu mai apare,
 //   chitanța din pauză are un singur rând și un singur buton („Schimb” deschide „Ce schimbi?” când sunt două lucruri),
 //   „Sună când se termină.” doar în primul antrenament, finalul are o singură listă cu recordul ca semn pe rând.
@@ -124,12 +125,13 @@ function layout(){
       assert(L.chart&&L.plates,tag+nm+': graficul și rândul cu discurile rămân pe ecran',L);
     };
 
-    section(tag+'primul set: fără chenare goale, numărul de seturi în subtitlu, încălzirea, socoteala discurilor');
+    section(tag+'primul set: fără chenare goale, numărul de seturi lângă ținta de azi, încălzirea, socoteala discurilor');
     await step(function(){showTab('lista');startWorkout();});
-    var s1=await page.evaluate(function(){var c=document.getElementById('sesiune-content');return {sets:!!c.querySelector('.rb-sets'),sub:c.querySelector('.rb-ttl small').innerText.replace(/\s+/g,' '),n:(c.querySelector('.rb-nsets')||{}).innerText,warm:!!c.querySelector('.rb-warm'),row:document.getElementById('ssPlRow').innerText,dock:c.querySelector('.rb-inp').innerText,key:sessList()[sessionExIdx].name,eff:effectiveSets(sessList()[sessionExIdx],sessionExIdx)};});
+    var s1=await page.evaluate(function(){var c=document.getElementById('sesiune-content');return {sets:!!c.querySelector('.rb-sets'),sub:c.querySelector('.rb-ttl small').innerText.replace(/\s+/g,' '),lead:c.querySelector('.rb-lead').innerText,ch:(c.querySelector('.rb-leadch')||{}).innerText,warm:!!c.querySelector('.rb-warm'),row:document.getElementById('ssPlRow').innerText,dock:c.querySelector('.rb-inp').innerText,key:sessList()[sessionExIdx].name,eff:effectiveSets(sessList()[sessionExIdx],sessionExIdx)};});
     assert(s1.key==='Goblet squat'&&s1.eff===4,'marți începe cu goblet squat, 4 seturi',s1);
     assert(!s1.sets,'înainte de primul set nu sunt chenare goale',s1.sets);
-    assert(s1.n===(en?'4 sets':'4 seturi')&&s1.sub.indexOf(s1.n)>=0,'numărul de seturi stă în subtitlu',s1.sub);
+    assert(/^(Azi|Today): (4 seturi de|4 sets of) 22 kg × \d+/.test(s1.lead)&&!/seturi|sets/.test(s1.sub),'numărul de seturi stă lângă ținta de azi („Azi: 4 seturi de 22 kg × 11”), nu în subtitlu',[s1.lead,s1.sub]);
+    assert(s1.ch&&/^(Două repetări în plus|Two more reps|O repetare în plus|One more rep)\.$/.test(s1.ch.trim()),'dedesubt, pe rândul lui, ce se schimbă față de ultima dată',s1.ch);
     assert(s1.warm,'încălzirea e pe ecran la primul set al exercițiului de bază');
     assert(s1.row.indexOf(en?'On each end:':'La fiecare capăt:')>=0&&s1.row.indexOf(en?'One dumbbell: handle 2 kg + plates':'O ganteră: mânerul 2 kg + discurile')>=0,'la primul set rândul cu discurile are și socoteala',s1.row);
     assert(!/Completat din|Filled in from/.test(s1.dock),'„Completat din…” nu mai apare în panou',s1.dock);
@@ -148,14 +150,16 @@ function layout(){
     assert(p1.t.indexOf(en?'set 1 saved':'setul 1 salvat')>=0&&/22 kg × \d+/.test(p1.t),'rândul spune ce ai salvat',p1.t);
     assert(p1.rc2&&p1.rc2.indexOf(en?'Personal record':'Record personal')>=0&&p1.coach===0,'recordul e în același rând, nu pe unul separat',p1);
     assert(p1.btn.length===1&&p1.btn[0]===(en?'Undo set':'Anulează setul'),'un singur buton: „Anulează setul”',p1.btn);
+    assert(/(Setul 2 din 4|Set 2 of 4)/.test(p1.all)&&!/seturi de|sets of/.test(p1.all),'între seturile aceluiași exercițiu rămâne „Setul 2 din 4”, fără alt număr de seturi',p1.all.slice(-200));
     assert(!/Sună când se termină|It rings when/.test(p1.all),'„Sună când se termină.” nu mai apare după primul antrenament',p1.all.slice(-120));
     await shot('2-pauza1');
     await onSizes('pauza de după setul 1',restOk);
 
     section(tag+'setul 2: chenarele apar, recordul nu se repetă, discurile fără socoteală (nici la − / +)');
     await step(function(){sessRestGo();});
-    var s2=await page.evaluate(function(){var c=document.getElementById('sesiune-content'),b=c.querySelectorAll('.rb-sets>*');return {n:b.length,ok:b.length?b[0].classList.contains('ok'):false,cur:b.length>1?b[1].classList.contains('cur'):false,nsets:!!c.querySelector('.rb-nsets'),focus:(c.querySelector('.rb-focus')||{}).innerText,cue:!!c.querySelector('.rb-focus .rb-cue'),sm:!!document.querySelector('#ssPlRow small'),row:document.getElementById('ssPlRow').innerText};});
-    assert(s2.n===4&&s2.ok&&s2.cur&&!s2.nsets,'după primul set apar chenarele: setul 1 plin, setul 2 „acum”; subtitlul nu mai numără seturile',s2);
+    var s2=await page.evaluate(function(){var c=document.getElementById('sesiune-content'),b=c.querySelectorAll('.rb-sets>*');return {n:b.length,ok:b.length?b[0].classList.contains('ok'):false,cur:b.length>1?b[1].classList.contains('cur'):false,lead:c.querySelector('.rb-lead').innerText,focus:(c.querySelector('.rb-focus')||{}).innerText,cue:!!c.querySelector('.rb-focus .rb-cue'),sm:!!document.querySelector('#ssPlRow small'),row:document.getElementById('ssPlRow').innerText};});
+    assert(s2.n===4&&s2.ok&&s2.cur,'după primul set apar toate chenarele: setul 1 plin, setul 2 „acum”, restul goale',s2);
+    assert(/(4 seturi de|4 sets of) 22 kg/.test(s2.lead),'ținta rămâne aceeași propoziție și la setul 2',s2.lead);
     assert(s2.cue&&!/Record personal|Personal record/.test(s2.focus||''),'la set rămâne doar sfatul: recordul l-a spus pauza',s2.focus);
     assert(!s2.sm&&s2.row.indexOf(en?'On each end:':'La fiecare capăt:')>=0,'rândul cu discurile rămâne, fără socoteală',s2.row);
     await step(function(){sessStep('kg',1);});
@@ -180,6 +184,7 @@ function layout(){
     assert(p2.rc2&&p2.rc2.indexOf(en?'Personal record':'Record personal')>=0&&p2.rc2.indexOf(en?'2 left':'mai puteai 2')>=0,'recordul și „mai puteai 2” în același rând',p2.rc2);
     assert(p2.btn.length===1&&p2.btn[0]===(en?'Change':'Schimb'),'un singur buton: „Schimb”',p2.btn);
     assert(p2.next.indexOf('Sumo squat')>=0&&p2.pl&&p2.pl.indexOf(en?'One dumbbell: handle 2 kg + plates':'O ganteră: mânerul 2 kg + discurile')>=0,'pentru exercițiul care urmează (greutate nouă) discurile vin cu socoteala',p2.pl);
+    assert(/(3 seturi de|3 sets of)\s*24 kg × \d+/.test(p2.next),'v193: pauza spune și câte seturi are exercițiul care urmează („3 seturi de 24 kg × …”)',p2.next);
     await shot('4-pauza-intre-exercitii');
     await onSizes('pauza dintre exerciții',restOk);
     await page.click('#sesiune-content .rb-rcpt>button');await page.waitForTimeout(150);
@@ -194,16 +199,26 @@ function layout(){
     await step(function(){if(rirPromptEx)saveRIR(2);});
     assert(await page.evaluate(function(){var d=setData['Goblet squat'];return !!(d[4]&&d[4].savedOnServer)&&sessResting();}),'setul 4 se poate salva din nou, cu pauza lui');
 
-    section(tag+'al doilea exercițiu, primul set: iar „· 3 seturi”, socoteala pentru greutatea nouă, sfatul');
+    section(tag+'al doilea exercițiu, primul set: „3 seturi de …”, socoteala pentru greutatea nouă, sfatul');
     await step(function(){sessRestGo();});
-    var e2=await page.evaluate(function(){var c=document.getElementById('sesiune-content');return {key:sessList()[sessionExIdx].name,sets:!!c.querySelector('.rb-sets'),n:(c.querySelector('.rb-nsets')||{}).innerText,sm:!!document.querySelector('#ssPlRow small')};});
-    assert(e2.key==='Sumo squat cu ganteră'&&!e2.sets&&e2.n===(en?'3 sets':'3 seturi')&&e2.sm,'exercițiul 2 pornește la fel: fără chenare goale, „3 seturi”, cu socoteala',e2);
+    var e2=await page.evaluate(function(){var c=document.getElementById('sesiune-content');return {key:sessList()[sessionExIdx].name,sets:!!c.querySelector('.rb-sets'),lead:c.querySelector('.rb-lead').innerText,sm:!!document.querySelector('#ssPlRow small')};});
+    assert(e2.key==='Sumo squat cu ganteră'&&!e2.sets&&/(3 seturi de|3 sets of) 24 kg/.test(e2.lead)&&e2.sm,'exercițiul 2 pornește la fel: fără chenare goale, „3 seturi de …” în țintă, cu socoteala',e2);
     await shot('6-exercitiul2');
     await onSizes('exercițiul 2, set1',function(L,z,nm){
       setOk(L,z,nm);
       if(z[1]>=720)assert(L.sum,tag+nm+': socoteala discurilor se vede',L);
       if(z[1]>=700&&!en)assert(L.tip,tag+nm+': sfatul se vede',L);
     });
+
+    section(tag+'pauza înaintea unui exercițiu început deja: „încă 2 seturi de …”');
+    await step(function(){sessSave();});await step(function(){sessRestGo();});
+    await step(function(){var l=sessList(),i=l.length-1,g=0;openSession(i);while(exDoneCount(l[i],i)<effectiveSets(l[i],i)-1&&g++<8){sessSave();stopRestTimer();}});
+    await step(function(){sessSave();});
+    await step(function(){if(rirPromptEx)saveRIR(2);});
+    var p3=await page.evaluate(function(){var c=document.getElementById('sesiune-content');return {rest:sessResting(),next:(c.querySelector('.rb-next')||{}).innerText};});
+    assert(p3.rest&&p3.next&&p3.next.indexOf('Sumo squat')>=0&&/(încă 2 seturi de|2 more sets of)\s*24 kg/.test(p3.next),'din exercițiul început rămân două seturi și pauza o spune',p3);
+    await onSizes('pauza înaintea unui exercițiu început',restOk);
+    await step(function(){sessRestGo();});
 
     section(tag+'finalul: o singură listă, recordul ca semn pe rândul exercițiului');
     await step(function(){

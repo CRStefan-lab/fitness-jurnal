@@ -1143,6 +1143,8 @@ body.in-session #undoToast{display:none!important}
 .rb-next small{display:block;font-size:14px;color:var(--muted)}
 .rb-next span b{font-size:17px;font-weight:500}
 .rb-next strong{font-size:20px;white-space:nowrap}
+.rb-next strong{text-align:right}
+.rb-next strong small{font-weight:400;white-space:nowrap}
 body.ss-full #sesiune-content>.rb-primary{margin-top:auto!important;margin-bottom:calc(14px + env(safe-area-inset-bottom))}
 body.ss-full #sesiune-content>.rb-primary:before{content:none}
 body.ss-full #sesiune-content>.rb-textbtn{margin-top:auto;margin-bottom:calc(8px + env(safe-area-inset-bottom))}
@@ -1805,6 +1807,8 @@ body.ss-full .rb-bar~.rb-next{margin-top:clamp(10px,2.2vh,22px)}
 .rb-ttl.sm small{display:flex;flex-wrap:wrap;column-gap:.95em;clip-path:inset(-14px -10px -14px 0)}
 .rb-ttlk{position:relative}
 .rb-ttlk::before{content:'·';position:absolute;left:-.62em}
+.rb-leadch{display:block;margin-top:2px;font-size:16px;font-weight:500;line-height:1.35;color:var(--text)}
+.rb-leadch::first-letter{text-transform:uppercase}
 .rb-rcpt>span{display:flex;flex-direction:column;gap:1px;min-width:0}
 .rb-rc1 .nw{white-space:nowrap}
 .rb-rcpt>span{flex:1 1 auto}
@@ -5182,7 +5186,9 @@ function rbPlanOf(e,ei){
   if(sst&&!o.nums)o.nums={kg:sst.how==='kg'?sst.kg:'',reps:sst.reps};
   if(o.first)o.lead=isBodyweightEx(key)?'Prima dată la acest exercițiu. Lucrează rar și oprește-te când mai poți 2.':(sst&&sst.how==='kg'?'<span>Prima dată la acest exercițiu.</span> <span>Pornești de la '+rbNum(sst.kg)+' kg, socotit din</span> <span>'+escHtml(sst.from)+'</span>.':'Prima dată la acest exercițiu. Pune o greutate ușoară: după fiecare set te întreb cum a fost.');
   else if(act==='harder'&&isBodyweightEx(key))o.lead='<span>Faci ușor mai mult decât cere ținta. E timpul pentru varianta mai grea:</span> <span>'+escHtml(bwHarderOf(exDbOf(key))||'mai rar, cu 3 secunde la coborâre')+'</span>.';
-  else if(o.nums){var chT=ch?Coach.changeText(ch,act):(act==='harder'?'mai greu azi':'');o.lead='<span>Azi:</span> '+rbTgt(o.nums.kg,o.nums.reps)+(chT?' · <span>'+chT+'</span>':'')+'.';}
+  // v193 (ownerul, 8 dec 2026: numărul de seturi „la subtitlu se pierde”; să stea lângă ținta de azi, iar dedesubt ce se face în plus
+  // sau în minus): ținta e întreagă pe un rând, „Azi: 4 seturi de 22 kg × 11”, iar schimbarea față de ultima dată pe rândul de sub ea
+  else if(o.nums){var chT=ch?Coach.changeText(ch,act):(act==='harder'?'mai greu azi':''),nS=effectiveSets(e,ei);o.lead='<span>Azi:</span> '+(nS>0?'<span class="rb-leadn">'+roCount(nS,'set de','seturi de')+'</span> ':'')+rbTgt(o.nums.kg,o.nums.reps)+(chT?'<span class="rb-leadch"><span>'+chT+'</span>.</span>':'.');}
   else o.lead=tl?'Ținta: '+tl+'.':'Notezi cât ai făcut.';
   return o;
 }
@@ -5635,13 +5641,17 @@ function renderSession(ei){
   // 2. Pauza: ceasul mare; sunetul și numărătoarea sunt ale motorului de pauză (v190: nu și când ai intrat în exercițiu)
   if(!sessResting())sessPeek=false;
   if(sessResting()&&!sessPeek){
-    var ls=rbLastSavedSet(key),rem=Math.ceil((restTimerState.deadline-Date.now())/1000),nxT,nxV='',nxK=null,nxEi=-1,nxKg=0;
+    var ls=rbLastSavedSet(key),rem=Math.ceil((restTimerState.deadline-Date.now())/1000),nxT,nxV='',nxN='',nxK=null,nxEi=-1,nxKg=0;
     if(!skipped&&!exComplete(e,ei)){
       var nset=firstOpenSetOf(e,ei),pv=sessPrefill(e,nset);
       nxK=key;nxEi=ei;nxKg=pv?parseFloat(pv.kg)||0:0;nxT='Setul '+nset+' din '+effS;nxV=(pv&&(pv.reps||pv.kg))?(isRIRRelevant(key)?rbTgt(pv.kg,pv.reps):rbNum(pv.reps)):'';
     }else{
       var nxi=nextOpenEx(list,ei);
-      if(nxi>=0){var np=rbPlanOf(list[nxi],nxi);nxK=list[nxi].name;nxEi=nxi;nxKg=np.nums?parseFloat(np.nums.kg)||0:0;nxT=escHtml(list[nxi].name);nxV=np.nums?rbTgt(np.nums.kg,np.nums.reps):'';}
+      if(nxi>=0){var np=rbPlanOf(list[nxi],nxi);nxK=list[nxi].name;nxEi=nxi;nxKg=np.nums?parseFloat(np.nums.kg)||0:0;nxT=escHtml(list[nxi].name);nxV=np.nums?rbTgt(np.nums.kg,np.nums.reps):'';
+        // v193 (ownerul, 8 dec 2026: „să arate și în pauză, la următorul exercițiu, câte seturi urmează”): deasupra țintei, mic,
+        // „3 seturi de”; dacă din el ai făcut deja ceva, câte au rămas („încă 2 seturi de”)
+        var nxD=exDoneCount(list[nxi],nxi),nxL=Math.max(0,effectiveSets(list[nxi],nxi)-nxD);
+        if(nxL>0)nxN=(nxD>0?'încă ':'')+roCount(nxL,nxV?'set de':'set',nxV?'seturi de':'seturi');}
       else nxT='Finalul antrenamentului';
     }
     var canUndo=!!(undoCtx&&ls&&undoCtx.key===key&&undoCtx.setNum===ls.n&&undoCtx.date===getEffectiveDateRo());
@@ -5667,7 +5677,7 @@ function renderSession(ei){
     html+='<button class="rb-pill rb-clkadj" onclick="restTimerAdjust(15)" aria-label="15 secunde mai mult">+15 s</button></div>';
     html+='<div class="rb-bar"><i id="ssClkBar" style="width:'+Math.max(0,Math.min(100,(1-rem/(restTimerState.total||1))*100))+'%"></i></div>';
     html+=fwq;
-    html+='<div class="rb-next"><span><small>Urmează</small><b>'+nxT+'</b></span><strong>'+nxV+'</strong></div>';
+    html+='<div class="rb-next"><span><small>Urmează</small><b>'+nxT+'</b></span><strong>'+(nxN?'<small>'+nxN+'</small>':'')+nxV+'</strong></div>';
     // v178: în pauză schimbi discurile: calculatorul pentru setul care urmează stă chiar sub „Urmează”
     html+=sessRestPlateHtml(list,nxEi,nxKg);
     // v164: sub „Urmează”, graficul exercițiului care urmează (același exercițiu sau următorul); nu și cât întreb cum a fost setul
@@ -5681,8 +5691,8 @@ function renderSession(ei){
   // 3. Setul
   var p=rbPlanOf(e,ei),pn=painForExercise(key),rows=loadStore().rows;
   // v191: subtitlul are două bucăți, ca legătura să treacă întreagă pe rândul al doilea când nu încape (punctul dintre ele e desenat
-  // de CSS și dispare când legătura ajunge la început de rând); cât nu ai niciun set, aici stă și numărul de seturi
-  html+='<div class="rb-ttl sm">'+rbEqIcon(key)+'<span><h1'+(e.custom?' data-noi18n':'')+'>'+escHtml(key)+'</h1><small><span>'+escHtml(muscleLabelOf(key)||'')+(e.star?' · de bază':(e.custom?' · <button class="rb-chlink" onclick="customExSheet()" aria-label="Adăugat azi. Atinge ca să-i schimbi numele sau să-l scoți."><span>adăugat azi</span>'+RB_CHEV+'</button>':(isRIRRelevant(key)?' · accesoriu':'')))+(!done&&!skipped&&!sessionEdit?' · <span class="rb-nsets">'+roCount(effS,'set','seturi')+'</span>':'')+'</span>'+(isRIRRelevant(key)&&progSess(key).length?'<span class="rb-ttlk"><button class="rb-chlink" onclick="sessProgEx(\''+encKey(key)+'\')" aria-label="Graficul tău la exercițiul ăsta, în Progres"><span>graficul tău</span>'+RB_CHEV+'</button></span>':'')+'</small></span></div>';
+  // de CSS și dispare când legătura ajunge la început de rând). v193: numărul de seturi nu mai stă aici, ci în „Azi: 4 seturi de …”
+  html+='<div class="rb-ttl sm">'+rbEqIcon(key)+'<span><h1'+(e.custom?' data-noi18n':'')+'>'+escHtml(key)+'</h1><small><span>'+escHtml(muscleLabelOf(key)||'')+(e.star?' · de bază':(e.custom?' · <button class="rb-chlink" onclick="customExSheet()" aria-label="Adăugat azi. Atinge ca să-i schimbi numele sau să-l scoți."><span>adăugat azi</span>'+RB_CHEV+'</button>':(isRIRRelevant(key)?' · accesoriu':'')))+'</span>'+(isRIRRelevant(key)&&progSess(key).length?'<span class="rb-ttlk"><button class="rb-chlink" onclick="sessProgEx(\''+encKey(key)+'\')" aria-label="Graficul tău la exercițiul ăsta, în Progres"><span>graficul tău</span>'+RB_CHEV+'</button></span>':'')+'</small></span></div>';
   if(skipped){
     html+='<p class="rb-lead">Sărit azi: '+escHtml(skipData[key]||'fără motiv')+'.</p><p class="rb-pnote">'+(done?roCount(done,'set salvat','seturi salvate')+' rămân în jurnal. ':'')+'Exercițiul se reia data viitoare.</p>';
     html+='<button class="rb-pill" style="margin-top:14px;align-self:flex-start" onclick="unskipExercise(\''+sk+'\')">Îl fac totuși</button>';
@@ -5699,7 +5709,7 @@ function renderSession(ei){
   var canDrop=!sessionEdit&&canDropSet(e,ei);
   // v162: chenare mari (greutatea mare, repetările dedesubt); setul în plus se adaugă doar la final
   // v191: înainte de primul set chenarele ar fi toate goale („acum — — —”) și împingeau sfatul sub panou; cât nu ai niciun set,
-  // numărul lor stă în subtitlu („· 4 seturi”), iar chenarele apar odată cu primul set salvat
+  // numărul lor îl spune ținta („Azi: 4 seturi de …”, v193), iar chenarele apar toate odată cu primul set salvat
   var nCols=effS<=5?effS:Math.ceil(effS/2),showSets=!!(done||sessionEdit);
   if(showSets)html+='<div class="rb-sets big'+(nCols>=5?' n5':'')+'" style="grid-template-columns:repeat('+nCols+',minmax(0,1fr))">';
   for(var s=1;showSets&&s<=effS;s++){

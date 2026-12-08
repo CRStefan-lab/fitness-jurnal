@@ -148,7 +148,9 @@ function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
   await page.waitForSelector('#askDlg.show',{timeout:5000});
   var askTxt=await page.evaluate(function(){return document.getElementById('askBody').innerText;});
   assert(dialogs.length===0&&/după|nu sunt în fișier|mai nou/i.test(askTxt),'înainte de import, spune (în foaia aplicației) că fișierul nu are ce ai notat după el',{d:dialogs,t:askTxt});
-  await Promise.all([page.waitForNavigation({timeout:15000}),page.click('#askDlg .ask-btns button:first-child')]);
+  // așteptăm reîncărcarea paginii, nu orice navigare: închiderea foii cu întrebarea e și ea una (înapoi în istoric) și, luată drept
+  // reîncărcare, verificarea de mai jos pornea înainte ca importul să se fi făcut
+  await Promise.all([page.waitForEvent('load',{timeout:15000}),page.click('#askDlg .ask-btns button:first-child')]);
   await ready(page);
   assert((await todayRows())===0,'importul a pus jurnalul din fișier',await todayRows());
   var before=await snapOf('inainte');
