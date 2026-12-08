@@ -1839,6 +1839,56 @@ function energyByTraining(rows,from,to,isStrength){
   return {trained:{days:T.length,energy:at},other:{days:O.length,energy:ao},d:d,st:d>=0.5?'up':(d<=-0.5?'down':'same')};
 }
 
+// ═══ v190 — SETURI NOTATE LA EXERCIȚIUL GREȘIT („Am notat la exercițiul greșit”) ═══
+// Mută toate seturile unei zile de la `from` la `to`. Dacă `to` are deja seturi în ziua aceea, seturile se pun
+// în ordinea în care au fost salvate (sts / ts) și se renumerotează 1..n, ca să nu rămână găuri sau dubluri.
+// Cu ele merg: răspunsul la „câte mai puteai” (dacă `to` nu are unul mai nou), nota zilei (lipită de a lui `to`,
+// dacă are una), durerea legată de exercițiu (`ex`); „sărit azi” de la `to` pleacă (acum are seturi).
+// Nu atinge rândurile primite: întoarce {rows, gone, add, n, had} — `gone` = rândurile scoase (pentru ștergerea
+// marcată și pentru „Pune-le la loc”), `add` = rândurile noi, `n` = câte seturi s-au mutat, `had` = câte avea `to`.
+function moveSets(rows,o){
+  o=o||{};
+  var date=o.date,from=o.from,to=o.to,now=o.now||0;
+  var cp=function(r){var c={};for(var k in r)if(Object.prototype.hasOwnProperty.call(r,k))c[k]=r[k];return c;};
+  var empty={rows:(rows||[]).slice(),gone:[],add:[],n:0,had:0};
+  if(!rows||!date||!from||!to||from===to)return empty;
+  var at=function(r,t,ex){return r.type===t&&r.date===date&&r.exercise===ex;};
+  var src=rows.filter(function(r){return at(r,'antrenament',from);});
+  if(!src.length)return empty;
+  var dst=rows.filter(function(r){return at(r,'antrenament',to);});
+  var when=function(r){return +(r.sts||r.ts||0);};
+  var all=dst.map(function(r){return {r:r,k:0};}).concat(src.map(function(r){return {r:r,k:1};}));
+  all.sort(function(a,b){var d=when(a.r)-when(b.r);if(d)return d;if(a.k!==b.k)return a.k-b.k;return (+a.r.set||0)-(+b.r.set||0);});
+  var gone=[],add=[];
+  all.forEach(function(x,i){
+    var n=i+1;
+    if(x.k===0&&+x.r.set===n)return; // setul care era deja la `to`, pe același loc, rămâne neatins
+    gone.push(x.r);
+    var c=cp(x.r);c.exercise=to;c.set=n;c.ts=now;
+    add.push(c);
+  });
+  // „câte mai puteai”: răspunsul mai nou câștigă
+  var rs=rows.filter(function(r){return at(r,'rir',from);})[0],rd=rows.filter(function(r){return at(r,'rir',to);})[0];
+  if(rs){
+    gone.push(rs);
+    if(!rd||(+rs.ts||0)>(+rd.ts||0)){if(rd)gone.push(rd);var cr=cp(rs);cr.exercise=to;cr.ts=now;add.push(cr);}
+  }
+  // nota zilei: se mută; dacă `to` are deja una, se pun amândouă
+  var ns=rows.filter(function(r){return at(r,'exnote',from);})[0],nd=rows.filter(function(r){return at(r,'exnote',to);})[0];
+  if(ns&&String(ns.note||'').trim()){
+    gone.push(ns);
+    var cn=cp(ns);cn.exercise=to;cn.ts=now;
+    if(nd&&String(nd.note||'').trim()){gone.push(nd);cn.note=String(nd.note).trim()+' · '+String(ns.note).trim();}
+    add.push(cn);
+  }
+  // „sărit azi” la `to` nu mai are sens: acum are seturi
+  rows.forEach(function(r){if(at(r,'skip',to))gone.push(r);});
+  // durerea notată la exercițiul greșit
+  rows.forEach(function(r){if(r.type==='durere'&&r.date===date&&r.ex===from){gone.push(r);var cd=cp(r);cd.ex=to;cd.ts=now;add.push(cd);}});
+  var out=rows.filter(function(r){return gone.indexOf(r)<0;}).concat(add);
+  return {rows:out,gone:gone,add:add,n:src.length,had:dst.length};
+}
+
 
 var API={
   parseRo:parseRo,dayNum:dayNum,fromDayNum:fromDayNum,weekdayOf:weekdayOf,mondayOf:mondayOf,roDate:roDate,
@@ -1870,7 +1920,8 @@ var API={
   MOVE_TARGET:MOVE_TARGET,MOVE_WALK:MOVE_WALK,MOVE_DAY_MAX:MOVE_DAY_MAX,moveMinutes:moveMinutes,moveWeek:moveWeek,
   FORM_BAL_AGE:FORM_BAL_AGE,FORM_PULSE:FORM_PULSE,FORM_WAIST:FORM_WAIST,formWaist:formWaist,formPulse:formPulse,formBalanceAsk:formBalanceAsk,formHistory:formHistory,formCheckDue:formCheckDue,
   SHORT_RATIO:SHORT_RATIO,shortPlanDue:shortPlanDue,energyByTraining:energyByTraining,
-  weekStreak:weekStreak,returnInfo:returnInfo,RETURN_GAP:RETURN_GAP,RETURN_RESTART:RETURN_RESTART,cycleCompare:cycleCompare,usualStart:usualStart,personalMilestones:personalMilestones
+  weekStreak:weekStreak,returnInfo:returnInfo,RETURN_GAP:RETURN_GAP,RETURN_RESTART:RETURN_RESTART,cycleCompare:cycleCompare,usualStart:usualStart,personalMilestones:personalMilestones,
+  moveSets:moveSets
 };
 if(typeof module!=='undefined'&&module.exports){module.exports=API;}
 else{root.Analytics=API;}

@@ -1837,6 +1837,12 @@ body:has(.rest-timer.show.wk) .toast{bottom:calc(146px + env(safe-area-inset-bot
 body.in-session .upd-pill{display:none}
 /* deasupra filelor de jos, fără să le atingă (bara de file are ~75 px) */
 .upd-pill{bottom:calc(88px + env(safe-area-inset-bottom))}
+
+/* v190: „Am notat la exercițiul greșit” sub „Renunț / Șterg”, fără un rând gol între ele; banda „Pune-le la loc” sus, pe fâșia blândă (--s2) */
+.rb-textrow+.rb-mvbtn{min-height:44px;margin-top:-6px}
+.rb-mvund{margin:8px 0 2px;padding:2px 12px;border-radius:12px;background:var(--s2)}
+.hist-card-bd>.rb-mvund{margin:0 0 8px}
+#editModal .rb-textbtn{margin-top:6px;min-height:44px}
 </style>
 </head>
 <body class="on-azi">
@@ -2394,6 +2400,7 @@ body.in-session .upd-pill{display:none}
       <button class="btn btn-danger" onclick="deleteEdit()">Șterge</button>
       <button class="btn btn-ghost" onclick="closeEdit()">Anulează</button>
     </div>
+    <button class="rb-textbtn" id="editMove" onclick="editMoveOpen()">Am notat la exercițiul greșit</button>
   </div>
 </div>
 
@@ -4961,7 +4968,7 @@ function sessPickSet(n){
 }
 function sessSave(){
   var ei=sessionExIdx,e=sessList()[ei];if(!e)return;
-  sessDelUndo=null;
+  sessDelUndo=null;moveUndo=null;
   var key=e.name;if(!setData[key])setData[key]={};
   var n,orig=null;
   if(sessionEdit){
@@ -5479,6 +5486,8 @@ function renderSession(ei){
     html+='<button class="rb-primary c" style="margin-top:16px" onclick="sessNextAfter()">Mai departe</button>';
     cont.innerHTML=html;return;
   }
+  // v190: „Pune-le la loc” sus, sub nume: jos l-ar acoperi panoul cu greutatea
+  html+=moveStripHtml(getEffectiveDateRo(),key);
   if(p.lastTxt)html+='<p class="rb-lastln"><span>Ultima dată:</span> '+p.lastTxt+'</p>';
   html+='<p class="rb-lead" style="margin:'+(p.lastTxt?'2px':'12px')+' 0 0">'+p.lead+'</p>';
   html+='<div class="rb-two" style="margin-top:10px"><button class="rb-pill" onclick="sessWhy()">De ce așa?</button><button class="rb-pill" onclick="openGuideByName(\''+sk+'\',todayExDay())">Cum se face</button></div>';
@@ -5519,6 +5528,7 @@ function renderSession(ei){
     if(sessionEdit){
       html+='<p class="rb-pnote">Corectezi setul '+sessionEdit.n+'. Pune ce ai făcut de fapt.</p>';
       html+='<button class="rb-primary" style="margin-top:12px" onclick="sessSave()"><span>Salvează din nou setul '+sessionEdit.n+'</span><small>corectare</small></button><div class="rb-textrow"><button class="rb-textbtn" onclick="sessPickSet('+sessionEdit.n+')">Renunț la corectare</button><button class="rb-textbtn" onclick="sessDelSet('+sessionEdit.n+')">Șterg setul '+sessionEdit.n+'</button></div>';
+      html+='<button class="rb-textbtn rb-mvbtn" onclick="moveOpen(\'sess\',\''+encKey(getEffectiveDateRo())+'\',\''+sk+'\')">Am notat la exercițiul greșit</button>';
     }else{
       if(v.preFilled&&!v.touched)html+='<p class="rb-pnote">'+(v.fromSwap?'<span>Socotit din</span> '+escHtml(v.fromSwap)+'.':v.fromTarget?'Completat din țintă.':(act>1?'Completat din setul dinainte.':'Completat din ședința trecută.'))+'</p>';
       html+='<button class="rb-primary" style="margin-top:12px" onclick="sessSave()"><span>Salvează setul '+act+'</span><small>'+(act<effS?'apoi pauză':'ultimul')+'</small></button>';
@@ -5745,6 +5755,134 @@ function sessDelSetUndo(){
   updateDayProgress();
   if(sessionOpen)renderSession(sessionExIdx);else renderToday();
   showToast('Setul '+u.n+' e la loc.',null,true);
+}
+// v190: „Am notat la exercițiul greșit” (ownerul, 8 dec 2026: seturile de Goblet squat salvate la Sumo squat).
+// Toate seturile zilei trec la exercițiul ales, cu răspunsul la „câte mai puteai” și nota zilei (regula:
+// Analytics.moveSets). Intrarea e doar în corectare (atingi un set salvat; în Jurnal, fereastra setului), ca ecranul
+// obișnuit să nu primească încă un buton. Ceasul pauzei nu se atinge. „Pune-le la loc” = moveUndoDo, până la
+// următorul set salvat sau 10 minute.
+var moveUndo=null,MOVE_UNDO_MIN=10;
+function moveUndoFor(dateRo){return moveUndo&&moveUndo.date===dateRo&&Date.now()-moveUndo.ts<MOVE_UNDO_MIN*60000?moveUndo:null;}
+// Antrenamentul din plan care seamănă cel mai mult cu ce s-a notat în ziua aceea (ca labelForLogged)
+function moveProgKey(names){
+  var best=null,bs=0;
+  allExKeys().forEach(function(k){var c=0;exercises[k].list.forEach(function(e){if(names.indexOf(e.name)>=0)c++;});if(c>bs){bs=c;best=k;}});
+  return best;
+}
+function moveCanTarget(n){return !!n&&isRIRRelevant(n)&&!isWalkEx(n);}
+function moveOpen(where,dateEnc,fromEnc,more){
+  var dateRo=decodeURIComponent(dateEnc),from=decodeURIComponent(fromEnc);
+  var rows=loadStore().rows;
+  var cnt=function(n){return rows.filter(function(r){return r.type==='antrenament'&&r.date===dateRo&&r.exercise===n;}).length;};
+  var n=cnt(from);if(!n)return;
+  var hasRir=rows.some(function(r){return r.type==='rir'&&r.date===dateRo&&r.exercise===from;});
+  var day=[];
+  if(where==='sess')day=sessList().map(function(e){return e.name;});
+  else{
+    var logged=[];rows.forEach(function(r){if(r.type==='antrenament'&&r.date===dateRo&&logged.indexOf(r.exercise)<0)logged.push(r.exercise);});
+    var pk=moveProgKey(logged);
+    if(pk)day=exercises[pk].list.map(function(e){return e.name;});
+    logged.forEach(function(x){if(day.indexOf(x)<0)day.push(x);});
+  }
+  day=day.filter(function(x,i){return x!==from&&day.indexOf(x)===i&&moveCanTarget(x);});
+  var other=[];
+  allExKeys().forEach(function(k){exercises[k].list.forEach(function(e){var x=e.name;if(x!==from&&day.indexOf(x)<0&&other.indexOf(x)<0&&moveCanTarget(x))other.push(x);});});
+  var opt=function(x,last){
+    var c=cnt(x);
+    return '<button class="rb-opt'+(last?' last':'')+'" onclick="moveDo(\''+where+'\',\''+encKey(dateRo)+'\',\''+encKey(from)+'\',\''+encKey(x)+'\')"><span><b>'+escHtml(x)+'</b><small>'+(c?'<span>are deja</span> '+roCount(c,'set','seturi')+' · <span>le pun la rând, în ordinea în care le-ai salvat</span>':'nimic notat încă în ziua asta')+'</small></span>'+RB_CHEV+'</button>';
+  };
+  var h='<p class="sh-help"><span>Alege exercițiul pe care l-ai făcut de fapt.</span> <span>Mut acolo toate seturile de la</span> <b>'+escHtml(from)+'</b> <span>din ziua asta</span> ('+roCount(n,'set','seturi')+')<span>, cu cifrele lor</span>'+(hasRir?'<span>, și răspunsul la „câte mai puteai”</span>':'')+'.</p>';
+  if(day.length){
+    h+='<div class="rb-lab"><span>În antrenamentul zilei</span></div><div class="rb-opts">';
+    day.forEach(function(x,i){h+=opt(x,i===day.length-1);});
+    h+='</div>';
+  }
+  if(other.length){
+    if(more||!day.length){
+      h+='<div class="rb-lab" style="margin-top:14px"><span>Din celelalte zile ale planului</span></div><div class="rb-opts">';
+      other.forEach(function(x,i){h+=opt(x,i===other.length-1);});
+      h+='</div>';
+    }else h+='<button class="rb-textbtn" onclick="moveOpen(\''+where+'\',\''+dateEnc+'\',\''+fromEnc+'\',1)">Alt exercițiu din plan</button>';
+  }
+  h+='<p class="rb-pnote">Dacă alegi greșit, le pui la loc imediat după. Ceasul pauzei nu se oprește.</p>';
+  openAziSheet('Le-ai notat la alt exercițiu?',h);
+}
+// Ce ține minte ecranul pentru ziua de azi, refăcut din jurnal pentru cele două exerciții
+function moveMemSync(dateRo,names){
+  if(dateRo!==getEffectiveDateRo())return;
+  var rows=loadStore().rows;
+  names.forEach(function(x){
+    sessReloadSets(x,dateRo);
+    delete skipData[x];delete exNoteData[x];
+    rows.forEach(function(r){
+      if(r.date!==dateRo||r.exercise!==x)return;
+      if(r.type==='skip')skipData[x]=r.note||'';
+      if(r.type==='exnote')exNoteData[x]=r.note||'';
+    });
+  });
+  for(var z in painToday){var pt=painToday[z];if(pt&&names.indexOf(pt.ex)>=0){rows.forEach(function(r){if(r.type==='durere'&&r.date===dateRo&&r.exercise===z)pt.ex=r.ex||'';});}}
+  if(undoCtx&&undoCtx.date===dateRo&&names.indexOf(undoCtx.key)>=0)hideUndoToast();
+}
+function moveAfter(where,dateRo,focus){
+  if(where==='sess'&&sessionOpen){
+    var list=sessList(),ti=-1;list.forEach(function(e,i){if(e.name===focus&&ti<0)ti=i;});
+    if(ti>=0&&ti!==sessionExIdx)openSession(ti);else renderSession(sessionExIdx);
+  }else{
+    if(curTabName==='istoric')renderHistoric();
+    if(dateRo===getEffectiveDateRo()&&!sessionOpen&&curTabName!=='istoric')renderToday();
+  }
+  if(dateRo===getEffectiveDateRo())updateDayProgress();
+  try{renderExerciseChart();}catch(x){}
+}
+function moveDo(where,dateEnc,fromEnc,toEnc){
+  var dateRo=decodeURIComponent(dateEnc),from=decodeURIComponent(fromEnc),to=decodeURIComponent(toEnc);
+  var st=loadStore();
+  var res=Analytics.moveSets(st.rows,{date:dateRo,from:from,to:to,now:Date.now()+5});
+  if(!res.n){closeAziSheet(true);return;}
+  res.gone.forEach(function(r){markDeleted(st,r);});
+  // recordul se socotește din nou, față de istoricul exercițiului bun (zilele de dinainte)
+  res.add.forEach(function(r){if(r.type==='antrenament'){var pr=checkPR(to,parseFloat(r.kg)||0,parseFloat(r.reps)||0,dateRo);r.note=pr?'PR:'+pr.type:'';}});
+  st.rows=res.rows;
+  if(!saveStore(st))return;
+  scheduleDriveSync();
+  var kf=dateRo+'|'+from;
+  moveUndo={where:where,date:dateRo,from:from,to:to,n:res.n,ts:Date.now(),
+    gone:res.gone.map(function(r){return JSON.parse(JSON.stringify(r));}),add:res.add.map(function(r){return rowKey(r);}),
+    extra:extraSets.hasOwnProperty(kf)?extraSets[kf]:null};
+  delete extraSets[kf];
+  sessionEdit=null;sessDelUndo=null;
+  moveMemSync(dateRo,[from,to]);
+  closeAziSheet(true);
+  moveAfter(where,dateRo,to);
+  if(where!=='sess'||!sessionOpen)showToast('Seturile au trecut la '+to+'.',null,true);
+  if(navigator.vibrate)navigator.vibrate(20);
+}
+function moveUndoDo(){
+  var u=moveUndo;if(!u)return;
+  moveUndo=null;
+  var st=loadStore(),keys={};
+  u.add.forEach(function(k){keys[k]=1;});
+  st.rows=st.rows.filter(function(r){if(r.date===u.date&&keys[rowKey(r)]){markDeleted(st,r);return false;}return true;});
+  var now=Date.now()+5;
+  u.gone.forEach(function(r){r.ts=now;st.rows.push(r);});
+  if(!saveStore(st))return;
+  scheduleDriveSync();
+  if(u.extra!==null)extraSets[u.date+'|'+u.from]=u.extra;
+  moveMemSync(u.date,[u.from,u.to]);
+  moveAfter(u.where,u.date,u.from);
+  showToast('Seturile sunt iar la '+u.from+'.',null,true);
+}
+// Banda „Pune-le la loc”, sub seturi (antrenament) sau în ziua din Jurnal
+function moveStripHtml(dateRo,key){
+  var u=moveUndoFor(dateRo);if(!u)return '';
+  if(key!=null&&key!==u.to&&key!==u.from)return '';
+  var t=key!==u.to?'<span>Seturile au trecut la</span> '+escHtml(u.to)+'.':'<span>Mutate aici de la</span> '+escHtml(u.from)+'.';
+  return '<div class="rb-saved rb-mvund"><span>'+t+'</span><button onclick="moveUndoDo()">Pune-le la loc</button></div>';
+}
+function editMoveOpen(){
+  var c=editCtx;if(!c||c.isNew)return;
+  closeEdit();
+  moveOpen('jur',encKey(c.date),encKey(c.exercise));
 }
 function sessNoteSheet(){
   var e=sessList()[sessionExIdx];if(!e)return;
@@ -11367,6 +11505,7 @@ function renderHistoric(){
   var openDay=null,openTime=-1;
   // Se deschide cea mai recentă zi de antrenament (altfel cea mai recentă zi)
   HKEYS.forEach(function(d){var dt=parseRoDate(byDay[d].date),t=(dt?dt.getTime():0)+(byDay[d].exOrder.length?1e13:0);if(t>=openTime){openTime=t;openDay=d;}});
+  HKEYS.forEach(function(d){if(moveUndoFor(byDay[d].date))openDay=d;});
   var chkLbl={};checkItems.forEach(function(c){chkLbl[c.id]=c.lbl;});
 
   var html='';
@@ -11408,7 +11547,7 @@ function renderHistoric(){
     }
     html+='<div class="card-chev" aria-hidden="true"></div></div>';
     // Corpul: seturile ca pastile (atinge = corectezi, + = adaugi), săritele, dimineața și obiectivele
-    html+='<div class="hist-card-bd">';
+    html+='<div class="hist-card-bd">'+moveStripHtml(D.date,null);
     D.exOrder.forEach(function(ex){
       var sets=D.exercises[ex].sort(function(a,b){return a.set-b.set;});
       var exEnc=encKey(ex);
@@ -14109,6 +14248,7 @@ function openEdit(dayName,exerEnc,setNum){
   document.getElementById('editKg').value=row.kg;
   // Show delete button (în caz că a fost ascuns la addSet)
   document.querySelectorAll('.modal-btns .btn-danger').forEach(function(b){b.style.display='';});
+  document.getElementById('editMove').style.display='';
   document.getElementById('editModal').classList.add('show');
 }
 
@@ -14138,6 +14278,7 @@ function openAddSet(dayName,exerEnc,setNum){
   document.getElementById('editKg').value=prefKg;
   // Ascund butonul delete (n-are sens să ștergi ceva inexistent)
   document.querySelectorAll('.modal-btns .btn-danger').forEach(function(b){b.style.display='none';});
+  document.getElementById('editMove').style.display='none';
   document.getElementById('editModal').classList.add('show');
 }
 
@@ -14167,7 +14308,7 @@ function saveEdit(){
       return;
     }
   }
-  var wasNew=editCtx.isNew;
+  var wasNew=editCtx.isNew;moveUndo=null;
   var editPr=checkPR(editCtx.exercise,kg,reps,editCtx.date);
   var oldR=null;loadStore().rows.some(function(r){if(r.type==='antrenament'&&r.date===editCtx.date&&r.exercise===editCtx.exercise&&String(r.set)===String(editCtx.set)){oldR=r;return true;}return false;});
   addRow({

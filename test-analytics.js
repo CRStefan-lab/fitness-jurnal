@@ -1562,5 +1562,54 @@ console.log('\n── v176: mișcarea, verificarea de formă, varianta de 30 de 
   eq(A.energyByTraining(down,new Date(2026,10,1),new Date(2026,11,1),function(n){return n.indexOf('Pași')<0;}).st,'down','și invers, spus cinstit');
 })();
 
+// ── v190: seturile notate la exercițiul greșit
+console.log('▸ Seturile mutate la alt exercițiu');
+(function(){
+  var D='08.12.2026',G='Goblet squat',S='Sumo squat cu ganteră';
+  var mk=function(ex,n,kg,reps,ts,extra){var r={date:D,day:'MARȚI',type:'antrenament',exercise:ex,set:n,reps:reps,kg:kg,note:'',ts:ts,sts:ts};for(var k in extra||{})r[k]=extra[k];return r;};
+  var rows=[mk(S,1,16,10,100),mk(S,2,16,10,200),mk(S,3,16,9,300),{date:D,type:'rir',exercise:S,note:'ok',reps:2,ts:310},
+    {date:D,type:'exnote',exercise:S,note:'genunchi ok',ts:50},mk(S,1,14,10,5,{date:'01.12.2026'}),mk('Ramat cu ganteră',1,20,10,400)];
+  var before=JSON.stringify(rows);
+  var r=A.moveSets(rows,{date:D,from:S,to:G,now:999});
+  eq(JSON.stringify(rows),before,'rândurile primite nu se schimbă');
+  eq(r.n,3,'trei seturi mutate');eq(r.had,0,'Goblet squat n-avea nimic');
+  var g=r.rows.filter(function(x){return x.type==='antrenament'&&x.exercise===G&&x.date===D;}).sort(function(a,b){return a.set-b.set;});
+  eq(g.map(function(x){return x.set+':'+x.kg+'x'+x.reps;}).join(' '),'1:16x10 2:16x10 3:16x9','seturile ajung la Goblet squat, în ordine, cu aceleași cifre');
+  eq(g[0].sts,100,'momentul salvării rămâne');eq(g[0].ts,999,'rândul nou are ora mutării (sincronizarea îl ia pe el)');
+  eq(r.rows.filter(function(x){return x.type==='antrenament'&&x.exercise===S&&x.date===D;}).length,0,'la Sumo squat azi nu mai rămâne nimic');
+  eq(r.rows.filter(function(x){return x.exercise===S&&x.date==='01.12.2026';}).length,1,'zilele trecute ale lui Sumo squat nu se ating');
+  var q=r.rows.filter(function(x){return x.type==='rir';});
+  eq(q.length,1,'un singur răspuns la „câte mai puteai”');eq(q[0].exercise+'|'+q[0].reps,G+'|2','răspunsul merge cu seturile');
+  var nt=r.rows.filter(function(x){return x.type==='exnote';});
+  eq(nt.length===1&&nt[0].exercise===G&&nt[0].note==='genunchi ok',true,'nota zilei merge cu seturile');
+  eq(r.rows.length,rows.length,'nu se pierde și nu se dublează niciun rând');
+  eq(r.gone.length,5,'scoase: 3 seturi, răspunsul, nota');
+  // Goblet squat avea deja seturi: întâi cele salvate mai devreme, numerotate la rând
+  var rows2=[mk(G,1,18,10,50),mk(G,2,18,10,80),mk(S,1,18,10,120),mk(S,2,18,9,150),{date:D,type:'rir',exercise:G,reps:3,ts:90},{date:D,type:'rir',exercise:S,reps:1,ts:160}];
+  var r2=A.moveSets(rows2,{date:D,from:S,to:G,now:999});
+  var g2=r2.rows.filter(function(x){return x.type==='antrenament'&&x.exercise===G;}).sort(function(a,b){return a.set-b.set;});
+  eq(g2.map(function(x){return x.set+':'+x.reps+'@'+x.sts;}).join(' '),'1:10@50 2:10@80 3:10@120 4:9@150','seturile mutate vin după cele de dinainte');
+  eq(r2.had,2,'Goblet squat avea 2 seturi');
+  eq(r2.gone.filter(function(x){return x.exercise===G&&x.type==='antrenament';}).length,0,'seturile care erau deja la locul lor nu se ating');
+  var q2=r2.rows.filter(function(x){return x.type==='rir';});
+  eq(q2.length===1&&q2[0].exercise===G&&q2[0].reps===1,true,'răspunsul mai nou (de după ultimul set) câștigă');
+  // seturile mutate au fost salvate ÎNAINTE: trec în față, iar cele de dinainte coboară
+  var rows3=[mk(S,1,18,10,10),mk(G,1,18,12,50),{date:D,type:'rir',exercise:G,reps:3,ts:60},{date:D,type:'rir',exercise:S,reps:1,ts:20},{date:D,type:'skip',exercise:G,note:'Fără timp',ts:5}];
+  var r3=A.moveSets(rows3,{date:D,from:S,to:G,now:999});
+  var g3=r3.rows.filter(function(x){return x.type==='antrenament';}).sort(function(a,b){return a.set-b.set;});
+  eq(g3.map(function(x){return x.set+':'+x.reps;}).join(' '),'1:10 2:12','în ordinea în care au fost salvate');
+  eq(r3.rows.filter(function(x){return x.type==='rir';})[0].reps,3,'răspunsul mai vechi nu-l înlocuiește pe cel nou');
+  eq(r3.rows.filter(function(x){return x.type==='skip';}).length,0,'„sărit azi” pleacă: acum are seturi');
+  // nimic de mutat / același exercițiu
+  eq(A.moveSets(rows,{date:D,from:'X',to:G}).n,0,'exercițiu fără seturi: nimic');
+  eq(A.moveSets(rows,{date:D,from:S,to:S}).add.length,0,'același exercițiu: nimic');
+  // flagurile ședinței (săptămâna ușoară, zi ușoară, revenire) rămân pe set
+  var r4=A.moveSets([mk(S,1,10,10,1,{dl:1}),mk(S,2,10,10,2,{rv:2})],{date:D,from:S,to:G,now:5});
+  eq(r4.add.map(function(x){return (x.dl||0)+'/'+(x.rv||0);}).join(' '),'1/0 0/2','marcajele ședinței rămân pe seturi');
+  // durerea notată la exercițiul greșit
+  var r5=A.moveSets([mk(S,1,10,10,1),{date:D,type:'durere',exercise:'genunchi',reps:3,ex:S,ts:2}],{date:D,from:S,to:G,now:5});
+  eq(r5.rows.filter(function(x){return x.type==='durere';})[0].ex,G,'durerea notată la exercițiu trece la cel bun');
+})();
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);
