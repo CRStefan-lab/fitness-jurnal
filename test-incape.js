@@ -19,7 +19,7 @@ function assert(c,msg,got){if(c){pass++;}else{fail++;console.log('  ✗ '+msg+(g
 function section(t){console.log('\n▸ '+t);}
 var TYPES={js:'application/javascript',html:'text/html; charset=utf-8',json:'application/json',png:'image/png',woff2:'font/woff2'};
 // telefoanele obișnuite: Android mic și mediu (360 lat), iPhone SE / 8 (375×667), iPhone 12–15 (390), Android mare (412)
-var SIZES=[[360,640],[360,700],[360,720],[360,740],[360,780],[375,667],[375,812],[390,763],[390,844],[412,800],[412,915]];
+var SIZES=[[320,568],[360,640],[360,700],[360,720],[360,740],[360,780],[375,667],[375,812],[390,763],[390,844],[412,800],[412,915]];
 var GEAR={bars:[{id:'mare',name:'Bara mare',kg:20}],handle:2,plates:[20,10,5,2.5,1.25,1,0.5],dbStep:null};
 var PROFILE={sex:'M',age:35,height:180,weight:83,name:'Test',bodySet:1};
 var GYM={sex:'M',age:35,height:178,weight:82,experience:'intermediar',equipment:'gym',hasBara:true,days:4,goal:'masa',morningRoutine:true,name:'Test',emphasis:'echilibrat'};
@@ -122,7 +122,9 @@ function layout(){
     var restOk=function(L,z,nm){
       assert(!L.err&&L.btnOk,tag+nm+': „Sunt gata” se vede întreg',L);
       assert(L.chartOk,tag+nm+': graficul e întreg deasupra lui „Sunt gata”',L);
-      assert(L.chart&&L.plates,tag+nm+': graficul și rândul cu discurile rămân pe ecran',L);
+      // v199: pe ecranele sub 620 px înălțime graficul din pauză e ascuns cu bună știință (regula @media din index.html); rândul cu discurile rămâne
+      if(z[1]>620)assert(L.chart&&L.plates,tag+nm+': graficul și rândul cu discurile rămân pe ecran',L);
+      else assert(L.plates,tag+nm+': rândul cu discurile rămâne pe ecran (graficul e ascuns pe ecranele foarte scunde)',L);
     };
 
     section(tag+'primul set: fără chenare goale, numărul de seturi lângă ținta de azi, încălzirea, socoteala discurilor');
