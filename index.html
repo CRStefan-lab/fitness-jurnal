@@ -672,6 +672,17 @@ body.in-session .ss-dock:has(>.show),body.in-session .ss-dock.on{display:flex}
 .pr-rank{width:26px;text-align:center;font-family:var(--fd);font-weight:700;font-size:16px;color:var(--muted2);flex-shrink:0}
 .pr-row.top .pr-rank{color:var(--amber)}
 
+/* v201: rândul „Jurnal” de sus, din Progres: semnul Jurnalului, numele lui mare, săgeata */
+.rb-rowlink.pg-jur{justify-content:flex-start;gap:12px;min-height:66px;margin:0;padding:8px 0;border-top:0;border-bottom:1px solid var(--line)}
+.rb-rowlink.pg-jur>svg:first-child{color:var(--text)}
+.rb-rowlink.pg-jur>span{flex:1;min-width:0}
+.rb-rowlink.pg-jur b{display:block;font-size:19px;font-weight:700;line-height:1.2}
+.rb-rowlink.pg-jur small{margin-top:2px}
+.rb-rowlink.pg-jur .nw{white-space:nowrap}
+.rb-stats:has(+.pg-jur){border-bottom:0}
+.rb-stats+.pg-jur{border-top:1px solid var(--line)}
+.ai-panel.jur-ai{margin-top:26px}
+#tab-istoric .week-nav{padding-top:14px}
 /* Progres → Jurnal */
 #weekSummary{font-size:13px;color:var(--muted);text-align:center;margin-bottom:12px}
 .hist-mid{flex:1;min-width:0}
@@ -2267,7 +2278,23 @@ body.in-session .upd-pill{display:none}
 
 <div id="tab-istoric" class="sec">
 <section class="rb-head cool rb-bleed"><button class="rb-back" onclick="jurBack()"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>Înapoi la Progres</button><div class="rb-ttl"><svg width="44" height="34" viewBox="0 0 44 34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l3 3 5-6M8 22l3 3 5-6M22 10h14M22 23h14"/></svg><span><h1>Jurnal</h1><small>tot ce ai notat, pe săptămâni</small></span></div></section>
-  <div class="ai-panel">
+  <!-- v201: Jurnalul se deschide pe săptămână și pe zilele ei (pentru ele vii aici); ce ai lucrat, rezumatul și exportul pentru AI vin după -->
+  <div class="week-nav">
+    <button class="week-nav-btn" id="weekPrev" onclick="changeWeek(-1)" aria-label="Săptămâna anterioară">‹</button>
+    <div class="week-nav-title">
+      <div id="weekTitle">Săptămâna curentă</div>
+      <div class="week-nav-sub" id="weekRange"></div>
+    </div>
+    <button class="week-nav-btn" id="weekNext" onclick="changeWeek(1)" aria-label="Săptămâna următoare">›</button>
+  </div>
+  <div id="weekSummary"></div>
+  <div id="hist-content"></div>
+  <div id="volumePanel"></div>
+
+  <div class="stitle">Rezumatul săptămânii</div>
+  <button class="btn btn-ghost" onclick="showWeeklyDigest(currentWeekOffset)">Vezi rezumatul săptămânii afișate</button>
+
+  <div class="ai-panel jur-ai">
     <div class="ai-strip"></div>
     <div style="padding:14px;display:flex;flex-direction:column;gap:10px">
       <div style="display:flex;align-items:center;gap:10px">
@@ -2284,22 +2311,6 @@ body.in-session .upd-pill{display:none}
       <div class="export-box" id="exportBox" style="display:none;margin-bottom:0">Apasă butonul pentru a genera exportul complet.</div>
     </div>
   </div>
-
-  <div class="stitle">Rezumatul săptămânii</div>
-  <button class="btn btn-ghost" onclick="showWeeklyDigest(currentWeekOffset)">Vezi rezumatul săptămânii afișate</button>
-
-  <div class="stitle">Istoricul</div>
-  <div class="week-nav">
-    <button class="week-nav-btn" id="weekPrev" onclick="changeWeek(-1)" aria-label="Săptămâna anterioară">‹</button>
-    <div class="week-nav-title">
-      <div id="weekTitle">Săptămâna curentă</div>
-      <div class="week-nav-sub" id="weekRange"></div>
-    </div>
-    <button class="week-nav-btn" id="weekNext" onclick="changeWeek(1)" aria-label="Săptămâna următoare">›</button>
-  </div>
-  <div id="weekSummary"></div>
-  <div id="volumePanel"></div>
-  <div id="hist-content"></div>
 </div>
 
 <div id="tab-setari" class="sec">
@@ -10706,6 +10717,9 @@ function progMainHtml(){
     else if(o.gainReps>0)third='<b>+'+o.gainReps+'</b><small>'+(o.gainReps===1?'repetare, în medie':'repetări, în medie')+'</small>';
     else third='<b>'+tot.sets.toLocaleString('ro-RO')+'</b><small>'+(tot.sets===1?'set':'seturi')+'</small>';
     h+='<div class="rb-stats"><div>'+RB_SETS+'<b>'+tot.workouts+'</b><small>'+(tot.workouts===1?'antrenament':'antrenamente')+'</small></div><div>'+RB_MEDAL+'<b>'+tot.records+'</b><small>'+(tot.records===1?'record':'recorduri')+'</small></div><div>'+RB_KG+third+'</div></div>';
+    // v201 (ownerul, 8 dec 2026: „se găsește foarte greu jurnalul… e scris mic și nu-ți sugerează că dacă apeși pe el apare ceva”): Jurnalul are un singur
+    // rând, cu numele lui, sus, imediat sub cifre (înainte era ultimul lucru din Progres, sub eticheta mică „Jurnal”, cu alt nume: „Toate antrenamentele”)
+    h+='<button class="rb-rowlink pg-jur" onclick="jurOpen()">'+RB_LIST+'<span><b>Jurnal</b><small><span>toate antrenamentele tale</span> · <span class="nw">aici corectezi un set</span></small></span>'+RB_CHEV+'</button>';
   }
   if(any)h+=rzCardHtml();
   h+='</section>';
@@ -10720,7 +10734,6 @@ function progMainHtml(){
     h+=progRepereRowHtml();
     h+=rzSectionHtml();
     if(advOn())h+=progAdvRowsHtml();
-    h+='<div class="rb-lab" style="padding-top:18px"><span>Jurnal</span><span>tot ce ai notat</span></div><div class="rb-prows">'+planRow('jurOpen()','Toate antrenamentele','pe săptămâni · aici corectezi un set')+'</div>';
   }
   return h+'<div style="height:16px"></div>';
 }
