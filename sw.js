@@ -1,6 +1,6 @@
 // Service Worker — toată aplicația pornește din copia de pe telefon, a versiunii instalate întregi (vezi „PORNIREA DIN
 // TELEFON" mai jos); atingerea notificărilor deschide aplicația.
-const CACHE = 'fitness-v195-azi-scurt';
+const CACHE = 'fitness-v196-versiunea-adevarata';
 const PRECACHE = ['./', './index.html', './manifest.json', './generator.js', './analytics.js', './coach.js', './privacy.html', './i18n-en.js',
   './fonts/atkinson-next-latin-ext.woff2',
   './fonts/atkinson-next-latin.woff2',
@@ -25,6 +25,8 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('message', e => {
   if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
+  // v196: pagina întreabă cu ce versiune merge (Setări → Versiune); răspunde service worker-ul care a servit-o
+  if (e.data && e.data.type === 'VER' && e.source) e.source.postMessage({ type: 'VER', v: CACHE });
 });
 
 // PORNIREA DIN TELEFON (v167). Fișierele aplicației se iau din copia de pe telefon, pusă toată odată la instalarea

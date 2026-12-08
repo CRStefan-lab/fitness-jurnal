@@ -2437,8 +2437,9 @@ body.in-session .upd-pill{display:none}
     <div class="rb-setrow"><span>Notificări</span><span id="infoNotif">verific…</span></div>
     <div class="rb-setrow"><span>Sincronizare</span><span id="infoSync">verific…</span></div>
     <div class="rb-setrow"><span>Rânduri în jurnal</span><span id="infoRows">—</span></div>
-    <p class="rb-pnote">Aplicația caută singură o versiune nouă de câte ori o deschizi. Când apare una, primești un buton „Actualizează”.</p>
-    <button class="rb-pill set-wide" style="margin-top:14px" onclick="manualUpdateCheck()">Caut o versiune nouă acum</button>
+    <p class="rb-pnote" id="infoSwWait" hidden></p>
+    <p class="rb-pnote">Aplicația caută singură o versiune nouă de câte ori o deschizi. Când apare una, primești butonul „Versiune nouă”; în timpul antrenamentului așteaptă până termini, ca să nu te scoată din el.</p>
+    <button class="rb-pill set-wide" style="margin-top:14px" id="infoSwBtn" onclick="manualUpdateCheck()">Caut o versiune nouă acum</button>
   </div>
 </div>
 
@@ -9523,18 +9524,35 @@ function setMainHtml(){
   h+=lab('Despre')+'<div class="rb-prows">';
   h+='<div class="rb-prow"><a class="rb-rowlink" href="./privacy.html" target="_blank" rel="noopener"><span>Confidențialitate<small>ce se păstrează și ce nu</small></span>'+RB_CHEV+'</a></div>';
   h+=planRow('setGo(\'despre\')','Starea aplicației','versiune și actualizare')+'</div>';
-  h+='<div class="rb-setrow" hidden><span>Versiune</span><span id="setVer" data-noi18n></span></div>';
+  h+='<div class="rb-setrow" hidden><span>Versiune</span><span id="setVer"></span></div>';
   return h+'<div style="height:16px"></div>';
 }
 function setSubHtml(v){return '<section class="rb-head rb-head0"><button class="rb-back" onclick="setGo(\'main\')">'+RB_BACK+'Înapoi la Setări</button></section><p class="rb-say rb-say0" style="margin-top:16px">'+SET_SUB[v][1]+'</p>';}
 function setVerFill(){
+  appVerInfo(function(run,next){
+    var el=document.getElementById('setVer');if(!el||!run)return;
+    el.innerHTML=appVerTxt(run,next);el.parentNode.hidden=false;
+  });
+}
+// v196: VERSIUNEA ADEVĂRATĂ. Setări arăta cea mai nouă copie de pe telefon, nu versiunea cu care merge pagina: versiunea nouă
+// se instalează în spate (și o șterge pe cea veche), dar pagina rămâne cea veche până la reîncărcare, iar în antrenament
+// reîncărcarea așteaptă (v189). Ownerul a văzut „v195” și mergea încă pe o versiune fără creionul din pauză.
+// Acum pagina întreabă la pornire service worker-ul care a servit-o (`VER`, sw.js) și ține minte răspunsul (`_runVer`);
+// o copie mai nouă pe telefon = versiunea care așteaptă.
+var _runVer=0;
+function appVerNum(c){var x=/^fitness-v(\d+)/.exec(c||'');return x?parseInt(x[1],10):0;}
+function appVerInfo(cb){
   try{
-    if(!window.caches)return;
+    if(!window.caches){cb(_runVer,0);return;}
     caches.keys().then(function(keys){
-      var m=0;keys.forEach(function(k){var x=/^fitness-v(\d+)/.exec(k);if(x)m=Math.max(m,parseInt(x[1],10));});
-      var el=document.getElementById('setVer');if(el&&m){el.textContent='v'+m;el.parentNode.hidden=false;}
-    }).catch(function(){});
-  }catch(e){}
+      var m=0;keys.forEach(function(k){m=Math.max(m,appVerNum(k));});
+      var run=_runVer||m;
+      cb(run,_runVer&&m>_runVer?m:0);
+    }).catch(function(){cb(_runVer,0);});
+  }catch(e){cb(_runVer,0);}
+}
+function appVerTxt(run,next){
+  return '<span data-noi18n>v'+run+'</span>'+(next?' · <span data-noi18n>v'+next+'</span> <span>așteaptă</span>':'');
 }
 function initSetari(){
   var c=document.getElementById('set-content');if(!c)return;
@@ -13043,10 +13061,16 @@ function updateInfo(){
   var rows=loadStore().rows.length;
   set('infoRows',rows);
   if('serviceWorker' in navigator){
-    caches.keys().then(function(keys){
-      var fk=keys.filter(function(k){return k.indexOf('fitness-v')===0;}).sort(function(a,b){return (parseInt(b.slice(9))||0)-(parseInt(a.slice(9))||0);});
-      var v=fk[0]?'v'+(parseInt(fk[0].slice(9),10)||'?'):'—';
-      set('infoSw','<span data-noi18n>'+v+'</span>');
+    appVerInfo(function(run,next){
+      set('infoSw',run?appVerTxt(run,next):'—');
+      var w=document.getElementById('infoSwWait'),b=document.getElementById('infoSwBtn');
+      if(w){
+        w.hidden=!next;
+        if(next)w.innerHTML='<span>Versiunea nouă,</span> <span data-noi18n>v'+next+'</span><span>, e deja pe telefon.</span> '+
+          (updHold()?'<span>Se pune singură după antrenament, ca să nu te scoată din el. O poți pune și acum: te întorci exact unde erai.</span>'
+                    :'<span>Se pune singură când redeschizi aplicația, sau acum, de aici.</span>');
+      }
+      if(b)b.textContent=next?'Pun versiunea nouă acum':'Caut o versiune nouă acum';
     });
   }else{set('infoSw','—');}
 }
@@ -15852,9 +15876,12 @@ window.addEventListener('load',function(){
   // Service Worker cu auto-update
   if('serviceWorker' in navigator){
     _hadSWController=!!navigator.serviceWorker.controller;
+    // v196: versiunea cu care merge pagina = cea a service worker-ului care a servit-o (întrebat acum, înainte de o versiune nouă)
+    try{if(navigator.serviceWorker.controller)navigator.serviceWorker.controller.postMessage({type:'VER'});}catch(e){}
     // Atingerea mementoului de copie (v167): service worker-ul aduce aplicația în față și cere „Copie de siguranță”
     navigator.serviceWorker.addEventListener('message',function(ev){
       var d=ev.data||{};
+      if(d.type==='VER'){if(!_runVer)_runVer=appVerNum(d.v);return;}
       if(d.type==='NOTIF_OPEN'&&d.action==='backup'&&!sessionOpen&&!document.querySelector('.onboarding.show'))setOpen('copie');
     });
     navigator.serviceWorker.register('./sw.js').then(function(reg){
@@ -15881,7 +15908,7 @@ window.addEventListener('load',function(){
       // (altfel userul nou pierdea wizard-ul), iar în mijlocul unui set nu mai pierzi timer-ul/valorile tastate.
       var refreshing=false;
       navigator.serviceWorker.addEventListener('controllerchange',function(){
-        if(!_hadSWController){_hadSWController=true;return;}
+        if(!_hadSWController){_hadSWController=true;try{if(!_runVer&&navigator.serviceWorker.controller)navigator.serviceWorker.controller.postMessage({type:'VER'});}catch(e){}return;}
         if(refreshing)return;
         if(_userWantsUpdate){refreshing=true;window.location.reload();return;}
         _swActivated=true;
