@@ -143,9 +143,13 @@ function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
   section('Importul unui fișier mai vechi decât ce ai notat');
   assert((await todayRows())===3,'azi sunt trei seturi înainte de import',await todayRows());
   dialogs=[];accept=true;
-  await Promise.all([page.waitForNavigation({timeout:15000}),page.setInputFiles('#fileImport',{name:'fitness-data vechi.json',mimeType:'application/json',buffer:Buffer.from(file)})]);
+  // v191: întrebarea e o foaie a aplicației (#askDlg), nu fereastra gri a browserului
+  await page.setInputFiles('#fileImport',{name:'fitness-data vechi.json',mimeType:'application/json',buffer:Buffer.from(file)});
+  await page.waitForSelector('#askDlg.show',{timeout:5000});
+  var askTxt=await page.evaluate(function(){return document.getElementById('askBody').innerText;});
+  assert(dialogs.length===0&&/după|nu sunt în fișier|mai nou/i.test(askTxt),'înainte de import, spune (în foaia aplicației) că fișierul nu are ce ai notat după el',{d:dialogs,t:askTxt});
+  await Promise.all([page.waitForNavigation({timeout:15000}),page.click('#askDlg .ask-btns button:first-child')]);
   await ready(page);
-  assert(dialogs.length===1&&/după|nu sunt în fișier|mai nou/i.test(dialogs[0]),'înainte de import, spune că fișierul nu are ce ai notat după el',dialogs[0]);
   assert((await todayRows())===0,'importul a pus jurnalul din fișier',await todayRows());
   var before=await snapOf('inainte');
   assert(before&&before.n===4&&before.why==='import','ce era pe telefon e păstrat în „Înainte de ultima schimbare"',before);
@@ -165,6 +169,8 @@ function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
   var file2=JSON.parse(file);file2.settings.app_theme='mare';
   dialogs=[];accept=true;
   await page.setInputFiles('#fileImport',{name:'fitness-data.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(file2))});
+  await page.waitForSelector('#askDlg.show',{timeout:5000});
+  await page.click('#askDlg .ask-btns button:first-child');
   await page.waitForTimeout(1500);
   var after=await page.evaluate(function(){return {flag:window._fara_reload,theme:localStorage.getItem('app_theme'),toast:document.getElementById('toast').innerText};});
   assert(after.flag===1,'aplicația nu se reîncarcă de parcă ar fi mers',after.flag);
