@@ -303,20 +303,22 @@ input:checked + .slider:before{transform:translateX(20px);background:#fff}
 .hist-card{margin-bottom:0}
 .hist-card-hd{padding:13px 0;display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none}
 .hist-date-col{display:flex;flex-direction:column;align-items:center;width:42px;flex-shrink:0}
-.hist-date-day{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.hist-date-day{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.04em}
 .hist-card.trained .hist-date-day{color:var(--acc2)}
 .hist-date-num{font-size:24px;font-weight:700;line-height:1}
 .hist-viz{display:flex;gap:3px;align-items:center;margin-top:6px}
 .hist-viz>div{height:5px;border-radius:2px}
 .hist-ton{font-size:22px;font-weight:700;line-height:1}
-.hist-ton-lbl{font-size:11px;color:var(--muted);margin-top:2px}
+.hist-ton-lbl{font-size:13px;color:var(--muted);margin-top:2px}
 .hist-card-bd{display:none;padding:0 0 10px}
 .hist-card.open .hist-card-bd{display:block}
 .hist-ex{padding:9px 0 9px 54px;border-bottom:1px dashed var(--bd);font-size:14px}
 .hist-ex:last-child{border-bottom:none}
 .hist-ex-nm{font-weight:600;margin-bottom:6px}
 .hist-sets{display:flex;flex-wrap:wrap;gap:5px}
-.hist-set{font-family:var(--fd);font-weight:600;font-size:13.5px;background:var(--s2);color:var(--text);border:none;border-radius:7px;padding:5px 9px;cursor:pointer}
+.hist-set{font-family:var(--fd);font-weight:600;font-size:14px;background:var(--s2);color:var(--text);border:none;border-radius:7px;padding:5px 9px;cursor:pointer;white-space:nowrap}
+.hist-set>small{font-size:13px;font-weight:500;color:var(--muted);margin-right:3px}
+.hist-set.pr>small{color:inherit;opacity:.75}
 .hist-set:active{background:var(--s3)}
 .hist-set.pr{background:rgba(232,184,74,.14);color:var(--amber)}
 .ai-panel{border:1px solid var(--bd);border-radius:var(--r);margin-bottom:14px}
@@ -329,12 +331,12 @@ input:checked + .slider:before{transform:translateX(20px);background:#fff}
 .vol-row{margin-bottom:12px}
 .vol-hd{display:flex;align-items:baseline;gap:7px;margin-bottom:5px}
 .vol-name{font-size:14px;font-weight:600}
-.vol-status{font-size:11px;font-weight:700;padding:2px 6px;border-radius:5px}
+.vol-status{font-size:13px;font-weight:700;padding:2px 6px;border-radius:5px}
 .vol-status.low{background:rgba(232,184,74,.14);color:var(--amber)}
 .vol-status.ok{background:rgba(123,201,138,.14);color:var(--green)}
 .vol-status.high{background:rgba(240,106,91,.14);color:var(--red)}
 .vol-val{font-size:17px;font-weight:700;margin-left:auto}
-.vol-val small{font-size:11px;color:var(--muted);font-weight:600;font-family:var(--fb)}
+.vol-val small{font-size:13px;color:var(--muted);font-weight:600;font-family:var(--fb)}
 .vol-track{position:relative;height:8px;background:var(--s2);border-radius:4px}
 .vol-band{position:absolute;top:0;bottom:0;background:rgba(123,201,138,.12);border-left:1px dashed rgba(123,201,138,.6);border-right:1px dashed rgba(123,201,138,.6)}
 .vol-fill{position:absolute;top:1px;bottom:1px;left:1px;border-radius:3px;width:0;transition:width .7s cubic-bezier(.25,.9,.3,1)}
@@ -381,7 +383,7 @@ input:checked + .slider:before{transform:translateX(20px);background:#fff}
 .g-lbl{font-weight:700;color:var(--muted);font-size:12px;width:56px;flex-shrink:0;padding-top:2px}
 .ex-thumb{width:36px;height:38px;border-radius:10px;background:var(--s2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .video-btn{display:block;width:100%;background:transparent;border:1px solid var(--bd2);color:var(--text);border-radius:12px;padding:12px;font-size:14px;font-weight:700;text-align:center;text-decoration:none;margin-top:10px}
-.video-note{font-size:12px;line-height:1.5;color:var(--muted);margin:8px 2px 0}
+.video-note{font-size:13px;line-height:1.5;color:var(--muted);margin:8px 2px 0}
 .video-cue{font-size:13px;line-height:1.5;color:var(--text);margin:14px 2px 0}
 .video-cue b{font-weight:700}
 .video-cue+.video-btn{margin-top:8px}
@@ -503,7 +505,7 @@ html[data-mode="light"] .toast,html[data-mode="light"] .undo-toast,html[data-mod
 .coach.warn{border-left-color:var(--amber);background:rgba(232,184,74,.1)}
 
 .trend{font-weight:700;margin-left:4px}
-.rir-hist{margin-left:6px;font-size:12.5px;color:var(--muted);font-weight:400}
+.rir-hist{margin-left:6px;font-size:13px;color:var(--muted);font-weight:400}
 .hint{margin:10px 0 0;font-size:13.5px;color:var(--muted);line-height:1.5;padding-left:12px;border-left:2px solid var(--bd)}
 .hint b{color:var(--text);font-weight:600}
 .hint.warm{border-left-color:var(--amber)}
@@ -534,7 +536,7 @@ html[data-mode="light"]{--green-rgb:46,139,74;--hi:rgba(255,255,255,.7);--lo:rgb
 
 /* Titluri de secțiune ale agendei */
 .ag-st{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:22px 0 4px;font-weight:700;font-size:15.5px}
-.ag-st span{font-size:12.5px;color:var(--muted);font-weight:500}
+.ag-st span{font-size:13px;color:var(--muted);font-weight:500}
 
 .ag-chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border-radius:999px;padding:8px 12px;background:var(--s2);color:var(--text);border:1px solid transparent;box-shadow:0 1px 0 var(--hi) inset;white-space:nowrap}
 .ag-chip b{font-family:var(--fd);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
@@ -552,7 +554,7 @@ html[data-mode="light"]{--green-rgb:46,139,74;--hi:rgba(255,255,255,.7);--lo:rgb
 
 .ag-rm{flex:1;min-width:0}
 .ag-rt{display:block;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600;font-size:15px;line-height:1.25}
-.ag-rs{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}
+.ag-rs{display:block;font-size:13px;color:var(--muted);margin-top:3px}
 .ag-row.skipped .ag-rt{color:var(--muted)}
 .ag-row.skipped .ag-rs{color:var(--amber)}
 .ag-row.add .ag-rt{color:var(--acc2)}
@@ -662,7 +664,7 @@ body.in-session .ss-dock:has(>.show),body.in-session .ss-dock.on{display:flex}
 .pg-tile .svi.hot{color:var(--orange)}.pg-tile .svi.gold{color:var(--amber)}.pg-tile .svi.cool{color:var(--blue)}
 .pg-tile b{display:block;font-family:var(--fd);font-weight:700;font-size:24px;line-height:1;font-variant-numeric:tabular-nums}
 .pg-tile b small{font-size:13px;color:var(--muted);font-weight:600;margin-left:3px}
-.pg-tile span{display:block;font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.25}
+.pg-tile span{display:block;font-size:13px;color:var(--muted);margin-top:4px;line-height:1.25}
 .pg-tile em{font-style:normal;font-weight:600}
 
 .pr-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd)}
@@ -674,7 +676,7 @@ body.in-session .ss-dock:has(>.show),body.in-session .ss-dock.on{display:flex}
 #weekSummary{font-size:13px;color:var(--muted);text-align:center;margin-bottom:12px}
 .hist-mid{flex:1;min-width:0}
 .hist-ttl{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hist-meta{font-size:12.5px;color:var(--muted);margin-top:2px}
+.hist-meta{font-size:13px;color:var(--muted);margin-top:2px}
 .hist-viz i{display:block;height:5px;border-radius:2px;background:var(--c,var(--acc));min-width:6px}
 .hist-right{text-align:right;flex-shrink:0}
 .hist-ton-lbl{white-space:nowrap}
@@ -683,13 +685,13 @@ body.in-session .ss-dock:has(>.show),body.in-session .ss-dock.on{display:flex}
 .hist-ex{position:relative}
 .hist-ex::before{content:'';position:absolute;left:44px;top:12px;bottom:12px;width:3px;border-radius:2px;background:var(--c,transparent)}
 .hist-ex.skip::before,.hist-ex.note::before{display:none}
-.hist-ex-nm span{color:var(--muted);font-weight:400;font-size:12.5px}
+.hist-ex-nm span{color:var(--muted);font-weight:400;font-size:13px}
 .hist-set.add{background:transparent;color:var(--amber);border:1px dashed rgba(232,184,74,.5)}
 .hist-ex.skip .hist-ex-nm{color:var(--muted);margin-bottom:0}
 .hist-ex.skip .hist-ex-nm span{color:var(--amber)}
 .hist-ex.note{font-size:13px;color:var(--muted);line-height:1.5}
 .vol-panel{margin:6px 0 20px}
-.vol-axis{position:relative;height:14px;margin:8px 0 3px;font-family:var(--fd);font-size:11px;color:var(--muted)}
+.vol-axis{position:relative;height:17px;margin:8px 0 3px;font-family:var(--fd);font-size:13px;color:var(--muted)}
 .vol-axis span{position:absolute;left:0;transform:translateX(-50%)}
 .vol-axis span:first-child{transform:none}
 .vol-axis .b{color:var(--green)}
@@ -699,7 +701,13 @@ body.in-session .ss-dock:has(>.show),body.in-session .ss-dock.on{display:flex}
 .vol-name::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c,var(--muted));margin-right:7px;vertical-align:1px}
 .vol-hint{background:var(--acc-soft);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:13.5px;line-height:1.5}
 .vol-hint b{font-weight:700}
-.vol-note{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.5}
+.vol-note{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.5}
+/* v197: Jurnalul fără litere sub 13 px; cifrele omului la vedere, explicațiile sub „De ce așa?” */
+.vol-facts{margin-top:10px}.vol-facts .vol-note{margin-top:4px;font-size:14px;color:var(--text)}.vol-facts .vol-note b{font-weight:600}
+.vol-why{margin-top:12px}.vol-why>summary{list-style:none;cursor:pointer;display:block}.vol-why>summary::-webkit-details-marker{display:none}
+.vol-why>summary .rb-pill{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px}
+.vol-why[open]>summary .rb-pill{background:var(--acc);color:var(--acc-fg);border-color:var(--acc)}
+.vol-why .vol-note{font-size:14px;line-height:1.5;color:var(--text)}
 
 /* ═══════════════════════════════════════════════════════════════
    NIVELUL URMĂTOR, lotul C (v111): Nutriție (inelul macro-urilor),
@@ -870,7 +878,7 @@ a{color:var(--acc)}
 .hdr-streak{color:var(--muted);font-weight:600}
 /* Bara de jos: iconiță + nume, culoarea doar pe fila activă */
 .bnav{border-top:1px solid var(--line);background:var(--bg)}
-.nb{font-size:12.5px;font-weight:500}
+.nb{font-size:13px;font-weight:500}
 .nb .ico,.nb.act .ico{background:none;width:auto}
 .nb.act{color:var(--acc);font-weight:700}
 /* Titluri de secțiune */
@@ -981,7 +989,7 @@ body.on-azi .install-hint,body.sub-screen .hdr,body.sub-screen .install-hint{dis
 .rb-say{margin:4px 0 0;font-size:23px;line-height:1.25;font-weight:600;text-wrap:balance;min-height:58px}
 .rb-state{display:grid;grid-template-columns:18px minmax(70px,auto) auto;gap:8px;align-items:center;justify-content:start;font-size:15px}
 .rb-state>svg{color:var(--text)}
-.rb-state small{display:block;font-size:12.5px;line-height:1.1;color:var(--muted)}
+.rb-state small{display:block;font-size:13px;line-height:1.1;color:var(--muted)}
 .rb-dots{display:flex}
 .rb-dot{width:40px;height:40px;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center}
 .rb-dot i{width:14px;height:14px;border-radius:50%;background:var(--line)}
@@ -1698,7 +1706,7 @@ html[data-theme="contrast"] .pg-tile.dg-gold{background:none;border-color:var(--
 .rb-rir{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
 .rb-rir button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:84px;padding:6px 2px;border:1.5px solid var(--acc);border-radius:12px;background:none;color:var(--acc);font:inherit}
 .rb-rir button b{font-size:26px;line-height:1}
-.rb-rir button small{font-size:12px;line-height:1.2;color:var(--muted);text-align:center}
+.rb-rir button small{font-size:13px;line-height:1.2;color:var(--muted);text-align:center}
 /* v188: răspunsul dat, când îl schimbi: plin, ca să se vadă ce era */
 .rb-rir button.on{background:var(--acc);color:var(--acc-fg)}
 .rb-rir button.on small{color:var(--acc-fg)}
@@ -1725,7 +1733,7 @@ body.on-azi .hdr-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-height:760px){.rb-fw{margin-top:10px}.rb-fw+.rb-next{margin-top:10px}}
 /* v172: ÎNLOCUIRILE — variantele cu ce înseamnă (etichete mici) și fișa exercițiului */
 .rb-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-.rb-chip{display:inline-block;font-size:12.5px;line-height:1;padding:5px 8px;border:1px solid var(--line);border-radius:999px;color:var(--text);font-weight:500}
+.rb-chip{display:inline-block;font-size:13px;line-height:1;padding:5px 8px;border:1px solid var(--line);border-radius:999px;color:var(--text);font-weight:500}
 .rb-chip.on{border-color:transparent;background:var(--band);color:var(--ink);font-weight:600}
 .rb-opt .rb-chips{margin-top:7px}
 .rb-opt small{display:block}
@@ -3708,7 +3716,7 @@ function aziTarget(e,firstStar,week){
     var lm=a.lastStr.match(/(\d+)×([\d.]+)/);
     lbl={deload:'deload',hold:'repeți',below_min:'atinge minimul',light:'zi ușoară'}[a.type];
     if(!lbl&&a.bw&&r)lbl=a.type==='harder'?'variantă mai grea':(parseInt(r[1],10)>a.lastReps?'+'+(parseInt(r[1],10)-a.lastReps)+' rep':'');
-    if(!lbl&&lm&&m&&r)lbl=a.type==='at_max'?'+'+Math.round((parseFloat(m[1])-parseFloat(lm[2]))*100)/100+' kg':'+'+(parseInt(r[1],10)-parseInt(lm[1],10))+' rep';
+    if(!lbl&&lm&&m&&r)lbl=a.type==='at_max'?'+'+rbNum(parseFloat(m[1])-parseFloat(lm[2]))+' kg':'+'+(parseInt(r[1],10)-parseInt(lm[1],10))+' rep';
     if(!lbl)lbl='ca data trecută';
     up=a.type==='at_max'||a.type==='in_range'||a.type==='over_top';
   }
@@ -4766,10 +4774,6 @@ function moveStep(d){
 function moveSheetRefresh(){var b=document.getElementById('aziSheetBody');if(b)b.innerHTML=moveSheetHtml();}
 // Jurnal („Ce ai lucrat”) și bilanțul săptămânii: minutele săptămânii privite
 function moveWeekAt(off){var d=new Date();d.setDate(d.getDate()+(off||0)*7);return Analytics.moveWeek(loadStore().rows,d);}
-function volMoveNote(off){
-  var w=moveWeekAt(off);
-  return '<p class="vol-note vol-move"><b><span>Mișcare:</span></b> <span>'+w.total+' din '+w.target+' de minute</span> <span>de mers alert sau altceva care ridică pulsul'+(w.ok?': acoperit':'')+'. Le notezi pe Azi. Se numără separat de forță (OMS 2020).</span></p>';
-}
 
 function aziHasWorked(){return loadStore().rows.some(function(r){return r.type==='antrenament';});}
 function renderToday(){
@@ -5225,6 +5229,8 @@ function rbEqIcon(name){
   else k=(g&&g.tag&&/ganter/.test(g.tag))?'gantere':'corp';
   return RB_EQ[k];
 }
+// o zecimală, mereu („6,8”, „7,0”): mediile și diferențele din rezumatul săptămânii
+function rbDec1(v){var s=(Math.round((parseFloat(v)||0)*10)/10).toFixed(1);return window.APP_LANG==='en'?s:s.replace('.',',');}
 function rbNum(v){var s=String(Math.round((parseFloat(v)||0)*100)/100);return window.APP_LANG==='en'?s:s.replace('.',',');}
 function rbTgt(kg,reps){return parseFloat(kg)>0?rbNum(kg)+' kg × '+rbNum(reps):roCount(parseFloat(reps)||0,'repetare','repetări');}
 function rbE1(kg,reps){kg=parseFloat(kg)||0;reps=parseFloat(reps)||0;return kg>0?kg*(1+reps/30):reps;}
@@ -8221,7 +8227,7 @@ function saveQuickWeight(val){
   });
   row.weight=w;
   addRow(row);
-  showToast('Greutate salvată: '+w+' kg ✓',null,true);
+  showToast('Greutate salvată: '+rbNum(w)+' kg ✓',null,true);
 }
 
 function updateRating(id,val){
@@ -8976,7 +8982,7 @@ function nutWeights(){
 }
 function nutWeightChip(){
   var ms=nutWeights(),l=ms[ms.length-1];
-  return '<button class="ag-chip'+(l?'':' todo')+'" onclick="nutScaleOpen()">'+svi('scale')+(l?parseFloat(l.weight)+' kg':'Cântar')+'</button>';
+  return '<button class="ag-chip'+(l?'':' todo')+'" onclick="nutScaleOpen()">'+svi('scale')+(l?rbNum(l.weight)+' kg':'Cântar')+'</button>';
 }
 // Plăcuța greutății: ultimele 5 măsurători ca bare + diferența pe ~30 de zile
 // ÎMBUNĂTĂȚIREA 3 (v130): cu ≥ 4 cântăriri în 14 zile, plăcuța arată media pe 7 zile și trendul pe săptămână
@@ -8991,7 +8997,7 @@ function nutWeightTile(){
   var d=Math.round((parseFloat(last.weight)-parseFloat(ref.weight))*10)/10;
   var days=Math.max(1,Math.round((ld-parseRoDate(ref.date))/86400000));
   var vals=ms.slice(-5).map(function(m){return parseFloat(m.weight);});
-  return '<button class="pg-tile nt-tile" onclick="showTab(\'progres\');progGo(\'greutate\')"><span>Greutatea ta</span><b>'+parseFloat(last.weight)+'<small>kg</small></b><span class="nt-tr">'+trendBarsHtml(vals)+'<em class="'+(d<=0?'ag-up':'ag-dn')+'">'+(d>0?'+':(d<0?'−':''))+Math.abs(d)+' kg</em> în '+roCount(days,'zi','zile')+'</span></button>';
+  return '<button class="pg-tile nt-tile" onclick="showTab(\'progres\');progGo(\'greutate\')"><span>Greutatea ta</span><b>'+rbNum(last.weight)+'<small>kg</small></b><span class="nt-tr">'+trendBarsHtml(vals)+'<em class="'+(d<=0?'ag-up':'ag-dn')+'">'+(d>0?'+':(d<0?'−':''))+Math.abs(d)+' kg</em> în '+roCount(days,'zi','zile')+'</span></button>';
 }
 function renderNutritionAuto(){
   var n=customNutrition;
@@ -9000,7 +9006,7 @@ function renderNutritionAuto(){
   if(vw)vw.style.display='none';
   var goalLabel={fit:'Formă și sănătate',slabit:'Slăbit',recomp:'Recompoziție',masa:'Masă musculară'}[customMeta&&customMeta.goal]||'';
   document.getElementById('nutDayHdr').innerHTML='<div class="nt-head"><div class="nt-sub">'+(goalLabel?'<b>'+goalLabel+'</b> · ':'')+'necesar estimat '+n.tdee+' kcal</div>'+nutWeightChip()+'</div>';
-  document.getElementById('nutMacros').innerHTML=macroVisualHtml(n.protein,n.carbs,n.fat,n.kcal,n.basedOn?'calculat pentru '+n.basedOn.weight+' kg':'calculat pe profilul tău');
+  document.getElementById('nutMacros').innerHTML=macroVisualHtml(n.protein,n.carbs,n.fat,n.kcal,n.basedOn?'calculat pentru '+rbNum(n.basedOn.weight)+' kg':'calculat pe profilul tău');
   var html='<div class="ag-st">Ținte zilnice</div><div class="ag-rows">';
   html+='<div class="ag-row nt-row"><span class="gl-ico">'+svi('egg')+'</span><span class="ag-rm"><span class="ag-rt">Proteine</span><span class="ag-rs">împărțite în 3–4 mese</span></span><span class="nt-kc">'+n.protein+' g</span></div>';
   html+='<div class="ag-row nt-row"><span class="gl-ico">'+svi('drop')+'</span><span class="ag-rm"><span class="ag-rt">Apă</span><span class="ag-rs">35 ml pe kilogram de corp</span></span><span class="nt-kc">'+n.waterL+' L</span></div>';
@@ -11881,7 +11887,7 @@ function renderHistoric(){
       html+='</div>';
     }else{
       var mParts=[];
-      if(D.weight)mParts.push('Cântar '+D.weight+' kg');
+      if(D.weight)mParts.push('Cântar '+rbNum(D.weight)+' kg');
       if(morningTotal)mParts.push('Dimineața '+morningDone+'/'+morningTotal);
       if(D.checks.length)mParts.push('Obiective '+chkDone);
       if(mParts.length)html+='<div class="hist-meta">'+mParts.join(' · ')+'</div>';
@@ -11895,6 +11901,8 @@ function renderHistoric(){
     html+='<div class="card-chev" aria-hidden="true"></div></div>';
     // Corpul: seturile ca pastile (atinge = corectezi, + = adaugi), săritele, dimineața și obiectivele
     html+='<div class="hist-card-bd">';
+    // v197 (a treia bucată din „e prea mult scris și cifre?”): seturile se scriu ca în tot restul aplicației, „20 kg × 9”
+    // (înainte „S1 · 9×20”, adică repetări × kg, pe dos), cu numărul setului mic în față și virgulă la zecimale
     D.exOrder.forEach(function(ex){
       var sets=D.exercises[ex].sort(function(a,b){return a.set-b.set;});
       var exEnc=encKey(ex);
@@ -11904,8 +11912,8 @@ function renderHistoric(){
       html+='<div class="hist-ex g-'+groupOf(ex)+'"><div class="hist-ex-nm">'+escHtml(ex)+' <span>'+sets.length+'/'+tot+'</span></div><div class="hist-sets">';
       for(var setNum=1;setNum<=tot;setNum++){
         var found=null;for(var si=0;si<sets.length;si++){if(sets[si].set===setNum){found=sets[si];break;}}
-        if(found)html+='<button class="hist-set'+(found.pr?' pr':'')+'" onclick="openEdit(\''+encKey(d)+'\',\''+exEnc+'\','+setNum+')" aria-label="Corectează setul '+setNum+'">S'+setNum+' · '+found.reps+'×'+found.kg+(found.pr?' '+svi('medal'):'')+'</button>';
-        else html+='<button class="hist-set add" onclick="openAddSet(\''+encKey(d)+'\',\''+exEnc+'\','+setNum+')">+ S'+setNum+'</button>';
+        if(found)html+='<button class="hist-set'+(found.pr?' pr':'')+'" onclick="openEdit(\''+encKey(d)+'\',\''+exEnc+'\','+setNum+')" aria-label="Corectează setul '+setNum+'"><small data-noi18n>'+setNum+'</small> <span>'+rbTgt(found.kg,found.reps)+'</span>'+(found.pr?' '+svi('medal'):'')+'</button>';
+        else html+='<button class="hist-set add" onclick="openAddSet(\''+encKey(d)+'\',\''+exEnc+'\','+setNum+')">+ setul '+setNum+'</button>';
       }
       html+='</div></div>';
     });
@@ -11914,7 +11922,7 @@ function renderHistoric(){
     });
     if(morningTotal||D.checks.length||(D.weight&&trained)){
       var parts=[];
-      if(D.weight&&trained)parts.push('Cântar: '+D.weight+' kg');
+      if(D.weight&&trained)parts.push('Cântar: '+rbNum(D.weight)+' kg');
       if(morningTotal)parts.push('Dimineața: '+morningDone+'/'+morningTotal+' bifate');
       var doneList=D.checks.filter(function(c){return c.value==='DA';}).map(function(c){return escHtml(chkLbl[c.item]||c.item);});
       if(doneList.length)parts.push('Obiective: '+doneList.join(', '));
@@ -12123,7 +12131,7 @@ function volHealthHint(data,m){
   if(v.kind==='days')return 'O singură zi de forță săptămâna asta. Pentru sănătate, ținta e două pe săptămână.';
   return pr?'Cu ce mai ai programat, împinsul, trasul și picioarele ajung fiecare la cel puțin '+m.lo+' seturi. Pentru sănătate și formă, e destul.':'Împins, tras și picioare: fiecare are cel puțin '+m.lo+' seturi. Pentru sănătate și formă, e destul. Ține-o așa.';
 }
-function volFmt(v){return v%1===0?String(v):v.toFixed(1);}
+function volFmt(v){return v%1===0?String(v):rbNum(Math.round(v*10)/10);}
 // Un rând din panou: numele, eticheta (sau nimic), seturile făcute → proiecția, bara cu zona țintă
 function volRowHtml(o){
   var h='<div class="vol-row g-'+o.cls+'"><div class="vol-hd"><span class="vol-name">'+o.label+'</span>'+(o.st?'<span class="vol-status '+o.st+'">'+o.stLbl+'</span>':'')+'<span class="vol-val">'+volFmt(o.val)+(o.proj!=null&&o.proj!==o.val?' <small>→ '+volFmt(o.proj)+'</small>':'')+' <small>seturi</small></span></div>';
@@ -12132,10 +12140,17 @@ function volRowHtml(o){
 }
 // health = măsura de sănătate: raportul tras / împins apare doar când e sub 1:1 și spune că brațele nu intră în el
 // (rândurile de sus le numără, deci cifrele diferă)
+// v197 (a treia bucată din „e prea mult scris și cifre?”): sub bare rămân la vedere doar verdictul și cifrele omului (exerciții mici,
+// minutele de mișcare, jumătățile de set); explicațiile (cum se citește bara, de unde vine ținta, ce se numără) stau, toate, sub un
+// singur „De ce așa?” care se deschide pe loc. Nimic nu s-a șters.
+var VOL_PROJ_WHY='Săptămâna nu s-a terminat: bara plină = seturile făcute, conturul = proiecția (făcute + ce mai ai programat până duminică). Verdictul e dat pe proiecție.';
+function volWhyHtml(paras){
+  paras=(paras||[]).filter(Boolean);
+  return paras.length?'<details class="vol-why"><summary><span class="rb-pill">De ce așa?</span></summary>'+paras.map(function(x){return '<p class="vol-note">'+x+'</p>';}).join('')+'</details>':'';
+}
 function volTailHtml(data,health){
   var h='',ppw=weekPullPush(currentWeekOffset,data.inProgress);
   if((ppw.pull||ppw.push)&&(!health||ppw.low))h+='<p class="vol-note'+(ppw.low?' vol-warn':'')+'"><b>Tras / împins:</b> '+ppFmt(ppw).replace(' ⚠️ sub 1:1','')+(health?' (fără brațe)':'')+(data.inProgress?' (proiecție)':'')+(ppw.low?'. Tragi mai puțin decât împingi: umerii au nevoie de cel puțin 1:1. Adaugă ramat sau reverse fly.':'.')+'</p>';
-  if(data.inProgress)h+='<p class="vol-note">Săptămâna nu s-a terminat: bara plină = seturile făcute, conturul = proiecția (făcute + ce mai ai programat până duminică). Verdictul e dat pe proiecție.</p>';
   return h;
 }
 function volGrowthHtml(data){
@@ -12153,8 +12168,8 @@ function volGrowthHtml(data){
   });
   if(data.zeros.length)html+='<p class="vol-note">'+(pr?'Fără volum nici planificat săptămâna asta: ':'Fără volum săptămâna asta: ')+data.zeros.join(' · ')+'</p>';
   html+='<div class="vol-hint">'+volumeHint(data)+'</div>'+volTailHtml(data);
-  html+='<p class="vol-note">10–20 seturi pe mușchi pe săptămână = zona cu cel mai mult câștig pentru efortul pus; peste ea mușchiul mai crește puțin, dar fiecare set aduce tot mai puțin (Pelland 2025, 67 de studii). Exercițiile compuse numără ½ set pentru mușchii secundari (împinsul → ½ triceps). Banda verde de pe fiecare bară e ținta.</p>'+volHalfNote(data);
-  html+='<p class="vol-note">Măsura asta e pentru obiectivul „Masă musculară”. Cu alt obiectiv ales în Plan, aici apare măsura de sănătate și formă.</p>';
+  html+=volHalfNote(data);
+  html+=volWhyHtml([pr?VOL_PROJ_WHY:'','10–20 seturi pe mușchi pe săptămână = zona cu cel mai mult câștig pentru efortul pus; peste ea mușchiul mai crește puțin, dar fiecare set aduce tot mai puțin (Pelland 2025, 67 de studii). Exercițiile compuse numără ½ set pentru mușchii secundari (împinsul → ½ triceps). Banda verde de pe fiecare bară e ținta.','Măsura asta e pentru obiectivul „Masă musculară”. Cu alt obiectiv ales în Plan, aici apare măsura de sănătate și formă.']);
   return html+'</div>';
 }
 // v174: măsura de sănătate și formă. Trei rânduri (împins, tras, picioare) cu pragul de 4 seturi; trunchiul fără verdict;
@@ -12175,10 +12190,14 @@ function volHealthHtml(data,m){
   });
   var sm=(pr&&f.proj?f.proj.small:f.done.small)||0;
   html+='<div class="vol-hint">'+volHealthHint(data,m)+'</div>'+volTailHtml(data,true);
-  if(sm>0)html+='<p class="vol-note vol-small"><b><span>Exerciții mici:</span></b> <span>'+roCount(sm,'set','seturi')+'</span> <span>la exerciții care lucrează un singur mușchi, cum sunt cele pentru brațe, umeri sau gambe'+(pr?', cu ce mai ai programat':'')+'. Ajută, dar nu intră în cele trei rânduri de sus.</span></p>';
-  html+='<p class="vol-note">Pentru sănătate și formă ajung două zile de forță pe săptămână în care lucrezi tot corpul (OMS 2020), cu cel puțin '+m.lo+' seturi la împins, la tras și la picioare (Iversen 2021). Se numără exercițiile mari, cele care lucrează mai mulți mușchi odată: împins, ramat, genuflexiuni, îndreptări. Mai multe seturi cresc mai mult mușchiul, dar obiectivul tău nu le cere. Zona verde de pe fiecare bară e ținta.</p>';
-  html+=volMoveNote(currentWeekOffset);
-  html+='<p class="vol-note">Cu „Masă musculară” ales în Plan, aici apare măsura pe fiecare mușchi.</p>';
+  var mvW=moveWeekAt(currentWeekOffset);
+  html+='<div class="vol-facts">'+(sm>0?'<p class="vol-note vol-small"><b><span>Exerciții mici:</span></b> <span>'+roCount(sm,'set','seturi')+(pr?'</span><span>, cu ce mai ai programat':'')+'</span></p>':'')+
+    '<p class="vol-note vol-move"><b><span>Mișcare:</span></b> <span>'+mvW.total+' din '+mvW.target+' de minute</span>'+(mvW.ok?'<span>, acoperit</span>':'')+'</p></div>';
+  html+=volWhyHtml([pr?VOL_PROJ_WHY:'',
+    sm>0?'Exercițiile mici lucrează un singur mușchi, cum sunt cele pentru brațe, umeri sau gambe. Ajută, dar nu intră în cele trei rânduri de sus.':'',
+    'Pentru sănătate și formă ajung două zile de forță pe săptămână în care lucrezi tot corpul (OMS 2020), cu cel puțin '+m.lo+' seturi la împins, la tras și la picioare (Iversen 2021). Se numără exercițiile mari, cele care lucrează mai mulți mușchi odată: împins, ramat, genuflexiuni, îndreptări. Mai multe seturi cresc mai mult mușchiul, dar obiectivul tău nu le cere. Zona verde de pe fiecare bară e ținta.',
+    'Mișcarea înseamnă mers alert sau altceva care ridică pulsul. O notezi pe Azi. Se numără separat de forță (OMS 2020).',
+    'Cu „Masă musculară” ales în Plan, aici apare măsura pe fiecare mușchi.']);
   if(advOn()){
     var sc2=12;data.groups.forEach(function(g){var mx=Math.max(g.val,g.proj||0);if(mx+2>sc2)sc2=Math.ceil(mx)+2;});
     html+='<div class="ag-st" style="margin-top:18px">Pe mușchi<span>fără țintă · modul avansat</span></div>';
@@ -12219,7 +12238,7 @@ function weekPullPush(weekOffset,withProjection){
   if(withProjection)e=e.concat(plannedRemainingEntries());
   return Analytics.pullPush(e,pullPushClass);
 }
-function ppRatioTxt(pp){return pp.ratio!=null?String(pp.ratio).replace('.',','):(pp.pull>0?'doar tras':'—');}
+function ppRatioTxt(pp){return pp.ratio!=null?rbNum(pp.ratio):(pp.pull>0?'doar tras':'—');}
 function ppFmt(pp){return pp.pull+' / '+pp.push+' seturi'+(pp.ratio!=null?' = '+ppRatioTxt(pp)+' : 1':(pp.pull>0?' (doar tras)':''))+(pp.low?' ⚠️ sub 1:1':'');}
 function buildPullPushExport(){
   var out='';
@@ -14303,7 +14322,8 @@ function painWarmupHtml(name){
   if(!last||!last.kg||last.kg<15)return '<p class="hint warm"><b>Încălzire mai lentă (durere):</b> un set de 12–15 repetări foarte ușor înainte.'+rule+'</p>';
   var isBara=name.toLowerCase().indexOf('bara')>=0;
   function rnd(x){return isBara?Math.round(x/2.5)*2.5:Math.round(x);}
-  return '<p class="hint warm"><b>Încălzire mai lentă (durere):</b> 10× '+(isBara?'bara goală':'gantere foarte ușoare')+', 8× '+rnd(last.kg*0.4)+' kg, 5× '+rnd(last.kg*0.6)+' kg, 3× '+rnd(last.kg*0.75)+' kg, apoi seturile de lucru.'+rule+'</p>';
+  // v197: greutatea întâi, repetările după, ca peste tot („gantere foarte ușoare × 10, apoi 11 kg × 5”, nu „10× gantere…, 5× 11 kg”)
+  return '<p class="hint warm"><b>Încălzire mai lentă (durere):</b> <span>'+(isBara?'bara goală':'gantere foarte ușoare')+' × 10, apoi '+rbNum(rnd(last.kg*0.4))+' kg × 8, '+rbNum(rnd(last.kg*0.6))+' kg × 5, '+rbNum(rnd(last.kg*0.75))+' kg × 3, apoi seturile de lucru.</span><span>'+rule+'</span></p>';
 }
 function buildWarmupHint(exerciseName,e){
   var pw=painForExercise(exerciseName);if(pw&&pw.level!=='ok')return painWarmupHtml(exerciseName);
@@ -14313,7 +14333,8 @@ function buildWarmupHint(exerciseName,e){
   function rnd(x){if(lb){var q=Analytics.loadableNear(x,lb.base,lb.plates);return rbNum(q.up!=null&&q.up-x<=x-q.down?q.up:q.down);}return rbNum(isBara?Math.round(x/2.5)*2.5:Math.round(x));}
   var w50=rnd(last.kg*0.5),w75=rnd(last.kg*0.75);
   var startStr=isBara?'bara goală':'gantere foarte ușoare';
-  return '<p class="hint warm"><b>Încălzire:</b> 10× '+startStr+', apoi 5× '+w50+' kg, apoi 3× '+w75+' kg, apoi seturile de lucru.</p>';
+  // v197: greutatea întâi, repetările după, ca peste tot („gantere foarte ușoare × 10, apoi 11 kg × 5”, nu „10× gantere…, 5× 11 kg”)
+  return '<p class="hint warm"><b>Încălzire:</b> '+startStr+' × 10, apoi '+w50+' kg × 5, apoi '+w75+' kg × 3, apoi seturile de lucru.</p>';
 }
 
 // Exerciții fără greutate (kg=0): progresia se face pe repetări, nu pe kg
@@ -15160,7 +15181,7 @@ function showWeeklyDigest(offset){
   // Energia și somnul, ca bare pe 10
   var bar=function(lbl,avg,cls){
     var v=parseFloat(avg)||0;
-    return '<div class="dg-bar"><span>'+lbl+'</span><div class="hud-bar"><div class="'+cls+'" style="width:'+Math.round(v*10)+'%"></div></div><b>'+avg+'</b></div>';
+    return '<div class="dg-bar"><span>'+lbl+'</span><div class="hud-bar"><div class="'+cls+'" style="width:'+Math.round(v*10)+'%"></div></div><b>'+rbDec1(avg)+'</b></div>';
   };
   if(d.energyAvg||d.sleepAvg){
     html+='<div class="ag-st">Cum te-ai simțit<span>media săptămânii, din 10</span></div>';
@@ -15172,7 +15193,7 @@ function showWeeklyDigest(offset){
     html+='<div class="ag-st">Corpul tău</div><div class="ag-rows">';
     d.deltas.forEach(function(dl){
       var good=dl.goodDown?dl.v<0:dl.v>0,zero=Math.abs(dl.v)<0.05;
-      html+='<div class="ag-row dg-row"><span class="ag-rm"><span class="ag-rt">'+dl.label+'</span></span><span class="nt-kc '+(zero?'':(good?'ag-up':'ag-dn'))+'">'+(zero?'':(dl.v>0?'+':'−'))+Math.abs(dl.v).toFixed(1)+' '+dl.unit+'</span></div>';
+      html+='<div class="ag-row dg-row"><span class="ag-rm"><span class="ag-rt">'+dl.label+'</span></span><span class="nt-kc '+(zero?'':(good?'ag-up':'ag-dn'))+'">'+(zero?'':(dl.v>0?'+':'−'))+rbDec1(Math.abs(dl.v))+' '+dl.unit+'</span></div>';
     });
     html+='</div>';
   }
@@ -15202,9 +15223,9 @@ function digestAsText(){
   t+=''+d.sessions+' antrenamente · '+d.sets+' seturi · '+d.tonnage.toLocaleString('ro-RO')+' kg ridicate\n';
   if(d.prs)t+=''+d.prs+' recorduri personale noi\n';
   if(d.streak>=2)t+=weekStreakTxt(d.streak)+'\n';
-  if(d.energyAvg||d.sleepAvg){var ea=[];if(d.energyAvg)ea.push('energie '+d.energyAvg+'/10');if(d.sleepAvg)ea.push('somn '+d.sleepAvg+'/10');t+='Medii: '+ea.join(', ')+'\n';}
+  if(d.energyAvg||d.sleepAvg){var ea=[];if(d.energyAvg)ea.push('energie '+rbDec1(d.energyAvg)+'/10');if(d.sleepAvg)ea.push('somn '+rbDec1(d.sleepAvg)+'/10');t+='Medii: '+ea.join(', ')+'\n';}
   if(d.stateNotes&&d.stateNotes.length){t+='\n Note:\n';d.stateNotes.forEach(function(n){var pz=[];if(n.energy)pz.push('energie: '+n.energy);if(n.sleep)pz.push('somn: '+n.sleep);if(n.pain)pz.push('durere: '+n.pain);t+='  '+(n.day||n.date)+' - '+pz.join(' · ')+'\n';});}
-  d.deltas.forEach(function(dl){t+=''+dl.label+': '+(dl.v>0?'+':'')+dl.v.toFixed(1)+' '+dl.unit+'\n';});
+  d.deltas.forEach(function(dl){t+=''+dl.label+': '+(dl.v>0?'+':(dl.v<0?'−':''))+rbDec1(Math.abs(dl.v))+' '+dl.unit+'\n';});
   t+='— Fitness Jurnal';
   return t;
 }
@@ -15305,7 +15326,7 @@ function downloadDigestImage(){
       }
       ctx.textAlign='right';
       ctx.fillStyle=glow;ctx.font='700 34px '+CHAKRA;
-      ctx.fillText(avg,W-90,y+16);
+      ctx.fillText(rbDec1(avg),W-90,y+16);
       ctx.textAlign='center';
       y+=76;
     };
@@ -15318,7 +15339,7 @@ function downloadDigestImage(){
     var parts=d.deltas.slice(0,2).map(function(dl){
       var good=dl.goodDown?dl.v<0:dl.v>0;
       var zero=Math.abs(dl.v)<0.05;
-      return {t:dl.label+'  '+(zero?'= ':(dl.v>0?'▲ +':'▼ −'))+Math.abs(dl.v).toFixed(1)+' '+dl.unit,c:zero?'#a39b8d':(good?'#22c55e':'#fbbf24')};
+      return {t:dl.label+'  '+(zero?'= ':(dl.v>0?'▲ +':'▼ −'))+rbDec1(Math.abs(dl.v))+' '+dl.unit,c:zero?'#a39b8d':(good?'#22c55e':'#fbbf24')};
     });
     var totalW=0;ctx.font='700 32px sans-serif';
     parts.forEach(function(p){totalW+=ctx.measureText(p.t).width+80;});

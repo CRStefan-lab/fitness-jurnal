@@ -63,7 +63,7 @@ function addDays(iso,n){var p=iso.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]+n,12
   }
   async function ready(page){await page.waitForFunction(function(){return typeof formCandidate==='function'&&typeof sessList==='function'&&document.readyState==='complete';});await page.clock.runFor(900);}
   async function reload(page){await page.reload();await ready(page);}
-  async function txt(page,sel){await page.clock.runFor(400);await page.waitForTimeout(120);return page.evaluate(function(s){var e=document.querySelector(s);return e?e.innerText:'';},sel);}
+  async function txt(page,sel){await page.clock.runFor(400);await page.waitForTimeout(120);return page.evaluate(function(s){var e=document.querySelector(s);if(!e)return '';/* v196: explicațiile din panoul săptămânii stau sub „De ce așa?”; le deschidem ca să le citim */[].forEach.call(e.querySelectorAll('details'),function(d){d.open=true;});return e.innerText;},sel);}
   async function shot(page,n,sel){
     if(!SHOTS)return;
     await page.clock.runFor(700);await page.waitForTimeout(150);
@@ -158,7 +158,7 @@ function addDays(iso,n){var p=iso.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]+n,12
     var pn=await page.evaluate(function(){showTab('istoric');currentWeekOffset=0;renderVolumePanel();return document.getElementById('volumePanel').innerText;});
     await page.clock.runFor(400);pn=await txt(page,'#volumePanel');
     assert(pn.indexOf(L('Mișcare:','Movement:'))>=0&&pn.indexOf(L('160 din 150 de minute','160 of 150 minutes'))>=0,'Jurnalul are rândul „Mișcare: 160 din 150 de minute”',pn.slice(-500));
-    assert(pn.indexOf(L('Se numără separat de forță (OMS 2020).','Counted separately from strength (WHO 2020).'))>=0,'și spune că se numără separat de forță',pn.slice(-300));
+    assert(pn.indexOf(L('Se numără separat de forță (OMS 2020).','It is counted separately from strength (WHO 2020).'))>=0,'și spune că se numără separat de forță',pn.slice(-300));
     noRo(pn,'Jurnalul, „Ce ai lucrat”',en);
     assert(page._errors.length===0,'nicio eroare de script',page._errors);
     await page.close();
