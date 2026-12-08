@@ -91,7 +91,15 @@ var LAT='Ridicări laterale cu gantere',TRI='Extensii triceps deasupra capului l
     }
     await page.setViewportSize({width:375,height:812});await page.waitForTimeout(80);
     await shot('2-pauza');
-    await page.click('#sesiune-content .rb-rirnow button');
+    // v191: în pauză e un singur „Schimb”; când se pot schimba două lucruri (răspunsul și setul abia salvat) deschide foaia „Ce schimbi?”
+    await page.click('#sesiune-content .rb-rirnow>button');
+    await page.waitForTimeout(120);
+    var fx=await page.evaluate(function(){var s=document.getElementById('aziSheet');return {show:s.classList.contains('show'),ttl:document.getElementById('aziSheetTtl').textContent,rows:[].map.call(document.querySelectorAll('#aziSheetBody .rb-fixrows .rb-rowlink'),function(b){return b.innerText.replace(/\s+/g,' ').trim();})};});
+    assert(fx.show&&fx.ttl===(en?'What do you want to change?':'Ce schimbi?')&&fx.rows.length===2,'„Schimb” din pauză deschide foaia cu cele două lucruri de schimbat',fx);
+    assert(fx.rows[0].indexOf(en?'Reps left':'Câte mai puteai')===0&&/\b2\b/.test(fx.rows[0]),'primul rând: câte mai puteai, cu răspunsul de acum (2)',fx.rows);
+    assert(fx.rows[1].indexOf(en?'Undo set 3':'Anulez setul 3')===0,'al doilea rând: anulez setul abia salvat',fx.rows);
+    await shot('2b-ce-schimbi');
+    await page.click('#aziSheetBody .rb-fixrows .rb-rowlink');
     await page.waitForTimeout(120);
     var ed=await page.evaluate(function(){var b=[].slice.call(document.querySelectorAll('#sesiune-content .rb-rir button'));return {on:b.map(function(x){return x.classList.contains('on');}),pressed:b.map(function(x){return x.getAttribute('aria-pressed');}),t:document.getElementById('sesiune-content').innerText};});
     assert(ed.on.join()===[false,false,true,false,false].join()&&ed.pressed[2]==='true','„Schimb” redeschide întrebarea cu răspunsul dat (2) plin',ed.on);
@@ -104,7 +112,9 @@ var LAT='Ridicări laterale cu gantere',TRI='Extensii triceps deasupra capului l
     assert(JSON.stringify(await rirRows(LAT))===JSON.stringify([{reps:2,note:'ok'}]),'„Rămâne cum era” lasă răspunsul 2',await rirRows(LAT));
     assert(await page.evaluate(function(){return sessResting()&&!!document.querySelector('.rb-clock')&&!rirPromptEx&&!rirEdit;}),'și te întoarce în pauză');
     // schimbat pe 0
-    await page.click('#sesiune-content .rb-rirnow button');
+    await page.click('#sesiune-content .rb-rirnow>button');
+    await page.waitForTimeout(100);
+    await page.click('#aziSheetBody .rb-fixrows .rb-rowlink');
     await page.waitForTimeout(100);
     await page.click('#sesiune-content .rb-rir button:nth-child(1)');
     await page.waitForTimeout(150);
@@ -125,7 +135,7 @@ var LAT='Ridicări laterale cu gantere',TRI='Extensii triceps deasupra capului l
     row=await txt('#sesiune-content .rb-rirnow');
     assert(row&&/\b0\b/.test(row)&&row.indexOf(en?'Change':'Schimb')>=0,'sub seturi: răspunsul de azi și „Schimb”',row);
     await shot('4-exercitiul');
-    await page.click('#sesiune-content .rb-rirnow button');
+    await page.click('#sesiune-content .rb-rirnow>button');
     await page.waitForTimeout(100);
     await page.click('#sesiune-content .rb-rir button:nth-child(5)'); // 4+
     await page.waitForTimeout(150);
@@ -146,7 +156,7 @@ var LAT='Ridicări laterale cu gantere',TRI='Extensii triceps deasupra capului l
     await page.waitForTimeout(120);
     row=await txt('#sesiune-content .rb-rirnow');
     assert(row&&row.indexOf(en?'Tell you now':'Spun acum')>=0,'după „Sar întrebarea”, exercițiul arată „Spun acum”',row);
-    await page.click('#sesiune-content .rb-rirnow button');
+    await page.click('#sesiune-content .rb-rirnow>button');
     await page.waitForTimeout(100);
     var q3=await txt('#sesiune-content');
     assert(q3.indexOf(en?'Not now':'Nu acum')>=0&&!(await page.$('#sesiune-content .rb-rir button.on')),'„Spun acum”: întrebarea fără răspuns plin, cu „Nu acum”',q3);

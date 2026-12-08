@@ -223,7 +223,8 @@ var HT='Hip thrust cu bara pe bancă plată',BP='Împins cu bara la bancă (benc
     await page.evaluate(function(){sessStep('kg',-1);});
     var r4=await row();
     if(SHOTS){await page.waitForTimeout(300);await page.screenshot({path:path.join(SHOTS,'calc-'+lang+'-gantera-rand.png')});}
-    assert(r4&&r4.indexOf(en?'On each end:':'La fiecare capăt:')>=0&&r4.indexOf(en?'One dumbbell: handle 2 kg + plates':'O ganteră: mânerul 2 kg + discurile')>=0,'cu mânerul de 2 kg, rândul devine calculatorul pentru ganteră (o ganteră: mânerul 2 kg + discurile …)',r4);
+    // v191: exercițiul are deja setul 1 salvat, deci rândul spune doar discurile; socoteala e la primul set și, mereu, în calculator
+    assert(r4&&r4.indexOf(en?'On each end:':'La fiecare capăt:')>=0&&r4.indexOf(en?'One dumbbell:':'O ganteră:')<0,'cu mânerul de 2 kg, rândul devine calculatorul pentru ganteră (de la al doilea set, fără socoteală)',r4);
     await page.evaluate(function(){sessPlateSheet();});
     await page.waitForTimeout(150);
     var dbs=await page.evaluate(function(){return document.getElementById('aziSheetBody').textContent;});

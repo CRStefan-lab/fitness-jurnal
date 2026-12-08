@@ -1801,6 +1801,55 @@ body.ss-full .rb-bar~.rb-next{margin-top:clamp(10px,2.2vh,22px)}
 .rb-plsum{margin:6px 0 0;font-size:15px;color:var(--muted);line-height:1.4}
 /* pe ecranele scunde, în pauză rândul rămâne doar cu discurile (socoteala e în calculator), ca „Sunt gata” să încapă */
 @media (max-height:700px){.rb-restpl{min-height:40px;padding-top:4px}.rb-restpl small{display:none}.rb-restpl b{font-size:15px;line-height:1.25}}
+/* v191: ECRANE AERISITE — chitanța setului în pauză (un rând: ce ai salvat; dedesubt recordul și „mai puteai”) */
+.rb-ttl.sm small{display:flex;flex-wrap:wrap;column-gap:.95em;clip-path:inset(-14px -10px -14px 0)}
+.rb-ttlk{position:relative}
+.rb-ttlk::before{content:'·';position:absolute;left:-.62em}
+.rb-rcpt>span{display:flex;flex-direction:column;gap:1px;min-width:0}
+.rb-rc1 .nw{white-space:nowrap}
+.rb-rcpt>span{flex:1 1 auto}
+.rb-rcpt.two .rb-peeklink{flex:none;min-height:0;position:relative;align-self:stretch}
+.rb-rcpt.two .rb-peeklink::before{content:'';position:absolute;left:0;right:0;top:-10px;bottom:-3px}
+.rb-rc2{display:flex;align-items:center;flex-wrap:wrap;column-gap:5px;color:var(--text)}
+.rb-rc2>svg{flex:none;width:18px;height:18px;color:var(--sun);margin-left:-2px}
+.rb-rc2>b{font-weight:700}
+.rb-rc2>i{font-style:normal;color:var(--muted)}
+.rb-rc2>span{color:var(--muted)}
+.rb-rcpt.rb-rirnow .rb-rc2>span b{color:var(--text);font-weight:700}
+.rb-fixrows .rb-rowlink{min-height:60px;padding:6px 0;border-top:1px solid var(--line)}
+.rb-fixrows .rb-rowlink:last-child{border-bottom:1px solid var(--line)}
+.rb-recm{display:inline-flex;vertical-align:-3px;margin-right:5px;color:var(--sun)}
+.rb-recm svg{width:16px;height:16px}
+.rb-ex small .rb-rect{color:var(--text);font-weight:600}
+/* v191: PAZA DE ÎNCĂPERE (sessFit) — treptele se pun pe rând, doar cât ecranul nu încape; vezi comentariul de la sessFit */
+#sesiune-content.fit1 .rb-ttl.sm{margin-top:4px}
+#sesiune-content.fit1 .rb-lastln{margin-top:8px}
+#sesiune-content.fit1 .rb-two{margin-top:8px!important}
+#sesiune-content.fit1 .rb-warm{margin-top:8px;padding-top:8px;padding-bottom:8px}
+#sesiune-content.fit1 .rb-sets{margin-top:10px}
+#sesiune-content.fit1 .rb-sets.big>div,#sesiune-content.fit1 .rb-sets.big>button{height:58px;gap:1px}
+#sesiune-content.fit1 .rb-sets.big>button.ok{flex-direction:row;flex-wrap:wrap;align-content:center;justify-content:center;column-gap:4px}
+#sesiune-content.fit1 .rb-sets.big>button.ok small{flex-basis:100%;text-align:center}
+#sesiune-content.fit1 .rb-sets.big b{font-size:19px}
+#sesiune-content.fit1 .rb-sets.big i{font-size:13px;line-height:1.2}
+#sesiune-content.fit1 .rb-sets.big>div i{display:none}
+#sesiune-content.fit1 .rb-focus{padding:8px 0}
+#sesiune-content.fit2 .rb-step{min-height:60px}
+#sesiune-content.fit2 .rb-inp{padding-bottom:10px}
+#sesiune-content.fit2 .rb-inp .rb-primary{margin-top:10px!important}
+#sesiune-content.fit2 .rb-inp .rb-plrow{min-height:44px;padding:2px 0 4px}
+#sesiune-content.fit3 .rb-focus .rb-coachline~.rb-cue{display:none}
+#sesiune-content.fit4 .rb-focus .rb-cue{display:none}
+#sesiune-content.fit4 .rb-focus:not(:has(.rb-coachline)){display:none}
+#sesiune-content.fit5 .rb-inp .rb-plrow small{display:none}
+#sesiune-content.fit5 .rb-ttlk{display:none}
+body.ss-full #sesiune-content.fit1 .rb-chok,body.ss-full #sesiune-content.fit1 .rb-snd{display:none}
+body.ss-full #sesiune-content.fit1 .rb-next{padding:10px 0}
+body.ss-full #sesiune-content.fit1 .rb-restch{margin-bottom:4px}
+body.ss-full #sesiune-content.fit2 .rb-restpl{min-height:40px;padding-top:4px}
+body.ss-full #sesiune-content.fit2 .rb-restpl small{display:none}
+body.ss-full #sesiune-content.fit3 .rb-chtrend{display:none}
+body.ss-full #sesiune-content.fit4 .rb-restch{display:none}
 /* v180: ÎNAPOI LA ANTRENAMENT — ceasul pauzei, când ieși din antrenament, are dedesubt rândul „Înapoi la antrenament”
    (atins el, ceasul sau cifrele = te întorci unde erai); după pauză, cât antrenamentul e început, rămâne doar rândul (.wk), cu × */
 .rest-timer{flex-wrap:wrap;row-gap:0;cursor:pointer}
@@ -5166,7 +5215,7 @@ function rbNeedTxt(list){
   ['gantere','bara','banca','tractiuni','cablu','aparate'].forEach(function(k){if(set[k])o.push(L[k]);});
   return o.length?'Ai nevoie de: '+o.join(', ')+'.':'Nu ai nevoie de echipament.';
 }
-// Ecranul de final: fraza, trei cifre, recordurile și ce ai făcut (atingi ca să corectezi)
+// Ecranul de final: fraza, trei cifre și ce ai făcut (atingi ca să corectezi); din v191 recordurile sunt semne aurii pe rândurile lor
 function rbDoneHtml(c){
   var list=c.ex.list,rows=c.allRows,dateRo=getEffectiveDateRo(),time=skyTime(),h='';
   var recs=[],allOk=true,ton=0,repsT=0,t0=null,t1=null;
@@ -5192,9 +5241,13 @@ function rbDoneHtml(c){
       else{var df=rbE1(b.kg,b.reps)-rbE1(last.kg,last.reps);ar=df>0.001?RB_UP:(df>-0.001?RB_SAME:RB_DOWN);note=df>0.001?'mai mult ca data trecută':(df>-0.001?'ca data trecută':'mai puțin ca data trecută');}
       // v188: și răspunsul la „câte mai puteai”, ca să se vadă că se poate schimba (atingi exercițiul)
       var rvD=rirAskable(key)&&exComplete(e,ei)?rirToday(key):null;
-      if(rvD!=null)note='<span>'+note+'</span> · <span>mai puteai '+rirTxt(rvD)+'</span>';
+      // v191: o singură listă. Recordul e un semn auriu pe rândul exercițiului (înainte recordurile aveau lista lor deasupra,
+      // iar aceleași exerciții, cu aceleași cifre, apăreau încă o dată dedesubt); „record personal” ține locul lui „mai mult ca data trecută”
+      var isRec=rbIsRecordToday(key);
+      if(isRec){ar='';note='<span class="rb-recm">'+RB_MEDAL+'</span><span class="rb-rect">record personal</span>';}
+      if(rvD!=null)note=(isRec?note:'<span>'+note+'</span>')+' · <span>mai puteai '+rirTxt(rvD)+'</span>';
     }
-    body+='<button class="rb-ex" onclick="sessPeekOpen('+ei+')">'+rbEqIcon(key)+'<span><b>'+escHtml(key)+'</b><small>'+(ar?'<span class="rb-ar">'+ar+'</span>':'')+note+'</small></span><strong>'+val+'</strong></button>';
+    body+='<button class="rb-ex'+(b&&rbIsRecordToday(key)?' rec':'')+'" onclick="sessPeekOpen('+ei+')">'+rbEqIcon(key)+'<span><b>'+escHtml(key)+'</b><small>'+(ar?'<span class="rb-ar">'+ar+'</span>':'')+note+'</small></span><strong>'+val+'</strong></button>';
   });
   var mins=(t0&&t1&&!c.dateOverride)?Math.max(1,Math.round((t1-t0)/60000)):null;if(mins!==null&&mins>240)mins=null;
   var msg;
@@ -5219,7 +5272,6 @@ function rbDoneHtml(c){
     if(ton<=0&&c.isRecovery)h+='<div>'+RB_KG+'<b>'+c.nEx+'</b><small>'+(c.nEx===1?'activitate':'activități')+'</small></div></div>';
     else h+='<div>'+RB_KG+'<b id="heroTon" data-target="'+Math.round(ton>0?ton:repsT)+'" data-date="'+dateRo+'">'+Math.round(ton>0?ton:repsT).toLocaleString('ro-RO')+'</b><small>'+(ton>0?'kg ridicate':'repetări')+'</small></div></div>';
   }
-  recs.forEach(function(x){h+='<div class="rb-rec">'+RB_MEDAL+'<span>'+escHtml(x.name)+'<b>record personal</b></span><strong>'+x.val+'</strong></div>';});
   _doneImg={date:dateRo,label:c.ex.label,msg:msg,recs:recs,sets:c.setsToday,mins:mins,ton:Math.round(ton),reps:Math.round(repsT),nEx:c.nEx};
   h+='<div class="rb-lab"><span>Ce ai făcut</span><span>atinge ca să corectezi</span></div>'+body;
   h+='<div class="rb-addrow"><button class="rb-rowlink" onclick="openAddExercise()"><span>Adaugă un exercițiu<small>doar pentru azi</small></span>'+RB_CHEV+'</button></div>';
@@ -5340,7 +5392,9 @@ function sessTrendHtml(key,rows,tb){
 // (sub „Urmează”, pentru setul sau exercițiul care urmează) și în Progres; la set stătea sub panoul de jos, acoperit, fără niciun semn
 function sessFocusHtml(e,ei,p,rows){
   var key=e.name,ls=rbLastSavedSet(key),effS=effectiveSets(e,ei),dn=exDoneCount(e,ei),h='<section class="rb-focus">',line='',medal=false;
-  if(ls&&rbIsRecordToday(key)){var bb=rbBestToday(key);line='Record personal: '+rbTgt(bb.kg,bb.reps)+'.';medal=true;}
+  // v191: recordul se spune o dată. De obicei îl spune pauza de după setul cu recordul (sessRecSaid); la set apare doar dacă
+  // pauza nu l-a spus (cronometrul oprit sau pauza sărită din alt motiv). Înainte stătea aici la fiecare set de după, sub panou.
+  if(ls&&rbSetIsRecord(key,ls.n)&&!sessRecSaid[sessFwKey(key,ls.n)]){line='Record personal: '+(isRIRRelevant(key)?rbTgt(ls.d.kg,ls.d.reps):rbNum(ls.d.reps))+'.';medal=true;}
   else if(ls&&isRIRRelevant(key)){
     var left=effS-dn,lt=left>0?' Mai ai '+(left===1?'un set.':left+' seturi.'):'';
     if(p.nums){var df=rbE1(ls.d.kg,ls.d.reps)-rbE1(p.nums.kg,p.nums.reps);line='Setul '+ls.n+': '+(df>0.001?'peste țintă.':(df>-0.001?'exact cât ținta.':'sub țintă. E în regulă, rămâi la greutatea asta și la setul următor.'))+lt;}
@@ -5396,6 +5450,8 @@ function sessNextAfter(){
 // ── Prima dată la un exercițiu: după fiecare set (nu și după ultimul), „Cum a fost setul N?” în pauză.
 // Răspunsul schimbă doar greutatea (și repetările) setului următor, încă nesalvat; nu se scrie nimic în jurnal.
 var sessFwAns={};
+// v191: seturile al căror record a fost deja spus în pauză (cheia sessFwKey), ca setul de după să nu-l mai repete
+var sessRecSaid={};
 // v172: la un exercițiu fără greutate rândul „Greutate” apare doar dacă omul spune că a ținut ceva (doar în memorie)
 var sessBwKg={};
 function sessBwKgOn(){var e=sessList()[sessionExIdx];if(!e)return;sessBwKg[e.name]=1;renderSession(sessionExIdx);}
@@ -5467,7 +5523,7 @@ function renderSession(ei){
     if(exSidesMatter(rirPromptEx))html+='<p class="rb-pnote"><span>O parte a obosit înaintea celeilalte?</span> <span>Răspunzi după partea mai slabă, iar la repetări treci câte a făcut ea.</span></p>';
     if(!rEd)html+='<p class="rb-pnote">Dacă te răzgândești, îl schimbi după, din exercițiu.</p>';
     html+=rEd?'<button class="rb-textbtn" onclick="rirEditCancel()">'+(rEd.prev!=null?'Rămâne cum era':'Nu acum')+'</button>':'<button class="rb-textbtn" onclick="dismissRIR()">Sar întrebarea</button>';
-    document.body.classList.add('ss-full');cont.innerHTML=html;return;
+    document.body.classList.add('ss-full');cont.innerHTML=html;sessFit();return;
   }
   // 2. Pauza: ceasul mare; sunetul și numărătoarea sunt ale motorului de pauză (v190: nu și când ai intrat în exercițiu)
   if(!sessResting())sessPeek=false;
@@ -5482,12 +5538,22 @@ function renderSession(ei){
       else nxT='Finalul antrenamentului';
     }
     var canUndo=!!(undoCtx&&ls&&undoCtx.key===key&&undoCtx.setNum===ls.n&&undoCtx.date===getEffectiveDateRo());
-    var lsTxt=escHtml(key)+(ls?' · setul '+ls.n+' salvat: '+(isRIRRelevant(key)?rbTgt(ls.d.kg,ls.d.reps):rbNum(ls.d.reps)):'');
-    html+='<div class="rb-saved">'+(ls?'<button class="rb-peeklink" onclick="sessPeekOpen(sessionExIdx,1)" aria-label="'+lsTxt+'. Atinge ca să corectezi sau să ștergi un set; pauza merge mai departe."><span>'+lsTxt+'</span></button>':'<span>'+lsTxt+'</span>')+(canUndo?'<button onclick="undoLastSet()">Anulează setul</button>':'')+'</div>';
-    // v188: după ultimul set, răspunsul la „câte mai puteai” rămâne la vedere și se poate schimba
-    if(ls&&exComplete(e,ei)&&!skipped)html+=rirRowHtml(key,true);
     var fwq=sessFwHtml(e,ei,ls,skipped);
-    if(ls&&!fwq&&rbSetIsRecord(key,ls.n))html+='<p class="rb-coachline" style="margin-top:6px">'+RB_MEDAL+'<span>Record personal.</span></p>';
+    // v191: sus e un singur rând, „chitanța” setului: ce ai salvat și, dedesubt, în același rând, recordul și „câte mai puteai”
+    // (v188: după ultimul set răspunsul rămâne la vedere și se poate schimba). Înainte erau trei rânduri (salvat / mai puteai / record),
+    // cu două butoane, și împingeau „Sunt gata” sub marginea ecranului. Un singur buton: „Anulează setul” cât e singurul lucru de schimbat;
+    // „Schimb” când se pot schimba două lucruri (deschide o foaie cu amândouă) sau doar răspunsul.
+    var recNow=!!(ls&&!fwq&&rbSetIsRecord(key,ls.n)),rvNow=(ls&&exComplete(e,ei)&&!skipped&&rirAskable(key))?rirToday(key):null;
+    if(recNow)sessRecSaid[sessFwKey(key,ls.n)]=1; // recordul e spus aici: setul de după nu-l mai repetă
+    var rc2=(recNow?RB_MEDAL+'<b>Record personal</b>':'')+(rvNow!=null?(recNow?'<i> · </i><span>mai puteai '+rirTxt(rvNow)+'</span>':'<span><span>La ultimul set mai puteai:</span> <b>'+rirTxt(rvNow)+'</b></span>'):'');
+    var rcBtn=(canUndo&&rvNow!=null)?'<button onclick="sessFixSheet()" aria-label="Schimb: câte mai puteai sau anulez setul">Schimb</button>'
+      :(canUndo?'<button onclick="undoLastSet()">Anulează setul</button>'
+      :(rvNow!=null?'<button onclick="rirEditOpen(\''+sk+'\')" aria-label="Schimb răspunsul: câte mai puteai">Schimb</button>':''));
+    // v190 (alt fir): rândul „setul N salvat” e și buton: deschide exercițiul ca să corectezi sau să ștergi un set, cu pauza mergând
+    var lsVal=ls?(isRIRRelevant(key)?rbTgt(ls.d.kg,ls.d.reps):rbNum(ls.d.reps)):'',lsTxt=escHtml(key)+(ls?' · setul '+ls.n+' salvat: '+lsVal:'');
+    var rc1='<span class="rb-rc1">'+escHtml(key)+(ls?' · setul '+ls.n+' salvat: <span class="nw">'+lsVal+'</span>':'')+'</span>';
+    if(ls)rc1='<button class="rb-peeklink" onclick="sessPeekOpen(sessionExIdx,1)" aria-label="'+lsTxt+'. Atinge ca să corectezi sau să ștergi un set; pauza merge mai departe.">'+rc1+'</button>';
+    html+='<div class="rb-saved rb-rcpt'+(rc2?' two':'')+(rvNow!=null?' rb-rirnow':'')+'"><span>'+rc1+(rc2?'<span class="rb-rc2">'+rc2+'</span>':'')+'</span>'+rcBtn+'</div>';
     // v178: ceasul mai mic, cu −15 s / +15 s de o parte și de alta (un rând mai puțin), ca graficul de dedesubt să încapă
     html+='<div class="rb-clkrow"><button class="rb-pill rb-clkadj" onclick="restTimerAdjust(-15)" aria-label="15 secunde mai puțin">−15 s</button>';
     html+='<div class="rb-clock"><small data-noi18n>'+(window.APP_LANG==='en'?'Rest':'Pauză')+'</small><b id="ssClk" aria-live="off">'+sessFmtClock(rem)+'</b></div>';
@@ -5498,20 +5564,23 @@ function renderSession(ei){
     // v178: în pauză schimbi discurile: calculatorul pentru setul care urmează stă chiar sub „Urmează”
     html+=sessRestPlateHtml(list,nxEi,nxKg);
     // v164: sub „Urmează”, graficul exercițiului care urmează (același exercițiu sau următorul); nu și cât întreb cum a fost setul
-    var nxCh=nxK&&!fwq?sessChartHtml(nxK,loadStore().rows):'';
+    var stRows=loadStore().rows,nxCh=nxK&&!fwq?sessChartHtml(nxK,stRows):'';
     if(nxCh)html+='<section class="rb-restch">'+nxCh+'</section>';
-    if(!fwq)html+='<p class="rb-pnote">'+(getRestTimerCfg().sound?'Sună când se termină.':'Sunetul e oprit: te uiți la ceas.')+'</p>';
+    // v191: „Sună când se termină.” se spune cât e nou (primul antrenament din jurnal), apoi se retrage; excepția, sunetul oprit, se spune mereu
+    if(!fwq){var sndOn=getRestTimerCfg().sound;if(!sndOn||sessFirstDay(stRows))html+='<p class="rb-pnote rb-snd">'+(sndOn?'Sună când se termină.':'Sunetul e oprit: te uiți la ceas.')+'</p>';}
     html+='<button class="rb-primary" style="margin-top:22px" onclick="sessRestGo()"><span>Sunt gata</span><small>sar pauza</small></button>';
-    document.body.classList.add('ss-full');cont.innerHTML=html;return;
+    document.body.classList.add('ss-full');cont.innerHTML=html;sessFit();return;
   }
   // 3. Setul
   var p=rbPlanOf(e,ei),pn=painForExercise(key),rows=loadStore().rows;
-  html+='<div class="rb-ttl sm">'+rbEqIcon(key)+'<span><h1>'+escHtml(key)+'</h1><small>'+escHtml(muscleLabelOf(key)||'')+(e.star?' · de bază':(e.custom?' · adăugat azi':(isRIRRelevant(key)?' · accesoriu':'')))+(isRIRRelevant(key)&&progSess(key).length?' · <button class="rb-chlink" onclick="sessProgEx(\''+encKey(key)+'\')" aria-label="Graficul tău la exercițiul ăsta, în Progres"><span>graficul tău</span>'+RB_CHEV+'</button>':'')+'</small></span></div>';
+  // v191: subtitlul are două bucăți, ca legătura să treacă întreagă pe rândul al doilea când nu încape (punctul dintre ele e desenat
+  // de CSS și dispare când legătura ajunge la început de rând); cât nu ai niciun set, aici stă și numărul de seturi
+  html+='<div class="rb-ttl sm">'+rbEqIcon(key)+'<span><h1>'+escHtml(key)+'</h1><small><span>'+escHtml(muscleLabelOf(key)||'')+(e.star?' · de bază':(e.custom?' · adăugat azi':(isRIRRelevant(key)?' · accesoriu':'')))+(!done&&!skipped&&!sessionEdit?' · <span class="rb-nsets">'+roCount(effS,'set','seturi')+'</span>':'')+'</span>'+(isRIRRelevant(key)&&progSess(key).length?'<span class="rb-ttlk"><button class="rb-chlink" onclick="sessProgEx(\''+encKey(key)+'\')" aria-label="Graficul tău la exercițiul ăsta, în Progres"><span>graficul tău</span>'+RB_CHEV+'</button></span>':'')+'</small></span></div>';
   if(skipped){
     html+='<p class="rb-lead">Sărit azi: '+escHtml(skipData[key]||'fără motiv')+'.</p><p class="rb-pnote">'+(done?roCount(done,'set salvat','seturi salvate')+' rămân în jurnal. ':'')+'Exercițiul se reia data viitoare.</p>';
     html+='<button class="rb-pill" style="margin-top:14px;align-self:flex-start" onclick="unskipExercise(\''+sk+'\')">Îl fac totuși</button>';
     html+='<button class="rb-primary c" style="margin-top:16px" onclick="sessNextAfter()">Mai departe</button>';
-    cont.innerHTML=html;return;
+    cont.innerHTML=html;sessFit();return;
   }
   if(p.lastTxt)html+='<p class="rb-lastln"><span>Ultima dată:</span> '+p.lastTxt+'</p>';
   html+='<p class="rb-lead" style="margin:'+(p.lastTxt?'2px':'12px')+' 0 0">'+p.lead+'</p>';
@@ -5522,16 +5591,18 @@ function renderSession(ei){
   if(act===1&&!sessionEdit&&!done)html+=sessWarmHtml(e,p,pn);
   var canDrop=!sessionEdit&&canDropSet(e,ei);
   // v162: chenare mari (greutatea mare, repetările dedesubt); setul în plus se adaugă doar la final
-  var nCols=effS<=5?effS:Math.ceil(effS/2);
-  html+='<div class="rb-sets big'+(nCols>=5?' n5':'')+'" style="grid-template-columns:repeat('+nCols+',minmax(0,1fr))">';
-  for(var s=1;s<=effS;s++){
+  // v191: înainte de primul set chenarele ar fi toate goale („acum — — —”) și împingeau sfatul sub panou; cât nu ai niciun set,
+  // numărul lor stă în subtitlu („· 4 seturi”), iar chenarele apar odată cu primul set salvat
+  var nCols=effS<=5?effS:Math.ceil(effS/2),showSets=!!(done||sessionEdit);
+  if(showSets)html+='<div class="rb-sets big'+(nCols>=5?' n5':'')+'" style="grid-template-columns:repeat('+nCols+',minmax(0,1fr))">';
+  for(var s=1;showSets&&s<=effS;s++){
     var sd=setData[key][s],isS=!!(sd&&sd.savedOnServer),ed=!!(sessionEdit&&sessionEdit.n===s);
     if(isS||ed){
       var hasKg=isS&&parseFloat(sd.kg)>0;
       html+='<button class="'+(ed?'cur':'ok')+'" onclick="sessPickSet('+s+')" aria-label="Setul '+s+(isS?': '+(isRIRRelevant(key)?rbTgt(sd.kg,sd.reps):rbNum(sd.reps)):'')+'. Atinge ca să corectezi sau să ștergi."><small>Set '+s+'</small>'+(ed?'<b class="w">corectezi</b><i>&nbsp;</i>':(hasKg?'<b>'+rbNum(sd.kg)+'</b><i>× '+rbNum(sd.reps)+'</i>':'<b>'+rbNum(sd.reps)+'</b><i>'+(isRIRRelevant(key)?'repetări':'&nbsp;')+'</i>'))+'</button>';
     }else html+='<div class="'+(s===act&&!sessionEdit?'cur':'')+'"><small>Set '+s+'</small>'+(s===act&&!sessionEdit?'<b class="w">acum</b>':'<b>—</b>')+'<i>&nbsp;</i></div>';
   }
-  html+='</div>';
+  if(showSets)html+='</div>';
   if(sessDelUndo&&sessDelUndo.key===key&&sessDelUndo.date===getEffectiveDateRo())html+='<div class="rb-saved"><span>Setul '+sessDelUndo.n+' șters.</span><button onclick="sessDelSetUndo()">Pune-l la loc</button></div>';
   html+=sessFocusHtml(e,ei,p,rows);
   html+='<section class="rb-inp rb-bleed">';
@@ -5554,7 +5625,9 @@ function renderSession(ei){
       html+='<p class="rb-pnote">Corectezi setul '+sessionEdit.n+'. Pune ce ai făcut de fapt sau șterge-l.</p>';
       html+='<button class="rb-primary" style="margin-top:12px" onclick="sessSave()"><span>Salvează din nou setul '+sessionEdit.n+'</span><small>corectare</small></button><div class="rb-textrow"><button class="rb-textbtn" onclick="sessPickSet('+sessionEdit.n+')">Renunț la corectare</button><button class="rb-textbtn rb-delbtn" onclick="sessDelSet('+sessionEdit.n+')">'+RB_TRASH+'<span>Șterg setul '+sessionEdit.n+'</span></button></div>';
     }else{
-      if(v.preFilled&&!v.touched)html+='<p class="rb-pnote">'+(v.fromSwap?'<span>Socotit din</span> '+escHtml(v.fromSwap)+'.':v.fromTarget?'Completat din țintă.':(act>1?'Completat din setul dinainte.':'Completat din ședința trecută.'))+'</p>';
+      // v191: „Completat din țintă / din setul dinainte / din ședința trecută” nu mai apare: de unde vin cifrele spun deja
+      // „Ultima dată: …” și „Azi: …” de sus. Rămâne doar ce nu se vede altundeva: greutatea socotită dintr-un exercițiu înlocuit.
+      if(v.preFilled&&!v.touched&&v.fromSwap)html+='<p class="rb-pnote"><span>Socotit din</span> '+escHtml(v.fromSwap)+'.</p>';
       html+='<button class="rb-primary" style="margin-top:12px" onclick="sessSave()"><span>Salvează setul '+act+'</span><small>'+(act<effS?'apoi pauză':'ultimul')+'</small></button>';
       if(canDrop)html+='<button class="rb-textbtn" onclick="sessDropSet()">Renunț la setul în plus</button>';
     }
@@ -5566,8 +5639,52 @@ function renderSession(ei){
   }
   html+='</section>';
   html+='<div class="rb-foot2"><button onclick="openTellCoach()">Spune-i antrenorului</button>'+((act&&!sessionEdit)?'<button onclick="sessSkipMenu()">'+(done?'Sar restul':'Sar exercițiul')+'</button>':'<button onclick="closeSession()">Lista</button>')+'</div>';
-  cont.innerHTML=html;
+  cont.innerHTML=html;sessFit();
 }
+// v191: e primul antrenament din jurnal? (niciun set notat în altă zi decât cea afișată)
+function sessFirstDay(rows){
+  var d=getEffectiveDateRo();
+  return !(rows||loadStore().rows).some(function(r){return r.type==='antrenament'&&r.date!==d;});
+}
+// v191: „Schimb” din pauză, când se pot schimba două lucruri: răspunsul la „câte mai puteai” sau setul abia salvat
+function sessFixSheet(){
+  var e=sessList()[sessionExIdx];if(!e)return;
+  var key=e.name,sk=encKey(key),ls=rbLastSavedSet(key),rv=rirToday(key);if(!ls)return;
+  var canUndo=!!(undoCtx&&undoCtx.key===key&&undoCtx.setNum===ls.n&&undoCtx.date===getEffectiveDateRo());
+  var h='<p class="sh-help" data-noi18n>'+escHtml(key)+' · '+(isRIRRelevant(key)?rbTgt(ls.d.kg,ls.d.reps):rbNum(ls.d.reps))+'</p><div class="rb-fixrows">';
+  if(rv!=null)h+='<button class="rb-rowlink" onclick="closeAziSheet(true);rirEditOpen(\''+sk+'\')"><span>Câte mai puteai<small><span>acum:</span> <span data-noi18n>'+rirTxt(rv)+'</span></small></span>'+RB_CHEV+'</button>';
+  if(canUndo)h+='<button class="rb-rowlink" onclick="closeAziSheet(true);undoLastSet()"><span><span>Anulez setul</span> <span data-noi18n>'+ls.n+'</span><small>îl scot din jurnal și te întorci la el</small></span>'+RB_CHEV+'</button>';
+  openAziSheet('Ce schimbi?',h+'</div>');
+}
+// v191: PAZA DE ÎNCĂPERE. Pe un telefon obișnuit, la set nimic nu stă pe jumătate sub panoul de jos, iar în pauză „Sunt gata”
+// se vede întreg fără derulare. Întâi ecranul se așază normal; dacă nu încape, cedează pe rând ce se găsește și în altă parte
+// (clasele fit1…fit5 pe #sesiune-content, vezi CSS): la set = spații mai strânse și chenare joase → panoul de jos mai strâns →
+// sfatul, când e și o vorbă a antrenorului → sfatul (e la „Cum se face”) → socoteala discurilor (e în calculator) și scurtătura
+// „graficul tău”; în pauză = „E normal o vreme.” și nota de sunet → socoteala discurilor → propoziția de sub grafic → graficul
+// (e în Progres). Cifrele și butoanele nu cedează niciodată. Se măsoară după fiecare afișare, la schimbarea greutății și când se schimbă mărimea ferestrei (test-incape.js).
+function sessFitOver(c){
+  var vh=window.innerHeight,sy=window.pageYOffset||0;
+  if(document.body.classList.contains('ss-full')){
+    var b=null;[].forEach.call(c.children,function(x){if(x.classList.contains('rb-primary'))b=x;});
+    return b?(b.getBoundingClientRect().bottom+sy>vh-2):false;
+  }
+  var dock=c.querySelector('.rb-inp'),foot=c.querySelector('.rb-foot2');
+  if(!dock||!foot)return false;
+  var prev=dock.previousElementSibling;while(prev&&!prev.offsetHeight)prev=prev.previousElementSibling;
+  if(!prev)return false;
+  return prev.getBoundingClientRect().bottom+sy>vh-foot.offsetHeight-dock.offsetHeight+0.5;
+}
+function sessFit(){
+  var c=document.getElementById('sesiune-content');if(!c)return;
+  var L=['fit1','fit2','fit3','fit4','fit5'],i;
+  for(i=0;i<L.length;i++)c.classList.remove(L[i]);
+  if(!sessionOpen||rirPromptEx||!c.offsetParent)return;
+  if(window.APP_LANG==='en')i18nNow(c); // în engleză textele au altă lungime: se măsoară după traducere
+  for(i=0;i<L.length&&sessFitOver(c);i++)c.classList.add(L[i]);
+}
+var _sessFitT=null;
+window.addEventListener('resize',function(){clearTimeout(_sessFitT);_sessFitT=setTimeout(function(){if(sessionOpen)sessFit();},120);});
+if(document.fonts&&document.fonts.ready&&document.fonts.ready.then)document.fonts.ready.then(function(){if(sessionOpen)sessFit();});
 // „Sunt gata" sau sfârșitul pauzei: înapoi la set (sau la exercițiul următor, dacă ăsta e terminat)
 function sessRestGo(){stopRestTimer();sessRestEnded();}
 function sessRestEnded(){
@@ -6249,16 +6366,20 @@ function plateSumHtml(lb,L){
   return (lb.kind==='bar'?barNameHtml(lb.bar):'<span>O ganteră:</span> <span>mânerul</span>')+' '+n(lb.base)+' kg + <span>discurile</span> '+n(pl)+' kg = '+n(tot)+' kg';
 }
 // Rândul de sub „Greutate” (la fiecare set) și cel din pauză
-function plateRowInner(lb,kg){
+// v191: „same” = exercițiul are deja un set salvat azi: rămâne doar rândul cu discurile, fără socoteală. Socoteala
+// („mânerul 2 kg + discurile 20 kg = 22 kg”) se spune la primul set al fiecărui exercițiu, când încarci bara sau ganterele;
+// întreagă e mereu în calculator, la o atingere. La seturile următoare NU reapare nici când schimbi greutatea din − / +:
+// rândul ar crește sub deget și ar împinge în sus chiar butoanele pe care apeși.
+function plateRowInner(lb,kg,same){
   kg=parseFloat(kg)||0;
-  var bar=lb.kind==='bar',big,sm;
+  var bar=lb.kind==='bar',big,sm,lite=false;
   // v178: fără greutate încă (prima dată la exercițiu): rândul își spune numele, ca să știi ce e și unde îl găsești
   if(kg<=0){big='Calculatorul de discuri';sm=bar?'<span>scrii greutatea și vezi ce pui pe bară</span>':'<span>scrii greutatea și vezi ce pui pe ganteră</span>';}
   else{
   var L=Analytics.plateLoad(kg,lb.base,lb.plates);
   if(L.under){big=bar?'Mai puțin decât bara goală':'Mai puțin decât mânerul';sm=bar?'<span>Bara are</span> <span data-noi18n>'+rbNum(lb.base)+'</span> kg':'<span>Mânerul are</span> <span data-noi18n>'+rbNum(lb.base)+'</span> kg';}
-  else if(!L.per.length&&L.exact){big=bar?'Doar bara, fără discuri':'Doar mânerul, fără discuri';sm=bar?barNameHtml(lb.bar)+' <span data-noi18n>'+rbNum(lb.base)+'</span> kg':'<span>Mânerul</span> <span data-noi18n>'+rbNum(lb.base)+'</span> kg';}
-  else if(L.exact){big='<span>La fiecare capăt:</span> '+plateWordsHtml(L.per);sm=plateSumHtml(lb,L);}
+  else if(!L.per.length&&L.exact){lite=!!same;big=bar?'Doar bara, fără discuri':'Doar mânerul, fără discuri';sm=bar?barNameHtml(lb.bar)+' <span data-noi18n>'+rbNum(lb.base)+'</span> kg':'<span>Mânerul</span> <span data-noi18n>'+rbNum(lb.base)+'</span> kg';}
+  else if(L.exact){lite=!!same;big='<span>La fiecare capăt:</span> '+plateWordsHtml(L.per);sm=plateSumHtml(lb,L);}
   else{
     var nr=Analytics.loadableNear(kg,lb.base,lb.plates);
     big='<span data-noi18n>'+rbNum(kg)+'</span> <span>kg nu iese exact cu discurile tale</span>';
@@ -6266,37 +6387,40 @@ function plateRowInner(lb,kg){
   }
   }
   if(placeNowId()!=='acasa')sm=placeNameHtml(placeNowId())+' · '+sm;
-  return '<span class="rb-plic">'+plateHalfSvg(kg>0?Analytics.plateLoad(kg,lb.base,lb.plates).per:[],0.62)+'</span><span><b>'+big+'</b><small>'+sm+'</small></span>'+RB_CHEV;
+  return '<span class="rb-plic">'+plateHalfSvg(kg>0?Analytics.plateLoad(kg,lb.base,lb.plates).per:[],0.62)+'</span><span><b>'+big+'</b>'+(lite?'':'<small>'+sm+'</small>')+'</span>'+RB_CHEV;
 }
+// Exercițiul are deja un set salvat azi? (de la al doilea set, rândul cu discurile rămâne fără socoteală)
+function sessPlLite(e){return !!(e&&rbLastSavedSet(e.name));}
 // Rândul de sub „Greutate” (v178: la fiecare set): discurile pe bară sau pe ganterele cu discuri; la ganterele fixe perechea de luat
 // (cu drumul spre „Barele și discurile mele”, dacă de fapt sunt cu discuri); la ganterele despre care nu știm, întrebarea
 function sessPlRowHtml(e,kg){
   var lb=loadBaseOf(e);
-  if(lb&&lb.kind!=='fix')return '<button class="rb-plrow" id="ssPlRow" onclick="sessPlateSheet()">'+plateRowInner(lb,kg)+'</button>';
+  if(lb&&lb.kind!=='fix')return '<button class="rb-plrow" id="ssPlRow" onclick="sessPlateSheet()">'+plateRowInner(lb,kg,sessPlLite(e))+'</button>';
   if(!isDumbbellEx(e))return '';
   var g=gearGet();
   if(g.handle==null)return '<button class="rb-plrow" onclick="gearSheet(placeNowId())"><span class="rb-plic">'+plateHalfSvg([5,2.5],0.62)+'</span><span><b>Ganterele tale sunt cu discuri?</b><small>Spune-mi și îți arăt ce pui pe ele</small></span>'+RB_CHEV+'</button>';
-  return '<button class="rb-plrow" id="ssPlRow" onclick="gearSheet(placeNowId())">'+dbFixRowInner(g,kg)+'</button>';
+  return '<button class="rb-plrow" id="ssPlRow" onclick="gearSheet(placeNowId())">'+dbFixRowInner(g,kg,sessPlLite(e))+'</button>';
 }
-function dbFixRowInner(g,kg){
+function dbFixRowInner(g,kg,same){
   kg=parseFloat(kg)||0;
   var big=kg>0?'<span>Iei perechea de</span> <span data-noi18n>'+rbNum(kg)+'</span> kg':'Gantere fixe';
   var sm=(kg>0?'<span>gantere fixe</span>'+(g.dbStep?', <span>din '+rbNum(g.dbStep)+' în '+rbNum(g.dbStep)+' kg</span>':'')+' · ':'')+'<span>sunt cu discuri? atinge și schimbi</span>';
   if(placeNowId()!=='acasa')sm=placeNameHtml(placeNowId())+' · '+sm;
-  return '<span class="rb-plic rb-dbic">'+RB_EQ.gantere+'</span><span><b>'+big+'</b><small>'+sm+'</small></span>'+RB_CHEV;
+  return '<span class="rb-plic rb-dbic">'+RB_EQ.gantere+'</span><span><b>'+big+'</b>'+(same&&kg>0?'':'<small>'+sm+'</small>')+'</span>'+RB_CHEV;
 }
 function sessPlRowRefresh(e,kg){
   var r=document.getElementById('ssPlRow');if(!r||!e)return;
   var lb=loadBaseOf(e);
-  if(lb&&lb.kind!=='fix')r.innerHTML=plateRowInner(lb,kg);
-  else if(isDumbbellEx(e)&&gearGet().handle===0)r.innerHTML=dbFixRowInner(gearGet(),kg);
+  if(lb&&lb.kind!=='fix')r.innerHTML=plateRowInner(lb,kg,sessPlLite(e));
+  else if(isDumbbellEx(e)&&gearGet().handle===0)r.innerHTML=dbFixRowInner(gearGet(),kg,sessPlLite(e));
+  sessFit(); // rândul poate crește (un rând → trei): ce e deasupra panoului se așază din nou
 }
 // Rândul din pauză: exercițiul care urmează (același sau următorul), dacă are bară sau gantere cu discuri
 function sessRestPlateHtml(list,ei,kg){
   var e=ei>=0?list[ei]:null;if(!e||!isRIRRelevant(e.name))return '';
   var lb=loadBaseOf(e);if(!lb||lb.kind==='fix')return '';
   if(!(kg>0)&&isBodyweightEx(e.name))return '';
-  return '<button class="rb-plrow rb-restpl" onclick="sessPlateSheet('+ei+')">'+plateRowInner(lb,kg)+'</button>';
+  return '<button class="rb-plrow rb-restpl" onclick="sessPlateSheet('+ei+')">'+plateRowInner(lb,kg,sessPlLite(e))+'</button>';
 }
 // ═══ CALCULATORUL DE DISCURI (v162; v178: o singură țintă și un loc fix) ═══
 // Ținta (_plT): {ei} = un exercițiu din antrenament (setul de acum sau, din pauză, setul care urmează; − / + schimbă greutatea
