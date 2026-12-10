@@ -1838,8 +1838,6 @@ body.ss-full .rb-bar~.rb-next{margin-top:clamp(10px,2.2vh,22px)}
 .rb-rcpt>span{display:flex;flex-direction:column;gap:1px;min-width:0}
 .rb-rc1 .nw{white-space:nowrap}
 .rb-rcpt>span{flex:1 1 auto}
-.rb-rcpt.two .rb-peeklink{flex:none;min-height:0;position:relative;align-self:stretch}
-.rb-rcpt.two .rb-peeklink::before{content:'';position:absolute;left:0;right:0;top:-10px;bottom:-3px}
 .rb-rc2{display:flex;align-items:center;flex-wrap:wrap;column-gap:5px;color:var(--text)}
 .rb-rc2>svg{flex:none;width:18px;height:18px;color:var(--sun);margin-left:-2px}
 .rb-rc2>b{font-weight:700}
@@ -1956,9 +1954,7 @@ body.in-session .upd-pill{display:none}
 @media (max-width:360px){.rb-sets.big>button.ok::after{right:4px;top:4px;width:10px;height:10px}}
 .rb-delbtn{gap:6px}
 .rb-delbtn svg{flex:none}
-/* v190: în pauză intri în exercițiu: rândul „setul N salvat” se atinge (creionul); sus, ceasul pauzei în locul lui „1 din 5” */
-.rb-saved .rb-peeklink{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:6px;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:400;text-align:left;white-space:normal}
-.rb-peeklink::after{content:"";flex:none;width:12px;height:12px;background:var(--acc);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.2 1.8a1.6 1.6 0 0 1 2.3 0l.7.7a1.6 1.6 0 0 1 0 2.3l-8.4 8.4-3.3.8.8-3.3z' fill='black'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.2 1.8a1.6 1.6 0 0 1 2.3 0l.7.7a1.6 1.6 0 0 1 0 2.3l-8.4 8.4-3.3.8.8-3.3z' fill='black'/%3E%3C/svg%3E") center/contain no-repeat;opacity:.75}
+/* v190: în pauză intri în exercițiu; sus, ceasul pauzei în locul lui „1 din 5” (din v202 rândul „setul N salvat” e chitanța-buton) */
 .rb-peekpill{display:inline-flex;align-items:center;gap:6px;height:46px;padding:0 10px 0 16px;border:1.5px solid var(--acc);border-radius:999px;background:var(--s2);color:var(--acc);font-size:16px;font-weight:600}
 .rb-peekpill b{color:var(--text);font-variant-numeric:tabular-nums}
 /* v192: întrebările „ești sigur?” într-o foaie a aplicației (în locul ferestrei gri a browserului) */
@@ -1995,6 +1991,12 @@ body.in-session .upd-pill{display:none}
    același punct galben ca pe fila Nutriție. */
 .settings-gear.upd::after{content:"";position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 2px var(--bg)}
 #setVerRow{cursor:pointer}
+/* v202: CHITANȚA DIN PAUZĂ E UN SINGUR BUTON (ownerul, 10 dec 2026: „creionul e prea mic”): tot rândul, cu chenar, iar în dreapta
+   creionul mare + „Schimb”. Atins = „Ce schimbi?” (corectez / câte mai puteai / anulez setul). */
+.rb-saved.rb-rcbtn{width:100%;min-height:0;margin-top:2px;padding:3px 10px 3px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--s2);color:var(--muted);font:inherit;font-size:15px;line-height:1.3;text-align:left;cursor:pointer}
+.rb-saved.rb-rcbtn:active{border-color:var(--acc)}
+.rb-rcpt.rb-rcbtn>.rb-rcgo{flex:none;display:inline-flex;flex-direction:row;align-items:center;gap:6px;min-height:40px;color:var(--acc);font-weight:600}
+.rb-rcbtn .rb-rcgo svg{flex:none}
 </style>
 </head>
 <body class="on-azi">
@@ -5258,6 +5260,7 @@ function appAskEnd(yes){
   var f=yes?o.onYes:o.onNo;
   if(f)try{f();}catch(e){console.error(e);}
 }
+var RB_PENCIL=rbIc('<path d="M12.4 2.6a1.9 1.9 0 0 1 2.7 0l.3.3a1.9 1.9 0 0 1 0 2.7L6.3 14.7l-3.8.9.9-3.8z"/><path d="M10.8 4.2l3 3"/>',20,1.8);
 var RB_TRASH=rbIc('<path d="M3 5h12M7.5 5V3h3v2M4.5 5l.8 10.5h7.4L13.5 5M7.5 8v5M10.5 8v5"/>',18,1.7);
 var RB_MEDAL=rbIc('<circle cx="11" cy="14" r="5"/><path d="M8 3l3 6 3-6"/>',22,1.8);
 var RB_UP=rbIc('<path d="M8 13V3M4 7l4-4 4 4"/>',16,1.8),RB_SAME=rbIc('<path d="M3 6h10M3 10h10"/>',16,1.8),RB_DOWN=rbIc('<path d="M8 3v10M4 9l4 4 4-4"/>',16,1.8);
@@ -5827,14 +5830,17 @@ function renderSession(ei){
     var recNow=!!(ls&&!fwq&&rbSetIsRecord(key,ls.n)),rvNow=(ls&&exComplete(e,ei)&&!skipped&&rirAskable(key))?rirToday(key):null;
     if(recNow)sessRecSaid[sessFwKey(key,ls.n)]=1; // recordul e spus aici: setul de după nu-l mai repetă
     var rc2=(recNow?RB_MEDAL+'<b>Record personal</b>':'')+(rvNow!=null?(recNow?'<i> · </i><span>mai puteai '+rirTxt(rvNow)+'</span>':'<span><span>La ultimul set mai puteai:</span> <b>'+rirTxt(rvNow)+'</b></span>'):'');
-    var rcBtn=(canUndo&&rvNow!=null)?'<button onclick="sessFixSheet()" aria-label="Schimb: câte mai puteai sau anulez setul">Schimb</button>'
-      :(canUndo?'<button onclick="undoLastSet()">Anulează setul</button>'
-      :(rvNow!=null?'<button onclick="rirEditOpen(\''+sk+'\')" aria-label="Schimb răspunsul: câte mai puteai">Schimb</button>':''));
-    // v190 (alt fir): rândul „setul N salvat” e și buton: deschide exercițiul ca să corectezi sau să ștergi un set, cu pauza mergând
-    var lsVal=ls?(isRIRRelevant(key)?rbTgt(ls.d.kg,ls.d.reps):rbNum(ls.d.reps)):'',lsTxt=escHtml(key)+(ls?' · setul '+ls.n+' salvat: '+lsVal:'');
+    // v202 (ownerul, 10 dec 2026: „creionul e prea mic, mai bine dacă apăs sus pe linie sau altă variantă care să se vadă mai bine”):
+    // chitanța e UN SINGUR buton, tot rândul, cu chenar, iar în dreapta scrie „Schimb” lângă un creion mare. Înainte erau două ținte
+    // lipite: textul (cu un creion de 12 px, pe care nu-l vedea nimeni) și „Anulează setul” / „Schimb”. Atins = „Ce schimbi?”
+    // (sessFixSheet: corectez sau șterg un set, cu pauza mergând; câte mai puteai; anulez setul abia salvat); când singurul lucru
+    // de făcut e corectarea, te duce direct în exercițiu.
+    var lsVal=ls?(isRIRRelevant(key)?rbTgt(ls.d.kg,ls.d.reps):rbNum(ls.d.reps)):'';
     var rc1='<span class="rb-rc1">'+escHtml(key)+(ls?' · setul '+ls.n+' salvat: <span class="nw">'+lsVal+'</span>':'')+'</span>';
-    if(ls)rc1='<button class="rb-peeklink" onclick="sessPeekOpen(sessionExIdx,1)" aria-label="'+lsTxt+'. Atinge ca să corectezi sau să ștergi un set; pauza merge mai departe.">'+rc1+'</button>';
-    html+='<div class="rb-saved rb-rcpt'+(rc2?' two':'')+(rvNow!=null?' rb-rirnow':'')+'"><span>'+rc1+(rc2?'<span class="rb-rc2">'+rc2+'</span>':'')+'</span>'+rcBtn+'</div>';
+    var rcIn='<span>'+rc1+(rc2?'<span class="rb-rc2">'+rc2+'</span>':'')+'</span>';
+    var rcCls='rb-saved rb-rcpt'+(rc2?' two':'')+(rvNow!=null?' rb-rirnow':'');
+    if(ls)html+='<button class="'+rcCls+' rb-rcbtn" onclick="sessFixSheet()">'+rcIn+'<span class="rb-rcgo">'+RB_PENCIL+'<span>Schimb</span></span></button>';
+    else html+='<div class="'+rcCls+'">'+rcIn+'</div>';
     // v178: ceasul mai mic, cu −15 s / +15 s de o parte și de alta (un rând mai puțin), ca graficul de dedesubt să încapă
     html+='<div class="rb-clkrow"><button class="rb-pill rb-clkadj" onclick="restTimerAdjust(-15)" aria-label="15 secunde mai puțin">−15 s</button>';
     html+='<div class="rb-clock"><small data-noi18n>'+(window.APP_LANG==='en'?'Rest':'Pauză')+'</small><b id="ssClk" aria-live="off">'+sessFmtClock(rem)+'</b></div>';
@@ -5930,9 +5936,13 @@ function sessFirstDay(rows){
 // v191: „Schimb” din pauză, când se pot schimba două lucruri: răspunsul la „câte mai puteai” sau setul abia salvat
 function sessFixSheet(){
   var e=sessList()[sessionExIdx];if(!e)return;
-  var key=e.name,sk=encKey(key),ls=rbLastSavedSet(key),rv=rirToday(key);if(!ls)return;
+  var key=e.name,sk=encKey(key),ls=rbLastSavedSet(key);if(!ls)return;
+  var rv=(exComplete(e,sessionExIdx)&&skipData[key]===undefined&&rirAskable(key))?rirToday(key):null;
   var canUndo=!!(undoCtx&&undoCtx.key===key&&undoCtx.setNum===ls.n&&undoCtx.date===getEffectiveDateRo());
+  // v202: corectarea e mereu primul rând; dacă e singurul lucru de făcut, nu mai deschid foaia
+  if(rv==null&&!canUndo){sessPeekOpen(sessionExIdx,1);return;}
   var h='<p class="sh-help" data-noi18n>'+escHtml(key)+' · '+(isRIRRelevant(key)?rbTgt(ls.d.kg,ls.d.reps):rbNum(ls.d.reps))+'</p><div class="rb-fixrows">';
+  h+='<button class="rb-rowlink" onclick="closeAziSheet(true);sessPeekOpen(sessionExIdx,1)"><span>Corectez sau șterg un set<small>pauza merge mai departe</small></span>'+RB_CHEV+'</button>';
   if(rv!=null)h+='<button class="rb-rowlink" onclick="closeAziSheet(true);rirEditOpen(\''+sk+'\')"><span>Câte mai puteai<small><span>acum:</span> <span data-noi18n>'+rirTxt(rv)+'</span></small></span>'+RB_CHEV+'</button>';
   if(canUndo)h+='<button class="rb-rowlink" onclick="closeAziSheet(true);undoLastSet()"><span><span>Anulez setul</span> <span data-noi18n>'+ls.n+'</span><small>îl scot din jurnal și te întorci la el</small></span>'+RB_CHEV+'</button>';
   openAziSheet('Ce schimbi?',h+'</div>');

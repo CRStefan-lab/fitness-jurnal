@@ -92,14 +92,14 @@ var LAT='Ridicări laterale cu gantere',TRI='Extensii triceps deasupra capului l
     await page.setViewportSize({width:375,height:812});await page.waitForTimeout(80);
     await shot('2-pauza');
     // v191: în pauză e un singur „Schimb”; când se pot schimba două lucruri (răspunsul și setul abia salvat) deschide foaia „Ce schimbi?”
-    await page.click('#sesiune-content .rb-rirnow>button');
+    await page.click('#sesiune-content .rb-rirnow');
     await page.waitForTimeout(120);
     var fx=await page.evaluate(function(){var s=document.getElementById('aziSheet');return {show:s.classList.contains('show'),ttl:document.getElementById('aziSheetTtl').textContent,rows:[].map.call(document.querySelectorAll('#aziSheetBody .rb-fixrows .rb-rowlink'),function(b){return b.innerText.replace(/\s+/g,' ').trim();})};});
-    assert(fx.show&&fx.ttl===(en?'What do you want to change?':'Ce schimbi?')&&fx.rows.length===2,'„Schimb” din pauză deschide foaia cu cele două lucruri de schimbat',fx);
-    assert(fx.rows[0].indexOf(en?'Reps left':'Câte mai puteai')===0&&/\b2\b/.test(fx.rows[0]),'primul rând: câte mai puteai, cu răspunsul de acum (2)',fx.rows);
-    assert(fx.rows[1].indexOf(en?'Undo set 3':'Anulez setul 3')===0,'al doilea rând: anulez setul abia salvat',fx.rows);
+    assert(fx.show&&fx.ttl===(en?'What do you want to change?':'Ce schimbi?')&&fx.rows.length===3,'„Schimb” din pauză deschide foaia: corectez un set, câte mai puteai, anulez setul',fx);
+    assert(fx.rows[1].indexOf(en?'Reps left':'Câte mai puteai')===0&&/\b2\b/.test(fx.rows[1]),'al doilea rând: câte mai puteai, cu răspunsul de acum (2)',fx.rows);
+    assert(fx.rows[2].indexOf(en?'Undo set 3':'Anulez setul 3')===0,'al treilea rând: anulez setul abia salvat',fx.rows);
     await shot('2b-ce-schimbi');
-    await page.click('#aziSheetBody .rb-fixrows .rb-rowlink');
+    await page.click('#aziSheetBody .rb-fixrows .rb-rowlink:nth-child(2)');
     await page.waitForTimeout(120);
     var ed=await page.evaluate(function(){var b=[].slice.call(document.querySelectorAll('#sesiune-content .rb-rir button'));return {on:b.map(function(x){return x.classList.contains('on');}),pressed:b.map(function(x){return x.getAttribute('aria-pressed');}),t:document.getElementById('sesiune-content').innerText};});
     assert(ed.on.join()===[false,false,true,false,false].join()&&ed.pressed[2]==='true','„Schimb” redeschide întrebarea cu răspunsul dat (2) plin',ed.on);
@@ -112,9 +112,9 @@ var LAT='Ridicări laterale cu gantere',TRI='Extensii triceps deasupra capului l
     assert(JSON.stringify(await rirRows(LAT))===JSON.stringify([{reps:2,note:'ok'}]),'„Rămâne cum era” lasă răspunsul 2',await rirRows(LAT));
     assert(await page.evaluate(function(){return sessResting()&&!!document.querySelector('.rb-clock')&&!rirPromptEx&&!rirEdit;}),'și te întoarce în pauză');
     // schimbat pe 0
-    await page.click('#sesiune-content .rb-rirnow>button');
+    await page.click('#sesiune-content .rb-rirnow');
     await page.waitForTimeout(100);
-    await page.click('#aziSheetBody .rb-fixrows .rb-rowlink');
+    await page.click('#aziSheetBody .rb-fixrows .rb-rowlink:nth-child(2)');
     await page.waitForTimeout(100);
     await page.click('#sesiune-content .rb-rir button:nth-child(1)');
     await page.waitForTimeout(150);
