@@ -1992,7 +1992,7 @@ body.in-session .upd-pill{display:none}
 .settings-gear.upd::after{content:"";position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 2px var(--bg)}
 #setVerRow{cursor:pointer}
 /* v202: CHITANȚA DIN PAUZĂ E UN SINGUR BUTON (ownerul, 10 dec 2026: „creionul e prea mic”): tot rândul, cu chenar, iar în dreapta
-   creionul mare + „Schimb”. Atins = „Ce schimbi?” (corectez / câte mai puteai / anulez setul). */
+   creionul mare + „Seturile”. Atins = „Seturile de azi” (văd sau corectez seturile / câte mai puteai / anulez setul). */
 .rb-saved.rb-rcbtn{width:100%;min-height:0;margin-top:2px;padding:3px 10px 3px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--s2);color:var(--muted);font:inherit;font-size:15px;line-height:1.3;text-align:left;cursor:pointer}
 .rb-saved.rb-rcbtn:active{border-color:var(--acc)}
 .rb-rcpt.rb-rcbtn>.rb-rcgo{flex:none;display:inline-flex;flex-direction:row;align-items:center;gap:6px;min-height:40px;color:var(--acc);font-weight:600}
@@ -5831,15 +5831,16 @@ function renderSession(ei){
     if(recNow)sessRecSaid[sessFwKey(key,ls.n)]=1; // recordul e spus aici: setul de după nu-l mai repetă
     var rc2=(recNow?RB_MEDAL+'<b>Record personal</b>':'')+(rvNow!=null?(recNow?'<i> · </i><span>mai puteai '+rirTxt(rvNow)+'</span>':'<span><span>La ultimul set mai puteai:</span> <b>'+rirTxt(rvNow)+'</b></span>'):'');
     // v202 (ownerul, 10 dec 2026: „creionul e prea mic, mai bine dacă apăs sus pe linie sau altă variantă care să se vadă mai bine”):
-    // chitanța e UN SINGUR buton, tot rândul, cu chenar, iar în dreapta scrie „Schimb” lângă un creion mare. Înainte erau două ținte
-    // lipite: textul (cu un creion de 12 px, pe care nu-l vedea nimeni) și „Anulează setul” / „Schimb”. Atins = „Ce schimbi?”
-    // (sessFixSheet: corectez sau șterg un set, cu pauza mergând; câte mai puteai; anulez setul abia salvat); când singurul lucru
+    // chitanța e UN SINGUR buton, tot rândul, cu chenar, iar în dreapta scrie „Seturile” lângă un creion mare (ownerul: „dacă vrei doar
+    // să te uiți la ele?”: le vezi pe toate, iar corectarea e de acolo). Înainte erau două ținte
+    // lipite: textul (cu un creion de 12 px, pe care nu-l vedea nimeni) și „Anulează setul” / „Schimb”. Atins = „Seturile de azi”
+    // (sessFixSheet: văd sau corectez seturile, cu pauza mergând; câte mai puteai; anulez setul abia salvat); când singurul lucru
     // de făcut e corectarea, te duce direct în exercițiu.
     var lsVal=ls?(isRIRRelevant(key)?rbTgt(ls.d.kg,ls.d.reps):rbNum(ls.d.reps)):'';
     var rc1='<span class="rb-rc1">'+escHtml(key)+(ls?' · setul '+ls.n+' salvat: <span class="nw">'+lsVal+'</span>':'')+'</span>';
     var rcIn='<span>'+rc1+(rc2?'<span class="rb-rc2">'+rc2+'</span>':'')+'</span>';
     var rcCls='rb-saved rb-rcpt'+(rc2?' two':'')+(rvNow!=null?' rb-rirnow':'');
-    if(ls)html+='<button class="'+rcCls+' rb-rcbtn" onclick="sessFixSheet()">'+rcIn+'<span class="rb-rcgo">'+RB_PENCIL+'<span>Schimb</span></span></button>';
+    if(ls)html+='<button class="'+rcCls+' rb-rcbtn" onclick="sessFixSheet()">'+rcIn+'<span class="rb-rcgo">'+RB_PENCIL+'<span>Seturile</span></span></button>';
     else html+='<div class="'+rcCls+'">'+rcIn+'</div>';
     // v178: ceasul mai mic, cu −15 s / +15 s de o parte și de alta (un rând mai puțin), ca graficul de dedesubt să încapă
     html+='<div class="rb-clkrow"><button class="rb-pill rb-clkadj" onclick="restTimerAdjust(-15)" aria-label="15 secunde mai puțin">−15 s</button>';
@@ -5942,10 +5943,10 @@ function sessFixSheet(){
   // v202: corectarea e mereu primul rând; dacă e singurul lucru de făcut, nu mai deschid foaia
   if(rv==null&&!canUndo){sessPeekOpen(sessionExIdx,1);return;}
   var h='<p class="sh-help" data-noi18n>'+escHtml(key)+' · '+(isRIRRelevant(key)?rbTgt(ls.d.kg,ls.d.reps):rbNum(ls.d.reps))+'</p><div class="rb-fixrows">';
-  h+='<button class="rb-rowlink" onclick="closeAziSheet(true);sessPeekOpen(sessionExIdx,1)"><span>Corectez sau șterg un set<small>pauza merge mai departe</small></span>'+RB_CHEV+'</button>';
+  h+='<button class="rb-rowlink" onclick="closeAziSheet(true);sessPeekOpen(sessionExIdx,1)"><span>Văd sau corectez seturile<small>atingi un set ca să-l corectezi sau să-l ștergi · pauza merge mai departe</small></span>'+RB_CHEV+'</button>';
   if(rv!=null)h+='<button class="rb-rowlink" onclick="closeAziSheet(true);rirEditOpen(\''+sk+'\')"><span>Câte mai puteai<small><span>acum:</span> <span data-noi18n>'+rirTxt(rv)+'</span></small></span>'+RB_CHEV+'</button>';
   if(canUndo)h+='<button class="rb-rowlink" onclick="closeAziSheet(true);undoLastSet()"><span><span>Anulez setul</span> <span data-noi18n>'+ls.n+'</span><small>îl scot din jurnal și te întorci la el</small></span>'+RB_CHEV+'</button>';
-  openAziSheet('Ce schimbi?',h+'</div>');
+  openAziSheet('Seturile de azi',h+'</div>');
 }
 // v191: PAZA DE ÎNCĂPERE. Pe un telefon obișnuit, la set nimic nu stă pe jumătate sub panoul de jos, iar în pauză „Sunt gata”
 // se vede întreg fără derulare. Întâi ecranul se așază normal; dacă nu încape, cedează pe rând ce se găsește și în altă parte

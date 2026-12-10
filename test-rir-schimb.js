@@ -79,7 +79,7 @@ var LAT='Ridicări laterale cu gantere',TRI='Extensii triceps deasupra capului l
     var rest=await page.evaluate(function(){return sessResting();});
     assert(rest,'după răspuns vine pauza');
     var row=await txt('#sesiune-content .rb-rirnow');
-    assert(row&&row.indexOf(en?'Reps left in the last set:':'La ultimul set mai puteai:')>=0&&/\b2\b/.test(row)&&row.indexOf(en?'Change':'Schimb')>=0,'pauza arată răspunsul (2) și „Schimb”',row);
+    assert(row&&row.indexOf(en?'Reps left in the last set:':'La ultimul set mai puteai:')>=0&&/\b2\b/.test(row)&&row.indexOf(en?'Sets':'Seturile')>=0,'pauza arată răspunsul (2), iar rândul („Seturile”) se atinge',row);
     for(var vh of [[360,640],[360,720],[375,812]]){
       await page.setViewportSize({width:vh[0],height:vh[1]});await page.waitForTimeout(80);
       var lay=await page.evaluate(function(){
@@ -95,7 +95,7 @@ var LAT='Ridicări laterale cu gantere',TRI='Extensii triceps deasupra capului l
     await page.click('#sesiune-content .rb-rirnow');
     await page.waitForTimeout(120);
     var fx=await page.evaluate(function(){var s=document.getElementById('aziSheet');return {show:s.classList.contains('show'),ttl:document.getElementById('aziSheetTtl').textContent,rows:[].map.call(document.querySelectorAll('#aziSheetBody .rb-fixrows .rb-rowlink'),function(b){return b.innerText.replace(/\s+/g,' ').trim();})};});
-    assert(fx.show&&fx.ttl===(en?'What do you want to change?':'Ce schimbi?')&&fx.rows.length===3,'„Schimb” din pauză deschide foaia: corectez un set, câte mai puteai, anulez setul',fx);
+    assert(fx.show&&fx.ttl===(en?"Today's sets":'Seturile de azi')&&fx.rows.length===3,'„Schimb” din pauză deschide foaia: corectez un set, câte mai puteai, anulez setul',fx);
     assert(fx.rows[1].indexOf(en?'Reps left':'Câte mai puteai')===0&&/\b2\b/.test(fx.rows[1]),'al doilea rând: câte mai puteai, cu răspunsul de acum (2)',fx.rows);
     assert(fx.rows[2].indexOf(en?'Undo set 3':'Anulez setul 3')===0,'al treilea rând: anulez setul abia salvat',fx.rows);
     await shot('2b-ce-schimbi');

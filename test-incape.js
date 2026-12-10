@@ -7,7 +7,7 @@
 //   chenarele seturilor apar după primul set (numărul lor îl spune ținta: „Azi: 4 seturi de 22 kg × 11”, cu schimbarea pe rândul
 //   de dedesubt, v193), recordul se spune o dată (în pauză;
 //   la set doar dacă pauza e oprită), socoteala discurilor doar la primul set al exercițiului, „Completat din…” nu mai apare,
-//   chitanța din pauză are un singur rând și un singur buton („Schimb” deschide „Ce schimbi?” când sunt două lucruri),
+//   chitanța din pauză are un singur rând și un singur buton (din v202 tot rândul, „Seturile”, deschide „Seturile de azi”; înainte „Schimb” când erau două lucruri),
 //   „Sună când se termină.” doar în primul antrenament, finalul are o singură listă cu recordul ca semn pe rând.
 //   node test-incape.js        (are nevoie de Playwright cu Chromium)
 // Ziua „de azi" e fixată (marți, 8 decembrie 2026, programul standard, gantere cu discuri). Cu SHOTS=dosar, salvează și capturi.
@@ -151,7 +151,7 @@ function layout(){
     assert(p1.rest&&p1.saved===1,'după set vine pauza, cu un singur rând sus',p1);
     assert(p1.t.indexOf(en?'set 1 saved':'setul 1 salvat')>=0&&/22 kg × \d+/.test(p1.t),'rândul spune ce ai salvat',p1.t);
     assert(p1.rc2&&p1.rc2.indexOf(en?'Personal record':'Record personal')>=0&&p1.coach===0,'recordul e în același rând, nu pe unul separat',p1);
-    assert(p1.btn.length===1&&p1.btn[0]===(en?'Change':'Schimb'),'v202: tot rândul e un singur buton, cu „Schimb” la vedere',p1.btn);
+    assert(p1.btn.length===1&&p1.btn[0]===(en?'Sets':'Seturile'),'v202: tot rândul e un singur buton, cu „Seturile” la vedere',p1.btn);
     assert(/(Setul 2 din 4|Set 2 of 4)/.test(p1.all)&&!/seturi de|sets of/.test(p1.all),'între seturile aceluiași exercițiu rămâne „Setul 2 din 4”, fără alt număr de seturi',p1.all.slice(-200));
     assert(!/Sună când se termină|It rings when/.test(p1.all),'„Sună când se termină.” nu mai apare după primul antrenament',p1.all.slice(-120));
     await shot('2-pauza1');
@@ -184,14 +184,14 @@ function layout(){
     var p2=await page.evaluate(function(){var c=document.getElementById('sesiune-content'),r=c.querySelector('.rb-rcpt');return {rest:sessResting(),saved:c.querySelectorAll('.rb-saved').length,t:r?r.innerText.replace(/\s+/g,' '):'',rc2:(c.querySelector('.rb-rc2')||{}).innerText,btn:r&&r.tagName==='BUTTON'?[r.querySelector('.rb-rcgo').innerText.trim()]:[],next:(c.querySelector('.rb-next')||{}).innerText,pl:(c.querySelector('.rb-restpl')||{}).innerText};});
     assert(p2.rest&&p2.saved===1&&p2.t.indexOf(en?'set 4 saved':'setul 4 salvat')>=0,'un singur rând sus și în pauza dintre exerciții',p2);
     assert(p2.rc2&&p2.rc2.indexOf(en?'Personal record':'Record personal')>=0&&p2.rc2.indexOf(en?'2 left':'mai puteai 2')>=0,'recordul și „mai puteai 2” în același rând',p2.rc2);
-    assert(p2.btn.length===1&&p2.btn[0]===(en?'Change':'Schimb'),'un singur buton: „Schimb”',p2.btn);
+    assert(p2.btn.length===1&&p2.btn[0]===(en?'Sets':'Seturile'),'un singur buton: tot rândul, cu „Seturile”',p2.btn);
     assert(p2.next.indexOf('Sumo squat')>=0&&p2.pl&&p2.pl.indexOf(en?'One dumbbell: handle 2 kg + plates':'O ganteră: mânerul 2 kg + discurile')>=0,'pentru exercițiul care urmează (greutate nouă) discurile vin cu socoteala',p2.pl);
     assert(/(3 seturi de|3 sets of)\s*24 kg × \d+/.test(p2.next),'v193: pauza spune și câte seturi are exercițiul care urmează („3 seturi de 24 kg × …”)',p2.next);
     await shot('4-pauza-intre-exercitii');
     await onSizes('pauza dintre exerciții',restOk);
     await page.click('#sesiune-content .rb-rcpt');await page.waitForTimeout(150);
     var fx=await page.evaluate(function(){var s=document.getElementById('aziSheet');return {show:s.classList.contains('show'),ttl:document.getElementById('aziSheetTtl').textContent,rows:[].map.call(document.querySelectorAll('#aziSheetBody .rb-fixrows .rb-rowlink'),function(b){return b.innerText.replace(/\s+/g,' ').trim();})};});
-    assert(fx.show&&fx.ttl===(en?'What do you want to change?':'Ce schimbi?')&&fx.rows.length===3&&fx.rows[0].indexOf(en?'Fix or delete a set':'Corectez sau șterg un set')===0,'„Schimb” deschide „Ce schimbi?” cu trei rânduri, întâi corectarea',fx);
+    assert(fx.show&&fx.ttl===(en?"Today's sets":'Seturile de azi')&&fx.rows.length===3&&fx.rows[0].indexOf(en?'See or fix your sets':'Văd sau corectez seturile')===0,'rândul deschide „Seturile de azi” cu trei rânduri, întâi „Văd sau corectez seturile”',fx);
     await shot('5-ce-schimbi');
     await page.click('#aziSheetBody .rb-fixrows .rb-rowlink:nth-child(3)');await page.waitForTimeout(200);
     var un=await page.evaluate(function(){var d=setData['Goblet squat'];return {open:document.getElementById('aziSheet').classList.contains('show'),s4:!!(d[4]&&d[4].savedOnServer),s3:!!(d[3]&&d[3].savedOnServer),rest:sessResting(),rows:loadStore().rows.filter(function(r){return r.type==='antrenament'&&r.date===getEffectiveDateRo()&&r.exercise==='Goblet squat';}).length};});

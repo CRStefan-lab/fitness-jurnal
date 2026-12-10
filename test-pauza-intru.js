@@ -73,7 +73,7 @@ var G='Goblet squat',S='Sumo squat cu ganteră';
     var link=await page.$('#sesiune-content button.rb-rcpt');
     assert(!!link,'rândul „setul 2 salvat” e un buton întreg (v202)');
     var go=await page.evaluate(function(){var g=document.querySelector('#sesiune-content .rb-rcgo'),r=g.getBoundingClientRect(),s=g.querySelector('svg').getBoundingClientRect();return {t:g.innerText.trim(),h:Math.round(r.height),icon:Math.round(s.width)};});
-    assert(go.t===(en?'Change':'Schimb')&&go.icon>=18&&go.h>=40,'în dreapta: creionul mare și „Schimb”',go);
+    assert(go.t===(en?'Sets':'Seturile')&&go.icon>=18&&go.h>=40,'în dreapta: creionul mare și „Seturile”',go);
     // pauza încape: „Sunt gata” la vedere
     var fit=await page.evaluate(function(){var b=[].slice.call(document.querySelectorAll('#sesiune-content .rb-primary')).pop();var r=b.getBoundingClientRect();return r.bottom<=window.innerHeight+1;});
     assert(fit,'„Sunt gata” rămâne la vedere',fit);
@@ -81,7 +81,7 @@ var G='Goblet squat',S='Sumo squat cu ganteră';
     await page.click('#sesiune-content button.rb-rcpt');
     await page.waitForTimeout(100);
     var fr=await page.evaluate(function(){return [].map.call(document.querySelectorAll('#aziSheetBody .rb-fixrows .rb-rowlink'),function(b){return b.innerText.replace(/\s+/g,' ').trim();});});
-    assert(fr.length===2&&fr[0].indexOf(en?'Fix or delete a set':'Corectez sau șterg un set')===0,'„Ce schimbi?”: întâi „Corectez sau șterg un set”, apoi „Anulez setul”',fr);
+    assert(fr.length===2&&fr[0].indexOf(en?'See or fix your sets':'Văd sau corectez seturile')===0,'„Seturile de azi”: întâi „Văd sau corectez seturile”, apoi „Anulez setul”',fr);
     await page.click('#aziSheetBody .rb-fixrows .rb-rowlink:nth-child(1)');
     await page.waitForTimeout(150);
     var s2=await st();
