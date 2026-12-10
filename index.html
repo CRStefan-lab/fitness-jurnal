@@ -8026,6 +8026,26 @@ function altTargetOf(slot,db){
 // O variantă lucrează altfel decât exercițiul de acum (altă mișcare în grupă sau alți mușchi principali) → spunem cum
 function exMoveDiff(cur,a){return !!(cur&&a&&a.swapNote&&((a.sub&&cur.sub&&a.sub!==cur.sub)||String(a.muscle)!==String(cur.muscle)));}
 function exChip(t,on){return '<span class="rb-chip'+(on?' on':'')+'">'+t+'</span>';}
+// v203 „De ce acesta” / „Față de al tău” (ownerul, 10 dec 2026): ce câștigi și ce dai cu un exercițiu (`plus` / `minus` din
+// EX_WHY, generator.js), pentru cine e (din `level`) și, doar unde studiile o arată clar, care e cea mai bună (`best`)
+function exProsHtml(db){return db&&db.plus?'<span>'+db.plus+'</span>. <span>'+db.minus+'</span>.':'';}
+function exWhoTxt(db){return db&&db.level>1?'după ce ai prins tehnica, nu în primele săptămâni.':'oricine, de la început.';}
+function exBestChip(db){return db&&db.best?exChip('<span>cea mai bună pentru</span> <span>'+db.best+'</span>'):'';}
+function exMuscleChip(db){return exChip(escHtml(String(db.muscle).replace(/\s*\([^)]*\)/g,'').toLowerCase()));}
+// Cea mai bună variantă din grupa lui, când el nu e: întâi una pe care o poți face cu echipamentul tău
+function exBestOf(db){
+  if(!db||db.best||!window.ProgramGenerator)return null;
+  var av=exAvail(),ok=function(x){return x.equipment.every(function(k){return av.avail.indexOf(k)>=0;})&&(!x.gymOnly||av.gym);};
+  var all=ProgramGenerator.EXERCISE_DB.filter(function(x){return x.best&&x.pattern===db.pattern&&(!db.sub||!x.sub||x.sub===db.sub);})
+    .sort(function(a,b){return (ok(a)?0:1)-(ok(b)?0:1)||(a.prio||0)-(b.prio||0);});
+  return all.length?{ex:all[0],ok:ok(all[0])}:null;
+}
+function exBestLine(db){
+  if(db&&db.best)return ' <span>După studii, e cea mai bună pentru</span> <span>'+db.best+'</span>.';
+  var b=exBestOf(db);if(!b)return '';
+  return ' <span>După studii, cea mai bună pentru</span> <span>'+b.ex.best+'</span>: <b class="rb-ink">'+escHtml(b.ex.name)+'</b>; '+
+    (b.ok?'<span>o găsești la variante, în Plan.</span>':'<span>îți trebuie</span> '+exEqShort(b.ex)+'.');
+}
 // Varianta mai grea a unui exercițiu fără greutate
 function bwHarderOf(db){
   if(!db)return '';
@@ -8088,8 +8108,12 @@ function exFisaHtml(name,o){
   var pdb=prev?exDbOf(prev.cur):null,pnote=exMoveDiff(pdb,db)?' <span>'+db.swapNote+'</span>':'';
   if(prev)h+='<p class="rb-pnote" style="padding-top:0"><span>În locul lui</span> <b class="rb-ink">'+escHtml(prev.cur)+'</b>'+(exDaysTxt(prev.cur)?', '+exDaysHtml(prev.cur):'')+'.'+pnote+'</p>';
   if(rr){
-    h+='<div class="rb-chips">'+exChip(bw?'fără greutate':'cu greutate',1)+(db?exChip(escHtml(db.muscle.toLowerCase())):'')+(slot&&isRIRRelevant(slot.name)?exChip(star?'de bază':'accesoriu'):'')+'</div>';
+    h+='<div class="rb-chips">'+exChip(bw?'fără greutate':'cu greutate',1)+(db?exMuscleChip(db):'')+(slot&&isRIRRelevant(slot.name)?exChip(star?'de bază':'accesoriu'):'')+exBestChip(db)+'</div>';
   }
+  // v203: o variantă, înainte s-o alegi: ce câștigi și ce dai față de exercițiul de acum, și pentru cine e
+  if(prev&&db&&db.plus)h+='<div class="rb-lab rb-fl2"><span><span>Față de</span> '+escHtml(prev.cur)+'</span></div>'+
+    '<p class="rb-ftxt"><b>+</b> <span>'+db.plus+'</span>.</p><p class="rb-ftxt"><b>−</b> <span>'+db.minus+'</span>.</p>'+
+    '<p class="rb-ftxt"><b>Pentru cine:</b> <span>'+exWhoTxt(db)+'</span></p>';
   // v195: deschisă din antrenament („Cum se face”), fișa începe cu ce ai cerut: pașii și clipul; restul vine dedesubt, neschimbat
   var hTop=h;h='';
   if(slot&&rr){
@@ -8102,7 +8126,9 @@ function exFisaHtml(name,o){
     var rw=db&&db.reps&&db.repsWhy&&String(tg).replace(/\/.*$/,'')===db.reps?EX_REPS_WHY[db.repsWhy]:'';
     h+=sec('În planul tău',line+'.'+(rw?' <span>'+rw+'</span>':''));
     var pw=prev?'':exPlanWhy(db,it);
-    if(pw)h+=sec('De ce e în plan',pw);
+    // v203: „De ce acesta” la fiecare exercițiu din plan (rostul lui în program, dacă are unul, apoi ce câștigi cu el și care e cel mai bun)
+    if(!prev&&db&&db.plus)h+=sec('De ce acesta',(pw?'<span>'+pw+'</span> ':'')+'<span>'+db.plus+'</span>.'+exBestLine(db));
+    else if(pw)h+=sec('De ce e în plan',pw);
   }
   // v184: cum stă banca se spune aici, nu „e la Cum se face” (foaia ESTE „Cum se face”; ownerul: „poate crea confuzie”)
   if(db)h+=sec('Ce îți trebuie',exEqTxt(db)+(db.equipment.indexOf('banca')>=0&&db.ghid&&db.ghid.banca?' <span>Banca:</span> <span>'+db.ghid.banca+'</span>.':''));
@@ -10265,13 +10291,16 @@ function planExSheet(dk,nameEnc,more){
     var days=planSlotDays(o.origName),multi=days.length>1,oe=encKey(o.origName),cur=o.cur;
     h+='</div><div class="rb-lab"><span>'+(o.alts.length?'<span>Variante pentru</span> <span>'+(PATTERN_MUSCLE[cur.pattern]||escHtml(String(cur.muscle).toLowerCase()))+'</span>':'Îl înlocuiesc cu')+'</span><span>'+(multi?(planSt.swapAll?'în tot planul':'doar aici'):'cu ce ai')+'</span></div>';
     if(multi)h+='<div class="rb-two" style="margin:0 0 10px"><button class="rb-pill'+(planSt.swapAll?' on':'')+'" aria-pressed="'+planSt.swapAll+'" onclick="planSwapScope(true,\''+dk+'\',\''+nameEnc+'\','+(more?1:0)+')">În tot planul</button><button class="rb-pill'+(planSt.swapAll?'':' on')+'" aria-pressed="'+!planSt.swapAll+'" onclick="planSwapScope(false,\''+dk+'\',\''+nameEnc+'\','+(more?1:0)+')">Doar aici</button></div>';
+    if(o.alts.length)h+='<p class="rb-pnote" style="padding-top:0">Diferențele sunt mici: contează mai mult să-l faci des, controlat, până jos.</p>';
     h+='<div class="rb-opts">';
     var curBw=!cur.equipment.length;
     o.alts.forEach(function(a,k){
       var bw=!a.equipment.length,last=k===o.alts.length-1&&!o.isSwapped&&!o.more;
       var diff=exMoveDiff(cur,a)?' <span>'+a.swapNote+'</span>':'';
       var desc=bw?(curBw?'Tot fără greutate.':'Fără greutate: crești pe repetări, nu pe kilograme.'):(curBw?'<span>Cu greutate:</span> '+exEqShort(a)+'.':(a.equipment.join()===cur.equipment.join()?'<span>Același echipament, altă mișcare pentru aceiași mușchi.</span>':'<span>Cu</span> '+exEqShort(a)+'.'));
-      var chips=exChip(bw?'fără greutate':'cu greutate',1)+(bw?'':exChip(exEqShort(a)))+(it?exChip(escHtml((parseInt(it.sets,10)||3)+' × '+altTargetOf(it,a))):'');
+      // v203: ce câștigi și ce dai cu varianta (înainte: doar echipamentul), cea mai bună și „după ce prinzi tehnica” unde contează
+      if(a.plus){desc=exProsHtml(a);diff='';}
+      var chips=exChip(bw?'fără greutate':'cu greutate',1)+(bw?'':exChip(exEqShort(a)))+(it?exChip(escHtml((parseInt(it.sets,10)||3)+' × '+altTargetOf(it,a))):'')+exBestChip(a)+(a.level>1?exChip('după ce prinzi tehnica'):'');
       h+='<button class="rb-opt'+(last?' last':'')+'" onclick="aziSub(null,\'ex\');planAltView(\''+dk+'\',\''+nameEnc+'\',\''+a.id+'\')"><span><b>'+escHtml(a.name)+'</b><small>'+desc+diff+'</small><span class="rb-chips">'+chips+'</span></span>'+RB_CHEV+'</button>';
     });
     if(o.isSwapped)h+=planOpt('planSwap(\''+dk+'\',\''+oe+'\',\'\')','<span>Înapoi la</span> '+planQ(o.origName),'cum era în plan',!o.more);

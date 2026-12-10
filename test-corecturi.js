@@ -119,7 +119,8 @@ function rowsFor(p,days,now,weeks,reps){
     assert((st.subs.joi||[]).join()==='v,h','joi: o tragere de sus și una spre tine',st.subs);
     assert(st.gen===2&&!st.card,'programul nou e la zi: nicio propunere',st);
     var f=await fisa(page,'Leg curl ȘEZÂND la aparat','marti');
-    assert(f.indexOf(L('De ce e în plan','Why it is in the plan').toUpperCase())>=0||f.indexOf(L('De ce e în plan','Why it is in the plan'))>=0,'fișa: „De ce e în plan”',f.slice(0,400));
+    // v203: rubrica se numește „De ce acesta” și o are orice exercițiu din plan; rostul din program vine primul
+    assert(f.toUpperCase().indexOf(L('De ce acesta','Why this one').toUpperCase())>=0,'fișa: „De ce acesta”',f.slice(0,400));
     assert(f.indexOf(L('A doua zi de picioare are un exercițiu pentru spatele coapsei, nu încă o genuflexiune','The second leg day has an exercise for the back of the thigh, not one more squat'))>=0,'fișa leg curl-ului spune de ce e acolo',f.slice(0,600));
     noRo(f,'fișa leg curl-ului',en);
     await shot(page,lang+'-1-fisa-leg-curl');
@@ -128,7 +129,8 @@ function rowsFor(p,days,now,weeks,reps){
     f=await fisa(page,'Tracțiuni la helcometru (lat pulldown)','joi');
     assert(f.indexOf(L('Asta e cea de sus: lucrează mai mult spatele lat.','This is the one from above: it works the lats more.'))>=0,'fișa helcometrului: tragerea de sus',f.slice(0,600));
     f=await fisa(page,'Squat cu bara (back squat)','marti');
-    assert(f.indexOf(L('De ce e în plan','Why it is in the plan'))<0&&f.toUpperCase().indexOf(L('De ce e în plan','Why it is in the plan').toUpperCase())<0,'exercițiile fără un rost anume nu primesc rubrica',f.slice(0,300));
+    // v203: exercițiile fără un rost anume în program au tot „De ce acesta”, doar cu ce câștigi cu ele
+    assert(f.indexOf(L('A doua zi de picioare','The second leg day'))<0&&f.indexOf(L('Cele mai mari greutăți la picioare','The heaviest weights for the legs'))>=0,'exercițiile fără un rost anume: doar ce câștigi cu ele',f.slice(0,600));
     await closeAll(page);
 
     // variantele pentru ramatul de joi: fără ce e deja în altă zi, cu explicația

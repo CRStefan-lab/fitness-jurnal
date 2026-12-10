@@ -224,6 +224,95 @@ var EXERCISE_DB=[
   {id:'db_suitcase_carry',sub:'stab',swapNote:'Ții corpul drept, nu îl îndoi: alt fel de lucru pentru abdomen.',name:'Suitcase carry (mers cu o ganteră)',muscle:'Oblici',pattern:'core',equipment:['gantere'],level:1,compound:false,starEligible:false,prio:7,
    yt:'suitcase carry form',ghid:{vezi:'o singură ganteră într-o mână, corpul drept, fără înclinare',start:'O ganteră grea într-o singură mână, stând perfect drept.',move:'Mergi lent 20-30 pași, corpul NU se înclină spre greutate.',err:'Umărul cade spre ganteră. Pași grăbiți.',tip:'Cel mai bun stimul pentru oblici dintre variantele cu greutate liberă (EMG 2024) + antebrațe gratis.'}}
 ];
+/* ───────────────────────────────────────────────────────────────
+   v203 DE CE ACESTA, FAȚĂ DE AL TĂU (ownerul, 10 dec 2026: „de ce exercițiul acela,
+   variantele de ce sunt mai bune, mai proaste”). La fiecare exercițiu:
+   plus  = ce câștigi cu el (o propoziție scurtă, fără punct)
+   minus = ce dai / pentru cine nu e
+   best  = doar unde studiile arată clar o variantă mai bună pentru un mușchi:
+           biceps (Kassiano 2025, Pedrosa 2023: bicepsul lucrat întins), triceps (Maeo 2023:
+           brațul deasupra capului), spatele coapsei (Maeo 2021: leg curl șezând).
+   Pentru cine = din `level` (1 = de la început, 2 = după ce ai prins tehnica).
+   Exercițiu nou → pune-i și rândul de aici (test-generator.js îl cere).
+   ─────────────────────────────────────────────────────────────── */
+var EX_WHY={
+  db_impins_inclinat:['Lucrează mai mult pieptul de sus','Puțin mai greu decât pe banca plată'],
+  db_impins_orizontal:['Tot pieptul, cu greutăți ceva mai mari','Pieptul de sus lucrează ceva mai puțin'],
+  gym_bench_bara:['Cele mai mari greutăți la piept','Doar la sală, cu siguranțele de la rack'],
+  gym_chest_press:['Mișcarea e ghidată: ușor și sigur','Doar la sală, la aparatul lui'],
+  bw_flotari:['Oriunde, fără nimic; lucrează și abdomenul','Ridici greutatea corpului: crești pe repetări'],
+  bw_flotari_banca:['Flotările ușoare, bune pentru început','Devin ușoare repede; apoi treci pe podea'],
+  bw_flotari_declinate:['Mai grele decât flotările clasice','Cer forță: după ce faci ușor flotări clasice'],
+  db_impins_deasupra:['Umerii, cu spatele sprijinit','Îți trebuie banca pusă aproape vertical'],
+  bara_ohp:['Greutăți mari; lucrează și trunchiul','Mai greu de învățat; spatele se poate arcui'],
+  gym_shoulder_press:['Mișcarea e ghidată: ușor și sigur','Doar la sală, la aparatul lui'],
+  bw_pike_pushup:['Umerii fără nimic, oriunde','Cere forță și e greu de dozat'],
+  bw_pike_genunchi:['Varianta ușoară, bună pentru început','Devine ușoară repede'],
+  db_ridicari_laterale:['Partea laterală a umărului, doar cu gantere','Jos, mușchiul aproape nu lucrează'],
+  cable_lateral:['Mușchiul lucrează pe toată mișcarea','Îți trebuie un aparat cu cablu'],
+  db_fluturari:['Pieptul lucrează întins, cu greutate mică','Coborât prea jos, umărul poate supăra'],
+  gym_pec_deck:['Sigur și ușor de învățat','Doar la sală, la aparatul lui'],
+  gym_overhead_cablu:['Tricepsul lucrează întins, deci crește mai mult','Îți trebuie un aparat cu cablu','triceps'],
+  db_extensii_triceps:['Tricepsul lucrează întins, deci crește mai mult','La greutăți mari, cotul poate supăra','triceps'],
+  db_skull_crusher:['Tricepsul lucrează întins, culcat pe bancă','Coatele pot supăra; cere tehnică'],
+  cable_pushdown:['Simplu și blând cu coatele','Cu brațul jos, tricepsul crește mai puțin'],
+  bw_flotari_inguste:['Fără nimic; lucrează și pieptul','Cer forță; încheieturile pot supăra'],
+  bw_dips_banca:['Fără nimic, doar cu un scaun','Umărul din față se întinde mult'],
+  db_goblet:['Ușor de învățat; spatele stă drept','Greutatea e cât poți ține în brațe'],
+  gym_squat_bara:['Cele mai mari greutăți la picioare','Cere tehnică și rack, la sală'],
+  gym_leg_press:['Greutăți mari, cu spatele sprijinit','Doar la sală; trunchiul nu lucrează'],
+  db_sumo:['Lucrează mai mult interiorul coapsei','Coapsa din față lucrează ceva mai puțin'],
+  bw_squat:['Oriunde, fără nimic','Devine ușor: crești pe repetări și mai rar'],
+  bw_bulgarian:['Cel mai greu fără greutăți, un picior pe rând','Cere echilibru și durează dublu'],
+  gym_leg_extension:['Doar coapsa din față, foarte țintit','Doar la sală; fesierii nu lucrează'],
+  db_rdl:['Spatele coapsei și fesierii, din șold','Cere tehnică: spatele rămâne drept'],
+  bara_deadlift:['Tot spatele corpului, cu greutăți mari','Cel mai greu de învățat; riscant fără tehnică'],
+  gym_leg_curl:['Spatele coapsei lucrează întins, deci crește mai mult','Doar la sală; fesierii nu lucrează','spatele coapsei'],
+  bw_glute_bridge:['Oriunde, ușor de învățat','Mai mult fesierii; devine ușor repede'],
+  bw_single_bridge:['Mai greu: un picior pe rând','Mai mult fesierii decât spatele coapsei'],
+  bw_sliding_leg_curl:['Spatele coapsei, fără aparat','Greu: cere forță și o podea alunecoasă'],
+  bara_hip_thrust:['Fesierii, cu cele mai mari greutăți','Pregătirea durează; bara apasă pe șold'],
+  db_hip_thrust:['Fesierii, cu pregătire simplă','Greutatea e cât o ganteră'],
+  bw_hip_thrust_un_picior:['Mai greu fără greutăți: un picior pe rând','Cere echilibru și forță'],
+  bw_hip_thrust:['Fesierii, fără greutăți','Devine ușor repede'],
+  db_step_back:['Blând cu genunchii; lucrează și echilibrul','Un picior pe rând: durează mai mult'],
+  bw_fandari:['Oriunde, fără nimic','Devine ușor: crești pe repetări'],
+  db_calf:['Gamba lucrează întinsă, pe o treaptă','Îți trebuie o treaptă și de ce să te ții'],
+  gym_calf:['Greutăți mari, stabil','Doar la sală, la aparatul lui'],
+  bw_calf:['Oriunde, fără nimic','Devine ușor: treci pe un picior'],
+  db_ramat_sprijinit:['Pieptul sprijinit: spatele de jos e ferit','Îți trebuie banca înclinată'],
+  bara_bent_over_row:['Greutăți mari pentru tot spatele','Spatele de jos ține tot; cere tehnică'],
+  gym_lat_pulldown:['Spatele lat, cu greutatea pe care o alegi','Îți trebuie un aparat cu cablu'],
+  gym_seated_row:['Mijlocul spatelui, stabil și sigur','Îți trebuie un aparat cu cablu'],
+  bw_row_masa:['Tot spatele, fără greutăți','Cere forță și o masă solidă'],
+  bw_prosop_row:['Oriunde există o ușă','Greu de dozat; verifici întâi ușa'],
+  bw_row_masa_genunchi:['Varianta ușoară, bună pentru început','Devine ușor: întinzi picioarele'],
+  bw_tractiuni:['Spatele lat și brațele, cu greutatea corpului','Grele la început: puțini fac 5'],
+  db_ramat_un_brat:['Un braț pe rând, cu sprijin','Durează dublu'],
+  db_pullover:['Spatele și pieptul, întinse','Spatele lucrează mai puțin decât la un ramat'],
+  gym_reverse_pec_deck:['Umărul din spate, sigur și ușor de dozat','Doar la sală, la aparatul lui'],
+  db_reverse_fly:['Doar cu gantere, oriunde','Aplecat, spatele de jos ține poziția'],
+  db_reverse_fly_banca:['Pieptul sprijinit: nu te ajuți din corp','Îți trebuie banca; greutăți mai mici'],
+  cable_face_pull:['Umărul din spate, bun pentru postură','Îți trebuie un aparat cu cablu'],
+  bw_yt_raises:['Fără nimic, pe podea','Mișcare mică; crești doar pe repetări'],
+  bw_snow_angel:['Fără nimic; lucrează și spatele de sus','Crești doar pe repetări și mai rar'],
+  bw_superman:['Spatele de jos, fără nimic','Crești doar pe repetări'],
+  bw_prosop_curl:['Oriunde, fără greutăți','Tu dozezi cât de greu e, deci progresul se vede greu'],
+  bw_row_supinat:['Bicepsul și spatele, fără greutăți','Cere forță; bicepsul lucrează mai puțin decât la flexii'],
+  db_incline_curl:['Bicepsul lucrează întins, deci crește mai mult','Ridici mai puțin; nu e bun dacă te doare umărul în față','biceps'],
+  db_flexii_alternante:['Doar cu gantere, oriunde, ușor de învățat','Bicepsul lucrează mai puțin întins decât pe bancă înclinată'],
+  gym_preacher_curl:['Bicepsul lucrează întins, mai ales partea de jos','Doar la sală, la banca ei','biceps'],
+  db_hammer:['Lucrează și antebrațul','Bicepsul lucrează mai puțin'],
+  cable_biceps:['Mușchiul lucrează pe toată mișcarea','Îți trebuie un aparat cu cablu'],
+  gym_cable_crunch:['Abdomenul cu greutate, ușor de dozat','Îți trebuie un aparat cu cablu'],
+  db_abdomene:['Abdomenul cu greutate, doar cu o ganteră','Gâtul poate obosi'],
+  bw_hanging_leg_raise:['Abdomenul de jos, foarte greu','Cere priză și forță la bară'],
+  bw_plank:['Oriunde; abdomenul ține corpul drept','Crești doar pe secunde'],
+  bw_dead_bug:['Blând cu spatele; înveți controlul','Ușor: crești doar pe repetări'],
+  bw_ridicari_picioare:['Abdomenul de jos, fără nimic','Spatele de jos se poate ridica de pe podea'],
+  db_suitcase_carry:['Lateralele abdomenului și priza','Îți trebuie loc să mergi']
+};
+EXERCISE_DB.forEach(function(x){var w=EX_WHY[x.id];if(w){x.plus=w[0];x.minus=w[1];if(w[2])x.best=w[2];}});
 
 /* ───────────────────────────────────────────────────────────────
    PROFILE ECHIPAMENT
