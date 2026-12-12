@@ -1009,6 +1009,15 @@ body.on-azi .install-hint,body.sub-screen .hdr,body.sub-screen .install-hint{dis
 .rb-dot{width:40px;height:40px;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center}
 .rb-dot i{width:14px;height:14px;border-radius:50%;background:var(--line)}
 .rb-dot.on i{background:var(--text)}
+/* v204: cântarul pe Azi, în zilele de cântar: același rând ca somnul și energia, butonul pornește unde pornesc bulinele */
+.rb-scl{margin:0}
+/* în ziua de cântar, pe telefoanele scunde, desenul (decor) se scurtează cât rândul cântarului, ca „Încep” să rămână la vedere */
+@media (max-height:700px){#azi-content .rb-sky.scl,#azi-content .rb-sky.scl svg{height:72px}#azi-content .rb-sky.scl .sky-birds{display:none}}
+@media (max-height:650px){#azi-content .rb-sky.scl,#azi-content .rb-sky.scl svg{height:40px}}
+@media (max-height:600px){#azi-content .rb-sky.scl{display:none}}
+.rb-sclb{height:40px;padding:0 16px;font-size:15px;margin-left:6px}
+.rb-sclb.sm{border-color:var(--line)}
+#progres-content .pg-scl{margin:6px 0 14px}
 .rb-pill{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:46px;padding:0 18px;border:1.5px solid var(--acc);border-radius:999px;background:none;color:var(--acc);font-size:16px;font-weight:600;text-decoration:none;white-space:nowrap}
 .rb-pill.on{background:var(--acc);color:var(--acc-fg)}
 .rb-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
@@ -4150,6 +4159,17 @@ function aziDotsRow(icon,lbl,key){
   return h+'</span></div>';
 }
 
+// v204 (ownerul, 12 dec 2026: „găsesc cam greu cântarul”): în zilele de cântar, cântarul stă pe Azi, lângă somn și energie
+// (dimineața, înainte de masă, omul e pe Azi, nu pe Nutriție). Un singur rând, doar în zilele alese la Nutriție (`scale_days`);
+// după cântărire rămâne cifra de azi, cu „Schimb”. În celelalte zile, cântarul e în Progres → Greutate și la Nutriție.
+var RB_SCALE_S='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 10.5a4 4 0 0 1 8 0M12 10.5l2.2-2.2"/></svg>';
+function aziScaleHtml(){
+  if(nutScaleDays().indexOf(todayIdx())<0)return '';
+  var wt=nutWToday();
+  return '<div class="rb-state rb-scl">'+RB_SCALE_S+'<span>Cântarul<small>'+(wt!=null?'<span>'+nutK1(wt)+' kg azi</span>':'zi de cântar')+'</small></span>'+
+    (wt!=null?'<button class="rb-pill rb-sclb sm" onclick="nutScaleOpen()" aria-label="Schimb cifra de azi">Schimb</button>':'<button class="rb-pill rb-sclb" onclick="nutScaleOpen()">Mă cântăresc</button>')+'</div>';
+}
+
 // ── „Spune-i antrenorului": un singur loc pentru tot ce schimbă ziua ──
 function tellItem(title,sub,onclick){return '<button class="rb-rowlink rb-tell" onclick="'+onclick+'"><span>'+title+'<small>'+sub+'</small></span>'+RB_CHEV+'</button>';}
 function openTellCoach(){
@@ -4858,12 +4878,14 @@ function renderToday(){
   // Cerul zilei
   var time=skyTime(),skyMd=(!training||dateOverride)?'normal':(m==='pauza'?'pauza':(dl?'deload':m));
   // v166: scena e doar decor (aria-hidden); în dreapta etichetei stă săptămâna din program, nu numele scenei
-  html+='<div class="rb-sky rb-bleed" aria-hidden="true">'+skyHtml(time,skyMd)+'</div>';
+  var sclH=dateOverride?'':aziScaleHtml();
+  html+='<div class="rb-sky rb-bleed'+(sclH?' scl':'')+'" aria-hidden="true">'+skyHtml(time,skyMd)+'</div>';
   // Antrenorul: o frază, somnul și energia, două butoane egale
   var capL=dateOverride?'Altă zi':(done?'Antrenamentul de azi':(!training?'Zi de mers':(picked?'Ai ales tu':'Antrenorul propune')));
   html+='<section class="rb-coach"><div class="rb-cap"><span>'+capL+'</span><span>'+(dateOverride?'':wkLinkHtml(aziWeekLbl(dl)))+'</span></div>';
   html+='<p class="rb-say">'+aziSentence(c)+'</p>';
   if(askRateOn()&&aziHasWorked())html+=aziDotsRow(RB_MOON,'Somn','sleep')+aziDotsRow(RB_BOLT,'Energie','energy');
+  html+=sclH;
   if(training&&!dateOverride){
     html+='<div class="rb-two"><button class="rb-pill'+(aziWhy?' on':'')+'" onclick="aziToggle(\'why\')" aria-expanded="'+aziWhy+'">De ce așa?</button><button class="rb-pill'+(aziChoose?' on':'')+'" onclick="aziToggle(\'choose\')" aria-expanded="'+aziChoose+'">Aleg eu</button></div>';
     if(aziWhy)html+='<p class="rb-panel">'+aziWhyHtml(c)+'</p>';
@@ -9362,7 +9384,7 @@ function nutWDelAsk(){
     nutWAfter();
   }});
 }
-function nutWAfter(){if(curTabName==='progres')initProgres();else initNutritie();}
+function nutWAfter(){nutDotUpdate();if(curTabName==='progres')initProgres();else if(curTabName==='azi')renderToday();else initNutritie();}
 function nutWType(v){var n=nutParse(v);if(n!=null)nutSt.w=Math.round(n*10)/10;var el=document.getElementById('nutWIn');if(el)el.value=nutK1(nutSt.w);}
 function nutWStep(d){
   var el=document.getElementById('nutWIn'),n=el?nutParse(el.value):null;if(n!=null)nutSt.w=n;
@@ -10868,7 +10890,7 @@ function progBodyHtml(){
   if(!wa)ms2=ms.length?'<span>ultimele:</span> '+progDate(parseRoDate(ms[0].date)):'talie, piept, brațe, coapse';
   else if(wa.rv==null)ms2='<span>talie '+rbNum(wa.v)+' cm</span> · '+progDate(wa.t);
   else ms2=wa.month?'talie '+rbNum(wa.v)+' cm · acum o lună '+rbNum(wa.rv):'<span>talie '+rbNum(wa.v)+' cm</span> · '+progDate(wa.rt)+': '+rbNum(wa.rv);
-  var h='<div class="rb-lab" style="padding-top:18px"><span>Corpul</span><span>cântarul e la Nutriție</span></div><div class="rb-prows">';
+  var h='<div class="rb-lab" style="padding-top:18px"><span>Corpul</span><span>aici te și cântărești</span></div><div class="rb-prows">';
   h+=planRow('progGo(\'greutate\')','Greutate',ws);
   h+=planRow('progGo(\'masuratori\')','Măsurători',ms2);
   h+=planRow('progGo(\'forma\')','Forma ta',formSubTxt());
@@ -11121,11 +11143,13 @@ function progWeightChart(list,aria,weekly){
 function progWeightHtml(){
   var all=getMeasurements().filter(function(r){return parseFloat(r.weight)>0&&parseRoDate(r.date);}).map(function(r){return {t:parseRoDate(r.date),kg:parseFloat(r.weight),ro:r.date};}).reverse();
   var h=progHead('Greutatea',all.length?(all.length===1?'o cântărire':roCount(all.length,'cântărire','cântăriri')):'încă nenotată',RB_SCALE_L);
-  if(!all.length)return h+'<p class="rb-lead">Aici o să vezi drumul greutății.</p><p class="rb-pnote">Te cântărești la Nutriție. De două ori pe săptămână e destul.</p><button class="rb-textbtn rb-tb-l" onclick="showTab(\'nutritie\')">Merg la Nutriție</button>';
+  // v204: te cântărești chiar aici (înainte: „Te cântărești la Nutriție”, fără buton, deci omul care căuta cântarul în Progres rămânea fără drum)
+  if(!all.length)return h+'<p class="rb-lead">Aici o să vezi drumul greutății.</p><p class="rb-pnote">De două ori pe săptămână e destul, dimineața, înainte de masă.</p><button class="rb-primary c" style="margin-top:14px" onclick="nutScaleOpen()">Mă cântăresc</button>';
   var P=progPeriod(all,progSt.wrange),d=P.d,a=d[0],z=d[d.length-1];
   var kg=function(v){return rbNum(Math.round(v*10)/10)+' kg';};
   var lead=d.length>1?'De la '+kg(a.kg)+' la '+kg(z.kg)+'.':'Prima cântărire: '+kg(a.kg)+'.';
   h+='<p class="rb-lead">'+lead+'</p>';
+  if(nutWToday()==null)h+='<button class="rb-primary c pg-scl" onclick="nutScaleOpen()">Mă cântăresc azi</button>';
   if(P.avail.length)h+=progRangePills(P.cur,P.avail,'progWRange');
   if(d.length>1)h+=progWeightChart(d,lead,P.cur!=='luna')+PROG_HINT;
   var df=Math.round((z.kg-a.kg)*10)/10,rw='';
@@ -11135,7 +11159,6 @@ function progWeightHtml(){
     if(wtr.enough){rw+='<div class="rb-prw"><span>Media pe 7 zile</span><b>'+kg(wtr.ma7)+'</b></div>';if(wtr.trendPerWeek!=null)rw+='<div class="rb-prw"><span>Pe săptămână, în ultima lună</span><b>'+trendTxt(wtr.trendPerWeek).replace('/săpt.','')+'</b></div>';}
   }
   if(rw)h+='<div style="height:10px"></div>'+rw+'<div class="rb-prw-end"></div>';
-  h+='<p class="rb-pnote">Te cântărești la Nutriție. Aici vezi doar drumul.</p>';
   var rev=d.slice().reverse(),show=progSt.allDates?rev:rev.slice(0,12);
   h+='<div class="rb-lab" style="padding-top:18px"><span>Toate cântăririle</span><span>'+PROG_RNG[P.cur][2]+'</span></div>';
   show.forEach(function(x,i){h+='<div class="rb-prw edit'+(i===show.length-1?' last':'')+'" onclick="nutScaleOpen(\''+x.ro+'\')" aria-label="'+progDate(x.t)+', '+kg(x.kg)+'. Atinge ca să corectezi sau să ștergi."><span>'+progDate(x.t,true)+'</span><b style="margin-left:auto">'+kg(x.kg)+'</b></div>';});
