@@ -1999,6 +1999,9 @@ body.in-session .upd-pill{display:none}
 .rb-saved.rb-rcbtn:active{border-color:var(--acc)}
 .rb-rcpt.rb-rcbtn>.rb-rcgo{flex:none;display:inline-flex;flex-direction:row;align-items:center;gap:6px;min-height:40px;color:var(--acc);font-weight:600}
 .rb-rcbtn .rb-rcgo svg{flex:none}
+/* v205: foile „Spune-i antrenorului” (zona, cât de tare, de când, cât ține) sunt din nou grilă. Din v172 regula de etichete
+   .rb-chips{display:flex} de mai sus le strângea pe rânduri de lungimi diferite, cu butoanele 1–5 cât cifra. */
+.rb-chips.rb-cg{display:grid;gap:8px;margin-top:0}
 </style>
 </head>
 <body class="on-azi">
@@ -4234,7 +4237,8 @@ function careTodayStarted(){return getRowsForDate(today()).some(function(r){retu
 var CARE_WD_NEXT=['lunea viitoare','marțea viitoare','miercurea viitoare','joia viitoare','vinerea viitoare','sâmbăta viitoare','duminica viitoare'];
 var CARE_DUR_LBL=[['azi','Doar azi'],['zile','Câteva zile'],['sapt','O săptămână'],['nustiu','Nu știu']];
 var CARE_SINCE_LBL=[['azi','De azi'],['zile','De câteva zile'],['mult','De mai mult']];
-var CARE_GRP=[['glezna','Gleznă'],['genunchi','Genunchi'],['sold','Șold'],['spate','Spate'],['umar','Umăr'],['cot','Cot'],['incheietura','Încheietură'],['gat','Gât']];
+// v205: 12 zone pe trei rânduri, de jos în sus: picioarele, trunchiul, brațele și gâtul (înainte lipseau abdomenul, pieptul, coapsa, gamba)
+var CARE_GRP=[['glezna','Gleznă'],['gamba','Gambă'],['genunchi','Genunchi'],['coapsa','Coapsă'],['sold','Șold'],['abdomen','Abdomen'],['spate','Spate'],['piept','Piept'],['umar','Umăr'],['cot','Cot'],['incheietura','Încheietură'],['gat','Gât']];
 function careWhenTxt(e){
   var w=Analytics.careWhen(e,new Date());
   if(w.t==='each')return 'înainte de fiecare antrenament';
@@ -4291,7 +4295,7 @@ function careSheetOpen(title,html){
   document.getElementById('aziSheet').classList.add('noact');
 }
 function careChips(items,sel,key,cols){
-  return '<div class="rb-chips'+(cols>=4?' c4':'')+'" style="grid-template-columns:repeat('+cols+',minmax(0,1fr))">'+items.map(function(x){
+  return '<div class="rb-chips rb-cg'+(cols>=4?' c4':'')+'" style="grid-template-columns:repeat('+cols+',minmax(0,1fr))">'+items.map(function(x){
     var on=String(x[0])===String(sel);
     return '<button class="rb-pill'+(on?' on':'')+'" data-k="'+key+':'+x[0]+'" onclick="careSet(\''+key+'\',\''+x[0]+'\')" aria-pressed="'+on+'"'+(x[2]?' aria-label="'+x[2]+'"':'')+'>'+x[1]+'</button>';
   }).join('')+'</div>';
@@ -4299,7 +4303,7 @@ function careChips(items,sel,key,cols){
 function careSet(k,v){
   if(!careSt)return;
   careSt[k]=k==='lvl'?+v:v;
-  if(k==='g')careSt.side=(v==='umar'||v==='genunchi')?((careSt.side==='dr')?'dr':'st'):(v==='spate'?(careSt.side==='sus'?'sus':'jos'):'');
+  if(k==='g')careSt.side=(v==='umar'||v==='genunchi')?((careSt.side==='dr')?'dr':'st'):(v==='spate'?(careSt.side==='sus'?'sus':'jos'):(v==='coapsa'?(careSt.side==='fata'?'fata':'spate'):''));
   careSheetRender();
   // foaia s-a redesenat: focusul rămâne pe ce ai atins (tastatură, cititor de ecran)
   var el=document.querySelector('#aziSheetBody [data-k="'+k+':'+v+'"]');
@@ -4309,6 +4313,7 @@ function careZoneOf(g,side){
   if(!g)return '';
   if(g==='genunchi'||g==='umar')return g+(side==='dr'?'_dr':'_st');
   if(g==='spate')return side==='sus'?'spate_sus':'lombar';
+  if(g==='coapsa')return side==='fata'?'coapsa_fata':'coapsa_spate';
   return g;
 }
 function careGrpOf(zone){
@@ -4316,6 +4321,7 @@ function careGrpOf(zone){
   if(m)return {g:m[1],side:m[2]};
   if(zone==='spate_sus')return {g:'spate',side:'sus'};
   if(zone==='lombar')return {g:'spate',side:'jos'};
+  if(zone==='coapsa_fata'||zone==='coapsa_spate')return {g:'coapsa',side:zone.slice(7)};
   return {g:zone&&zone!=='altul'?zone:'',side:''};
 }
 function careAnswerHtml(text,note){return '<div class="rb-answer rb-sbleed"><small>Antrenorul</small><p>'+text+'</p>'+(note?'<p class="rb-pnote">'+note+'</p>':'')+'</div>';}
@@ -4362,13 +4368,21 @@ function carePainAnswer(st){
       if(o.cut.length)o.note='<span>Scot azi:</span> '+careNamesHtml(o.cut);
     }
   }
+  if(Analytics.painZoneDoctorFirst(zone)){
+    // v205: abdomenul lucrează și la exercițiile grele cu bara; iar o durere de burtă poate să nu fie de la mușchi
+    if(names.some(function(n){return !/core/.test((volumeInfoFor(n)||{}).pattern||'')&&(volumeInfoFor(n)||{}).group!=='core';}))
+      o.note=(o.note?o.note+'<br>':'')+'<span>Abdomenul lucrează și la genuflexiunile și îndreptările cu bara: îl strângi ca să ții spatele drept.</span>';
+    o.note=(o.note?o.note+'<br>':'')+CARE_ABD_DOC;
+  }
   return o;
 }
+var CARE_ABD_DOC='<span>Dacă doare înăuntru, nu ca un mușchi întins, sau vine cu febră, greață sau o umflătură, nu te antrena: mergi la medic.</span>';
 function carePainHtml(){
   var st=careSt,a=carePainAnswer(st),h='';
   if(st.ex)h+='<p class="sh-help"><span>La exercițiul</span> <b data-noi18n>'+escHtml(st.ex)+'</b>.</p>';
   h+='<div class="rb-lab" style="padding-top:0"><span>Zona</span></div>'+careChips(CARE_GRP,st.g,'g',4);
   if(st.g==='umar'||st.g==='genunchi')h+='<div class="rb-two">'+[['st','Stânga'],['dr','Dreapta']].map(function(x){return '<button class="rb-pill'+(st.side===x[0]?' on':'')+'" data-k="side:'+x[0]+'" onclick="careSet(\'side\',\''+x[0]+'\')" aria-pressed="'+(st.side===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';
+  if(st.g==='coapsa')h+='<div class="rb-two">'+[['fata','În față'],['spate','În spate']].map(function(x){return '<button class="rb-pill'+(st.side===x[0]?' on':'')+'" data-k="side:'+x[0]+'" onclick="careSet(\'side\',\''+x[0]+'\')" aria-pressed="'+(st.side===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';
   if(st.g==='spate')h+='<div class="rb-two">'+[['sus','Sus'],['jos','Jos (lombar)']].map(function(x){return '<button class="rb-pill'+(st.side===x[0]?' on':'')+'" data-k="side:'+x[0]+'" onclick="careSet(\'side\',\''+x[0]+'\')" aria-pressed="'+(st.side===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';
   h+='<div class="rb-lab"><span>Cât de tare</span></div>'+careChips([1,2,3,4,5].map(function(n){return [n,'<span data-noi18n>'+n+'</span>','Cât de tare: '+n+' din 5'];}),st.lvl,'lvl',5)+'<div class="rb-scale"><span>abia simt</span><span>nu pot folosi zona</span></div>';
   h+='<div class="rb-lab"><span>De când</span></div>'+careChips(CARE_SINCE_LBL,st.since,'since',3);
@@ -4539,7 +4553,7 @@ function openCare(id){
   else t='<span>Până te faci bine, zilele de antrenament sunt de pauză. Antrenamentele nu se pierd.</span>';
   if(!careGearFixed(e)&&w.t!=='today')t+=' <span>Te întreb din nou</span> <span>'+careWhenTxt(e)+'</span>.';
   if(gear)note='<span>Zilele le vezi și le schimbi în Plan, la „Zilele mele”.</span>';
-  else note='<span>Nu pun nimic la loc fără să te întreb. Poți spune oricând că a trecut.</span>'+(pain?' <span>'+(Analytics.careSinceDays(e,new Date())>=14?'Ține de peste două săptămâni: merită văzut de un medic.':'Dacă ține mai mult de două săptămâni, merită văzut de un medic.')+'</span>':'');
+  else note='<span>Nu pun nimic la loc fără să te întreb. Poți spune oricând că a trecut.</span>'+(pain?' <span>'+(Analytics.careSinceDays(e,new Date())>=14?'Ține de peste două săptămâni: merită văzut de un medic.':'Dacă ține mai mult de două săptămâni, merită văzut de un medic.')+'</span>':'')+(pain&&Analytics.painZoneDoctorFirst(e.zone)?'<br>'+CARE_ABD_DOC:'');
   h=(pain?'<p class="sh-help"><span data-noi18n>'+e.lvl+'</span> <span>din 5</span> · <span>'+careSinceTxt(e)+'</span></p>':'')+careAnswerHtml(t,note);
   h+='<button class="rb-primary c" style="margin-top:14px" onclick="careOff(\''+e.id+'\')">'+(gear?'Am din nou echipamentul':'A trecut')+'</button>';
   h+='<button class="rb-textbtn" onclick="careNotYet(\''+e.id+'\')">Încă nu</button><button class="rb-textbtn rb-tb-s" onclick="openTellCoach()">Mai am ceva de spus</button>';
@@ -8338,7 +8352,8 @@ function updateRating(id,val){
 // O notă pe zonă și zi; exercițiul la care a apărut stă în câmpul ex.
 // Zona propusă când spui „mă doare la exercițiul ăsta": cea notată ultima dintre cele pe care le încarcă; altfel
 // cea mai probabilă (spatele de jos la îndreptări, umărul la împins, genunchiul la genuflexiuni), partea dreaptă
-var ZONE_GUESS=['lombar','umar','genunchi','sold','cot','incheietura','glezna','spate_sus','gat'];
+// v205: gamba înaintea gleznei (la ridicările pe vârfuri doare mai des gamba); zonele noi la urmă, ca la împins să rămână umărul
+var ZONE_GUESS=['lombar','umar','genunchi','sold','cot','incheietura','gamba','glezna','spate_sus','gat','coapsa_spate','coapsa_fata','piept','abdomen'];
 function zoneForExercise(name){
   var c=Analytics.zonesFor(volumeInfoFor(name),name);if(!c.length)return '';
   var rows=loadStore().rows.filter(function(r){return r.type==='durere'&&c.indexOf(r.exercise)>=0;}).sort(function(a,b){return (parseRoDate(b.date)||0)-(parseRoDate(a.date)||0);});
@@ -13888,7 +13903,7 @@ function activePainsNow(){
 function painForExercise(name){return Analytics.painFor(activePainsNow(),volumeInfoFor(name),name);}
 function painZoneLow(p){return (Analytics.painZoneLabel(p.zone)||'').toLowerCase();}
 // forma cu articol, pentru propoziții („Mai doare umărul drept?")
-var PAIN_ART={umar_st:'umărul stâng',umar_dr:'umărul drept',cot:'cotul',incheietura:'încheietura',gat:'gâtul',spate_sus:'spatele (sus)',lombar:'zona lombară',sold:'șoldul',genunchi_st:'genunchiul stâng',genunchi_dr:'genunchiul drept',glezna:'glezna',altul:'zona notată'};
+var PAIN_ART={umar_st:'umărul stâng',umar_dr:'umărul drept',cot:'cotul',incheietura:'încheietura',gat:'gâtul',spate_sus:'spatele (sus)',lombar:'zona lombară',sold:'șoldul',genunchi_st:'genunchiul stâng',genunchi_dr:'genunchiul drept',glezna:'glezna',abdomen:'abdomenul',piept:'pieptul',coapsa_fata:'coapsa (în față)',coapsa_spate:'coapsa (în spate)',gamba:'gamba',altul:'zona notată'};
 function painZoneArt(p){return PAIN_ART[p.zone]||painZoneLow(p);}
 function painLv(p){return Analytics.painLvl5(p.intensity);}
 function painTip(p){

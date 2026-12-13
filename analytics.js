@@ -137,7 +137,11 @@ var PAIN_ZONES=[
   {id:'cot',label:'Cot'},{id:'incheietura',label:'Încheietură'},{id:'gat',label:'Gât'},
   {id:'spate_sus',label:'Spate (sus)'},{id:'lombar',label:'Lombar'},{id:'sold',label:'Șold'},
   {id:'genunchi_st',label:'Genunchi stâng'},{id:'genunchi_dr',label:'Genunchi drept'},
-  {id:'glezna',label:'Gleznă'},{id:'altul',label:'Altă zonă'}
+  {id:'glezna',label:'Gleznă'},
+  // v205 (ownerul: „la durere zona abdominală nu apare”): abdomenul, pieptul, coapsa (față / spate) și gamba
+  {id:'abdomen',label:'Abdomen'},{id:'piept',label:'Piept'},
+  {id:'coapsa_fata',label:'Coapsă (față)'},{id:'coapsa_spate',label:'Coapsă (spate)'},{id:'gamba',label:'Gambă'},
+  {id:'altul',label:'Altă zonă'}
 ];
 function painZoneLabel(id){for(var i=0;i<PAIN_ZONES.length;i++)if(PAIN_ZONES[i].id===id)return PAIN_ZONES[i].label;return '';}
 function norm(t){return String(t||'').toLowerCase().replace(/[ăâ]/g,'a').replace(/î/g,'i').replace(/[șş]/g,'s').replace(/[țţ]/g,'t');}
@@ -210,8 +214,17 @@ var PAIN_LOAD={
   lombar:{patterns:['hinge'],rx:/bent-over|aplecat|deadlift|indreptari|squat cu bara|back squat|superman/,groups:[]},
   sold:{patterns:['squat','lunge','hinge','glute'],rx:null,groups:['fesieri']},
   genunchi:{patterns:['squat','lunge'],rx:/extensii cvadriceps|leg extension/,groups:['cvadriceps']},
-  glezna:{patterns:['squat','lunge','gambe'],rx:null,groups:['gambe']}
+  glezna:{patterns:['squat','lunge','gambe'],rx:null,groups:['gambe']},
+  // v205: abdomenul = exercițiile de abdomen + cele grele cu bara, la care îl strângi tare ca să ții spatele drept
+  // (genuflexiunile și îndreptările cu bara) + pulloverul (îl întinde); „Plank + Ridicări picioare” n-are pattern
+  abdomen:{patterns:['core'],rx:/plank|abdomen|crunch|dead bug|ridicari (de )?picioare|pullover|deadlift|squat cu bara|back squat|front squat/,groups:['core']},
+  piept:{patterns:['push_h','izo_piept'],rx:/dips|pullover|flotari/,groups:['piept']},
+  coapsa_fata:{patterns:['squat','lunge'],rx:/extensii cvadriceps|leg extension|leg press/,groups:['cvadriceps']},
+  coapsa_spate:{patterns:['hinge'],rx:/leg curl|nordic/,groups:['fesieri']},
+  gamba:{patterns:['gambe','lunge'],rx:/ridicari pe varfuri|calf/,groups:['gambe']}
 };
+// v205: la abdomen, durerea poate să nu fie de la mușchi; foaia spune când mergi la medic în loc de antrenament
+function painZoneDoctorFirst(zone){return zoneBase(zone)==='abdomen';}
 function zoneBase(z){return String(z||'').replace(/_(st|dr)$/,'');}
 // info = {pattern, group} (din volumeInfoFor)
 function painAffects(zone,info,name){
@@ -1846,7 +1859,7 @@ var API={
   addVolume:addVolume,volVerdict:volVerdict,projectVolume:projectVolume,
   e1rm:e1rm,bestPerSession:bestPerSession,longStagnation:longStagnation,
   PAIN_ZONES:PAIN_ZONES,painZoneLabel:painZoneLabel,painFromText:painFromText,validRating:validRating,migrateDayNotes:migrateDayNotes,
-  painAffects:painAffects,zonesFor:zonesFor,painLevel:painLevel,activePains:activePains,painFor:painFor,
+  painAffects:painAffects,zonesFor:zonesFor,painZoneDoctorFirst:painZoneDoctorFirst,painLevel:painLevel,activePains:activePains,painFor:painFor,
   stagnationAdvice:stagnationAdvice,missedDays:missedDays,missedPlan:missedPlan,
   ratingAvg:ratingAvg,deloadSignal:deloadSignal,cycleEdge:cycleEdge,levelUpDue:levelUpDue,LEVEL_UP:LEVEL_UP,rotationPick:rotationPick,rotationEdgeId:rotationEdgeId,rotationPlan:rotationPlan,rotationPending:rotationPending,programUpdateDue:programUpdateDue,programDayMap:programDayMap,programDiff:programDiff,programCarrySwaps:programCarrySwaps,PROGRAM_REASONS:PROGRAM_REASONS,swapAlternatives:swapAlternatives,swapStart:swapStart,stagnationCauses:stagnationCauses,measurementDue:measurementDue,energyVsTraining:energyVsTraining,weeklyVerdict:weeklyVerdict,
   deloadEnd:deloadEnd,isoOf:isoOf,extendOverride:extendOverride,lowEnergy:lowEnergy,dayModeAuto:dayModeAuto,easyDays:easyDays,kcalAdvice:kcalAdvice,KCAL_ZONES:KCAL_ZONES,GOALS:GOALS,
