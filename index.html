@@ -1009,6 +1009,8 @@ body.on-azi .install-hint,body.sub-screen .hdr,body.sub-screen .install-hint{dis
 .rb-dot{width:40px;height:40px;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center}
 .rb-dot i{width:14px;height:14px;border-radius:50%;background:var(--line)}
 .rb-dot.on i{background:var(--text)}
+/* v204: cântarul și în Progres → Greutatea, fără să te împingă (ownerul: nu pe Azi, ca să nu te simți vinovat) */
+#progres-content .pg-scl{margin:4px 0 14px;align-self:flex-start}
 .rb-pill{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:46px;padding:0 18px;border:1.5px solid var(--acc);border-radius:999px;background:none;color:var(--acc);font-size:16px;font-weight:600;text-decoration:none;white-space:nowrap}
 .rb-pill.on{background:var(--acc);color:var(--acc-fg)}
 .rb-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
@@ -9362,7 +9364,7 @@ function nutWDelAsk(){
     nutWAfter();
   }});
 }
-function nutWAfter(){if(curTabName==='progres')initProgres();else initNutritie();}
+function nutWAfter(){nutDotUpdate();if(curTabName==='progres')initProgres();else initNutritie();}
 function nutWType(v){var n=nutParse(v);if(n!=null)nutSt.w=Math.round(n*10)/10;var el=document.getElementById('nutWIn');if(el)el.value=nutK1(nutSt.w);}
 function nutWStep(d){
   var el=document.getElementById('nutWIn'),n=el?nutParse(el.value):null;if(n!=null)nutSt.w=n;
@@ -10868,7 +10870,7 @@ function progBodyHtml(){
   if(!wa)ms2=ms.length?'<span>ultimele:</span> '+progDate(parseRoDate(ms[0].date)):'talie, piept, brațe, coapse';
   else if(wa.rv==null)ms2='<span>talie '+rbNum(wa.v)+' cm</span> · '+progDate(wa.t);
   else ms2=wa.month?'talie '+rbNum(wa.v)+' cm · acum o lună '+rbNum(wa.rv):'<span>talie '+rbNum(wa.v)+' cm</span> · '+progDate(wa.rt)+': '+rbNum(wa.rv);
-  var h='<div class="rb-lab" style="padding-top:18px"><span>Corpul</span><span>cântarul e la Nutriție</span></div><div class="rb-prows">';
+  var h='<div class="rb-lab" style="padding-top:18px"><span>Corpul</span><span>aici te și cântărești</span></div><div class="rb-prows">';
   h+=planRow('progGo(\'greutate\')','Greutate',ws);
   h+=planRow('progGo(\'masuratori\')','Măsurători',ms2);
   h+=planRow('progGo(\'forma\')','Forma ta',formSubTxt());
@@ -11121,11 +11123,13 @@ function progWeightChart(list,aria,weekly){
 function progWeightHtml(){
   var all=getMeasurements().filter(function(r){return parseFloat(r.weight)>0&&parseRoDate(r.date);}).map(function(r){return {t:parseRoDate(r.date),kg:parseFloat(r.weight),ro:r.date};}).reverse();
   var h=progHead('Greutatea',all.length?(all.length===1?'o cântărire':roCount(all.length,'cântărire','cântăriri')):'încă nenotată',RB_SCALE_L);
-  if(!all.length)return h+'<p class="rb-lead">Aici o să vezi drumul greutății.</p><p class="rb-pnote">Te cântărești la Nutriție. De două ori pe săptămână e destul.</p><button class="rb-textbtn rb-tb-l" onclick="showTab(\'nutritie\')">Merg la Nutriție</button>';
+  // v204: te cântărești chiar aici (înainte: „Te cântărești la Nutriție”, fără buton, deci omul care căuta cântarul în Progres rămânea fără drum)
+  if(!all.length)return h+'<p class="rb-lead">Aici o să vezi drumul greutății.</p><p class="rb-pnote">De două ori pe săptămână e destul, dimineața, înainte de masă.</p><button class="rb-primary c" style="margin-top:14px" onclick="nutScaleOpen()">Mă cântăresc</button>';
   var P=progPeriod(all,progSt.wrange),d=P.d,a=d[0],z=d[d.length-1];
   var kg=function(v){return rbNum(Math.round(v*10)/10)+' kg';};
   var lead=d.length>1?'De la '+kg(a.kg)+' la '+kg(z.kg)+'.':'Prima cântărire: '+kg(a.kg)+'.';
   h+='<p class="rb-lead">'+lead+'</p>';
+  if(nutWToday()==null)h+='<button class="rb-pill pg-scl" onclick="nutScaleOpen()">Mă cântăresc</button>';
   if(P.avail.length)h+=progRangePills(P.cur,P.avail,'progWRange');
   if(d.length>1)h+=progWeightChart(d,lead,P.cur!=='luna')+PROG_HINT;
   var df=Math.round((z.kg-a.kg)*10)/10,rw='';
@@ -11135,7 +11139,6 @@ function progWeightHtml(){
     if(wtr.enough){rw+='<div class="rb-prw"><span>Media pe 7 zile</span><b>'+kg(wtr.ma7)+'</b></div>';if(wtr.trendPerWeek!=null)rw+='<div class="rb-prw"><span>Pe săptămână, în ultima lună</span><b>'+trendTxt(wtr.trendPerWeek).replace('/săpt.','')+'</b></div>';}
   }
   if(rw)h+='<div style="height:10px"></div>'+rw+'<div class="rb-prw-end"></div>';
-  h+='<p class="rb-pnote">Te cântărești la Nutriție. Aici vezi doar drumul.</p>';
   var rev=d.slice().reverse(),show=progSt.allDates?rev:rev.slice(0,12);
   h+='<div class="rb-lab" style="padding-top:18px"><span>Toate cântăririle</span><span>'+PROG_RNG[P.cur][2]+'</span></div>';
   show.forEach(function(x,i){h+='<div class="rb-prw edit'+(i===show.length-1?' last':'')+'" onclick="nutScaleOpen(\''+x.ro+'\')" aria-label="'+progDate(x.t)+', '+kg(x.kg)+'. Atinge ca să corectezi sau să ștergi."><span>'+progDate(x.t,true)+'</span><b style="margin-left:auto">'+kg(x.kg)+'</b></div>';});
