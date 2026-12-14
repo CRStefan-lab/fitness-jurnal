@@ -8526,8 +8526,9 @@ function stagCandidate(){
   var dk=schedule[getEffectiveDayIdx()].exDay,list=(exercises[dk]&&exercises[dk].list)||[];
   for(var i=0;i<list.length;i++){
     var e=list[i];if(!e.star||e.rangeUntil||stagDismissed(e.name)||skipData[e.name]!==undefined)continue;
+    if(holdFor(e.name))continue; // v208: a ales „Rămân aici”: nu-l mai întrebăm până trece alegerea
     var ls=longStagFor(e.name);
-    if(ls&&ls.stagnant)return {e:e,dk:dk,ls:ls,adv:Analytics.stagnationAdvice(stagnantStarCount(),e.target)};
+    if(ls&&ls.stagnant)return {e:e,dk:dk,ls:ls,adv:Analytics.stagnationAdvice(stagnantStarCount(),e.target),ho:Analytics.holdOffer(loadStore().rows,e.name,new Date())};
   }
   return null;
 }
@@ -8550,11 +8551,14 @@ function stagCardHtml(c){
   var e=c.e,ls=c.ls,adv=c.adv,sk=encKey(e.name);
   var lvl=ls.weighted?'1RM estimat ~'+Math.round(ls.recent.score)+' kg':'cel mult '+ls.recent.reps+' repetări';
   var cs=stagCauses(e.name),ct=stagCausesText(cs);
-  var h='<div class="note coach-card"><strong>'+escHtml(e.name)+' stă pe loc de 6 săptămâni</strong> ('+lvl+'). '+(ct?'<b>Cauza probabilă:</b> '+ct+'. ':'');
+  var h='<div class="note coach-card"><strong>'+escHtml(e.name)+' stă pe loc de '+(c.ho?c.ho.weeks:6)+' săptămâni</strong> ('+lvl+'). '+(ct?'<b>Cauza probabilă:</b> '+ct+'. ':'');
   var bRange='<button class="btn '+(adv.primary==='range'?'btn-acc':'btn-ghost')+'" onclick="stagRange(\''+c.dk+'\',\''+sk+'\',\''+adv.newRange+'\')">Interval '+adv.newRange+' · '+adv.weeks+' săpt.</button>';
   var bDeload='<button class="btn '+(adv.primary==='deload'?'btn-acc':'btn-ghost')+'" onclick="stagDeload()">Săptămână ușoară</button>';
   var bSwap='<button class="btn btn-ghost" onclick="stagSwap(\''+sk+'\',\''+c.dk+'\')">Altă variantă</button>';
+  // v208: „Rămân aici” doar după un platou adevărat (Analytics.holdOffer: ≥ 6 luni la exercițiu, 12 săptămâni pe loc)
+  if(c.ho)bSwap+='<button class="btn btn-ghost" onclick="holdStart(\''+sk+'\')">Rămân aici</button>';
   var bNo=(cs.some(function(x){return x.kind==='kcal';})?'<button class="btn btn-ghost" onclick="showTab(\'nutritie\');initNutritie()">Vezi caloriile</button>':'')+'<button class="btn btn-ghost" onclick="stagDismiss(\''+sk+'\')">Nu acum</button>';
+  if(c.ho)h+='<span>Ești la el de '+roCount(c.ho.months,'lună','luni')+'. Dacă ești mulțumit de unde ai ajuns, poți rămâne aici: pentru formă și sănătate, să-ți păstrezi forța e un rezultat bun.</span> ';
   if(adv.primary==='deload'){
     h+='Stagnezi la '+stagnantStarCount()+' exerciții de bază deodată: cel mai probabil e oboseală. Recomandat: o săptămână ușoară.';
     h+='<div class="btn-row note-btns">'+bDeload+bRange+bSwap+bNo+'</div></div>';
@@ -8575,6 +8579,26 @@ function stagRange(dk,nameEnc,range){
 }
 function stagDeload(){acceptManualDeload();renderToday();}
 function stagSwap(nameEnc,dk){planSt.swapAll=true;planExSheet(dk,nameEnc);}
+// ═══ v208: „RĂMÂN AICI” (ex_hold = {exercițiu: 'aaaa-ll-zz'}, ține un ciclu: Analytics.HOLD_DAYS). Cât ține, ținta nu mai
+// crește (Coach.holdAdjustRec, în getRecommendation), iar „De ce așa?” are „Vreau să cresc din nou”. În backup.
+function holdMap(){try{return JSON.parse(localStorage.getItem('ex_hold')||'{}')||{};}catch(e){return {};}}
+function holdFor(name){return Analytics.holdActive(holdMap(),name,parseRoDate(getEffectiveDateRo())||new Date());}
+function holdStart(nameEnc){
+  var name=decodeURIComponent(nameEnc),m=holdMap(),u=isoPlus(Analytics.HOLD_DAYS);m[name]=u;
+  try{localStorage.setItem('ex_hold',JSON.stringify(m));}catch(e){}
+  showToast('Bine. Rămâi la ce faci acum până pe '+isoToRo(u).slice(0,5)+'. Apoi încerc iar să crești.',null,true);
+  renderToday();
+}
+function holdStop(nameEnc){
+  var name=decodeURIComponent(nameEnc),m=holdMap();delete m[name];
+  try{localStorage.setItem('ex_hold',JSON.stringify(m));}catch(e){}
+  closeAziSheet(true);showToast('De azi încerc iar să crești.',null,true);
+  renderToday();if(sessionOpen)renderSession(sessionExIdx);
+}
+function holdWhy(name,hd){
+  return {text:'Ai ales să rămâi aici: aceeași greutate și aceleași repetări ca data trecută, până pe '+isoToRo(hd.until).slice(0,5)+'. Să-ți păstrezi forța e un rezultat bun. După, încerc iar să crești.',
+    undo:{label:'Vreau să cresc din nou',fn:"holdStop('"+encKey(name)+"')"}};
+}
 function stagDismiss(nameEnc){
   var name=decodeURIComponent(nameEnc),m={};try{m=JSON.parse(localStorage.getItem('stag_dismiss')||'{}');}catch(e){}
   m[name]=isoPlus(14);localStorage.setItem('stag_dismiss',JSON.stringify(m));
@@ -8944,13 +8968,64 @@ function progFormHtml(){
 // ═══ v168: LA SFÂRȘITUL CICLULUI (săptămâna ușoară sau prima săptămână a ciclului următor) ═══
 function cyclesDoneNow(){var ci=getCycleInfo(),n=0;try{n=parseInt(localStorage.getItem('cycles_completed'),10)||0;}catch(e){}return Math.max(ci.cycle-1,n);}
 // De la începător la intermediar (Analytics.levelUpDue): doar la programele făcute de aplicație
+// Prima zi cu seturi, câte zile cu seturi, câte cicluri încheiate: aceleași pentru propunere și pentru Plan → „Nivel”
+function levelCounts(){
+  var dates={},first=null;
+  loadStore().rows.forEach(function(r){if(r.type!=='antrenament')return;dates[r.date]=1;var d=parseRoDate(r.date);if(d&&(!first||d<first))first=d;});
+  return {first:first,sessions:Object.keys(dates).length,cycles:cyclesDoneNow()};
+}
 function levelUpCandidate(){
   if(!isCustomProgram)return null;
-  var p=getProfile(),dates={},first=null;
-  loadStore().rows.forEach(function(r){if(r.type!=='antrenament')return;dates[r.date]=1;var d=parseRoDate(r.date);if(d&&(!first||d<first))first=d;});
+  var p=getProfile(),lc=levelCounts();
   var dm=null;try{dm=localStorage.getItem('level_dismiss');}catch(e){}
-  return Analytics.levelUpDue({experience:p.experience,custom:true,first:first,sessions:Object.keys(dates).length,cycles:cyclesDoneNow(),week:getProgramWeek(),later:laterCycle(),ref:new Date(),dismissedUntil:dm});
+  return Analytics.levelUpDue({experience:p.experience,custom:true,first:lc.first,sessions:lc.sessions,cycles:lc.cycles,week:getProgramWeek(),later:laterCycle(),ref:new Date(),dismissedUntil:dm});
 }
+// ═══ v208: NIVELUL TĂU, ÎN PLAN (ownerul, 14 dec 2026: „când treci de la începător la intermediar și unde se află informația
+// să te poți uita”). Până acum pragurile (Analytics.LEVEL_UP) nu erau scrise nicăieri: apărea doar cartonașul de la capăt de
+// ciclu. Rândul „Nivel” din „Setările tale” spune nivelul și, la începători, cât mai e; foaia lui spune pragurile, de ce și
+// „Trec la intermediar de acum” (levelUpOpen). Programul standard (scris de mână) n-are nivel: foaia spune doar cum merge.
+function levelNow(){
+  if(!isCustomProgram)return {kind:'legacy'};
+  var p=getProfile();
+  if(p.experience!=='incepator')return {kind:'inter'};
+  var lc=levelCounts(),pr=Analytics.levelProgress({first:lc.first,sessions:lc.sessions,cycles:lc.cycles,ref:new Date()});
+  pr.kind='beg';pr.first=lc.first;return pr;
+}
+function planLevelSub(){
+  var l=levelNow();
+  if(l.kind==='legacy')return '<span>programul de la început</span>';
+  if(l.kind==='inter')return '<span>intermediar</span> · <span>cel mult 5 exerciții pe zi</span>';
+  if(l.ready)return '<span>începător</span> · <span>gata pentru intermediar</span>';
+  return '<span>începător</span> · <span>'+l.months+' din 6 luni</span>, <span>'+l.sessions+' din 48 de antrenamente</span>, <span>'+l.cycles+' din 3 cicluri</span>';
+}
+var LEVEL_TWO='<p class="rb-pnote"><span>Aplicația are doar aceste două niveluri, fiindcă scopul ei e să fii în formă și sănătos, nu culturismul.</span> <span>Pentru sănătate, cel mai mult contează 30–60 de minute de forță pe săptămână (Momma 2022).</span> <span>Cu anii, progresul doar încetinește, iar antrenorul ține pasul: greutăți, repetări, săptămâni ușoare.</span></p>';
+function planLevelSheet(){
+  var l=levelNow(),h='';
+  if(l.kind==='legacy'){
+    h+='<p class="rb-pnote big"><span>Programul tău e cel de la început, scris de mână, cu cel mult 5 exerciții pe zi.</span> <span>Nivelul nu îl schimbă.</span></p>';
+    h+='<p class="rb-pnote"><span>Când un plan se face din întrebări, omul alege nivelul: începător, cu cel mult 4 exerciții pe zi, sau intermediar, cu cel mult 5.</span> <span>Începătorul trece la intermediar după 6 luni, 48 de antrenamente și 3 cicluri de 8 săptămâni: atunci antrenorul îi propune planul nou.</span></p>';
+    h+=LEVEL_TWO;
+  }else if(l.kind==='inter'){
+    h+='<p class="rb-pnote big"><span>Acum: intermediar.</span> <span>Ai cel mult 5 exerciții pe zi și variante care cer ceva mai multă tehnică.</span></p>';
+    h+=LEVEL_TWO;
+  }else{
+    h+='<p class="rb-pnote big"><span>Acum: începător.</span> <span>Ai cel mult 4 exerciții pe zi, în variante ușor de învățat.</span></p>';
+    h+='<div class="rb-lab"><span>Treci la intermediar când le ai pe toate trei</span></div><div class="rb-prows">';
+    var rows=[
+      ['6 luni de la primul antrenament',l.first?'<span>ai început pe</span> <span data-noi18n>'+ddmm(l.first)+'.'+l.first.getFullYear()+'</span>':'încă n-ai notat niciun antrenament',l.ok.days,l.months+' din 6'],
+      ['48 de antrenamente','zilele în care ai notat seturi',l.ok.sessions,l.sessions+' din 48'],
+      ['3 cicluri de 8 săptămâni','încheiate',l.ok.cycles,l.cycles+' din 3']];
+    rows.forEach(function(r,i){h+='<div class="rb-prw'+(i===rows.length-1?' last':'')+'"><span>'+r[0]+'<small>'+r[1]+'</small></span><b>'+(r[2]?'gata':r[3])+'</b></div>';});
+    h+='</div>';
+    h+='<p class="rb-pnote">'+(l.ready?'Le ai pe toate. La sfârșitul ciclului de acum îți propun pe Azi planul pentru intermediari.':'<span>Când le ai pe toate trei, la sfârșitul unui ciclu îți propun pe Azi planul pentru intermediari: un exercițiu în plus pe zi și variante noi.</span> <span>Tu hotărăști, iar ce ai notat rămâne.</span>')+'</p>';
+    if(!coachTipsOn())h+='<p class="rb-pnote">Propunerile antrenorului sunt oprite din Setări, deci pe Azi nu apare nimic: treci de aici, când vrei.</p>';
+    h+='<p class="rb-pnote"><span>De ce așa: după vreo 6 luni de antrenament regulat ai prins tehnica exercițiilor de bază (ACSM 2009).</span> <span>Numărăm și antrenamentele, și ciclurile, ca lunile cu pauză să nu se pună.</span></p>';
+    h+=LEVEL_TWO;
+    h+='<button class="rb-textbtn rb-tb-l" onclick="planLevelUp()">Trec la intermediar de acum ›</button><p class="rb-pnote" style="padding-top:0">Îți arăt întâi planul nou și poți renunța.</p>';
+  }
+  openAziSheet('Nivelul tău',h);
+}
+function planLevelUp(){closeAziSheet(true);levelUpOpen();}
 function levelUpCardHtml(c){
   var h='<div class="note coach-card"><strong>Nu mai ești începător.</strong> '+roCount(c.months,'lună','luni')+', '+roCount(c.sessions,'antrenament','antrenamente')+' și '+roCount(c.cycles,'ciclu încheiat','cicluri încheiate')+'. Pentru ciclul următor îți pot face planul pentru cine „a mai făcut”: un exercițiu în plus pe zi și variante noi. Ce ai notat rămâne.';
   return h+'<div class="btn-row note-btns"><button class="btn btn-acc" onclick="levelUpOpen()">Văd planul nou</button><button class="btn btn-ghost" onclick="levelUpDismiss()">Nu acum</button></div></div>';
@@ -10254,6 +10329,7 @@ function planMainHtml(){
   h+='<div class="rb-prows">';
   h+=carePlanRowHtml();
   h+=planRow('planGoalSheet()','Obiectiv',planLc(planGoalLbl(nutGoal())));
+  h+=planRow('planLevelSheet()','Nivel',planLevelSub());
   var tdays=[];regularScheduleFor(thisMondayIso()).forEach(function(sc,di){if(isTrainingExDay(sc.exDay))tdays.push(di);});
   var dsum=planDaysHtml(tdays);
   h+=planRow('planOpenZile()','Zilele mele',tp?'<span>schimbate până</span> '+planUntilHtml(tp.until)+': '+dsum:'<span>'+n+' pe săptămână</span>: '+dsum);
@@ -13027,7 +13103,9 @@ var BACKUP_KEYS=['form_done','form_dismiss','short_dismiss','bal_dismiss','morni
   // v168: propunerile de nivel următor și de schimbare a accesoriilor refuzate
   'level_dismiss','rot_dismiss','rot_plan',
   // v199: „pornesc de la data trecută” la revenirea spre nivelul recent
-  'catch_skip'];
+  'catch_skip',
+  // v208: „Rămân aici”
+  'ex_hold'];
 function buildBackup(){
   var s=loadStore(),set={};
   BACKUP_KEYS.forEach(function(k){var v=localStorage.getItem(k);if(v!==null)set[k]=v;});
@@ -14081,6 +14159,7 @@ getRecommendation=function(n,w,p,f){
   var r0=_getRecBase(n,w,p,f);if(!r0)return r0;
   var why=[baseWhyRec(r0,w)],it=rangeItemFor(n);
   if(r0.catchUp)why[0].undo=catchUndo(n,r0.catchUp);
+  var hd=holdFor(n),r0h=Coach.holdAdjustRec(r0,hd);if(r0h!==r0){why[0]=holdWhy(n,hd);r0=r0h;}
   if(it)why.push(rangeWhy(it));
   var r1=painAdjustRec(r0,n);if(r1.action==='pain_hold')why.push(painWhy(r1.pain));
   var r2=energyAdjustRec(r1,p);if(r2.action==='energy_hold'||r2.action==='light')why.push(energyWhy());

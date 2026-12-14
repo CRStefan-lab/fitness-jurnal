@@ -496,6 +496,18 @@ function bwAccRec(o,last,minRep,maxRep){
     why:rv!=null&&rv>=4?add+' repetări în plus, fiindcă data trecută mai puteai cel puțin 4':(rv!=null&&rv<=1?'o singură repetare în plus, fiindcă data trecută ai fost aproape de limită':(add===1?'o repetare':add+' repetări')+' în plus față de data trecută'),color:'var(--acc2)'});
 }
 
+// v208: „RĂMÂN AICI” (ownerul, 14 dec 2026: la un platou adevărat să nu forțăm, dar „numai după o anumită perioadă, să nu
+// încurajăm lumea să cedeze prea repede”; pragul e în Analytics.holdOffer). Cât ține alegerea, ținta nu mai crește: aceeași
+// greutate și aceleași repetări ca data trecută. Se schimbă doar țintele care ar crește; săptămâna ușoară, setul în plus din
+// săpt. 7, revenirea la nivelul recent, ziua ușoară și durerea rămân ale lor. hold = {until} sau null.
+var HOLD_UP=['add_rep','add_kg','over_top','harder'];
+function holdAdjustRec(r,hold){
+  if(!r||!hold||!r.last||HOLD_UP.indexOf(r.action)<0)return r;
+  var kg=parseFloat(r.last.kg)>0?r.last.kg+' kg × ':'';
+  return {action:'hold',kept:true,tag:'MENȚII',last:r.last,target:kg+r.last.reps+' rep',
+    tip:'Ai ales să rămâi aici: aceeași greutate și aceleași repetări ca data trecută. Să-ți păstrezi forța e un rezultat bun.'};
+}
+
 // Durerea peste recomandare: 4–6/10 (hold) sau 7–10/10 (swap) → aceeași greutate, fără progresie.
 // p = durerea care atinge exercițiul (sau null); tip = textul pentru om (îl face index.html)
 function painAdjustRec(r,p,tip){
@@ -621,7 +633,7 @@ return {
   roundToLoad:roundToLoad,loadAdjustTarget:loadAdjustTarget,
   parseRo:parseRo,isDlRow:isDlRow,normalRows:normalRows,lastPerformance:lastPerformance,lastRIR:lastRIR,
   isRIRRelevant:isRIRRelevant,isMachine:isMachine,kgIncrement:kgIncrement,accessoryIncrement:accessoryIncrement,repRange:repRange,
-  bwRec:bwRec,bwAccRec:bwAccRec,starRec:starRec,accessoryRec:accessoryRec,
+  bwRec:bwRec,bwAccRec:bwAccRec,starRec:starRec,holdAdjustRec:holdAdjustRec,HOLD_UP:HOLD_UP,accessoryRec:accessoryRec,
   rirValue:rirValue,rirNote:rirNote,lastRIRNum:lastRIRNum,e1rm:e1rm,repsAt:repsAt,jumpPlan:jumpPlan,repStep:repStep,OVER_TOP:OVER_TOP,
   DELOAD:DELOAD,deloadSets:deloadSets,deloadKg:deloadKg,
   painAdjustRec:painAdjustRec,painAdjustAcc:painAdjustAcc,energyAdjustRec:energyAdjustRec,energyAdjustAcc:energyAdjustAcc,returnAdjustRec:returnAdjustRec,returnAdjustAcc:returnAdjustAcc,

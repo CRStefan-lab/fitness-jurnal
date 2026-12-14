@@ -131,6 +131,29 @@ function longStagnation(rows,name,ref,opts){
   return out;
 }
 
+// ═══ v208: „RĂMÂN AICI” DOAR DUPĂ UN PLATOU ADEVĂRAT ═══
+// Ownerul (14 dec 2026): „da, dar numai după o anumită perioadă, să nu încurajăm lumea să cedeze prea repede”.
+// Se propune doar dacă (1) exercițiul se face de cel puțin 6 luni (în primele luni forța crește aproape la oricine; un
+// platou atunci vine din somn, mâncare sau tehnică, nu din corp) și (2) stă pe loc de 12 săptămâni (cel mai bun 1RM din
+// ultimele 12 săptămâni ≤ cel de dinainte + 2 %). Cartonașul de stagnare vine de la 6 săptămâni, cu intervalul nou de
+// repetări și săptămâna ușoară; la 12 săptămâni omul a avut deci timp să le încerce. → {weeks, months, recent} | null
+var HOLD_OFFER={historyDays:182,windowDays:84};
+function holdOffer(rows,name,ref){
+  var refN=dayNum(ref||new Date());
+  var ses=bestPerSession(rows,name).filter(function(s){return s.n<=refN;});
+  if(!ses.length||refN-ses[0].n<HOLD_OFFER.historyDays)return null;
+  var ls=longStagnation(rows,name,ref,{windowDays:HOLD_OFFER.windowDays});
+  if(!ls||ls.stagnant!==true||ls.idle)return null;
+  return {weeks:Math.round(HOLD_OFFER.windowDays/7),months:Math.floor((refN-ses[0].n)/30.44),recent:ls.recent};
+}
+// Alegerea ține 8 săptămâni (un ciclu), apoi antrenorul încearcă iar să crească. map = {nume: 'aaaa-ll-zz'}
+var HOLD_DAYS=56;
+function holdActive(map,name,ref){
+  var u=map&&map[name];if(!u)return null;
+  var refN=dayNum(ref||new Date()),uN=dayNum(u);
+  return (uN!=null&&refN!=null&&refN<=uN)?{until:u}:null;
+}
+
 // ═══ BUG 4 — DUREREA, SEPARAT DE ENERGIE ═══
 var PAIN_ZONES=[
   {id:'umar_st',label:'Umăr stâng'},{id:'umar_dr',label:'Umăr drept'},
@@ -586,6 +609,19 @@ function levelUpDue(o){
   var days=refN-f;
   if(days<LEVEL_UP.days||(o.sessions||0)<LEVEL_UP.sessions||(o.cycles||0)<LEVEL_UP.cycles)return null;
   return {days:days,months:Math.round(days/30.44),sessions:o.sessions,cycles:o.cycles};
+}
+// v208: CÂT MAI AI PÂNĂ LA INTERMEDIAR (Plan → „Nivel”; ownerul, 14 dec 2026: „când treci de la începător la intermediar și
+// unde se află informația”). Aceleași praguri ca levelUpDue, fără capătul de ciclu și fără amânare.
+// o: {first (prima zi cu seturi), sessions, cycles, ref} → {days, months, sessions, cycles, ok:{days, sessions, cycles}, ready, need}
+// months = lunile spuse omului: sub prag cel mult 5 (182 de zile = „6 luni”, nu se rotunjește peste prag), peste prag cel puțin 6.
+function levelProgress(o){
+  o=o||{};
+  var refN=dayNum(o.ref||new Date()),f=o.first?dayNum(o.first):null;
+  var days=(f!=null&&refN!=null)?Math.max(0,refN-f):0,s=o.sessions||0,c=o.cycles||0;
+  var ok={days:days>=LEVEL_UP.days,sessions:s>=LEVEL_UP.sessions,cycles:c>=LEVEL_UP.cycles};
+  var m=Math.floor(days/30.44);m=ok.days?Math.max(6,m):Math.min(5,m);
+  return {days:days,months:m,sessions:s,cycles:c,ok:ok,ready:ok.days&&ok.sessions&&ok.cycles,
+    need:{days:LEVEL_UP.days,months:6,sessions:LEVEL_UP.sessions,cycles:LEVEL_UP.cycles}};
 }
 // v168: ACCESORIILE CARE STAU PE LOC. items: [{name, dk, stag (Analytics.longStagnation), dismissed}] = accesoriile din plan.
 // La sfârșit de ciclu propunem schimbarea a cel mult `max` (2), cele mai „plate” întâi (schimbarea cea mai mică a 1RM-ului).
@@ -1938,7 +1974,7 @@ var API={
   PAIN_ZONES:PAIN_ZONES,painZoneLabel:painZoneLabel,painFromText:painFromText,validRating:validRating,migrateDayNotes:migrateDayNotes,
   painAffects:painAffects,zonesFor:zonesFor,painZoneDoctorFirst:painZoneDoctorFirst,painLevel:painLevel,activePains:activePains,painFor:painFor,
   stagnationAdvice:stagnationAdvice,missedDays:missedDays,missedPlan:missedPlan,
-  ratingAvg:ratingAvg,deloadSignal:deloadSignal,cycleEdge:cycleEdge,levelUpDue:levelUpDue,LEVEL_UP:LEVEL_UP,rotationPick:rotationPick,rotationEdgeId:rotationEdgeId,rotationPlan:rotationPlan,rotationPending:rotationPending,programUpdateDue:programUpdateDue,programDayMap:programDayMap,programDiff:programDiff,programCarrySwaps:programCarrySwaps,PROGRAM_REASONS:PROGRAM_REASONS,swapAlternatives:swapAlternatives,swapStart:swapStart,stagnationCauses:stagnationCauses,measurementDue:measurementDue,energyVsTraining:energyVsTraining,weeklyVerdict:weeklyVerdict,
+  ratingAvg:ratingAvg,deloadSignal:deloadSignal,cycleEdge:cycleEdge,levelUpDue:levelUpDue,levelProgress:levelProgress,holdOffer:holdOffer,holdActive:holdActive,HOLD_OFFER:HOLD_OFFER,HOLD_DAYS:HOLD_DAYS,LEVEL_UP:LEVEL_UP,rotationPick:rotationPick,rotationEdgeId:rotationEdgeId,rotationPlan:rotationPlan,rotationPending:rotationPending,programUpdateDue:programUpdateDue,programDayMap:programDayMap,programDiff:programDiff,programCarrySwaps:programCarrySwaps,PROGRAM_REASONS:PROGRAM_REASONS,swapAlternatives:swapAlternatives,swapStart:swapStart,stagnationCauses:stagnationCauses,measurementDue:measurementDue,energyVsTraining:energyVsTraining,weeklyVerdict:weeklyVerdict,
   deloadEnd:deloadEnd,isoOf:isoOf,extendOverride:extendOverride,lowEnergy:lowEnergy,dayModeAuto:dayModeAuto,easyDays:easyDays,kcalAdvice:kcalAdvice,KCAL_ZONES:KCAL_ZONES,GOALS:GOALS,
   volumeMeasure:volumeMeasure,volumeStatus:volumeStatus,familyVolume:familyVolume,healthVolumeVerdict:healthVolumeVerdict,VOL_FAMILIES:VOL_FAMILIES,MOVE_FAMILY:MOVE_FAMILY,
   navyBF:navyBF,bodyCompTable:bodyCompTable,

@@ -1242,6 +1242,51 @@ console.log('▸ Graficele');
   eq(lv({cycles:2}),null,'sub 3 cicluri: nu');
   eq(lv({dismissedUntil:'2026-11-20'}),null,'amânat: nu');
   assert(!!lv({dismissedUntil:'2026-11-04'}),'amânarea a trecut: da');
+  // v208: „Rămân aici” doar după un platou adevărat: ≥ 6 luni la exercițiu și 12 săptămâni pe loc
+  (function(){
+    function series(from,to,flatFrom,kgOf){
+      var out=[],d=new Date(from+'T12:00:00'),end=new Date(to+'T12:00:00'),i=0;
+      while(d<=end){
+        var ro=String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear();
+        var flat=d>=new Date(flatFrom+'T12:00:00');
+        out.push({type:'antrenament',date:ro,exercise:'Goblet squat',set:1,reps:10,kg:flat?20:kgOf(i)});
+        d.setDate(d.getDate()+7);i++;
+      }
+      return out;
+    }
+    var ref14=A.parseRo('14.12.2026');
+    var up=function(i){return Math.min(19.5,10+i*0.5);};
+    var r1=series('2026-03-02','2026-12-14','2026-09-01',up);
+    var ho=A.holdOffer(r1,'Goblet squat',ref14);
+    assert(!!ho,'9 luni la exercițiu, pe loc din septembrie (peste 12 săptămâni): se propune „Rămân aici”');
+    eq(ho&&ho.weeks,12,'12 săptămâni');eq(ho&&ho.months,9,'9 luni la exercițiu');
+    var r2=series('2026-03-02','2026-12-14','2026-10-20',function(i){return 10+i*0.3;});
+    eq(A.holdOffer(r2,'Goblet squat',ref14),null,'pe loc doar de 8 săptămâni: încă nu (întâi intervalul nou, săptămâna ușoară)');
+    var r3=series('2026-08-17','2026-12-14','2026-09-01',up);
+    eq(A.holdOffer(r3,'Goblet squat',ref14),null,'4 luni la exercițiu: nu, oricât ar sta pe loc');
+    var r4=series('2026-03-02','2026-11-16','2026-09-01',up);
+    eq(A.holdOffer(r4,'Goblet squat',ref14),null,'nefăcut de 4 săptămâni: nu (nu e platou, e pauză)');
+    eq(A.HOLD_DAYS,56,'alegerea ține un ciclu (8 săptămâni)');
+    var hm={'Goblet squat':'2027-02-08'};
+    eq(JSON.stringify(A.holdActive(hm,'Goblet squat',ref14)),'{"until":"2027-02-08"}','alegerea ține până la data ei');
+    eq(A.holdActive(hm,'Goblet squat',A.parseRo('09.02.2027')),null,'după dată: antrenorul încearcă iar să crească');
+    eq(A.holdActive(hm,'Altceva',ref14),null,'doar exercițiul ales');
+    eq(A.holdActive(null,'Goblet squat',ref14),null,'fără alegeri: nimic');
+  })();
+  // v208: cât mai ai până la intermediar (Plan → „Nivel”)
+  var lp=A.levelProgress({first:'01.08.2026',sessions:20,cycles:1,ref:ref});
+  eq(lp.days,96,'zilele de la primul antrenament');eq(lp.months,3,'3 luni');
+  assert(!lp.ok.days&&!lp.ok.sessions&&!lp.ok.cycles&&!lp.ready,'nimic atins încă');
+  eq(lp.need.sessions,48,'pragul de antrenamente');eq(lp.need.cycles,3,'pragul de cicluri');eq(lp.need.months,6,'pragul în luni');
+  lp=A.levelProgress({first:'01.05.2026',sessions:60,cycles:3,ref:ref});
+  assert(lp.ready&&lp.ok.days&&lp.ok.sessions&&lp.ok.cycles,'toate trei: gata');eq(lp.months,6,'6 luni');
+  eq(!!lv({}),lp.ready,'aceleași praguri ca propunerea de la capăt de ciclu');
+  lp=A.levelProgress({first:'08.05.2026',sessions:48,cycles:3,ref:ref});
+  eq(lp.days,181,'o zi sub prag');assert(!lp.ok.days&&!lp.ready,'181 de zile: încă nu');eq(lp.months,5,'sub prag nu spunem „6 luni”');
+  lp=A.levelProgress({first:'07.05.2026',sessions:48,cycles:3,ref:ref});
+  assert(lp.ok.days&&lp.ready,'182 de zile, 48, 3: gata');eq(lp.months,6,'la prag: 6 luni');
+  lp=A.levelProgress({first:null,sessions:0,cycles:0,ref:ref});
+  eq(lp.days,0,'fără antrenamente: 0 zile');eq(lp.months,0,'0 luni');assert(!lp.ready,'nu e gata');
   function it(n,st,idle,ch){return {name:n,dk:'luni',stag:{stagnant:st,idle:!!idle,changePct:ch}};}
   var items=[it('A',true,false,1.5),it('B',false),it('C',true,false,-3),it('D',true,true,0),it('E',true,false,0.2),it('C',true,false,-3)];
   eq(A.rotationPick(items,{week:8}).map(function(x){return x.name;}).join(','),'C,E','cel mult 2, cele mai plate întâi; fără cele nefăcute de mult și fără dubluri');

@@ -460,5 +460,29 @@ console.log('▸ Revii la nivelul recent (v199)');
   eq(bad.slice(0,3).join(' | '),'','în '+n+' situații: istoria care crește nu revine; revenirea e mereu la o ședință făcută');
 })();
 
+// ── v208: „Rămân aici”: ținta nu mai crește cât ține alegerea
+(function(){
+  console.log('\n▸ v208 — „Rămân aici”');
+  var last={kg:20,reps:10};
+  var h={until:'2027-02-08'};
+  var up=C.holdAdjustRec({action:'add_rep',tag:'+2 REP',last:last,target:'20 kg × 12 rep'},h);
+  eq(up.action,'hold','creșterea de repetări devine menținere');eq(up.target,'20 kg × 10 rep','aceeași greutate și repetări');
+  eq(C.holdAdjustRec({action:'add_kg',last:last,target:'22 kg × 8 rep'},h).target,'20 kg × 10 rep','creșterea de greutate la fel');
+  eq(C.holdAdjustRec({action:'over_top',last:last,target:'20 kg × 13 rep'},h).target,'20 kg × 10 rep','repetarea peste interval la fel');
+  eq(C.holdAdjustRec({action:'harder',last:{kg:0,reps:20},target:'varianta grea'},h).target,'20 rep','fără greutate: aceleași repetări');
+  ['deload','add_set','catch_up','start','stabilize','below_min','light'].forEach(function(a){
+    var r={action:a,last:last,target:'x'};eq(C.holdAdjustRec(r,h),r,a+': rămâne a lui');
+  });
+  var r0={action:'add_rep',last:last,target:'20 kg × 12 rep'};
+  eq(C.holdAdjustRec(r0,null),r0,'fără alegere: nimic nu se schimbă');
+  // pe toate țintele care cresc: niciodată mai mult decât data trecută
+  var bad=0;
+  C.HOLD_UP.forEach(function(a){[[0,15],[12.5,8],[40,6]].forEach(function(x){
+    var o=C.holdAdjustRec({action:a,last:{kg:x[0],reps:x[1]},target:'?'},h),m=/([\d.]+) kg × (\d+)/.exec(o.target),mr=/^(\d+) rep/.exec(o.target);
+    if(m?(+m[1]!==x[0]||+m[2]!==x[1]):(!mr||+mr[1]!==x[1]))bad++;
+  });});
+  eq(bad,0,'nicio țintă peste data trecută cât ține alegerea');
+})();
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);
