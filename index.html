@@ -4159,19 +4159,22 @@ function aziDotsRow(icon,lbl,key){
 function tellItem(title,sub,onclick){return '<button class="rb-rowlink rb-tell" onclick="'+onclick+'"><span>'+title+'<small>'+sub+'</small></span>'+RB_CHEV+'</button>';}
 function openTellCoach(){
   var training=isTrainingExDay(schedule[getEffectiveDayIdx()].exDay),dl=deloadNow(),h='<p class="sh-help">Îmi spui ce s-a întâmplat, iar eu potrivesc ziua. Rămâne notat la „Țin minte”.</p><div class="rb-tells">';
-  var se=sessionOpen?sessList()[sessionExIdx]:null;
+  var se=sessionOpen?sessList()[sessionExIdx]:null,tm=training?dayModePicked():null;
+  if(tm&&tm!=='normal')h+=tellItem(TELL_DAY[tm].off,TELL_DAY[tm].offSub,'tellDayOff()');
   if(se){
     var ssk=encKey(se.name);guideDay=todayExDay();
     h+=tellItem('Mă doare la exercițiul ăsta','notezi zona și cât de tare; țin cont de azi încolo','aziSub(null,\'tell\');openCarePain(\'pain\',\''+zoneForExercise(se.name)+'\',\''+ssk+'\')');
     if(canSwapEx(se.name,todayExDay()))h+=tellItem('Vreau alt exercițiu în locul lui','alternative cu aceeași mișcare','aziSub(null,\'tell\');sessSwap(\''+ssk+'\')');
     h+=tellItem('Notez ceva la exercițiu',exNoteData[se.name]?'<span data-noi18n>'+escHtml(exNoteData[se.name])+'</span>':'apare la exercițiu și în jurnal','aziSub(null,\'tell\');sessNoteSheet()');
   }else h+=tellItem('Mă doare ceva','notezi zona și cât de tare; țin cont la exercițiile care o încarcă','aziSub(null,\'tell\');openCarePain(\'pain\')');
+  var sn=tellShortNames().length;
   h+=tellItem('M-am lovit sau am o entorsă','la fel, și te întreb până trece','aziSub(null,\'tell\');openCarePain(\'lovit\')');
-  if(training&&!dl)h+=tellItem('Am febră musculară','aceleași greutăți ca data trecută','tellMode(\'mentii\')');
+  if(training&&!dl&&tm!=='mentii')h+=tellItem('Am febră musculară','aceleași greutăți ca data trecută','tellMode(\'mentii\')');
   if(!currentWorkoutDate)h+=tellItem('Sunt răcit sau bolnav','pauză până te faci bine, fără vină','aziSub(null,\'tell\');openCareSimple(\'racit\')');
   if(training){
-    if(!dl)h+=tellItem('Sunt foarte obosit','zi ușoară: 90% din greutate, un set mai puțin','tellMode(\'usor\')');
-    h+=tellItem('Am puțin timp','doar exercițiile de bază','tellShort()');
+    if(!dl&&tm!=='usor')h+=tellItem('Sunt foarte obosit','zi ușoară: 90% din greutate, un set mai puțin','tellMode(\'usor\')');
+    if(sn)h+=tellItem('Am timp, până la urmă','pun la loc '+(sn===1?'exercițiul sărit':roCount(sn,'exercițiu sărit','exerciții sărite'))+' azi','tellShortOff()');
+    else h+=tellItem('Am puțin timp','doar exercițiile de bază','tellShort()');
   }
   if(planBwAllowed()&&!currentWorkoutDate)h+=tellItem('Nu am echipamentul','variante doar cu corpul, pentru cât timp spui','aziSub(null,\'tell\');openCareSimple(\'echip\')');
   h+=tellItem('Altceva','scrii tu, în câteva cuvinte','aziSub(null,\'tell\');tellNote()');
@@ -4196,6 +4199,61 @@ function tellShort(){
 function tellNote(){
   openAziSheet('Altceva','<p class="sh-help">Scrie în câteva cuvinte. Nota rămâne la ziua de azi și apare în jurnal.</p><input class="set-note-input" id="tellNoteIn" type="text" maxlength="140" aria-label="Ce vrei să-i spui antrenorului" placeholder="am dormit la prieteni, am mâncat târziu…" value="'+escHtml(rateNoteData.energy||'')+'"><button class="btn btn-acc sh-acts" onclick="closeAziSheet()">Am notat</button>',
     function(){var ni=document.getElementById('tellNoteIn');if(ni&&ni.value.trim()!==(rateNoteData.energy||'')){saveRateNote('energy',ni.value);showToast('Am notat.',null,true);}});
+}
+
+// v206: CE AI SPUS AZI SE ÎNTOARCE DE UNDE L-AI SPUS (ownerul, 14 dec 2026: „i-am spus antrenorului că mă simt obosit, între
+// timp m-am odihnit și nu mai pot să dau înapoi; trebuie să apăs «Aleg eu»”). Felul zilei ales (zi ușoară, menții, pauză) și
+// „Am puțin timp” țin doar azi și se întorceau doar prin „Aleg eu” sau „De ce așa?”, unde nimeni nu le caută. Acum:
+// (1) în „Spune-i antrenorului”, primul rând e „Mă simt bine acum” / „Mă antrenez totuși”, iar „Am puțin timp” devine
+// „Am timp, până la urmă”; (2) pe Azi, rândul de sub antrenor devine „Te simți mai bine?” (sau „Ți-a trecut?” lângă o durere),
+// ca la durerea și răceala ținute minte (lotul 6); (3) la „Țin minte” rândurile „Felul zilei” și „Puțin timp azi” se ating.
+// Seturile făcute deja în ziua ușoară rămân însemnate ușoare (atât ai ridicat); de acum vine ținta programului.
+var TELL_DAY={
+  mentii:{who:'Menții azi',lc:'menții azi',it:'menții greutățile',off:'Mă simt bine acum',offSub:'nu mai menții: faci ținta programului',btn:'Mă simt bine, fac normal'},
+  usor:{who:'Zi ușoară',lc:'ziua ușoară',it:'zi ușoară',off:'Mă simt bine acum',offSub:'m-am odihnit: fac ținta programului',btn:'Mă simt bine, fac normal'},
+  pauza:{who:'Pauză azi',lc:'pauza de azi',it:'pauză',off:'Mă antrenez totuși',offSub:'azi era pauză: faci ținta programului',btn:'Mă antrenez totuși'}
+};
+function tellShortNames(){return Object.keys(skipData).filter(function(k){return skipData[k]==='Fără timp';});}
+// Ce ai spus pentru azi și se poate întoarce: [{id:'zi', mode}, {id:'timp', names}]
+function tellToday(){
+  var L=[],m=dayModePicked(),sn=tellShortNames();
+  if(m&&m!=='normal'&&TELL_DAY[m]&&isTrainingExDay(schedule[getEffectiveDayIdx()].exDay))L.push({id:'zi',mode:m});
+  if(sn.length)L.push({id:'timp',names:sn});
+  return L;
+}
+function tellTodayWho(e){return e.id==='zi'?TELL_DAY[e.mode].who:'Puțin timp azi';}
+function tellTodayLc(e){return e.id==='zi'?TELL_DAY[e.mode].lc:'puțin timp azi';}
+function tellTodaySheet(id){
+  var e=tellToday().filter(function(x){return x.id===id;})[0],h,t,note;
+  if(!e){openTellCoach();return;}
+  if(e.id==='zi'){
+    var started=careTodayStarted();
+    t='<span>'+DAY_MODES[e.mode].d+'</span>'+(e.mode==='usor'?' <span>Nu se pune la socoteală.</span>':'');
+    note=(started&&e.mode!=='pauza')?'<span>Seturile făcute deja rămân cum au fost. De acum faci ținta programului.</span>':'<span>Ține doar azi. Dacă te-ai odihnit între timp, revii la ținta programului.</span>';
+    h=careAnswerHtml(t,note)+'<button class="rb-primary c" style="margin-top:14px" onclick="tellDayOff()">'+TELL_DAY[e.mode].btn+'</button>';
+  }else{
+    t='<span>Azi faci doar exercițiile de bază. Le-am lăsat pentru data viitoare:</span> '+e.names.map(function(n){return '<span>'+escHtml(n)+'</span>';}).join(', ')+'.';
+    h=careAnswerHtml(t,'<span>Dacă ai timp până la urmă, le pun la loc în antrenamentul de azi.</span>')+'<button class="rb-primary c" style="margin-top:14px" onclick="tellShortOff()">Am timp, le pun la loc</button>';
+  }
+  h+='<button class="rb-textbtn" onclick="aziSheetDismiss()">Rămâne așa</button><button class="rb-textbtn rb-tb-s" onclick="openTellCoach()">Mai am ceva de spus</button>';
+  careSheetOpen(tellTodayWho(e),h);
+}
+// Felul zilei înapoi la ținta programului: dacă somnul și energia de azi nu cer altceva, alegerea se șterge (antrenorul propune
+// din nou, ca și cum n-ai fi spus nimic); altfel e „Normal”, ales de tine, ca să nu vină înapoi „menții” din somnul notat dimineața.
+function tellDayOff(){
+  var msg=deloadNow()?'Bine. Azi faci săptămâna ușoară, ca în program.':'Bine. Azi faci ținta programului.';
+  if(dayModeAuto()==='normal')clearDayMode(msg);else setDayMode('normal',msg);
+}
+function tellShortOff(){
+  var names=tellShortNames(),d=getEffectiveDateRo(),s=loadStore();
+  if(names.length){
+    s.rows=s.rows.filter(function(r){var m=(r.type==='skip'&&r.date===d&&r.note==='Fără timp'&&names.indexOf(r.exercise)>=0);if(m)markDeleted(s,r);return !m;});
+    if(saveStore(s))scheduleDriveSync();
+    names.forEach(function(nm){delete skipData[nm];});
+  }
+  closeAziSheet(true);
+  showToast(names.length===1?'Am pus exercițiul la loc.':'Am pus la loc '+roCount(names.length,'exercițiu','exerciții')+'.',null,true);
+  renderToday();if(sessionOpen)renderSession(sessionExIdx);
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -4264,11 +4322,18 @@ function careSinceTxt(e){
 }
 // Rândul de pe Azi: cât ține o problemă, „Spune-i antrenorului" devine „Ți-a trecut?" (același loc)
 function careAziRowHtml(){
-  var L=careNow(),ex=' style="margin-top:4px"';
-  if(!L.length)return rbRow('Spune-i antrenorului','durere, răceală, puțin timp','openTellCoach()',ex);
-  var onlyGear=L.every(function(e){return e.kind==='echip';});
-  var who=L.map(function(e){return '<span>'+careWhoLc(e)+'</span>';}).join(', ');
-  return rbRow(onlyGear?'Ai din nou echipamentul?':'Ți-a trecut?',who+' · <span>'+(onlyGear?'spune-mi când îl ai':(L.length>1?'spune-mi când trec':'spune-mi când trece'))+'</span>','openCare()',ex);
+  var L=careNow(),T=tellToday(),ex=' style="margin-top:4px"';
+  if(!L.length&&!T.length)return rbRow('Spune-i antrenorului','durere, răceală, puțin timp','openTellCoach()',ex);
+  // v206: doar ce ai spus pentru azi (zi ușoară, menții, pauză, puțin timp) → întrebarea care o întoarce
+  if(!L.length){
+    var z=T.filter(function(e){return e.id==='zi';})[0];
+    var ttl=z?(z.mode==='pauza'?'Te antrenezi totuși?':'Te simți mai bine?'):'Ai mai mult timp?';
+    var it=T.map(function(e){return '<span>'+(e.id==='zi'?TELL_DAY[e.mode].it:'doar exercițiile de bază')+'</span>';}).join(', ');
+    return rbRow(ttl,'<span>azi:</span> '+it+' · <span>poți reveni la normal</span>','openCare()',ex);
+  }
+  var onlyGear=!T.length&&L.every(function(e){return e.kind==='echip';}),n=L.length+T.length;
+  var who=L.map(function(e){return '<span>'+careWhoLc(e)+'</span>';}).concat(T.map(function(e){return '<span>'+tellTodayLc(e)+'</span>';})).join(', ');
+  return rbRow(onlyGear?'Ai din nou echipamentul?':'Ți-a trecut?',who+' · <span>'+(onlyGear?'spune-mi când îl ai':(n>1?'spune-mi când trec':'spune-mi când trece'))+'</span>','openCare()',ex);
 }
 // Rândul din Plan
 function carePlanRowHtml(){
@@ -4538,12 +4603,15 @@ function careSheetRender(){
 }
 // „Ți-a trecut?": ce ține minte antrenorul, cu „A trecut" / „Încă nu" / „Mai am ceva de spus"
 function openCare(id){
-  var L=careNow();
-  if(!L.length){openTellCoach();return;}
-  var e=id?L.filter(function(x){return x.id===id;})[0]:(L.length===1?L[0]:null),h;
+  var L=careNow(),T=tellToday();
+  if(id==='zi'||id==='timp'){tellTodaySheet(id);return;}
+  if(!L.length&&!T.length){openTellCoach();return;}
+  if(!id&&!L.length&&T.length===1){tellTodaySheet(T[0].id);return;}
+  var e=id?L.filter(function(x){return x.id===id;})[0]:(L.length===1&&!T.length?L[0]:null),h;
   if(!e){
     h='<div class="rb-opts">';
-    L.forEach(function(x,i){h+=planOpt('aziSub(null,\'care\');openCare(\''+x.id+'\')',careWho(x),careSubHtml(x),i===L.length-1);});
+    L.forEach(function(x,i){h+=planOpt('aziSub(null,\'care\');openCare(\''+x.id+'\')',careWho(x),careSubHtml(x),i===L.length-1&&!T.length);});
+    T.forEach(function(x,i){h+=planOpt('aziSub(null,\'care\');openCare(\''+x.id+'\')',tellTodayWho(x),'doar azi',i===T.length-1);});
     h+='</div><p class="rb-pnote">Nu pun nimic la loc fără să te întreb. Atinge ce a trecut.</p><button class="rb-textbtn" onclick="openTellCoach()">Mai am ceva de spus</button>';
     careSheetOpen('Ține cont de',h);return;
   }
@@ -4706,8 +4774,8 @@ function aziMemItems(c){
     out.push({a:careWho(e),b:b,f:'openCare(\''+e.id+'\')'});
   });
   var picked=dayModePicked();
-  if(picked&&isTrainingExDay(c.sch.exDay))out.push({a:'Felul zilei',b:'ales de tine: '+({normal:'normal',mentii:'mențin',usor:'ușor',pauza:'pauză'}[picked])});
-  if(Object.keys(skipData).some(function(k){return skipData[k]==='Fără timp';}))out.push({a:'Puțin timp azi',b:'doar exercițiile de bază'});
+  if(picked&&isTrainingExDay(c.sch.exDay))out.push({a:'Felul zilei',b:'ales de tine: '+({normal:'normal',mentii:'mențin',usor:'ușor',pauza:'pauză'}[picked]),f:picked==='normal'?'openDayModeSheet()':'openCare(\'zi\')'});
+  if(tellShortNames().length)out.push({a:'Puțin timp azi',b:'doar exercițiile de bază',f:'openCare(\'timp\')'});
   if(rateNoteData.energy)out.push({a:'Mi-ai spus',b:'<span data-noi18n>'+escHtml(rateNoteData.energy)+'</span>',f:'tellNote()'});
   if(isManualDeload())out.push({a:'Săptămână ușoară',b:'până '+isoToRo(localStorage.getItem('manual_deload_until')).slice(0,5)});
   var ov=getTargetOverrides();
@@ -14106,24 +14174,24 @@ function lowRatingsTxt(){
   var p=[];if(ratingData.sleep!=null&&ratingData.sleep<=4)p.push('somn '+ratingData.sleep);if(ratingData.energy!=null&&ratingData.energy<=4)p.push('energie '+ratingData.energy);
   return p.join(' și ');
 }
-function setDayMode(m){
+function setDayMode(m,msg){
   if(!DAY_MODES[m])return;
   var ok=addRow({date:getEffectiveDateRo(),day:schedule[getEffectiveDayIdx()].day,type:'daymode',exercise:'mode',set:'',reps:'',kg:'',note:m});
   if(!ok)return;
   dayModePick=m;
   try{localStorage.removeItem('energy_ok');}catch(e){}
   closeAziSheet(true);
-  showToast({normal:'Zi normală: ținta programului.',mentii:'Menții azi: greutățile de data trecută.',usor:'Zi ușoară: 90% din greutate. Nu se pune la socoteală.',pauza:'Pauză azi. Antrenamentul ți-l propun din nou în zilele următoare.'}[m],null,true);
+  showToast(msg||{normal:'Zi normală: ținta programului.',mentii:'Menții azi: greutățile de data trecută.',usor:'Zi ușoară: 90% din greutate. Nu se pune la socoteală.',pauza:'Pauză azi. Antrenamentul ți-l propun din nou în zilele următoare.'}[m],null,true);
   renderToday();if(sessionOpen)renderSession(sessionExIdx);
 }
 // Înapoi la propunerea antrenorului: ștergem alegerea zilei
-function clearDayMode(){
+function clearDayMode(msg){
   var st=loadStore(),d=getEffectiveDateRo(),row=null;
   st.rows.forEach(function(r){if(r.type==='daymode'&&r.date===d)row=r;});
   if(row){markDeleted(st,row);st.rows=st.rows.filter(function(r){return r!==row;});saveStore(st);scheduleDriveSync();}
   dayModePick=null;
   try{localStorage.removeItem('energy_ok');}catch(e){}
-  closeAziSheet(true);showToast('Antrenorul decide din nou după somn și energie.',null,true);
+  closeAziSheet(true);showToast(typeof msg==='string'?msg:'Antrenorul decide din nou după somn și energie.',null,true);
   renderToday();if(sessionOpen)renderSession(sessionExIdx);
 }
 function easyDaysNow(){
