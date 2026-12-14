@@ -1524,28 +1524,62 @@ function chartRanges(times,ref){
 var PLATES_ALL=[25,20,15,10,5,2.5,2,1.25,1,0.5];
 var PLATES_DEFAULT=[25,20,15,10,5,2.5,1.25];
 var _plCache={};
-function plateTable(plates){
-  var key=plates.join(',');if(_plCache[key])return _plCache[key];
-  var MAXU=1200,cnt=[0],last=[0],us=plates.map(function(p){return Math.round(p/0.25);});
-  for(var u=1;u<=MAXU;u++){cnt[u]=Infinity;last[u]=0;
-    for(var i=0;i<us.length;i++){var pu=us[i];if(pu>0&&pu<=u&&cnt[u-pu]+1<cnt[u]){cnt[u]=cnt[u-pu]+1;last[u]=pu;}}}
-  return (_plCache[key]={cnt:cnt,last:last,max:MAXU});
+// v207 (ownerul, 14 dec 2026: „am 6 discuri de 5 kg, iar calculatorul îmi cere 2 discuri de 5 kg la fiecare capăt”):
+// discurile se pot și număra. „plates” la socoteli e fie lista mărimilor (oricâte din fiecare, ca înainte), fie
+// specificația plateSpec(gear, ends) = {list, counts:{mărime: câte bucăți ai}, ends: câte capete se încarcă odată}
+// (2 = o bară sau o ganteră, 4 = două gantere). Pe un capăt intră cel mult floor(bucăți / capete) din fiecare mărime.
+function plSpec(plates){
+  if(plates&&!Array.isArray(plates)&&Array.isArray(plates.list)){
+    var ends=Math.max(2,parseInt(plates.ends,10)||2),c=plates.counts||{},lim={},key=[];
+    var list=plates.list.slice().sort(function(a,b){return b-a;});
+    list.forEach(function(p){var n=parseInt(c[String(p)],10);if(n>=0){lim[p]=Math.floor(n/ends);key.push(p+'x'+lim[p]);}else key.push(p);});
+    return {list:list,lim:lim,counts:c,ends:ends,limited:Object.keys(lim).length>0,key:key.join(',')};
+  }
+  var l=(plates&&plates.length?plates:PLATES_DEFAULT).slice().sort(function(a,b){return b-a;});
+  return {list:l,lim:{},counts:null,ends:2,limited:false,key:l.join(',')};
 }
-function plateList(t,u){var out=[];while(u>0&&t.last[u]){out.push(t.last[u]*0.25);u-=t.last[u];}return out.sort(function(a,b){return b-a;});}
+// Specificația pentru un loc: cu discurile numărate (gear.counts) și câte capete se încarcă; altfel doar lista
+function plateSpec(gear,ends){
+  if(!gear||!gear.counts)return gear?gear.plates:PLATES_DEFAULT;
+  return {list:gear.plates.slice(),counts:gear.counts,ends:ends||2};
+}
+// Cele mai puține discuri pe un capăt pentru fiecare greutate (în pași de 0,25 kg); la egalitate, cele grele.
+// Mărimile se iau pe rând, de la cea mai mică la cea mai mare, fiecare de cel mult lim ori (sau oricât).
+function plateTable(sp){
+  if(_plCache[sp.key])return _plCache[sp.key];
+  var MAXU=1200,prev=[0],u,takes=[],asc=sp.list.slice().reverse();
+  for(u=1;u<=MAXU;u++)prev[u]=Infinity;
+  asc.forEach(function(p){
+    var pu=Math.round(p/0.25),lim=sp.lim[p],cur=new Array(MAXU+1),tk=new Array(MAXU+1);
+    for(u=0;u<=MAXU;u++){
+      cur[u]=prev[u];tk[u]=0;if(pu<=0)continue;
+      if(lim==null){if(u>=pu&&cur[u-pu]+1<=cur[u]&&cur[u-pu]<Infinity){cur[u]=cur[u-pu]+1;tk[u]=tk[u-pu]+1;}}
+      else for(var k=1;k<=lim&&k*pu<=u;k++)if(prev[u-k*pu]+k<=cur[u]&&prev[u-k*pu]<Infinity){cur[u]=prev[u-k*pu]+k;tk[u]=k;}
+    }
+    takes.push({p:p,pu:pu,tk:tk});prev=cur;
+  });
+  return (_plCache[sp.key]={cnt:prev,takes:takes,max:MAXU});
+}
+function plateList(t,u){
+  var out=[];
+  for(var i=t.takes.length-1;i>=0&&u>0;i--){var x=t.takes[i],k=x.tk[u];for(var j=0;j<k;j++)out.push(x.p);u-=k*x.pu;}
+  return out.sort(function(a,b){return b-a;});
+}
 function r2(x){return Math.round(x*100)/100;}
 // Greutatea totală kg pe o bază (bara sau mânerul) → {per: discurile de pe o parte, exact, under (sub bază)}
 function plateLoad(kg,base,plates){
-  kg=parseFloat(kg)||0;base=parseFloat(base)||0;plates=(plates&&plates.length?plates:PLATES_DEFAULT).slice().sort(function(a,b){return b-a;});
+  kg=parseFloat(kg)||0;base=parseFloat(base)||0;var sp=plSpec(plates);
   if(kg<base-1e-9)return {per:[],exact:false,under:true,kg:base};
-  var t=plateTable(plates),side=(kg-base)/2,u=Math.round(side/0.25);
+  var t=plateTable(sp),side=(kg-base)/2,u=Math.round(side/0.25);
   if(Math.abs(side-u*0.25)<1e-6&&u<=t.max&&t.cnt[u]<Infinity)return {per:plateList(t,u),exact:true,under:false,kg:r2(kg)};
   var nr=loadableNear(kg,base,plates);
   return {per:plateLoad(nr.down,base,plates).per,exact:false,under:false,kg:nr.down};
 }
-// Cele mai apropiate greutăți care se pot pune: down ≤ kg (cel puțin baza), up ≥ kg (null dacă trece de 600 kg)
+// Cele mai apropiate greutăți care se pot pune: down ≤ kg (cel puțin baza), up ≥ kg (null dacă nu mai e nimic mai greu:
+// peste 600 kg sau, cu discurile numărate, peste tot ce ai)
 function loadableNear(kg,base,plates){
-  kg=parseFloat(kg)||0;base=parseFloat(base)||0;plates=(plates&&plates.length?plates:PLATES_DEFAULT).slice().sort(function(a,b){return b-a;});
-  var t=plateTable(plates),side=(kg-base)/2;
+  kg=parseFloat(kg)||0;base=parseFloat(base)||0;var sp=plSpec(plates);
+  var t=plateTable(sp),side=(kg-base)/2;
   if(side<=0)return {down:r2(base),up:r2(base)};
   var lo=Math.min(t.max,Math.floor(side/0.25+1e-6)),hi=Math.ceil(side/0.25-1e-6),down=0,up=null;
   for(var u=lo;u>=0;u--)if(t.cnt[u]<Infinity){down=u;break;}
@@ -1558,6 +1592,44 @@ function loadStep(kg,base,plates,dir){
   if(dir>0){var n=loadableNear(kg+0.01,base,plates);return n.up==null?kg:n.up;}
   if(kg<=base+1e-9)return r2(base);
   return loadableNear(kg-0.01,base,plates).down;
+}
+// Cea mai grea greutate care se poate pune cu discurile numărate (null dacă nu sunt numărate)
+function loadMax(base,plates){
+  var sp=plSpec(plates);if(!sp.limited||sp.list.some(function(p){return sp.lim[p]==null;}))return null;
+  var s=0;sp.list.forEach(function(p){s+=p*sp.lim[p];});return r2((parseFloat(base)||0)+2*s);
+}
+// Ce discuri îți lipsesc pentru kg (doar cu discurile numărate și când kg nu iese cu ele, dar ar ieși cu mărimile tale):
+// {per: discurile de pe un capăt, need:[{kg, n: câte îți trebuie, have: câte ai}], ends}. Se alege varianta la care
+// lipsesc cele mai puține discuri, apoi cea cu cele mai puține discuri pe capăt. Altfel null.
+function plateShort(kg,base,plates){
+  kg=parseFloat(kg)||0;base=parseFloat(base)||0;var sp=plSpec(plates);
+  if(!sp.limited||kg<=base)return null;
+  if(plateLoad(kg,base,plates).exact)return null;
+  var side=(kg-base)/2,U=Math.round(side/0.25);
+  if(Math.abs(side-U*0.25)>1e-6||U>1200)return null;
+  var asc=sp.list.slice().reverse(),prev=[0],u,lay=[];
+  for(u=1;u<=U;u++)prev[u]=Infinity;
+  asc.forEach(function(p){
+    var pu=Math.round(p/0.25),have=parseInt(sp.counts[String(p)],10),cur=[],tk=[];
+    for(u=0;u<=U;u++){
+      cur[u]=prev[u];tk[u]=0;if(pu<=0)continue;
+      for(var k=1;k*pu<=u;k++){
+        var miss=have>=0?Math.max(0,k*sp.ends-have):0,c=prev[u-k*pu]+miss*1000+k;
+        if(prev[u-k*pu]<Infinity&&c<=cur[u]){cur[u]=c;tk[u]=k;}
+      }
+    }
+    lay.push({p:p,pu:pu,tk:tk});prev=cur;
+  });
+  if(!(prev[U]<Infinity))return null;
+  var per=[],need=[];u=U;
+  for(var i=lay.length-1;i>=0&&u>0;i--){
+    var x=lay[i],k=x.tk[u];if(!k)continue;
+    for(var j=0;j<k;j++)per.push(x.p);u-=k*x.pu;
+    var hv=parseInt(sp.counts[String(x.p)],10);
+    if(hv>=0&&k*sp.ends>hv)need.push({kg:x.p,n:k*sp.ends,have:hv});
+  }
+  if(!need.length)return null;
+  return {per:per.sort(function(a,b){return b-a;}),need:need,ends:sp.ends};
 }
 // Prima dată la un exercițiu, după un set: „Prea ușor” / „Bun” / „Prea greu” → greutatea setului următor.
 // step(kg, dir) = următoarea greutate care se poate pune (sau kg, dacă nu mai e alta). Ușor: cam +20 %, greu: cam −15 %,
@@ -1575,7 +1647,7 @@ function findWeightNext(kg,ans,step){
   return r2(cur);
 }
 // Ganterele fixe: din cât în cât cresc perechile (null = nu știm)
-var DB_STEPS=[0.5,1,2,2.5];
+var DB_STEPS=[0.5,1,2,2.5],PLATE_COUNT_MAX=60;
 function gearClean(raw,legacyBar){
   var g=raw&&typeof raw==='object'?raw:{},lb=parseFloat(legacyBar);
   var bars=(Array.isArray(g.bars)?g.bars:[]).filter(function(b){return b&&parseFloat(b.kg)>0&&parseFloat(b.kg)<=60;}).map(function(b,i){
@@ -1586,7 +1658,12 @@ function gearClean(raw,legacyBar){
   pl=pl.filter(function(p,i){return pl.indexOf(p)===i;}).sort(function(a,b){return b-a;});
   if(!pl.length)pl=PLATES_DEFAULT.slice();
   var st=parseFloat(g.dbStep);if(DB_STEPS.indexOf(st)<0)st=null;
-  return {bars:bars,handle:h,plates:pl,dbStep:st};
+  var out={bars:bars,handle:h,plates:pl,dbStep:st};
+  // v207: câte bucăți ai din fiecare disc (toate, nu perechi); lipsă = „destule”, ca la sală
+  if(g.counts&&typeof g.counts==='object'){
+    var c={};pl.forEach(function(p){var n=parseInt(g.counts[String(p)],10);c[String(p)]=n>=1?Math.min(n,PLATE_COUNT_MAX):2;});out.counts=c;
+  }
+  return out;
 }
 // Bara unui exercițiu: cea aleasă pentru el, altfel bara EZ la exercițiile cu „EZ”, altfel prima
 function barFor(gear,exBar,name){
@@ -1878,7 +1955,7 @@ var API={
   protPortions:protPortions,waterGlasses:waterGlasses,scaleDays:scaleDays,scaleNext:scaleNext,weightPath:weightPath,weightVerdict:weightVerdict,
   startProfile:startProfile,startDaysCheck:startDaysCheck,
   chartGaps:chartGaps,rollingMean:rollingMean,weeklyPoints:weeklyPoints,chartTicks:chartTicks,chartRanges:chartRanges,
-  PLATES_ALL:PLATES_ALL,PLATES_DEFAULT:PLATES_DEFAULT,plateLoad:plateLoad,loadableNear:loadableNear,loadStep:loadStep,findWeightNext:findWeightNext,gearClean:gearClean,barFor:barFor,
+  PLATES_ALL:PLATES_ALL,PLATES_DEFAULT:PLATES_DEFAULT,plateLoad:plateLoad,loadableNear:loadableNear,loadStep:loadStep,plateSpec:plateSpec,plateShort:plateShort,loadMax:loadMax,PLATE_COUNT_MAX:PLATE_COUNT_MAX,findWeightNext:findWeightNext,gearClean:gearClean,barFor:barFor,
   GYM_GEAR:GYM_GEAR,DB_STEPS:DB_STEPS,gearDefault:gearDefault,placeNames:placeNames,isoPlus:isoPlus,placesClean:placesClean,placeNow:placeNow,placeById:placeById,placeChoose:placeChoose,placeDaysLeft:placeDaysLeft,placeAdd:placeAdd,placeDel:placeDel,
   MOVE_TARGET:MOVE_TARGET,MOVE_WALK:MOVE_WALK,MOVE_DAY_MAX:MOVE_DAY_MAX,moveMinutes:moveMinutes,moveWeek:moveWeek,
   FORM_BAL_AGE:FORM_BAL_AGE,FORM_PULSE:FORM_PULSE,FORM_WAIST:FORM_WAIST,formWaist:formWaist,formPulse:formPulse,formBalanceAsk:formBalanceAsk,formHistory:formHistory,formCheckDue:formCheckDue,

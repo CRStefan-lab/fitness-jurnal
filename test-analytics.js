@@ -1130,6 +1130,45 @@ console.log('▸ Graficele');
   eq(A.barFor(g,{},'Genuflexiuni cu bara').id,'a','altfel prima bară');eq(A.barFor(g,{'X':'lipsa'},'X').id,'a','bară ștearsă → prima');
 })();
 
+// ── v207: discurile numărate (ownerul, 14 dec 2026: 2 mânere de 2 kg, 6 discuri de 5 kg; 24 kg la piept cerea 2 × 5 kg pe capăt) ──
+(function(){
+  console.log('\n— Discurile numărate —');
+  var g=A.gearClean({handle:2,plates:[5,2,1],counts:{5:6,2:2,1:4}},null);
+  eq(JSON.stringify(g.counts),JSON.stringify({'1':4,'2':2,'5':6}),'gearClean păstrează câte discuri ai');
+  eq(A.gearClean({plates:[5,1],counts:{5:'x'}}).counts['5'],2,'număr greșit → 2 (o pereche)');
+  eq(A.gearClean({plates:[5],counts:{5:6,20:4}}).counts['20'],undefined,'doar mărimile pe care le ai');
+  eq(A.gearClean({plates:[5]}).counts,undefined,'fără numărătoare: „destule”, ca înainte');
+  eq(A.gearClean({plates:[5],counts:{5:500}}).counts['5'],A.PLATE_COUNT_MAX,'cel mult '+A.PLATE_COUNT_MAX);
+  eq(A.plateSpec(A.gearClean({plates:[5,1]}),4).join(','),'5,1','fără numărătoare, specificația e lista de mărimi');
+  var two=A.plateSpec(g,4),one=A.plateSpec(g,2);
+  eq(A.plateLoad(24,2,[5,2,1]).per.join('+'),'5+5+1','oricâte discuri: 24 kg = 5 + 5 + 1 pe capăt (ce spunea calculatorul)');
+  eq(A.plateLoad(24,2,two).exact,false,'două gantere, 6 discuri de 5: 24 kg nu iese');
+  var n=A.loadableNear(24,2,two);eq(n.down,14,'cel mai aproape în jos: 14 kg (5 + 1 pe capăt)');eq(n.up,null,'mai greu nu se poate');
+  eq(A.loadMax(2,two),14,'cel mai greu pe două gantere: 14 kg');eq(A.loadMax(2,one),40,'pe o singură ganteră: 40 kg');
+  eq(A.loadMax(2,[5,2,1]),null,'fără numărătoare nu există maxim');
+  var sh=A.plateShort(24,2,two);
+  eq(sh&&sh.need.length,1,'lipsește o singură mărime');eq(sh&&sh.need[0].kg,5,'… discurile de 5 kg');eq(sh&&sh.need[0].n,8,'îți trebuie 8');eq(sh&&sh.need[0].have,6,'ai 6');
+  eq(sh&&sh.per.join('+'),'5+5+1','pe fiecare capăt ar fi 5 + 5 + 1');
+  eq(A.plateShort(24,2,one),null,'pe o singură ganteră 24 kg iese: nu lipsește nimic');
+  eq(A.plateLoad(24,2,one).per.join('+'),'5+5+1','o ganteră de 24 kg: 5 + 5 + 1 pe capăt');
+  eq(A.plateShort(24,2,[5,2,1]),null,'fără numărătoare: nimic nu lipsește');
+  eq(A.plateShort(24.3,2,two),null,'greutate care nu iese oricum: nu e vorba de lipsă');
+  eq(A.loadStep(14,2,two,1),14,'+ la maxim rămâne pe loc');eq(A.loadStep(14,2,two,-1),12,'− de la 14 → 12 (5 + 0 pe capăt, 1 kg × 4 nu ajunge la 2 pe capăt)');
+  // 8 discuri de 5: 24 kg iese pe două gantere
+  var g8=A.gearClean({handle:2,plates:[5,2,1],counts:{5:8,2:2,1:4}});eq(A.plateLoad(24,2,A.plateSpec(g8,4)).exact,true,'cu 8 discuri de 5 kg: 24 kg iese pe două gantere');
+  // bara: 2 discuri de 20 → doar unul pe capăt
+  var gb=A.gearClean({plates:[20,10,5],counts:{20:2,10:2,5:4}});
+  eq(A.loadMax(20,A.plateSpec(gb,2)),100,'bara 20 + 2 × (20 + 10 + 2 × 5) = 100');
+  eq(A.plateLoad(110,20,A.plateSpec(gb,2)).exact,false,'110 kg nu iese: ai doar 2 discuri de 20');
+  var sb=A.plateShort(110,20,A.plateSpec(gb,2));eq(sb&&sb.need.map(function(x){return x.kg+':'+x.n+'/'+x.have;}).join(','),'20:4/2','110 kg pe bară: îți trebuie 4 discuri de 20, ai 2 (varianta cu cele mai puține discuri)');
+  // invariant: cu discurile numărate, orice greutate găsită se poate pune exact și nu cere mai multe discuri decât ai
+  var bad=0,cases=[[2,g,4],[2,g,2],[20,gb,2],[2,g8,4]];
+  cases.forEach(function(c){var sp=A.plateSpec(c[1],c[2]);for(var k=c[0];k<c[0]+120;k+=0.5){var q=A.loadableNear(k,c[0],sp);
+    var L=A.plateLoad(q.down,c[0],sp);if(!L.exact||q.down>k+1e-9||(q.up!=null&&(q.up<k-1e-9||!A.plateLoad(q.up,c[0],sp).exact)))bad++;
+    var cnt={};L.per.forEach(function(p){cnt[p]=(cnt[p]||0)+1;});Object.keys(cnt).forEach(function(p){if(cnt[p]*c[2]>c[1].counts[String(p)])bad++;});}});
+  eq(bad,0,'invariant: greutățile găsite se pun exact și nu cer mai multe discuri decât ai');
+})();
+
 // ── v165: locurile ──
 (function(){
   console.log('\n— Locurile —');

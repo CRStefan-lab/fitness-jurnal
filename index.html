@@ -2002,6 +2002,15 @@ body.in-session .upd-pill{display:none}
 /* v205: foile „Spune-i antrenorului” (zona, cât de tare, de când, cât ține) sunt din nou grilă. Din v172 regula de etichete
    .rb-chips{display:flex} de mai sus le strângea pe rânduri de lungimi diferite, cu butoanele 1–5 cât cifra. */
 .rb-chips.rb-cg{display:grid;gap:8px;margin-top:0}
+/* v207: CÂTE DISCURI AI (ownerul, 14 dec 2026: „am 6 discuri de 5 kg, calculatorul nu știe”): în „Barele și discurile mele”,
+   „Destule” / „Le număr”, apoi un rând pe fiecare mărime, cu − / + pe numărul de bucăți. */
+.rb-cntrow{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:56px;border-top:1px solid var(--line);font-size:17px}
+.rb-cntrow:last-of-type{border-bottom:1px solid var(--line)}
+.rb-cnt{display:flex;align-items:center;gap:12px}
+.rb-cnt .rb-rnd{width:44px;height:44px;font-size:24px}
+.rb-cnt b{min-width:2.2ch;text-align:center;font-size:20px;font-weight:700;color:var(--acc)}
+.rb-plmax{margin:10px 0 0;font-size:15px;line-height:1.45;color:var(--muted)}
+.rb-plmax b{color:var(--text);font-weight:600}
 </style>
 </head>
 <body class="on-azi">
@@ -6588,6 +6597,14 @@ function isDumbbellEx(e){
   var eq=exEquipOf(e);if(eq)return eq.indexOf('gantere')>=0&&eq.indexOf('bara')<0;
   return /ganter|goblet/i.test(e.name)&&!/\bbara\b/i.test(e.name);
 }
+// v207: exercițiile cu o singură ganteră (goblet, ramat cu un braț, extensii cu o ganteră…): `oneDb` în bibliotecă;
+// pentru numele care nu sunt în bibliotecă, după nume („ganteră” la singular, goblet, un braț)
+function oneDbEx(e){
+  var db=null;
+  try{if(e.exId&&ProgramGenerator.EXERCISE_DB)db=ProgramGenerator.EXERCISE_DB.find(function(x){return x.id===e.exId;});if(!db)db=exDbOf(e.name);}catch(x){}
+  if(db)return !!db.oneDb;
+  return /ganteră|goblet|un braț|o mână/i.test(e.name||''); // „gantere” (plural) nu se potrivește
+}
 var _gearMemo={k:null,g:null};
 // Acasă = gear_load (+ ex_bar); celelalte locuri stau în gear_places (v165)
 // Planul e pentru sală? Atunci locul obișnuit e La sală, iar celălalt e Acasă
@@ -6607,6 +6624,7 @@ function gearEditId(){var id=_gearEdit||placeNowId();return id==='acasa'||Analyt
 function gearCur(){return gearOf(gearEditId());}
 function gearSaveTo(id,g){
   if(g&&!('dbStep' in g))g=Object.assign({},g,{dbStep:gearOf(id).dbStep});
+  if(g&&!('counts' in g)&&gearOf(id).counts)g=Object.assign({},g,{counts:gearOf(id).counts}); // v207: discurile numărate rămân
   g=Analytics.gearClean(g,null);
   if(id==='acasa'){localStorage.setItem('gear_load',JSON.stringify(g));localStorage.setItem('bar_weight',String(g.bars[0].kg));return;}
   var p=placesCopy(),x=Analytics.placeById(p,id);if(!x)return;x.gear=g;placesSave(p);
@@ -6703,11 +6721,13 @@ function placeDel(id){
   placesSave(Analytics.placeDel(placesGet(),id));_gearEdit='acasa';gearReopen();
 }
 // Pe ce se pun discurile la un exercițiu: {kind:'bar'|'db', base, bar, plates} sau null (aparat, gantere fixe, corp)
+// v207: cu discurile numărate (gear.counts), „plates” e specificația Analytics.plateSpec: pe câte capete se pun discurile
+// deodată (bara = 2, o ganteră = 2, două gantere = 4); dbN = câte gantere se încarcă la exercițiu, counted = discuri numărate
 function loadBaseOf(e){
   if(!e)return null;if(typeof e==='string')e={name:e};
   var g=gearGet();
-  if(isBarbellEx(e)){var b=Analytics.barFor(g,exBarMap(),e.name);return {kind:'bar',base:b.kg,bar:b,plates:g.plates};}
-  if(g.handle>0&&isDumbbellEx(e))return {kind:'db',base:g.handle,bar:null,plates:g.plates};
+  if(isBarbellEx(e)){var b=Analytics.barFor(g,exBarMap(),e.name);return {kind:'bar',base:b.kg,bar:b,plates:Analytics.plateSpec(g,2),counted:!!g.counts};}
+  if(g.handle>0&&isDumbbellEx(e)){var n=oneDbEx(e)?1:2;return {kind:'db',base:g.handle,bar:null,dbN:n,plates:Analytics.plateSpec(g,2*n),counted:!!g.counts};}
   // v165: ganterele fixe, când știm din cât în cât cresc: perechile se socotesc ca „discuri” de jumătate de pas, fără desen
   if(g.handle===0&&g.dbStep&&isDumbbellEx(e))return {kind:'fix',base:0,bar:null,plates:[g.dbStep/2]};
   return null;
@@ -6738,6 +6758,15 @@ function plateWordsHtml(per){
   if(p.length<2)return p.join('');
   return p.slice(0,-1).join(', ')+' <span>și</span> '+p[p.length-1];
 }
+// v207: discurile numărate. „Pentru 24 kg la două gantere îți trebuie 8 discuri de 5 kg și ai 6.” (sh = Analytics.plateShort)
+function plateDiscTxt(n,kg){return n===1?'un disc de '+rbNum(kg)+' kg':n+' discuri de '+rbNum(kg)+' kg';}
+// fiecare bucată e un text întreg cu cifrele în el, ca engleza să-l prindă („Pentru {#} kg”, „și ai {#}”)
+function plateNeedHtml(lb,kg,sh){
+  var wh=lb.kind==='bar'?'pe bară îți trebuie':lb.dbN===1?'la o ganteră îți trebuie':'la două gantere îți trebuie';
+  return '<span>Pentru '+rbNum(kg)+' kg</span> <span>'+wh+'</span> '+sh.need.map(function(x){return '<span>'+plateDiscTxt(x.n,x.kg)+'</span> <span>și ai '+x.have+'</span>';}).join('; ')+'.';
+}
+// „îți lipsesc 2 discuri de 5 kg” (pe rândul de sub „Greutate”, unde e loc puțin)
+function plateMissHtml(sh){return sh.need.map(function(x){return '<span>'+plateDiscTxt(x.n-x.have,x.kg)+'</span>';}).join(', ');}
 // Socoteala întreagă, ca să se vadă că discurile sunt pe un capăt și ce iese la sfârșit:
 // „Bara mare 20 kg + discurile 40 kg = 60 kg” / „O ganteră: mânerul 2 kg + discurile 6 kg = 8 kg”
 function plateSumHtml(lb,L){
@@ -6761,9 +6790,12 @@ function plateRowInner(lb,kg,same){
   else if(!L.per.length&&L.exact){lite=!!same;big=bar?'Doar bara, fără discuri':'Doar mânerul, fără discuri';sm=bar?barNameHtml(lb.bar)+' <span data-noi18n>'+rbNum(lb.base)+'</span> kg':'<span>Mânerul</span> <span data-noi18n>'+rbNum(lb.base)+'</span> kg';}
   else if(L.exact){lite=!!same;big='<span>La fiecare capăt:</span> '+plateWordsHtml(L.per);sm=plateSumHtml(lb,L);}
   else{
-    var nr=Analytics.loadableNear(kg,lb.base,lb.plates);
+    var nr=Analytics.loadableNear(kg,lb.base,lb.plates),sh=Analytics.plateShort(kg,lb.base,lb.plates);
+    if(sh){big='<span data-noi18n>'+rbNum(kg)+'</span> <span>kg: îți lipsesc</span> '+plateMissHtml(sh);sm='<span>Cu ce ai, cel mai aproape:</span> <span data-noi18n>'+rbNum(nr.down)+(nr.up!=null?' / '+rbNum(nr.up):'')+'</span> kg · <span>atinge și alegi</span>';}
+    else{
     big='<span data-noi18n>'+rbNum(kg)+'</span> <span>kg nu iese exact cu discurile tale</span>';
     sm='<span>Cel mai aproape:</span> <span data-noi18n>'+rbNum(nr.down)+(nr.up!=null?' / '+rbNum(nr.up):'')+'</span> kg · <span>atinge și alegi</span>';
+    }
   }
   }
   if(placeNowId()!=='acasa')sm=placeNameHtml(placeNowId())+' · '+sm;
@@ -6811,8 +6843,8 @@ function plCtx(){
   var t=_plT||{ei:sessionExIdx},g;
   if(t.free){
     g=gearGet();var lb;
-    if(_plFree.kind==='db'&&g.handle>0)lb={kind:'db',base:g.handle,bar:null,plates:g.plates};
-    else{var b=g.bars.filter(function(x){return x.id===_plFree.bar;})[0]||g.bars[0];lb={kind:'bar',base:b.kg,bar:b,plates:g.plates};}
+    if(_plFree.kind==='db'&&g.handle>0)lb={kind:'db',base:g.handle,bar:null,dbN:2,plates:Analytics.plateSpec(g,4),counted:!!g.counts};
+    else{var b=g.bars.filter(function(x){return x.id===_plFree.bar;})[0]||g.bars[0];lb={kind:'bar',base:b.kg,bar:b,plates:Analytics.plateSpec(g,2),counted:!!g.counts};}
     return {free:true,e:null,lb:lb,kg:parseFloat(_plFree.kg)||0,set:function(v){_plFree.kg=v;}};
   }
   var list=sessList(),e=list[t.ei];if(!e)return null;
@@ -6860,8 +6892,8 @@ function plateSheetHtml(x){
 function plateBodyHtml(x){
   var lb=x.lb,kg=x.kg,L=Analytics.plateLoad(kg,lb.base,lb.plates),bar=lb.kind==='bar',h='';
   if(!L.exact&&!L.under&&(x.set||x.free)){
-    var nr=Analytics.loadableNear(kg,lb.base,lb.plates);
-    h+='<p class="rb-plnote"><span data-noi18n>'+rbNum(kg)+'</span> <span>kg nu iese exact cu discurile tale. Alege una dintre greutățile apropiate:</span></p><div class="rb-two"><button class="rb-pill" onclick="sessPlateSet('+nr.down+')"><span data-noi18n>'+rbNum(nr.down)+'</span>&nbsp;kg</button>'+(nr.up!=null?'<button class="rb-pill" onclick="sessPlateSet('+nr.up+')"><span data-noi18n>'+rbNum(nr.up)+'</span>&nbsp;kg</button>':'')+'</div>';
+    var nr=Analytics.loadableNear(kg,lb.base,lb.plates),sh=Analytics.plateShort(kg,lb.base,lb.plates);
+    h+='<p class="rb-plnote">'+(sh?plateNeedHtml(lb,kg,sh)+' <span>Cu ce ai, alege una dintre greutățile apropiate:</span>':'<span data-noi18n>'+rbNum(kg)+'</span> <span>kg nu iese exact cu discurile tale. Alege una dintre greutățile apropiate:</span>')+'</p><div class="rb-two"><button class="rb-pill" onclick="sessPlateSet('+nr.down+')"><span data-noi18n>'+rbNum(nr.down)+'</span>&nbsp;kg</button>'+(nr.up!=null?'<button class="rb-pill" onclick="sessPlateSet('+nr.up+')"><span data-noi18n>'+rbNum(nr.up)+'</span>&nbsp;kg</button>':'')+'</div>';
   }
   h+='<div class="rb-plfull">'+plateFullSvg(L.under?[]:L.per)+'</div>';
   if(L.under)h+='<p class="rb-plside">'+(bar?'Mai puțin decât bara goală.':'Mai puțin decât mânerul.')+'</p>';
@@ -6869,7 +6901,7 @@ function plateBodyHtml(x){
   else{
     h+='<p class="rb-plside"><span>'+(bar?'La fiecare capăt al barei pui:':'La fiecare capăt al ganterei pui:')+'</span><b>'+plateWordsHtml(L.per)+'</b></p>';
     h+='<p class="rb-plsum">'+plateSumHtml(lb,L)+'</p>';
-    if(!bar)h+='<p class="rb-plsum"><span>Dacă lucrezi cu două gantere, a doua se încarcă la fel.</span></p>';
+    if(!bar)h+='<p class="rb-plsum"><span>'+(!lb.counted?'Dacă lucrezi cu două gantere, a doua se încarcă la fel.':lb.dbN===1?'La exercițiul ăsta lucrezi cu o singură ganteră.':'Două gantere: a doua se încarcă la fel. Am numărat discurile pentru amândouă.')+'</span></p>';
   }
   var g=gearGet();
   if(bar&&g.bars.length>1){
@@ -6878,7 +6910,7 @@ function plateBodyHtml(x){
     h+='</div>';
   }else h+='<p class="rb-plh">'+(bar?barNameHtml(lb.bar)+': <span data-noi18n>'+rbNum(lb.base)+'</span> kg':'<span>Mânerul ganterei:</span> <span data-noi18n>'+rbNum(lb.base)+'</span> kg')+'</p>';
   h+='<p class="rb-plh">Unde ești azi</p>'+placeChipsHtml(placeNowId(),'placePick');
-  h+='<button class="rb-rowlink rb-gearlink" onclick="plateSub();gearSheet(placeNowId())"><span>Barele și discurile de aici<small>'+placeNameHtml(placeNowId())+'</small></span>'+RB_CHEV+'</button>';
+  h+='<button class="rb-rowlink rb-gearlink" onclick="plateSub();gearSheet(placeNowId())"><span>Barele și discurile de aici<small>'+placeNameHtml(placeNowId())+(lb.counted||!(gearGet().handle>0)?'':' · <span>spune-mi câte discuri ai</span>')+'</small></span>'+RB_CHEV+'</button>';
   h+='<p class="rb-pnote rb-plwhere">'+plateWhereTxt()+'</p>';
   return h;
 }
@@ -6927,14 +6959,55 @@ function gearHtml(inPlan){
   if(g.handle===0)h+=gearStepHtml(g.dbStep,'gearDbStep');
   h+='<p class="rb-plh">Discurile pe care le ai</p><div class="rb-plchips disc">';
   Analytics.PLATES_ALL.forEach(function(pk){var on=g.plates.indexOf(pk)>=0;h+='<button class="rb-pill'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="gearPlate('+pk+')"><span data-noi18n>'+rbNum(pk)+'</span></button>';});
-  h+='</div><p class="rb-pnote">Câte o pereche din fiecare. Atingi un disc ca să-l scoți sau să-l pui la loc.</p>';
+  h+='</div><p class="rb-pnote">Atingi un disc ca să-l scoți sau să-l pui la loc.</p>';
+  h+=gearCountHtml(g);
   if(w!=='acasa'&&w!=='alt')h+='<button class="rb-textbtn" onclick="placeDel(\''+w+'\')"><span>Șterg locul</span> '+placeNameHtml(w)+'</button>';
   return h;
 }
 function gearPlate(pk){
-  var g=gearCur(),pl=g.plates.slice(),i=pl.indexOf(pk);
-  if(i>=0){if(pl.length<=1){showToast('Lasă măcar un disc',null,true);return;}pl.splice(i,1);}else pl.push(pk);
-  gearSave({bars:g.bars,handle:g.handle,plates:pl});gearRedraw();
+  var g=gearCur(),pl=g.plates.slice(),i=pl.indexOf(pk),c=g.counts?Object.assign({},g.counts):null;
+  if(i>=0){if(pl.length<=1){showToast('Lasă măcar un disc',null,true);return;}pl.splice(i,1);}else{pl.push(pk);if(c)c[String(pk)]=gearCountStart(g);}
+  gearSave({bars:g.bars,handle:g.handle,plates:pl,counts:c});gearRedraw();
+}
+// v207 (ownerul, 14 dec 2026: „la discuri selectăm care discuri avem, dar nu am trecut numărul lor”): „Destule” (oricâte, ca la
+// sală; și tot ce era scris înainte) sau „Le număr”: câte bucăți ai din fiecare mărime (toate, nu perechi), în gear.counts.
+// Calculatorul, − / + și antrenorul pun atunci doar ce iese cu ele; la două gantere fiecare disc de pe un capăt cere 4 bucăți.
+function gearCountStart(g){return g.handle>0?4:2;}
+function gearCountHtml(g){
+  var on=!!g.counts,h='<p class="rb-plh">Câte ai din fiecare?</p><div class="rb-plchips">';
+  h+='<button class="rb-pill'+(on?'':' on')+'" aria-pressed="'+!on+'" onclick="gearCounts(0)">Destule</button><button class="rb-pill'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="gearCounts(1)">Le număr</button></div>';
+  if(!on)return h+'<p class="rb-pnote">Destule înseamnă oricâte, ca la sală. Dacă ai puține, numără-le: îți propun doar greutăți pe care le poți pune.</p>';
+  g.plates.forEach(function(pk){
+    var n=g.counts[String(pk)]||0,kg=rbNum(pk);
+    h+='<div class="rb-cntrow"><span><span data-noi18n>'+kg+'</span> kg</span><span class="rb-cnt"><button class="rb-rnd" onclick="gearCount('+pk+',-1)" aria-label="Mai puține discuri de '+kg+' kg"'+(n<=1?' disabled':'')+'>−</button><b data-noi18n aria-live="polite">'+n+'</b><button class="rb-rnd" onclick="gearCount('+pk+',1)" aria-label="Mai multe discuri de '+kg+' kg"'+(n>=Analytics.PLATE_COUNT_MAX?' disabled':'')+'>+</button></span></div>';
+  });
+  h+='<p class="rb-pnote">Numeri toate discurile, nu perechile. La două gantere, fiecare disc de pe un capăt cere 4 bucăți: câte unul la fiecare capăt.</p>';
+  return h+gearMaxHtml(g);
+}
+// Ce poți pune cel mai greu cu discurile numărate: „Cel mai greu cu ce ai: două gantere de 14 kg · o ganteră de 24 kg · bara mare 60 kg”
+function gearMaxHtml(g){
+  var a=[],n=function(v){return '<span data-noi18n>'+rbNum(v)+'</span>';};
+  if(g.handle>0){
+    a.push('<b><span>două gantere de</span> '+n(Analytics.loadMax(g.handle,Analytics.plateSpec(g,4)))+' kg</b>');
+    a.push('<b><span>o ganteră de</span> '+n(Analytics.loadMax(g.handle,Analytics.plateSpec(g,2)))+' kg</b>');
+  }
+  g.bars.forEach(function(b){a.push('<b>'+barNameHtml(b)+' '+n(Analytics.loadMax(b.kg,Analytics.plateSpec(g,2)))+' kg</b>');});
+  return '<p class="rb-plmax"><span>Cel mai greu cu ce ai:</span> '+a.join(' · ')+'</p>';
+}
+function gearCounts(on){
+  var g=gearCur(),c=null;
+  if(on){if(g.counts)return;c={};var st=gearCountStart(g);g.plates.forEach(function(pk){c[String(pk)]=st;});}
+  gearSave({bars:g.bars,handle:g.handle,plates:g.plates,counts:c});gearRedraw();
+}
+function gearCount(pk,d){
+  var g=gearCur();if(!g.counts)return;
+  var c=Object.assign({},g.counts),k=String(pk),v=(c[k]||0)+d;
+  if(v<1||v>Analytics.PLATE_COUNT_MAX)return;c[k]=v;
+  gearSave({bars:g.bars,handle:g.handle,plates:g.plates,counts:c});
+  // doar rândurile de jos se refac, ca foaia să nu sară sub deget
+  var b=document.getElementById('aziSheetBody'),y=b?b.scrollTop:0,sc=document.querySelector('#aziSheet .modal-content'),sy=sc?sc.scrollTop:0;
+  gearRedraw();if(b)b.scrollTop=y;if(sc)sc.scrollTop=sy;
+  if(navigator.vibrate)navigator.vibrate(10);
 }
 // Ganterele fixe: din cât în cât cresc perechile (− / + și antrenorul sar doar între perechile care există)
 function gearStepHtml(cur,fn){
@@ -10074,6 +10147,7 @@ function gearSummaryHtml(g){
   if(g.handle>0)a.push('<span>gantere cu discuri</span>');
   else if(g.handle===0)a.push(g.dbStep?'<span>gantere fixe, din '+rbNum(g.dbStep)+' în '+rbNum(g.dbStep)+' kg</span>':'<span>gantere fixe</span>');
   a.push('<span>cel mai mic disc</span> <span data-noi18n>'+rbNum(g.plates[g.plates.length-1])+'</span> kg');
+  if(g.counts){var t=0;Object.keys(g.counts).forEach(function(k){t+=g.counts[k];});a.push('<span>'+t+' discuri numărate</span>');}
   return a.join(' · ');
 }
 function planGearTxt(){
@@ -14081,7 +14155,16 @@ function loadAdjust(r,field,action,name,why){
   // v165: spune și de ce în sus sau în jos (18,5 → 19 la creștere, → 18 în ziua ușoară)
   var f=rbNum(la.from),t=rbNum(la.to),up=la.to>la.from,st=rbNum(lb.plates[0]*2),txt;
   if(lb.kind==='fix')txt=up?'Ganterele tale cresc cu câte '+st+' kg, deci '+f+' kg nu există. Urci la '+t+' kg; dacă nu ies toate repetările, rămâi la '+t+' până ies.':'Ganterele tale cresc cu câte '+st+' kg, deci '+f+' kg nu există. Iei '+t+' kg, varianta mai ușoară.';
-  else txt=up?'Cu discurile tale, '+f+' kg nu se poate pune. Urci la '+t+' kg; dacă nu ies toate repetările, rămâi la '+t+' până ies.':'Cu discurile tale, '+f+' kg nu se poate pune. Iei '+t+' kg, varianta mai ușoară.';
+  else{
+    // v207: cu discurile numărate, spune ce lipsește („Pentru 24 kg la două gantere îți trebuie 8 discuri de 5 kg și ai 6.”)
+    var sh=Analytics.plateShort(la.from,lb.base,lb.plates),x=sh&&sh.need[0];
+    if(x){
+      var wh=lb.kind==='bar'?'pe bară':lb.dbN===1?'la o ganteră':'la două gantere';
+      var top=!up&&Analytics.loadableNear(la.from,lb.base,lb.plates).up==null; // mai greu nu se poate: de aici cresc repetările
+      txt='Pentru '+f+' kg '+wh+' îți trebuie '+x.n+' discuri de '+rbNum(x.kg)+' kg și ai '+x.have+'. '+(up?'Urci la '+t+' kg, cât iese cu ce ai.':top?'Iei '+t+' kg, cel mai greu care iese cu ce ai: de aici crești pe repetări.':'Iei '+t+' kg, cât iese cu ce ai.');
+    }
+    else txt=up?'Cu discurile tale, '+f+' kg nu se poate pune. Urci la '+t+' kg; dacă nu ies toate repetările, rămâi la '+t+' până ies.':'Cu discurile tale, '+f+' kg nu se poate pune. Iei '+t+' kg, varianta mai ușoară.';
+  }
   why.push({text:txt,undo:{label:lb.kind==='fix'?'Ganterele mele':'Barele și discurile mele',fn:'gearSheet()'}});
   return o;
 }

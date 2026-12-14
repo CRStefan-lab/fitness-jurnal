@@ -241,10 +241,98 @@ var HT='Hip thrust cu bara pe bancă plată',BP='Împins cu bara la bancă (benc
     assert(errors.length===0,'fără erori în pagină (gantere)',errors);
     await ctx.close();
   }
+  // v207 (ownerul, 14 dec 2026: „am 2 mânere de 2 kg și 6 discuri de 5 kg; la piept cu 24 kg îmi zice 2 discuri de 5 kg
+  // la fiecare capăt, iar mie îmi lipsesc 2”): discurile numărate. Luni, 30 noiembrie 2026: împins cu gantere (două gantere).
+  async function countRun(lang,mode){
+    var ctx=await browser.newContext({viewport:{width:375,height:812},locale:'ro-RO',deviceScaleFactor:SHOTS?2:1});
+    await ctx.route('http://app.local/**',function(r){
+      var p=new URL(r.request().url()).pathname.replace(/^\//,'')||'index.html',f=path.join(ROOT,p);
+      if(!fs.existsSync(f))return r.fulfill({status:404,body:''});
+      r.fulfill({status:200,body:fs.readFileSync(f),headers:{'content-type':TYPES[p.split('.').pop()]||'application/octet-stream'}});
+    });
+    await ctx.route(/^(?!http:\/\/app\.local)/,function(r){return r.abort();});
+    var page=await ctx.newPage(),errors=[],en=lang==='en';
+    page.on('pageerror',function(e){errors.push(e.message);});
+    page.on('dialog',function(d){d.dismiss().catch(function(){});});
+    await page.clock.install({time:new Date('2026-11-30T10:00:00')});
+    await page.goto('http://app.local/index.html');
+    await page.evaluate(function(a){
+      localStorage.clear();
+      localStorage.setItem('user_profile',JSON.stringify(a.p));
+      localStorage.setItem('custom_program',JSON.stringify(ProgramGenerator.generateProgram(a.p)));
+      localStorage.setItem('onboarding_done','1');
+      localStorage.setItem('training_days',JSON.stringify({days:[0,1,2,3,4,5,6]}));
+      localStorage.setItem('app_lang',a.lang);localStorage.setItem('app_mode',a.mode);
+      localStorage.setItem('ask_rate','0');localStorage.setItem('kp_used','1');
+      localStorage.setItem('gear_load',JSON.stringify({bars:[{id:'mare',name:'Bara mare',kg:20}],handle:2,plates:[5,2,1],counts:{5:6,2:2,1:4}}));
+    },{p:GYM,lang:lang,mode:mode});
+    await page.reload();
+    await page.waitForFunction(function(){return typeof sessList==='function'&&sessList().length>0;});
+    var ix=await page.evaluate(function(){var i=-1;sessList().forEach(function(e,j){if(i<0&&isDumbbellEx(e)&&isRIRRelevant(e.name)&&!oneDbEx(e))i=j;});return i;});
+    assert(ix>=0,'luni e un exercițiu cu două gantere',ix);
+    await page.evaluate(function(i){var e=sessList()[i],st=loadStore();for(var s=1;s<=3;s++)st.rows.push({type:'antrenament',date:'23.11.2026',day:'LUNI',exercise:e.name,set:s,reps:8,kg:24,ts:Date.now()-6e8});saveStore(st);},ix);
+    await page.reload();
+    await page.waitForFunction(function(){return typeof sessList==='function'&&sessList().length>0;});
+    section('['+lang+', '+mode+'] discurile numărate: două gantere, 6 discuri de 5 kg');
+    var lb=await page.evaluate(function(i){var x=loadBaseOf(sessList()[i]);return {kind:x.kind,n:x.dbN,c:x.counted,g:loadBaseOf('Goblet squat').dbN,r:loadBaseOf('Ramat un braț sprijinit pe bancă').dbN};},ix);
+    assert(lb.kind==='db'&&lb.n===2&&lb.c,'împinsul cu gantere: două gantere, discuri numărate',lb);
+    assert(lb.g===1&&lb.r===1,'goblet squat și ramatul cu un braț: o singură ganteră',lb);
+    await page.evaluate(function(i){openSession(i);},ix);
+    await page.waitForTimeout(150);
+    var k1=await page.evaluate(function(){var c=sessCtx();return parseFloat(c.v.kg);});
+    assert(k1<=14,'ținta antrenorului coboară la ce se poate pune cu discurile tale (cel mult 14 kg pe două gantere)',k1);
+    await page.evaluate(function(){sessWhy();});await page.waitForTimeout(100);
+    var why=await page.evaluate(function(){var t=document.getElementById('aziSheetBody').innerText.replace(/\u00a0/g,' ');closeAziSheet(true);return t;});
+    assert(why.indexOf(en?'on two dumbbells you need 8 plates of 5 kg and you have 6':'la două gantere îți trebuie 8 discuri de 5 kg și ai 6')>=0,'„De ce așa?” spune ce discuri lipsesc',why);
+    assert(why.indexOf(en?'from here you progress by reps':'de aici crești pe repetări')>=0,'… și că, mai greu nu se poate, crești pe repetări',why);
+    await page.evaluate(function(){sessPlateSheet();sessPlateSet(24);});
+    await page.waitForTimeout(100);
+    var cs=await page.evaluate(function(){return document.getElementById('aziSheetBody').innerText;});
+    assert(cs.indexOf(en?'For 24 kg on two dumbbells you need 8 plates of 5 kg and you have 6.':'Pentru 24 kg la două gantere îți trebuie 8 discuri de 5 kg și ai 6.')>=0,'calculatorul: pentru 24 kg îți lipsesc discuri, spus pe față',cs);
+    assert(cs.indexOf(en?'I counted the plates for both':'Am numărat discurile pentru amândouă')>=0,'calculatorul spune că a numărat pentru două gantere',cs);
+    assert(/\b14\b/.test(cs),'propune cea mai apropiată greutate care iese (14 kg)',cs);
+    if(en)assert(!/[ăâîșțĂÂÎȘȚ]/.test(cs),'calculatorul cu discuri numărate e tradus de tot',cs);
+    if(SHOTS){await page.waitForTimeout(400);await page.screenshot({path:path.join(SHOTS,'calc-'+lang+'-numarate-calculator.png')});}
+    await page.evaluate(function(){closeAziSheet();});
+    await page.waitForTimeout(100);
+    var rw=await page.evaluate(function(){var b=document.getElementById('ssPlRow');return b?b.innerText:null;});
+    assert(rw&&rw.indexOf(en?"kg: you're missing":'kg: îți lipsesc')>=0&&rw.indexOf(en?'2 plates of 5 kg':'2 discuri de 5 kg')>=0,'rândul de sub „Greutate”: 24 kg, îți lipsesc 2 discuri de 5 kg',rw);
+    if(SHOTS){await page.waitForTimeout(300);await page.screenshot({path:path.join(SHOTS,'calc-'+lang+'-numarate-rand.png')});}
+    section('['+lang+', '+mode+'] Barele și discurile mele: câte ai din fiecare');
+    await page.evaluate(function(){gearSheet();});
+    await page.waitForTimeout(100);
+    var gs=await page.evaluate(function(){return {t:document.getElementById('aziSheetBody').innerText,rows:document.querySelectorAll('#aziSheetBody .rb-cntrow').length};});
+    assert(gs.rows===3,'un rând pentru fiecare mărime de disc',gs.rows);
+    assert(gs.t.indexOf(en?'two dumbbells of 14 kg':'două gantere de 14 kg')>=0&&gs.t.indexOf(en?'one dumbbell of 40 kg':'o ganteră de 40 kg')>=0,'„Cel mai greu cu ce ai”: două gantere de 14 kg, o ganteră de 40 kg (2 + 2 × (3 × 5 + 2 + 2 × 1))',gs.t);
+    if(en)assert(!/[ăâîșțĂÂÎȘȚ]/.test(gs.t.replace(/Bara mare|Big bar/g,'')),'foaia e tradusă',gs.t);
+    if(SHOTS){await page.waitForTimeout(300);await page.evaluate(function(){var r=document.querySelector('#aziSheetBody .rb-cntrow');if(r)r.scrollIntoView({block:'center'});});await page.waitForTimeout(200);await page.screenshot({path:path.join(SHOTS,'calc-'+lang+'-numarate-foaia.png')});}
+    await page.evaluate(function(){gearCount(5,1);gearCount(5,1);});
+    var g8=await page.evaluate(function(){return {c:gearGet().counts,t:document.getElementById('aziSheetBody').innerText};});
+    assert(g8.c&&g8.c['5']===8,'+ de două ori: 8 discuri de 5 kg',g8.c);
+    assert(g8.t.indexOf(en?'two dumbbells of 24 kg':'două gantere de 24 kg')>=0,'cu 8 discuri de 5 kg, două gantere de 24 kg',g8.t);
+    var ok24=await page.evaluate(function(){var x=loadBaseOf(sessList()[sessionExIdx]);return Analytics.plateLoad(24,x.base,x.plates).exact;});
+    assert(ok24,'acum 24 kg iese pe două gantere');
+    await page.evaluate(function(){gearCounts(0);});
+    var gd=await page.evaluate(function(){return {c:gearGet().counts,rows:document.querySelectorAll('#aziSheetBody .rb-cntrow').length};});
+    assert(!gd.c&&gd.rows===0,'„Destule”: discurile nu mai sunt numărate',gd);
+    await page.evaluate(function(){gearCounts(1);});
+    var gn=await page.evaluate(function(){return gearGet().counts;});
+    assert(gn&&gn['5']===4&&gn['1']===4,'„Le număr” pornește de la 4 din fiecare (cu gantere cu discuri)',gn);
+    await page.evaluate(function(){gearPlate(2.5);});
+    var g25=await page.evaluate(function(){return gearGet().counts;});
+    assert(g25&&g25['2.5']===4,'un disc nou primește și el un număr',g25);
+    await page.evaluate(function(){gearHandle(3);});
+    var gh=await page.evaluate(function(){return gearGet();});
+    assert(gh.handle===3&&gh.counts&&gh.counts['5']===4,'schimbi mânerul: discurile numărate rămân',gh);
+    assert(errors.length===0,'fără erori în pagină (discuri numărate)',errors);
+    await ctx.close();
+  }
   await run('ro','light');
   await run('en','dark');
   await dbRun('ro','light');
   await dbRun('en','dark');
+  await countRun('ro','light');
+  await countRun('en','dark');
   await browser.close();
   console.log('\n'+pass+' trecute, '+fail+' FAIL');
   process.exit(fail?1:0);
