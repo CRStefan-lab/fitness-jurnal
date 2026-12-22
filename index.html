@@ -998,6 +998,10 @@ body.on-azi .install-hint,body.sub-screen .hdr,body.sub-screen .install-hint{dis
 @media (max-height:680px){#azi-content .rb-sky,#azi-content .rb-sky svg{height:100px}}
 @media (max-height:650px){#azi-content .rb-sky,#azi-content .rb-sky svg{height:72px}#azi-content .rb-sky .sky-birds{display:none}}
 @media (max-height:600px){#azi-content .rb-sky,#azi-content .rb-sky svg{height:24px}#azi-content .rb-two .rb-pill{height:42px}#azi-content .rb-week{padding-bottom:6px}#azi-content .rb-coach{padding-top:8px}#azi-content .rb-say{font-size:21px;min-height:0}}
+/* v209: dimineața, când rutina stă deasupra antrenamentului, desenul mai lasă din înălțime pe ecranele sub 780 px, ca „Încep” să fie la vedere */
+@media (max-height:780px){#azi-content.azi-two .rb-sky,#azi-content.azi-two .rb-sky svg{height:88px}#azi-content.azi-two .rb-sky .sky-birds{display:none}}
+@media (max-height:700px){#azi-content.azi-two .rb-sky,#azi-content.azi-two .rb-sky svg{height:24px}}
+@media (max-height:660px){#azi-content.azi-two .rb-two .rb-pill{height:42px}#azi-content.azi-two .rb-week{padding-bottom:6px}#azi-content.azi-two .rb-coach{padding-top:8px}#azi-content.azi-two .rb-say{font-size:21px;min-height:0}#azi-content.azi-two .rb-block{margin-top:6px;padding-top:10px;padding-bottom:10px}}
 /* Antrenorul */
 .rb-coach{display:flex;flex-direction:column;padding:14px 0 4px}
 .rb-cap{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted)}
@@ -4969,8 +4973,11 @@ function renderToday(){
   }
   if(!dateOverride)html+=careAziRowHtml();
   html+='</section>';
-  // Cartonașele antrenorului (ziua sărită, întrebările la termen…) imediat sub el: pot schimba antrenamentul de azi, deci se văd înainte de „Încep”.
-  if(!over)html+=aziCardHtml(c);
+  // Cartonașul antrenorului (ziua sărită, întrebările la termen…). v209: în zilele cu antrenament stă imediat SUB blocul „Antrenamentul”,
+  // ca „Încep” să rămână la vedere (înainte îl împingea sub marginea ecranului); în zilele fără antrenament rămâne sub antrenor,
+  // fiindcă acolo el poate aduce antrenamentul zilei („Fac azi”).
+  var cardHtml=over?'':aziCardHtml(c),cardLow=training&&ex.list.length>0;
+  if(!cardLow)html+=cardHtml;
   // Blocurile în care intri, în ordinea zilei: Dimineața (opțională), apoi antrenamentul. Cât omul e nou (fără somn și energie și fără cartonașe),
   // butonul plin al antrenamentului încape fără derulare pe 375×740.
   // v195: de la prânz încolo, „Dimineața” coboară sub antrenament, ca rând simplu (fără fondul cald): seara, primul lucru de pe ecran
@@ -4996,6 +5003,7 @@ function renderToday(){
   if(ex.list.length){
     html+='<section class="rb-block cool rb-bleed">'+RB_DB+'<span><b>'+(c.isRecovery?'Recuperarea':'Antrenamentul')+'</b><small>'+wsub+'</small>'+rbSegs(Math.max(1,c.nEx),done?c.nEx:c.doneEx)+'</span>'+(mvB?'<button class="rb-pill" onclick="aziGoDate(\''+mvB.iso+'\')">Văd</button>':'<button class="rb-pill'+(done||paused||walkFirst?'':' on')+'" onclick="showTab(\'lista\')">'+(done||paused?'Văd':(started?'Continui':'Încep'))+'</button>')+'</section>';
   }
+  if(cardLow)html+=cardHtml;
   if(goalsShown()&&checkItems.length){
     html+='<section class="rb-block rb-bleed">'+RB_LIST+'<span><b>Obiectivele mele</b><small>'+(c.checkDone>=checkItems.length?'toate bifate':c.checkDone+' din '+checkItems.length+' bifate')+'</small>'+rbSegs(checkItems.length,c.checkDone)+'</span><button class="rb-pill" onclick="aziChip(\'obiective\')">'+(c.checkDone?'Văd':'Bifez')+'</button></section>';
   }
@@ -5021,6 +5029,8 @@ function renderToday(){
   }
   html+='</div></div></div>';
   cont.innerHTML=html;
+  // Dimineața, cu rutina deasupra antrenamentului: pe ecrane scunde desenul (decor) lasă loc, ca „Încep” să încapă (CSS: .azi-two)
+  cont.classList.toggle('azi-two',training&&!!mornHtml&&!mornLow);
   if(curTabName==='lista')renderLista();
   if(curTabName==='dimineata')renderDimineata();
   if(sessionOpen){if(sessionKey!==sessDayKey())showTab('azi');else renderSession(sessionExIdx);}

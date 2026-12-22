@@ -55,16 +55,14 @@ var FULL_EN='On your main exercises you progress based on how last time went: re
   function azi(){
     var c=document.getElementById('azi-content'),nav=document.querySelector('.nav,.tabbar,nav');
     var bl=[].map.call(c.querySelectorAll('.rb-block'),function(b){var r=b.getBoundingClientRect(),btn=b.querySelector('button');return {t:b.querySelector('b').innerText,warm:b.classList.contains('warm'),low:b.classList.contains('rb-mornlow'),btnBottom:btn?Math.round(btn.getBoundingClientRect().bottom+window.scrollY):0};});
-    // cartonașele antrenorului (zi sărită, plan scurtat…) stau, când există, între antrenor și blocuri: înălțimea lor se scade la măsurat
-    var coach=c.querySelector('.rb-coach'),first=c.querySelector('.rb-block'),cards=0;
-    if(coach&&first)cards=Math.max(0,Math.round(first.getBoundingClientRect().top-coach.getBoundingClientRect().bottom));
-    return {cards:cards,say:c.querySelector('.rb-say').innerText.replace(/\s+/g,' ').trim(),cap:c.querySelector('.rb-cap').innerText.replace(/\s+/g,' '),blocks:bl,navTop:nav?Math.round(nav.getBoundingClientRect().top):window.innerHeight};
+    // din v209 cartonașele antrenorului stau sub antrenament (vezi test-azi-incep.js), deci nu se mai scade nimic la măsurat
+    return {say:c.querySelector('.rb-say').innerText.replace(/\s+/g,' ').trim(),cap:c.querySelector('.rb-cap').innerText.replace(/\s+/g,' '),blocks:bl,navTop:nav?Math.round(nav.getBoundingClientRect().top):window.innerHeight};
   }
   var idx=function(a,name){for(var i=0;i<a.length;i++)if(a[i].t===name)return i;return -1;};
 
   // ── 1. Seara, săptămâna 6 din 8: fraza scurtă, regula la „De ce așa?”, antrenamentul întâi ──
   section('seara, săptămâna 6: fraza scurtă pe Azi, regula întreagă la „De ce așa?”');
-  // lunea e făcută (altfel cartonașul „a rămas nefăcut antrenamentul de luni” stă, pe drept, înaintea antrenamentului)
+  // lunea e făcută (altfel cartonașul „a rămas nefăcut antrenamentul de luni” apare sub antrenament)
   var LUNI=[1,2,3].map(function(s){return {type:'antrenament',date:'07.12.2026',day:'LUNI',exercise:'Împins cu gantere pe bancă',set:s,reps:10,kg:20,note:'',ts:Date.parse('2026-12-07T18:00:00')+s*150000,sts:Date.parse('2026-12-07T18:00:00')+s*150000};});
   var o=await open({now:'2026-12-08T18:40:00',start:'2026-11-02',extra:LUNI}),page=o.page;
   var a=await page.evaluate(azi);
@@ -85,7 +83,7 @@ var FULL_EN='On your main exercises you progress based on how last time went: re
   for(var i=0;i<sizes.length;i++){
     await page.setViewportSize({width:sizes[i][0],height:sizes[i][1]});await page.waitForTimeout(200);
     var z=await page.evaluate(azi),b=z.blocks[idx(z.blocks,'Antrenamentul')];
-    assert(b&&b.btnBottom-z.cards<=z.navTop,'pe '+sizes[i].join('×')+', seara, fără cartonașe de la antrenor, butonul „Încep” al antrenamentului se vede fără derulare (cu somnul și energia pe ecran)',{btn:b&&b.btnBottom,cards:z.cards,nav:z.navTop});
+    assert(b&&b.btnBottom<=z.navTop,'pe '+sizes[i].join('×')+', seara, butonul „Încep” al antrenamentului se vede fără derulare (cu somnul și energia pe ecran)',{btn:b&&b.btnBottom,nav:z.navTop});
   }
   await page.setViewportSize({width:375,height:812});
   await page.evaluate(function(){localStorage.setItem('morning_'+today(),JSON.stringify({}));});
