@@ -1669,5 +1669,61 @@ console.log('\n── v176: mișcarea, verificarea de formă, varianta de 30 de 
   eq(A.energyByTraining(down,new Date(2026,10,1),new Date(2026,11,1),function(n){return n.indexOf('Pași')<0;}).st,'down','și invers, spus cinstit');
 })();
 
+// ═══ SUPERSETURI: ce se leagă, pauza, timpul câștigat, ordinea; plus invarianți pe programele generate și pe cel standard ═══
+(function(){
+  console.log('\n▸ superseturi: regulile');
+  var G=require('./generator.js');
+  var it=function(name,star,sets,x){
+    var d=G.byName(name)||{},eq=d.equipment||[],o={name:name,pattern:d.pattern,sub:d.sub,compound:!!d.compound,star:!!star,sets:sets||3,eq:eq,plate:null,dbN:d.oneDb?1:2};
+    for(var k in (x||{}))o[k]=x[k];return o;
+  };
+  var IMP='Împins gantere bancă orizontală 0°',RAM='Ramat un braț sprijinit pe bancă',LAT='Ridicări laterale cu gantere',SQ='Goblet squat',RDL='Îndreptări românești cu gantere',CALF='Ridicări pe vârfuri',TRI='Extensii triceps cu ganteră',BIC='Flexii biceps alternante',ROW='Bent-over row cu bara',HIP='Hip thrust cu bara pe bancă plată';
+  [IMP,RAM,LAT,SQ,RDL,CALF,TRI,BIC,ROW,HIP].forEach(function(n){assert(!!G.byName(n),'exercițiul din probă există: '+n);});
+  var why=function(l,o){return A.supersetBlock(l,0,l.length-1,o);};
+  eq(why([it(IMP,1),it(RAM)]),'','împins + tras: se leagă');
+  eq(why([it(IMP,1),it(TRI)]),'muschi','împins + triceps: același mușchi');
+  eq(why([it(SQ,1),it(RDL,1)]),'muschi','genuflexiuni + îndreptări: nu');
+  eq(why([it(HIP,1),it(ROW,1)]),'aparat','două exerciții cu bara: nu');
+  eq(why([it(IMP),it(LAT),it(BIC)]),'','ce e între ele nu lucrează bicepsul: se poate aduce mai devreme');
+  eq(why([it(IMP),it(BIC),it(RAM)]),'ordine','al doilea ar obosi mușchiul celui sărit');
+  eq(why([it(IMP,0,3,{plate:'db'}),it(RAM,0,3,{plate:'db'})]),'gantere','ganterele cu discuri: trei mânere, ai două');
+  eq(why([it(IMP,0,3,{plate:'db'}),it(RAM,0,3,{plate:'db'})],{db2:1}),'','cu a doua pereche: se leagă');
+  eq(why([it(SQ,0,3,{plate:'db',dbN:1,need:{5:4}}),it(RAM,0,3,{plate:'db',dbN:1,need:{5:4}})],{counts:{5:6}}),'greu','genuflexiuni cu greutate + ramat: două mișcări mari care te lasă fără suflu');
+  eq(why([it(IMP,0,3,{need:{5:4}}),it(RAM,0,3,{need:{5:4}})],{counts:{5:6}}),'discuri','discurile numărate nu ajung pentru amândouă');
+  eq(why([it(IMP,0,3,{need:{5:4}}),it(RAM,0,3,{need:{5:2}})],{counts:{5:6}}),'','ajung la fix');
+  eq(why([it(IMP),it(RAM,0,3,{first:true})]),'nou','un exercițiu nou se face întâi separat');
+  eq(why([{name:'ceva scris de om',pattern:null},it(RAM)]),'necunoscut','exercițiul scris de om nu se leagă');
+  eq(A.supersetRest({star:true},{})+'/'+A.supersetRest({},{})+'/'+A.supersetRest({star:true},{},60),'120/90/60','pauza: 2 minute cu un exercițiu de bază, altfel 90 s; pauza aleasă de om rămâne');
+  eq(A.supersetSaved({sets:3},{sets:3}),210,'3 + 3 seturi: 6 × 90 s față de 3 × (20 + 90)');
+  eq(A.supersetSaved({star:true,sets:4},{sets:3}),4*150+3*90-(3*140+150),'seturile rămase singure își păstrează pauza lor');
+  eq(JSON.stringify(A.supersetOrder(5,[{a:0,b:3}])),'[0,3,1,2,4]','al doilea vine imediat după primul');
+  eq(JSON.stringify(A.supersetOrder(3,[])),'[0,1,2]','fără perechi: ordinea din plan');
+  eq(JSON.stringify(A.supersetPairs([]))+JSON.stringify(A.supersetPairs(null)),'[][]','nimic de legat');
+
+  // invarianți: pe toate programele, cu gantere fixe, cu discuri și cu a doua pereche
+  var n=0,withP=0,bad=[];
+  ['bodyweight','home_min','gym'].forEach(function(e2){[2,3,4,5,6].forEach(function(days){['incepator','intermediar'].forEach(function(exp){['M','F'].forEach(function(sex){
+    var r;try{r=G.generateProgram({sex:sex,age:35,height:175,weight:75,experience:exp,equipment:e2,hasBara:true,days:days,goal:'fit',morningRoutine:true});}catch(e){return;}
+    Object.keys((r&&r.exercises)||{}).forEach(function(d){
+      var l=r.exercises[d].list;if(!l.some(function(x){return x.star;}))return;
+      [[0,{}],[1,{}],[1,{db2:1}],[0,{fixed:60}]].forEach(function(v){
+        var L=l.map(function(x){var q=it(x.name,x.star,x.sets);if(v[0])q.plate=q.eq.indexOf('bara')>=0?'bar':q.eq.indexOf('gantere')>=0?'db':null;return q;});
+        var ps=A.supersetPairs(L,v[1]),ord=A.supersetOrder(L.length,ps),used={};n++;if(ps.length)withP++;
+        if(ps.length>2)bad.push('peste 2 perechi');
+        if(ord.slice().sort(function(a,b){return a-b;}).join()!==L.map(function(_,i){return i;}).join())bad.push('se pierde un exercițiu');
+        ps.forEach(function(p){
+          if(used[p.a]||used[p.b]||p.a>=p.b)bad.push('exercițiu în două perechi');used[p.a]=used[p.b]=1;
+          if(A.supersetBlock(L,p.a,p.b,v[1]))bad.push('pereche nepermisă '+L[p.a].name+' + '+L[p.b].name);
+          if(L[p.a].pattern===L[p.b].pattern)bad.push('aceeași mișcare '+L[p.a].name);
+          if(p.saved<60||p.saved>720)bad.push('timp câștigat ciudat '+p.saved);
+          if(p.rest<60)bad.push('pauză prea scurtă');
+        });
+      });
+    });
+  });});});});
+  assert(n>300&&withP>n*0.4,'am verificat destule antrenamente ('+n+', '+withP+' cu perechi)');
+  assert(!bad.length,'invarianții superseturilor pe toate programele: '+bad.slice(0,5).join('; '));
+})();
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);
