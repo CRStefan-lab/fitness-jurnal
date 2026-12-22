@@ -1113,6 +1113,92 @@ function trimWorkout(list,max){
   for(i=0;i<list.length&&n<max;i++)if(!keep[i]){keep[i]=1;n++;}
   return list.filter(function(e,j){return keep[j];});
 }
+// ═══ SUPERSETURI (opțiune): două exerciții făcute pe rând, cu o singură pauză după amândouă, ca antrenamentul să țină mai puțin.
+// Aceleași exerciții și aceleași seturi. După studii: împins + tras păstrează repetările, mușchi diferiți cam la fel, aceiași
+// mușchi pierd (meta-analiza din 2025, PMC12011898); aceleași rezultate după 8 săptămâni cu ~20 s între exerciții și 2 minute
+// după amândouă (Burke 2025). De aici regulile din supersetPairs:
+//   - niciodată doi mușchi la fel, și nici un exercițiu mare de picioare cu alt exercițiu mare (te lasă fără suflu);
+//   - genuflexiunile și îndreptările cu bara rămân singure (grele și tehnice);
+//   - cel mult un aparat, un cablu sau o bară la o pereche (al doilea se face pe loc, cu ganterele sau cu corpul);
+//   - nu se leagă ce te-ar pune să muți discurile la fiecare set (ganterele cu discuri: două mânere, sau patru cu o.db2);
+//   - un exercițiu nou se face întâi separat (first);
+//   - exercițiul al doilea vine mai devreme, deci nu are voie să obosească mușchii celor sărite (between).
+var SS_TRANS=20,SS_REST_BIG=120,SS_REST_SMALL=90,SS_MAX=2;
+var SS_LOAD={push_h:['piept','triceps','umar'],push_v:['umar','triceps'],izo_piept:['piept','umar'],izo_umeri:['umar'],triceps:['triceps'],
+  pull:['spate','biceps','umar_spate','priza'],spate_post:['umar_spate'],biceps:['biceps'],squat:['cvadriceps','fesieri','trunchi'],
+  hinge:['ischio','fesieri','trunchi','priza'],glute:['fesieri','ischio'],lunge:['cvadriceps','fesieri'],gambe:['gambe'],core:['trunchi'],lombar:['trunchi']};
+function ssLoad(x){
+  var l=(SS_LOAD[x.pattern]||[]).slice(),eq=x.eq||[];
+  if(x.pattern==='squat'&&x.sub==='iso')l=['cvadriceps'];
+  if(x.pattern==='hinge'&&x.sub==='knee')l=['ischio'];
+  if(x.pattern==='pull'&&!x.compound)l=['spate','piept','triceps','umar_spate']; // pullover
+  if(x.pattern==='pull'&&eq.indexOf('bara')>=0)l.push('trunchi'); // ramatul aplecat ține și spatele
+  if(/^push/.test(x.pattern)&&!eq.length)l.push('trunchi'); // flotările
+  if(/^(gambe|lunge)$/.test(x.pattern)&&eq.indexOf('gantere')>=0)l.push('priza');
+  return l;
+}
+function ssShare(a,b,noGrip){var lb=ssLoad(b);return ssLoad(a).some(function(m){return !(noGrip&&m==='priza')&&lb.indexOf(m)>=0;});}
+function ssSolo(x){return (x.eq||[]).indexOf('bara')>=0&&/^(squat|hinge)$/.test(x.pattern);}
+function ssHeavy(x){return !!x.compound&&(x.eq||[]).length>0&&/^(squat|hinge|lunge)$/.test(x.pattern);}
+function ssStation(x){return (x.eq||[]).some(function(q){return /^(bara|cablu|aparate|tractiuni)$/.test(q);});}
+function ssOpposite(a,b){
+  var is=function(x,y){
+    if(/^push_/.test(x.pattern)&&y.pattern==='pull'&&y.compound)return true;
+    if(x.pattern==='triceps'&&y.pattern==='biceps')return true;
+    if(x.pattern==='izo_piept'&&y.pattern==='spate_post')return true;
+    return x.pattern==='squat'&&x.sub==='iso'&&y.pattern==='hinge'&&y.sub==='knee';
+  };
+  return is(a,b)||is(b,a);
+}
+// Pauza după pereche: 2 minute când e în ea un exercițiu de bază, altfel 90 s; cu o pauză fixă aleasă de om, aceea
+function supersetRest(a,b,fixed){return fixed>0?fixed:((a.star||b.star)?SS_REST_BIG:SS_REST_SMALL);}
+// Câte secunde de pauză se câștigă față de a le face separat
+function supersetSaved(a,b,fixed){
+  var r=function(x){return fixed>0?fixed:(x.star?150:90);},na=+a.sets||0,nb=+b.sets||0,m=Math.min(na,nb);
+  return Math.max(0,na*r(a)+nb*r(b)-(m*(SS_TRANS+supersetRest(a,b,fixed))+(na-m)*r(a)+(nb-m)*r(b)));
+}
+// De ce nu se pot lega ('' = se pot). items = [{name, pattern, sub, compound, star, sets, eq, plate:'bar'|'db'|null, dbN, need:{disc: bucăți}, first}]
+function supersetBlock(items,i,j,o){
+  o=o||{};var a=items[i],b=items[j];
+  if(!a||!b||!SS_LOAD[a.pattern]||!SS_LOAD[b.pattern])return 'necunoscut';
+  if(ssShare(a,b))return 'muschi';
+  if(ssSolo(a)||ssSolo(b)||(ssHeavy(a)&&b.compound)||(ssHeavy(b)&&a.compound))return 'greu';
+  if(ssStation(a)&&ssStation(b))return 'aparat';
+  for(var k=i+1;k<j;k++)if(SS_LOAD[(items[k]||{}).pattern]&&ssShare(items[k],b,true))return 'ordine';
+  if(a.plate==='db'&&b.plate==='db'&&(a.dbN||2)+(b.dbN||2)>(o.db2?4:2))return 'gantere';
+  if(o.counts&&a.need&&b.need)for(var p in a.need)if(o.counts[p]!=null&&a.need[p]+(b.need[p]||0)>o.counts[p])return 'discuri';
+  if(a.first||b.first)return 'nou';
+  return '';
+}
+// Perechile unui antrenament: cel mult două, cele care câștigă cel mai mult timp, întâi cele cu mușchi opuși.
+// Întoarce [{a, b (indexuri, a < b), opp, rest, saved}], în ordinea din antrenament
+function supersetPairs(items,o){
+  o=o||{};items=items||[];
+  var all=[],best=[],bs=0,i,j;
+  for(i=0;i<items.length;i++)for(j=i+1;j<items.length;j++){
+    if(supersetBlock(items,i,j,o))continue;
+    var a=items[i],b=items[j],opp=ssOpposite(a,b),sv=supersetSaved(a,b,o.fixed);
+    if(sv<60)continue;
+    all.push({a:i,b:j,opp:opp,rest:supersetRest(a,b,o.fixed),saved:sv,w:sv*(opp?1:(a.star&&b.star?0.5:(a.star||b.star?0.6:0.9)))-(j-i)});
+  }
+  (function go(from,cur,sum){
+    if(sum>bs+1e-9){bs=sum;best=cur.slice();}
+    if(cur.length>=SS_MAX)return;
+    for(var k=from;k<all.length;k++){
+      var q=all[k];
+      if(cur.some(function(c){return c.a===q.a||c.a===q.b||c.b===q.a||c.b===q.b;}))continue;
+      go(k+1,cur.concat([q]),sum+q.w);
+    }
+  })(0,[],0);
+  return best.sort(function(x,y){return x.a-y.a;}).map(function(q){return {a:q.a,b:q.b,opp:q.opp,rest:q.rest,saved:q.saved};});
+}
+// Ordinea în care se fac exercițiile: al doilea din pereche vine imediat după primul
+function supersetOrder(n,pairs){
+  var out=[],by={},skip={},i;
+  (pairs||[]).forEach(function(p){by[p.a]=p.b;skip[p.b]=1;});
+  for(i=0;i<n;i++){if(skip[i])continue;out.push(i);if(by[i]!=null)out.push(by[i]);}
+  return out;
+}
 // Varianta „fără echipament" a unui antrenament. items = [{name, pattern, group, needsEq, star}];
 // pool = exercițiile care se fac doar cu corpul [{id,name,pattern,prio,level,risky,starEligible,unilateral,timeBased,regressionOf}].
 // Întoarce [{name, from, id|null, kept, star, unilateral, timeBased}]; ce nu are variantă se scoate.
@@ -1980,7 +2066,7 @@ var API={
   navyBF:navyBF,bodyCompTable:bodyCompTable,
   weightTrend:weightTrend,pullPush:pullPush,
   PLAN_UNDO_HOURS:PLAN_UNDO_HOURS,planSnapshot:planSnapshot,planUndoValid:planUndoValid,planRestoreOps:planRestoreOps,planMinutes:planMinutes,weekLog:weekLog,weekMoves:weekMoves,
-  WEEK_SHORT:WEEK_SHORT,arrangeWeek:arrangeWeek,weekDayKey:weekDayKey,weekBaseKey:weekBaseKey,weekPlanValid:weekPlanValid,shortWorkout:shortWorkout,trimWorkout:trimWorkout,
+  WEEK_SHORT:WEEK_SHORT,arrangeWeek:arrangeWeek,weekDayKey:weekDayKey,weekBaseKey:weekBaseKey,weekPlanValid:weekPlanValid,shortWorkout:shortWorkout,trimWorkout:trimWorkout,supersetPairs:supersetPairs,supersetBlock:supersetBlock,supersetSaved:supersetSaved,supersetRest:supersetRest,supersetOrder:supersetOrder,
   bodyweightList:bodyweightList,bwRankOf:bwRankOf,cyclePos:cyclePos,cycleMonday:cycleMonday,
   CARE_DURS:CARE_DURS,CARE_SINCE:CARE_SINCE,isoOfNum:isoOfNum,painLvl5:painLvl5,painFromLvl5:painFromLvl5,careIsPain:careIsPain,careId:careId,careValid:careValid,
   careClean:careClean,careNew:careNew,careEndNum:careEndNum,careGearDays:careGearDays,careGearExtend:careGearExtend,careDue:careDue,careDefer:careDefer,
