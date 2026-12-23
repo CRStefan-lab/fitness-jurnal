@@ -6,7 +6,8 @@ Aceleași pagini ca în browser, împachetate cu [Capacitor](https://capacitorjs
 
 | Unde | Ce face |
 |---|---|
-| `build-web.js` | copiază fișierele aplicației (lista `PRECACHE` din `sw.js`) în `www/`, adaugă în copie cele trei scripturi din `web/`, face melodiile pauzei din notele aplicației și ia iconița din `icons/` |
+| `build-web.js` | copiază fișierele aplicației (lista `PRECACHE` din `sw.js`) în `www/`, adaugă în copie cele trei scripturi din `web/`, face melodiile pauzei din notele aplicației și cheamă `iconita.js` |
+| `iconita.js` | iconița, ecranul de pornire și semnul din notificări, ca desene vectoriale, din același `design/iconita.js` ca în browser |
 | `web/1-telefon.js` | înaintea oricărui rând din aplicație: `localStorage`, notificările, fereastra de fișiere, trimiterea, descărcările și ecranul aprins primesc în spate telefonul |
 | `web/2-engleza.js` | engleza textelor care există doar aici |
 | `web/3-aplicatia.js` | după scriptul aplicației: îmbracă funcțiile pauzei, ale mementourilor, ale copiei automate, versiunea și textele care diferă |
@@ -30,7 +31,7 @@ Local (cere Node 24, JDK 21 și Android SDK): `npm ci && npm run sync && cd andr
 - **Versiunea** vine din `sw.js` (`fitness-vN-…`): `versionName` = N, `versionCode` = N × 100 + `-PfjRev`. Google Play cere un `versionCode` mai mare la fiecare fișier urcat.
 - **Cheia** cu care se semnează fișierul pentru Google Play nu intră niciodată în depozit (e public).
 - **Numele pachetului**, `io.github.crstefanlab.fitness`, nu se mai poate schimba după primul fișier urcat.
-- **Iconița**: dacă se schimbă fondul lui `icons/icon-maskable-512.png`, pune aceeași culoare la `iconita_fond` din `res/values/colors.xml`.
+- **Iconița** se schimbă singură odată cu `design/iconita.js`; o formă nouă în desen (în afară de `rect`, `circle`, `path`) oprește construcția cu un mesaj.
 
 ## Hotărâri
 

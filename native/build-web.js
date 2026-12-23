@@ -1,7 +1,7 @@
 // Pregătește fișierele web ale aplicației de Android: node native/build-web.js
 //
 // index.html rămâne cel din browser, neatins; copia din native/www primește trei scripturi (native/web). Tot de aici ies
-// melodiile de la sfârșitul pauzei (aceleași note ca în aplicație, din index.html) și iconița (icons/).
+// melodiile de la sfârșitul pauzei (aceleași note ca în aplicație, din index.html) și iconița (iconita.js).
 // Nimic din ce se scrie aici nu intră în git: se refac la fiecare construcție.
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -68,8 +68,8 @@ function build() {
   fs.mkdirSync(path.join(RES, 'raw'), { recursive: true });
   const mel = melodies(html);
   Object.keys(mel).forEach(id => fs.writeFileSync(path.join(RES, 'raw', 'pauza_' + id + '.wav'), mel[id]));
-  fs.mkdirSync(path.join(RES, 'drawable-nodpi'), { recursive: true });
-  fs.copyFileSync(path.join(ROOT, 'icons/icon-maskable-512.png'), path.join(RES, 'drawable-nodpi/ic_app.png'));
+  const ic = require('./iconita.js');
+  Object.keys(ic).forEach(f => { fs.mkdirSync(path.dirname(path.join(RES, f)), { recursive: true }); fs.writeFileSync(path.join(RES, f), ic[f]); });
   console.log('native/www: v' + version() + ', ' + files().length + ' fișiere, melodii: ' + Object.keys(mel).join(', '));
 }
 

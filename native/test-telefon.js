@@ -53,8 +53,22 @@ const top = () => sh('dumpsys activity activities | grep -m1 -E "topResumedActiv
   sh('svc power stayon false'); sh('settings put secure lock_screen_show_notifications 1');
   sh('pm uninstall ' + PKG); console.log(adb('install', '-r', APK).trim()); sh('logcat -c');
 
+  // Imediat după pornirea lui, telefonul simulat e ocupat cu ale lui; un om nu instalează aplicația în secunda aceea
+  await until(() => +sh('cat /proc/loadavg').split(' ')[0] < 6, 60000);
+
+  const wv = +((/Current WebView package[^\n]*?, (\d+)\./.exec(sh('dumpsys webviewupdate')) || [])[1] || 0);
+  if (wv && wv < 111) {
+    section('Telefon cu „Android System WebView” prea vechi (' + wv + ')');
+    sh('am start -W -n ' + PKG + '/.MainActivity'); await sleep(6000); shot('webview-vechi');
+    assert(await until(() => find(/Telefonul are nevoie de o actualizare/), 20000), 'spune ce e de făcut, nu rămâne un ecran gol');
+    return;
+  }
+
   section('Prima pornire');
   await start(); await sleep(1500); shot('1-prima-pornire');
+  const anr = () => sh('logcat -d -b events -s am_anr') .split('\n').filter(x => x.includes(PKG));
+  console.log('  pornirea: ' + sh('logcat -d -s ActivityTaskManager | grep -E "Displayed|Fully" | grep crstefanlab').trim());
+  assert(!anr().length, 'aplicația răspunde de la prima pornire', anr().join('\n') + sh('logcat -d -s ActivityManager | grep -A25 "ANR in ' + PKG + '" | cut -c1-160'));
   assert(await page.evaluate(() => !!document.querySelector('.onboarding.show') && !!document.getElementById('fjAduc')), 'întrebările de la început, cu „Am deja jurnalul în browser”');
   const env = await page.evaluate(() => ({ ver: FJ.ver, sw: 'serviceWorker' in navigator, top: getComputedStyle(document.documentElement).getPropertyValue('--bg'), notif: Notification.permission, ua: navigator.userAgent, h: innerHeight }));
   console.log('  ' + JSON.stringify(env));
@@ -145,8 +159,8 @@ const top = () => sh('dumpsys activity activities | grep -m1 -E "topResumedActiv
   assert(!/crstefanlab/.test(top()), 'aplicația e închisă', top());
   sh('settings put global auto_time 0'); sh('date @' + (at + 3600)); await sleep(1000);
   sh('am broadcast -a android.intent.action.TIME_SET'); // ca la un telefon pornit după oră; alarma trecută se declanșează
-  const rem = await until(() => /Azi: /.test(notes()) && notes(), 60000);
-  assert(rem, 'mementoul vine cu aplicația închisă și spune ce te așteaptă', log('FjReminders'));
+  const rem = await until(() => { const m = /pkg=io\.github\.crstefanlab[^]*?android\.text=[^\n]*\(?(Azi[^\n)]*)/.exec(notes()); return m && m[1]; }, 60000);
+  assert(rem, 'mementoul vine cu aplicația închisă și spune ce te așteaptă', log('FjReminders')); console.log('  „' + rem + '”');
   sh('cmd statusbar expand-notifications'); await sleep(1500); shot('7-memento'); sh('cmd statusbar collapse');
   sh('settings put global auto_time 1'); sh('date @' + Math.floor(Date.now() / 1000)); await sleep(1500);
 
@@ -181,6 +195,7 @@ const top = () => sh('dumpsys activity activities | grep -m1 -E "topResumedActiv
   await page.evaluate(() => { showTab('azi'); setMode('dark'); }); await sleep(1500); shot('10-azi-inchis');
   await page.evaluate(() => { openSession(0); }); await sleep(1200); shot('11-setul');
   const errs = sh('logcat -d -v brief *:E | grep -E "AndroidRuntime|FjPlugin|FjStore|FjRest|FjReminders|Capacitor" | head -30');
+  assert(!anr().length, 'aplicația a răspuns tot timpul', anr().join('\n'));
   assert(!/AndroidRuntime|FjStore/.test(errs), 'nicio cădere și nicio scriere pierdută', errs); if (errs.trim()) console.log(errs);
 
   await device.close();
