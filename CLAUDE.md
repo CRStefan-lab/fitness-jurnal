@@ -297,6 +297,7 @@ Navigarea: patru file jos (Azi / Plan / Progres / Nutriție); Setările se desch
 | `fonts/` | Atkinson Hyperlegible Next (SIL OFL), pus în aplicație ca să meargă fără internet |
 | `icons/` | Iconițele PNG (192/512/maskable/apple/32 și conturul alb pentru notificări), scrise de `design/iconita.js` |
 | `privacy.html` | Pagina de confidențialitate (RO + EN) |
+| `native/` | Aplicația de Android (Capacitor): legătura cu telefonul, codul Android, verificările ei; vezi `native/CITESTE.md` (nu se încarcă în browser) |
 | `design/` | Planul, deciziile și prototipul designului (nu se încarcă în aplicație) |
 
 ## Reguli CRITICE de dezvoltare
@@ -314,6 +315,7 @@ Navigarea: patru file jos (Azi / Plan / Progres / Nutriție); Setările se desch
 8. **Cronometrul de pauză (sunetul cu ecranul stins, v119–v124) nu se atinge ca logică** — vezi „Pauza dintre seturi".
 9. **Text nou în interfață → traducere în `i18n-en.js`** în același commit (vezi „Engleza").
 10. **Scopul e păzit de teste** (vezi „Scopul aplicației”): după orice schimbare în generator sau în split-uri rulează `node test-generator.js`; dacă pică „paza scopului” (durată, seturi, număr de exerciții, ziua fără antrenament), se schimbă schimbarea, nu pragul. Orice lucru nou vine cu explicația lui în aplicație, acolo unde apare.
+11. **Aplicația de Android folosește aceleași fișiere, neschimbate** (`native/`): nimic despre Android nu se scrie în `index.html`. După o schimbare la pauza dintre seturi, mementouri, copia automată, descărcări, întrebările de la început sau versiune rulează și `node native/test-legaturi.js` (o dată `npm ci` în `native/`): cere ca fiecare funcție pe care o îmbracă `native/web/3-aplicatia.js` să existe încă. Fișierele noi din `PRECACHE` ajung singure în aplicația de Android, iar iconița ei iese din `design/iconita.js`.
 
 ## Modelul de date (localStorage)
 
@@ -461,7 +463,7 @@ v54–v97 „Pro HUD" → v98 „Atelier" → v106–v112 „Caiet de sală" + �
 Amânate de owner sau în așteptarea deciziei lui: numele aplicației (blocant), numele entității și e-mailul de contact din `privacy.html`, monetizarea.
 
 1. **Nume aplicație** — cu ownerul; apoi titlul din index.html și manifest, iconița.
-2. **Aplicația hibridă (Capacitor), NU TWA** — decizia ownerului din 20 oct 2026 (un TWA rulează tot în Chrome, deci alarma ar rămâne mută pe Android 17). Planul pe loturi N0–N5: `../PLAN-aplicatie-nativa.md` (folderul părinte). Aceleași fișiere web împachetate în `native/`, alarma pauzei = notificare locală exactă, export prin Filesystem + Share. Tot ce e nativ stă după `NATIVE.on`; PWA-ul rămâne neschimbat.
+2. **Aplicația hibridă (Capacitor), NU TWA** — începută pe 23 dec 2026, în `native/` (cum e făcută, construcția și hotărârile: `native/CITESTE.md`). Pauza sună printr-un serviciu în prim-plan, mementourile vin și cu aplicația închisă, jurnalul stă în fișierele aplicației, copia automată are acces de durată la fișierul ales. Se construiește și se încearcă pe telefoane simulate în GitHub Actions, la fiecare push pe `claude/android*`. Jurnalul din browser se aduce din fișierul copiei, la prima pornire. PWA-ul rămâne neschimbat. Nefăcut: pașii din telefon (Health Connect).
 3. **Play Console** — cont de developer, listing (capturi la 375 px, descriere), data safety = „no data collected", chestionarul de conținut.
 4. **După lansare:** reclame doar în aplicația nativă, teste cu utilizatori noi.
 
