@@ -59,6 +59,7 @@ const top = () => sh('dumpsys activity activities | grep -m1 -E "topResumedActiv
   console.log('Android ' + sh('getprop ro.build.version.release').trim() + ' (' + sh('getprop ro.build.version.sdk').trim() + '), WebView ' + (sh('dumpsys webviewupdate | grep -m1 "Current WebView"').trim()));
   sh('settings put global window_animation_scale 0'); sh('settings put global transition_animation_scale 0'); sh('settings put system screen_off_timeout 600000');
   sh('svc power stayon false'); sh('locksettings set-disabled false'); sh('settings put secure lock_screen_show_notifications 1');
+  sh('settings put global hide_error_dialogs 1'); // lansatorul simulatorului se blochează uneori la pornire și acoperă ecranul; blocajele aplicației noastre se caută în jurnalul sistemului (anr)
   sh('pm uninstall ' + PKG); console.log(adb('install', '-r', APK).trim()); sh('logcat -c');
 
   // Imediat după pornirea lui, telefonul simulat e ocupat cu ale lui; un om nu instalează aplicația în secunda aceea
