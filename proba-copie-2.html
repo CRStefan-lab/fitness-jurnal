@@ -27,7 +27,7 @@ button:disabled{opacity:.45}
 </head>
 <body>
 <main>
-<h1>Proba copiei automate</h1>
+<h1>Proba copiei automate, a doua</h1>
 <p>Pagina asta nu citește și nu schimbă jurnalul tău. Scrie doar un fișier de probă, în locul ales de tine.</p>
 
 <section>
@@ -114,9 +114,17 @@ button:disabled{opacity:.45}
     var n=(before.data?before.data.scrieri:0)+1,txt=body(n);
     var w=await handle.createWritable();
     await w.write(txt);await w.close();
-    var after=await read(),ok=after.text===txt;
-    await note((ok?'MERGE':'NU se potrivește')+', scrierea '+n+' '+cum+', '+((Date.now()-t0)/1000).toFixed(1)+' s, fișierul „'+handle.name+'”');
-    stare(ok?'Am scris '+cum+' în „'+handle.name+'” (scrierea '+n+').':'Am scris, dar la citire fișierul arată altfel.');
+    // Drive poate da câteva clipe conținutul vechi: recitim până la 20 de secunde și notăm ce am găsit
+    var ok=false,ce='',i=0,waits=[0,500,1000,2000,4000,6000,7000],t1=Date.now();
+    stare('Am scris. Verific fișierul, poate dura până la 20 de secunde…');
+    for(;i<waits.length&&!ok;i++){
+      if(waits[i])await new Promise(function(r){setTimeout(r,waits[i]);});
+      try{var a=await read();ok=a.text===txt;ce=a.data?'scrierea '+a.data.scrieri:(a.text.length?'conținut tăiat, '+a.text.length+' semne':'fișier gol');}
+      catch(e){ce=err(e);}
+      if(!ok&&(i===0||i===waits.length-1))await note('Recitire după '+((Date.now()-t1)/1000).toFixed(1)+' s: '+ce+', aștept scrierea '+n);
+    }
+    await note((ok?'MERGE':'NU se potrivește')+', scrierea '+n+' '+cum+', înainte era '+(before.data?'scrierea '+before.data.scrieri:'gol')+', verificată la citirea '+i+', după '+((Date.now()-t0)/1000).toFixed(1)+' s, fișierul „'+handle.name+'”');
+    stare(ok?'Am scris '+cum+' în „'+handle.name+'” (scrierea '+n+').':'Am scris, dar după 20 de secunde fișierul arată altfel: '+ce+'.');
   }
   async function run(what,fn){
     if(busy)return;busy=true;ui();
