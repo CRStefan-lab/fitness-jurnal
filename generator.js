@@ -993,7 +993,7 @@ var BW_HARDER={
   bw_glute_bridge:'pe un singur picior (Glute bridge cu un picior)',
   bw_calf:'pe un singur picior, pe o treaptă',
   bw_fandari:'cu un rucsac cu cărți în spate',
-  bw_squat:'cu un rucsac cu cărți în spate, sau Bulgarian split squat',
+  bw_squat:'cu un rucsac cu cărți în spate',
   bw_dead_bug:'cu brațele și picioarele mai întinse, mai departe de corp',
   bw_ridicari_picioare:'mai rar, cu 3 secunde la coborâre',
   bw_prosop_curl:'tragi mai tare cu piciorul și cobori în 3 secunde',

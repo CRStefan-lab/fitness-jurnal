@@ -141,11 +141,13 @@ var HIST=[[ro(2026,11,17),G,4,18,11],[ro(2026,11,17),R,4,18,10],
   await page._ctx.close();
 
   section('Săptămâna 7 și săptămâna ușoară');
-  page=await open({rows:rowsOf(HIST),now:'2027-01-19T19:00:00'});
+  // v221: o săptămână fără antrenament nu se mai numără, deci până acolo a lucrat în fiecare săptămână
+  var FULL=HIST.slice();[[2026,12,8],[2026,12,15],[2026,12,22],[2026,12,29],[2027,1,5],[2027,1,12],[2027,1,19]].forEach(function(d){FULL.push([ro(d[0],d[1],d[2]),G,4,18,12]);});
+  page=await open({rows:rowsOf(FULL.slice(0,-1)),now:'2027-01-19T19:00:00'});
   var s7=await page.evaluate(function(){wkSheet();return {t:document.getElementById('aziSheetTtl').textContent,b:document.getElementById('aziSheetBody').innerText};});
   assert(s7.t==='Săptămâna 7 din 8'&&/Un set în plus la fiecare exercițiu de bază/.test(s7.b)&&/Săptămâna ușoară: jumătate din seturi/.test(s7.b),'săptămâna 7: setul în plus și, după ea, săptămâna ușoară',s7);
   await page._ctx.close();
-  page=await open({rows:rowsOf(HIST),now:'2027-01-26T19:00:00'});
+  page=await open({rows:rowsOf(FULL),now:'2027-01-26T19:00:00'});
   var s8=await page.evaluate(function(){wkSheet();var l=document.querySelector('#lista-content .rb-wkln');return {t:document.getElementById('aziSheetTtl').textContent,b:document.getElementById('aziSheetBody').innerText};});
   assert(s8.t==='Săptămâna ușoară'&&/Începe ciclul 6/.test(s8.b)&&/Jumătate din seturi/.test(s8.b),'săptămâna 8: foaia săptămânii ușoare și ciclul următor',s8);
   await page._ctx.close();

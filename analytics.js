@@ -1273,6 +1273,67 @@ function cycleMonday(anchor,held,absWeek,first){
   return a+(absWeek-1+hn.length)*7;
 }
 
+// ── PLANUL TE AȘTEAPTĂ: o săptămână fără niciun antrenament de forță nu se numără din cele 8 ──
+// Până acum numărătoarea mergea după calendar: cine lipsea trei săptămâni din săptămâna 4 se întorcea în săptămâna 7.
+// → lunile (ISO) săptămânilor care nu se numără, pe lângă cele ținute de om (held, din „Zilele mele”):
+//   – săptămâna încheiată fără niciun set de forță; dacă era rândul săptămânii ușoare, ea se numără (pauza i-a ținut locul),
+//     iar cele goale de după ea așteaptă la săptămâna 1 a ciclului următor;
+//   – săptămâna în care toate seturile sunt din revenirea după pauză (rv), ca după ea să crești de unde erai;
+//   – săptămâna de acum și cea de după ea, dacă revenirea (ret, din returnInfo) le cuprinde întregi (Planul arată atunci datele bune).
+// from = lunea de la care se aplică: săptămânile dinainte rămân cum s-au numărat atunci.
+function waitWeeks(anchor,held,from,rows,ref,isStrength,ret){
+  var a=dayNum(anchor),r=dayNum(ref||new Date()),f=dayNum(from),out=[];
+  if(a==null||r==null||f==null||r<a)return out;
+  var cur=a+Math.floor((r-a)/7)*7,cnt={},rv={},hn={};
+  heldNums(anchor,held).forEach(function(n){hn[n]=1;});
+  (rows||[]).forEach(function(x){
+    if(!x||x.type!=='antrenament'||(isStrength&&!isStrength(x.exercise)))return;
+    var n=dayNum(x.date);if(n==null||n<a)return;
+    var m=a+Math.floor((n-a)/7)*7;cnt[m]=(cnt[m]||0)+1;if(x.rv)rv[m]=(rv[m]||0)+1;
+  });
+  for(var mon=a,abs=0;mon<cur;mon+=7){
+    if(hn[mon])continue;
+    var n=cnt[mon]||0;
+    if(mon>=f&&(n?rv[mon]===n:abs%8!==7)){out.push(isoOfNum(mon));continue;}
+    abs++;
+  }
+  if(ret&&cur>=f)for(var m=cur;dayNum(ret.back)+RETURN_DAYS-1>=m+6;m+=7)if(!hn[m]&&(cnt[m]||0)===(rv[m]||0))out.push(isoOfNum(m));
+  return out;
+}
+// Lunea de la care „planul te așteaptă”, hotărâtă o singură dată, la prima pornire: prima săptămână goală a absenței de acum
+// (cine e plecat când vine versiunea nouă găsește planul unde l-a lăsat), altfel săptămâna de acum. Trecutul nu se renumerotează.
+function waitFrom(rows,ref,isStrength){
+  var r=dayNum(ref||new Date()),last=null;if(r==null)return null;
+  (rows||[]).forEach(function(x){
+    if(!x||x.type!=='antrenament'||(isStrength&&!isStrength(x.exercise)))return;
+    var n=dayNum(x.date);if(n!=null&&n<=r&&(last==null||n>last))last=n;
+  });
+  var mon=function(n){return n-((fromDayNum(n).getDay()+6)%7);},cur=mon(r);
+  return isoOfNum(last==null?cur:Math.min(cur,mon(last)+7));
+}
+// Te-ai întors după cel puțin o săptămână încheiată fără antrenament și săptămâna asta n-ai făcut încă nimic înainte de azi.
+// → {weeks: câte săptămâni goale la rând, easy: pauza a ținut loc de săptămână ușoară} sau null. waits = waitWeeks(...).
+function waitBack(anchor,held,waits,rows,ref,isStrength){
+  var a=dayNum(anchor),r=dayNum(ref||new Date());if(a==null||r==null||r<a)return null;
+  var cur=a+Math.floor((r-a)/7)*7,has={},before=false,w={};
+  (rows||[]).forEach(function(x){
+    if(!x||x.type!=='antrenament'||(isStrength&&!isStrength(x.exercise)))return;
+    var n=dayNum(x.date);if(n==null||n<a)return;
+    if(n>=cur&&n<r)before=true;
+    has[a+Math.floor((n-a)/7)*7]=1;
+  });
+  if(before)return null;
+  (waits||[]).forEach(function(x){w[dayNum(x)]=1;});
+  var hn={};heldNums(anchor,held).forEach(function(n){hn[n]=1;});
+  var weeks=0,easy=false,all=(held||[]).concat(waits||[]);
+  for(var m=cur-7;m>=a&&!has[m]&&!hn[m];m-=7){
+    if(w[m])weeks++;
+    else if(cyclePos(anchor,all,fromDayNum(m)).week===8){weeks++;easy=true;}
+    else break;
+  }
+  return weeks?{weeks:weeks,easy:easy}:null;
+}
+
 // ═══ v147 — PROGRES: „urci / pe loc", cifrele de sus, calendarul lunii ═══
 // Scorul unui set: o repetare maximă estimată (Epley); fără greutate = repetările.
 function exScore(s){var k=parseFloat(s&&s.kg)||0,p=parseFloat(s&&s.reps)||0;return k>0?k*(1+p/30):p;}
@@ -2149,7 +2210,7 @@ var API={
   weightTrend:weightTrend,pullPush:pullPush,
   PLAN_UNDO_HOURS:PLAN_UNDO_HOURS,planSnapshot:planSnapshot,planUndoValid:planUndoValid,planRestoreOps:planRestoreOps,planMinutes:planMinutes,weekLog:weekLog,weekMoves:weekMoves,
   WEEK_SHORT:WEEK_SHORT,arrangeWeek:arrangeWeek,weekDayKey:weekDayKey,weekBaseKey:weekBaseKey,weekPlanValid:weekPlanValid,shortWorkout:shortWorkout,trimWorkout:trimWorkout,supersetPairs:supersetPairs,supersetBlock:supersetBlock,supersetSaved:supersetSaved,supersetRest:supersetRest,supersetOrder:supersetOrder,
-  bodyweightList:bodyweightList,bwRankOf:bwRankOf,cyclePos:cyclePos,cycleMonday:cycleMonday,
+  bodyweightList:bodyweightList,bwRankOf:bwRankOf,waitWeeks:waitWeeks,waitFrom:waitFrom,waitBack:waitBack,cyclePos:cyclePos,cycleMonday:cycleMonday,
   CARE_DURS:CARE_DURS,CARE_SINCE:CARE_SINCE,isoOfNum:isoOfNum,painLvl5:painLvl5,painFromLvl5:painFromLvl5,careIsPain:careIsPain,careId:careId,careValid:careValid,
   careClean:careClean,careNew:careNew,careEndNum:careEndNum,careGearDays:careGearDays,careGearExtend:careGearExtend,careDue:careDue,careDefer:careDefer,
   careWhen:careWhen,careSinceDays:careSinceDays,careList:careList,

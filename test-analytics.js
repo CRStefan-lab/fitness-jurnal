@@ -1754,5 +1754,65 @@ console.log('\n── Copia automată (v216): citirea fișierului și paza lui �
   assert(ck({rows:[],fileRows:[]}).ok,'amândouă goale');
 })();
 
+// ── Planul te așteaptă: săptămâna fără antrenament nu se numără ──
+(function(){
+  console.log('── Planul te așteaptă ──');
+  var AN='07.09.2026'; // luni
+  function wk(k,o){var d=A.fromDayNum(A.dayNum(AN)+(k-1)*7+((o&&o.d)||0));return Object.assign({type:'antrenament',date:A.isoOfNum(A.dayNum(d)).split('-').reverse().join('.'),exercise:'X',set:1,reps:8,kg:20},o&&o.f||{});}
+  function mon(k){return A.isoOfNum(A.dayNum(AN)+(k-1)*7);}
+  function day(k,d){return A.fromDayNum(A.dayNum(AN)+(k-1)*7+(d||0));}
+  function pos(rows,ref,o){o=o||{};var w=A.waitWeeks(AN,o.held||[],o.from||mon(1),rows,ref,null,A.returnInfo(rows,ref,null,o.skip));var c=A.cyclePos(AN,(o.held||[]).concat(w),ref);return c.cycle+'/'+c.week+(c.held?'h':'');}
+  var full=[];for(var i=1;i<=10;i++)full.push(wk(i,{d:3})); // joia
+  for(var k=1,ok=true;k<=10;k++){var c=A.cyclePos(AN,[],day(k,3));if(pos(full.slice(0,k),day(k,3))!==c.cycle+'/'+c.week)ok=false;}
+  assert(ok,'fără săptămâni goale: numărătoarea e cea dinainte');
+  // o săptămână goală (4): în a cincea din calendar ești tot în săptămâna 4
+  var r=full.slice(0,3);
+  eq(pos(r,day(4,3)),'1/4','în săptămâna goală încă deschisă: numărul ei');
+  eq(pos(r,day(5,0)),'1/4','o săptămână goală: rămâi la 4');
+  eq(JSON.stringify(A.waitBack(AN,[],A.waitWeeks(AN,[],mon(1),r,day(5,0)),r,day(5,0))),'{"weeks":1,"easy":false}','„bine ai revenit”');
+  var r5=r.concat([wk(5)]);
+  eq(A.waitBack(AN,[],A.waitWeeks(AN,[],mon(1),r5,day(5,0)),r5,day(5,0)).weeks,1,'… și cât faci primul antrenament');
+  eq(A.waitBack(AN,[],A.waitWeeks(AN,[],mon(1),r5,day(5,2)),r5,day(5,2)),null,'… nu și la al doilea din săptămână');
+  eq(pos(r5,day(6)),'1/5','săptămâna următoare: 5');
+  // pauză de trei săptămâni din 4: revenirea (rv) nu se numără nici ea, apoi 4
+  eq(pos(r5.slice(0,3),day(5,3)),'1/4h','ai lipsit exact 14 zile: e deja revenire');
+  eq(pos(r,day(7)),'1/4h','trei săptămâni goale: tot 4, iar săptămâna de revenire nu se numără');
+  var rr=r.concat([wk(7,{f:{rv:1}}),wk(8,{f:{rv:1}})]);
+  eq(pos(rr,day(8)),'1/4h','a doua săptămână de revenire: tot 4');
+  eq(pos(rr,day(9)),'1/4','după revenire: săptămâna 4, întreagă');
+  eq(pos(rr.concat([wk(9)]),day(10)),'1/5','apoi 5');
+  eq(pos(r.concat([wk(7)]),day(7,2),{skip:mon(7)}),'1/4','„merg direct pe greutățile de dinainte”: săptămâna se numără');
+  eq(pos(r.concat([wk(7)]),day(8),{skip:mon(7)}),'1/5','… deci urmează 5');
+  // o săptămână în care revenirea se termină la mijloc și mai e un antrenament obișnuit se numără
+  eq(pos(r.concat([wk(7,{d:2,f:{rv:1}}),wk(8,{f:{rv:1}}),wk(9,{f:{rv:1}}),wk(9,{d:4})]),day(10)),'1/5','revenire + un antrenament obișnuit: se numără');
+  // pauza în locul săptămânii ușoare
+  var r7=full.slice(0,7);
+  eq(pos(r7,day(9)),'2/1','săptămâna ușoară goală: pauza i-a ținut locul, începe ciclul 2');
+  eq(JSON.stringify(A.waitBack(AN,[],A.waitWeeks(AN,[],mon(1),r7,day(9)),r7,day(9))),'{"weeks":1,"easy":true}','… și fraza spune asta');
+  eq(pos(r7,day(11)),'2/1h','mai multe săptămâni goale: ciclul 2 așteaptă la săptămâna 1');
+  // de la o dată încolo; trecutul rămâne
+  eq(pos(r.concat([wk(5)]),day(6),{from:mon(6)}),'1/6','săptămâna goală dinainte de pornire se numără ca înainte');
+  // săptămâna ținută de om și cea goală nu se numără de două ori
+  eq(pos(r,day(5),{held:[mon(4)]}),'1/4','ținută de om și goală: o singură dată');
+  eq(A.waitBack(AN,[mon(4)],[],r,day(5)),null,'pauza aleasă de om nu cere „bine ai revenit”');
+  // de când se aplică
+  eq(A.waitFrom([],day(5,2)),mon(5),'fără jurnal: săptămâna de acum');
+  eq(A.waitFrom([wk(5)],day(5,2)),mon(5),'ai lucrat săptămâna asta: săptămâna de acum');
+  eq(A.waitFrom([wk(4)],day(5,2)),mon(5),'ai lucrat săptămâna trecută: săptămâna de acum');
+  eq(A.waitFrom([wk(2,{d:4})],day(5,2)),mon(3),'ești plecat de două săptămâni: prima goală');
+  // invariant: numărul săptămânii nu scade niciodată și nu sare peste nicio săptămână, oricum ai lipsi
+  var bad=0,seed=7;function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;}
+  for(var t=0;t<200;t++){
+    var rows=[],prev=0;
+    for(var w=1;w<=30;w++){
+      var ret=A.returnInfo(rows,day(w));
+      if(rnd()<0.65)rows.push(wk(w,{f:ret?{rv:1}:{}}));
+      var c2=A.cyclePos(AN,A.waitWeeks(AN,[],mon(1),rows,day(w,6),null,A.returnInfo(rows,day(w,6))),day(w,6));
+      if(c2.absWeek<prev||c2.absWeek>prev+1)bad++;prev=c2.absWeek;
+    }
+  }
+  eq(bad,0,'200 de jurnale la întâmplare: săptămâna urcă din una în una, niciodată înapoi');
+})();
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);
