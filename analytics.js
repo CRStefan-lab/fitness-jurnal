@@ -1211,7 +1211,7 @@ function bodyweightList(items,pool,opts){
   // varianta mai ușoară / mai grea a unui exercițiu deja pus nu se pune lângă el (ar fi aceeași mișcare de două ori)
   function related(x){
     if(x.regressionOf&&usedId[x.regressionOf])return true;
-    for(var i=0;i<pool.length;i++)if(pool[i].regressionOf&&pool[i].regressionOf===x.id&&used[pool[i].name])return true;
+    for(var i=0;i<pool.length;i++)if(pool[i].regressionOf&&used[pool[i].name]&&(pool[i].regressionOf===x.id||pool[i].regressionOf===x.regressionOf))return true;
     return false;
   }
   function find(pattern,star){
@@ -1219,12 +1219,16 @@ function bodyweightList(items,pool,opts){
     var c=pool.filter(function(x){
       if(x.pattern!==pattern||used[x.name]||related(x))return false;
       if(opts.beginner&&(x.level>1||x.risky))return false;
+      if((x.easyOnly||x.from60)&&!opts.beginner||(x.from60&&!opts.senior))return false;
       return true;
     }).sort(function(a,b){
       if(star&&!!a.starEligible!==!!b.starEligible)return a.starEligible?-1:1;
       return (a.prio||0)-(b.prio||0);
     });
-    return c[0]||null;
+    if(!c.length)return null;
+    // v222: începătorul pornește cu varianta ușoară, dacă nu face deja exercițiul întreg (opts.known)
+    if(opts.beginner&&!(opts.known||{})[c[0].name])for(var k=0;k<c.length;k++)if(c[k].regressionOf===c[0].id)return c[k];
+    return c[0];
   }
   items.forEach(function(it){
     if(!it||!it.name)return;

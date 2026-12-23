@@ -484,5 +484,42 @@ console.log('▸ Revii la nivelul recent (v199)');
   eq(bad,0,'nicio țintă peste data trecută cât ține alegerea');
 })();
 
+(function(){
+  console.log('\n▸ v222 — Exercițiul pe măsura ta');
+  var gob={pattern:'squat',sub:'sq',equipment:['gantere']};
+  // corpul care se mișcă odată cu greutatea
+  eq(C.bodyLoad(gob,70),53,'goblet squat la 70 kg: trei sferturi din corp');eq(C.bodyLoad(gob,0),45,'fără greutatea corpului: 60 kg');
+  eq(C.bodyLoad({pattern:'squat',sub:'sq',equipment:['aparate']},70),0,'presa: împingi plăcile, nu corpul');
+  eq(C.bodyLoad({pattern:'squat',sub:'iso',equipment:['gantere']},70)+C.bodyLoad({pattern:'hinge',sub:'knee',equipment:['gantere']},70)+C.bodyLoad({pattern:'push_h',equipment:['gantere']},70)+C.bodyLoad(null,70),0,'la izolări și la partea de sus: nimic');
+  var fix=function(k){return {down:Math.floor(k/2)*2,up:Math.ceil(k/2)*2};};
+  var a=C.jumpPlan(8,12,1,8,12,fix),b=C.jumpPlan(8,12,1,8,12,fix,53);
+  eq(a.jump,false,'fără corp, 8 → 10 kg la goblet părea prea mult');eq(b.jump+'|'+b.kg+'|'+b.reps,'true|10|11','cu el, 8 → 10 kg: urci, cu 11 repetări');
+  var bad=0;[4,6,8,12,20,40].forEach(function(k){[8,10,12,15].forEach(function(r){[0,20,50,90].forEach(function(m){
+    var x=C.jumpPlan(k,r,2,8,12,null,m),y=C.jumpPlan(k,r,2,8,12,null,0);if(x.jump&&(x.reps>12||x.reps>r))bad++;if(y.jump&&!x.jump)bad++;});});});
+  eq(bad,0,'corpul doar ușurează saltul; ținta de după salt nu trece de repetările de acum sau de interval');
+  // prea puține repetări → varianta mai ușoară
+  function R(d,n,reps,kg,x){return Object.assign({type:'antrenament',date:d,exercise:n,set:1,reps:reps,kg:kg||0},x||{});}
+  function due(rows,o){return C.easierDue(Object.assign({rows:rows,name:'Flotări',target:'8–12',today:'20.12.2026',easier:['Ușoare']},o||{}));}
+  eq(due([]),null,'fără istoric: nimic');
+  eq(due([R('18.12.2026','Flotări',3)]).why,'putin','3 din 8: varianta mai ușoară');
+  eq(due([R('18.12.2026','Flotări',6)]),null,'6 din 8, o dată: încă o încercare');
+  eq(due([R('15.12.2026','Flotări',6),R('18.12.2026','Flotări',7)]).why,'doua','sub minim de două ori la rând');
+  eq(due([R('15.12.2026','Flotări',6),R('18.12.2026','Flotări',8)]),null,'a ajuns la minim: rămâne');
+  eq(due([R('18.12.2026','Flotări',3,10)]),null,'cu greutate în plus: nu, scoate greutatea');
+  eq(due([R('18.12.2026','Flotări',3,0,{dl:1}),R('15.12.2026','Flotări',9)]),null,'săptămâna ușoară nu se judecă');
+  eq(due([R('10.12.2026','Flotări',3),R('17.12.2026','Ușoare',20)]),null,'s-a întors de la varianta ușoară: primește întâi o zi');
+  eq(due([],{todayReps:3}).why,'azi','azi, la primul set');eq(due([R('18.12.2026','Flotări',3)],{todayReps:7}),null,'azi iese mai bine: nimic');
+  eq(due([R('18.12.2026','Flotări',3)],{target:'30–45 sec',name:'x'}),null,'alt exercițiu: nimic');
+  // s-a întors de la varianta grea
+  var back=[R('01.12.2026','Ușoare',23),R('10.12.2026','Flotări',3)];
+  eq(C.steppedDown(back,'Ușoare','Flotări','20.12.2026'),true,'varianta grea a fost mai de curând');
+  eq(C.steppedDown(back,'Flotări','Declinate','20.12.2026')||C.steppedDown([R('10.12.2026','Ușoare',23)],'Ușoare','Flotări','20.12.2026'),false,'altfel nu');
+  [1,3,5].forEach(function(w){var r=C.bwRec({week:w,last:{kg:0,reps:23},minRep:10,maxRep:20,later:false,steppedDown:true});
+    eq(r.action+'|'+r.target,'stabilize|23 rep','săpt. '+w+': reia repetările, nu e trimis imediat înapoi');
+    eq(C.bwRec({week:w,last:{kg:0,reps:23},minRep:10,maxRep:20,later:false}).action,'harder','săpt. '+w+': altfel, varianta mai grea');});
+  var acc={rows:[R('18.12.2026','Ușoare',23)],name:'Ușoare',target:'10–20',today:'20.12.2026',week:4,bw:true};
+  eq(C.accessoryRec(acc).type,'harder','accesoriu: varianta mai grea');eq(C.accessoryRec(Object.assign({steppedDown:true},acc)).targetStr,'23 rep','accesoriu: reia');
+})();
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);

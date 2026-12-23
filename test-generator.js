@@ -396,7 +396,7 @@ console.log('\n▸ v175 — auditul: tras de sus + ramat, fără dubluri, spatel
   assert(T('bw_hip_thrust_un_picior','8–12')==='8–15/parte'&&T('bw_flotari_banca','8–12')==='10–20','variantele noi au intervalul lor');
   assert(T('db_goblet','8–12')==='8–12'&&T('bw_flotari','6–10')==='6–10'&&T('bw_plank','12–20')==='30–45 sec','celelalte rămân pe intervalul locului');
   var bw=gen({experience:'incepator',equipment:'bodyweight',days:4});
-  assert(names(bw,'luni').indexOf('Flotări clasice')>=0&&names(bw,'vineri').indexOf('Flotări cu mâinile pe bancă')>=0,'fără echipament, 4 zile, începător: luni flotări clasice, vineri varianta cu mâinile pe bancă');
+  assert(names(bw,'luni').indexOf('Flotări cu mâinile pe bancă')>=0&&names(bw,'vineri').indexOf('Flotări pe genunchi')>=0,'fără echipament, 4 zile, începător: două variante ușoare, nu flotări clasice (v222)');
   assert(names(bw,'joi').indexOf('Ramat cu prosop la ușă')>=0&&names(bw,'joi').indexOf('Ramat sub masă cu genunchii îndoiți')>=0,'joi: două ramaturi diferite, nu același de două ori');
   // perechile ușor → greu nu stau în aceeași zi
   ['incepator','intermediar'].forEach(function(xp){[2,3,4].forEach(function(d){['echilibrat','glute'].forEach(function(em){
@@ -419,6 +419,30 @@ console.log('\n▸ v175 — auditul: tras de sus + ramat, fără dubluri, spatel
   assert(G.byName('Deadlift cu bara (când ești pregătit)').id==='bara_deadlift','numele vechi „Deadlift cu bara (când ești pregătit)” e recunoscut');
   assert(G.byName('Goblet squat').id==='db_goblet'&&G.byName('Nu există')===null&&G.byName('constructor')===null,'căutarea după nume: cele din bibliotecă, nimic altceva');
   Object.keys(G.NAME_ALIAS).forEach(function(nm){assert(!G.EXERCISE_DB.some(function(e){return e.name===nm;})&&DB[G.NAME_ALIAS[nm]],'numele vechi nu ține locul unuia din bibliotecă: '+nm);});
+})();
+
+// ═══ v222 — EXERCIȚIUL PE MĂSURA TA ═══
+(function(){
+  var DB={};G.EXERCISE_DB.forEach(function(e){DB[e.id]=e;});
+  var P=function(o){return G.generateProgram(Object.assign({sex:'F',age:35,height:165,weight:65,experience:'incepator',equipment:'bodyweight',hasBara:false,days:3,goal:'fit',emphasis:'echilibrat',morningRoutine:true},o));};
+  var ids=function(r){var o=[];Object.keys(r.exercises).forEach(function(k){r.exercises[k].list.forEach(function(e){if(e.exId)o.push(e.exId);});});return o;};
+  Object.keys(G.STEP_UP).forEach(function(a){var x=DB[a],y=DB[G.STEP_UP[a]];
+    assert(x&&y&&!x.equipment.length&&!y.equipment.length&&x.pattern===y.pattern,'treapta leagă două exerciții fără greutate din aceeași grupă: '+a);
+    assert(G.stepDown(G.STEP_UP[a]).indexOf(a)>=0,'treapta se citește și invers: '+a);});
+  G.EXERCISE_DB.forEach(function(e){if(e.regressionOf)assert(G.STEP_UP[e.id]===e.regressionOf,'varianta ușoară are treapta ei: '+e.id);});
+  var bad=[],old=[],chair=0;
+  ['bodyweight','home_min','gym'].forEach(function(eq){[false,true].forEach(function(b){G.allowedDays(eq).forEach(function(d){['echilibrat','glute'].forEach(function(em){[30,47,60,72].forEach(function(age){
+    var bg=ids(P({equipment:eq,hasBara:b&&eq==='home_min',days:d,emphasis:em,age:age})),it=ids(P({equipment:eq,hasBara:b&&eq==='home_min',days:d,emphasis:em,age:age,experience:'intermediar'}));
+    if(bg.indexOf('bw_flotari')>=0)bad.push([eq,d,age].join('/'));
+    if(it.indexOf('bw_flotari_genunchi')>=0||it.indexOf('bw_squat_scaun')>=0)bad.push('i '+[eq,d,age].join('/'));
+    if(age<60&&bg.indexOf('bw_squat_scaun')>=0)bad.push('scaun '+age);
+    if(age>=60&&eq==='bodyweight'){if(bg.indexOf('bw_squat_scaun')>=0)chair++;else bad.push('fără scaun '+d);}
+    if(age>=60)it.concat(bg).forEach(function(id){if(DB[id].risky||id==='gym_squat_bara'||id==='bw_pike_pushup')old.push(id);});
+  });});});});});
+  assert(!bad.length,'începătorii pornesc cu flotările ușoare, intermediarii nu, scaunul doar de la 60 de ani ('+bad.slice(0,4).join(', ')+')');
+  assert(chair>0,'de la 60 de ani, începător fără echipament: ridicări de pe scaun');
+  assert(!old.length,'de la 60 de ani: fără squat cu bara, îndreptări și ramat cu bara, pike întreg ('+old.slice(0,4).join(', ')+')');
+  assert(G.GEN===undefined||G.GEN===2,'programele deja făcute nu primesc propunere din asta (GEN rămâne 2)');
 })();
 
 // ═══ v176 — PAZA SCOPULUI ═══

@@ -41,6 +41,9 @@ var EXERCISE_DB=[
   // v175: varianta ușoară a flotărilor, ca începătorul fără echipament să nu aibă aceleași flotări de două ori pe săptămână
   {id:'bw_flotari_banca',regressionOf:'bw_flotari',reps:'10–20',repsWhy:'long',name:'Flotări cu mâinile pe bancă',muscle:'Piept',pattern:'push_h',equipment:[],level:1,compound:true,starEligible:true,prio:5.5,
    yt:'incline push up hands on bench form',ghid:{vezi:'mâinile sus, pe o bancă sau pe un scaun stabil, picioarele pe podea, corpul drept',start:'Mâinile pe marginea unei bănci, a unui scaun stabil lipit de perete sau a canapelei, la lățimea umerilor. Picioarele în spate, corpul drept ca o scândură.',move:'Cobori pieptul spre margine cu coatele spre spate, împingi înapoi sus.',err:'Șoldurile cad sau rămân sus. Coatele deschise lateral.',tip:'Cu cât sprijinul e mai jos, cu atât e mai greu. Când faci ușor 20, treci la flotările clasice, pe podea.'}},
+  // v222: a doua variantă ușoară, ca începătorul fără echipament să nu primească flotări clasice în niciuna dintre zile
+  {id:'bw_flotari_genunchi',regressionOf:'bw_flotari',reps:'10–20',repsWhy:'long',name:'Flotări pe genunchi',muscle:'Piept',pattern:'push_h',equipment:[],level:1,compound:true,starEligible:true,easyOnly:true,prio:5.7,
+   yt:'knee push up proper form',ghid:{vezi:'genunchii pe podea, corpul drept de la genunchi până la umeri, coatele spre spate',start:'Genunchii pe un covor sau pe un prosop împăturit, mâinile sub umeri. Corpul drept de la genunchi până la cap.',move:'Cobori pieptul spre podea cu coatele spre spate, împingi înapoi sus.',err:'Fesele rămân sus. Cobori doar capul, nu pieptul.',tip:'Strângi fesele și abdomenul, ca mijlocul să nu cadă. Când faci ușor 20, treci la flotările clasice.'}},
   {id:'bw_flotari_declinate',name:'Flotări cu picioarele ridicate',muscle:'Piept superior',pattern:'push_h',equipment:[],level:2,compound:true,starEligible:true,prio:5,
    yt:'decline push up feet elevated form',ghid:{vezi:'picioarele pe scaun sau bancă, mâinile pe podea, spatele drept',start:'Flotare cu picioarele pe scaun/bancă.',move:'Cobori controlat, împingi sus. Accent pe pieptul superior.',err:'Lomba se arcuiește.',tip:'Core-ul contractat tot timpul.'}},
 
@@ -95,6 +98,9 @@ var EXERCISE_DB=[
    yt:'dumbbell sumo squat form',ghid:{vezi:'picioarele larg, vârfurile spre exterior, gantera ține între picioare',start:'Picioare late, vârfuri la 45°. Gantera cu ambele mâini.',move:'Cobori drept în jos, revii strângând fesierii.',err:'Trunchiul se apleacă prea mult.',tip:'Simți interiorul coapsei.'}},
   {id:'bw_squat',reps:'12–25',repsWhy:'long',sub:'sq',swapNote:'Coapsa din față, fesierii și interiorul coapsei, toate odată.',name:'Genuflexiuni bodyweight',muscle:'Cvadriceps',pattern:'squat',equipment:[],level:1,compound:true,starEligible:true,prio:5,
    yt:'bodyweight squat proper form',ghid:{vezi:'fără greutăți, brațele în față, călcâiele rămân pe podea',start:'Picioare la lățimea umerilor, brațele în față pentru echilibru.',move:'Cobori până coapsele paralele, revii.',err:'Călcâiele se ridică.',tip:'Progresezi prin tempo mai lent și mai multe rep.'}},
+  // v222: genuflexiunea pornită de pe scaun, de la 60 de ani (FROM_60) sau când genuflexiunile sunt încă grele
+  {id:'bw_squat_scaun',regressionOf:'bw_squat',reps:'10–20',repsWhy:'long',sub:'sq',swapNote:'Coapsa din față, fesierii și interiorul coapsei, toate odată.',name:'Ridicări de pe scaun',muscle:'Cvadriceps',pattern:'squat',equipment:[],level:1,compound:true,starEligible:true,from60:true,prio:5.5,
+   yt:'sit to stand exercise from chair form',ghid:{vezi:'un scaun stabil lipit de perete; se ridică fără mâini, se așază încet',start:'Pe marginea unui scaun stabil, lipit de perete. Tălpile la lățimea umerilor, puțin în spatele genunchilor.',move:'Te apleci puțin în față și te ridici fără mâini. Te așezi încet, în 3 secunde.',err:'Te lași să cazi pe scaun. Genunchii se duc unul spre altul.',tip:'Dacă e greu fără mâini, te sprijini ușor de coapse. Când faci ușor 20, treci la genuflexiuni fără scaun.'}},
   {id:'bw_bulgarian',sub:'sq',swapNote:'Coapsa din față, fesierii și interiorul coapsei, toate odată.',unilateral:true,name:'Bulgarian split squat',muscle:'Cvadriceps',pattern:'squat',equipment:[],level:2,compound:true,starEligible:true,prio:6,
    yt:'bulgarian split squat form',ghid:{vezi:'piciorul din spate pe bancă sau scaun, cobori pe piciorul din față',start:'Un picior în spate pe bancă/scaun, celălalt în față.',move:'Cobori pe piciorul din față până coapsa paralelă. Revii.',err:'Genunchiul din față trece mult de vârf.',tip:'Cel mai greu exercițiu bodyweight de picioare — și cel mai eficient. Cu gantere devine și mai valoros.'}},
   {id:'gym_leg_extension',sub:'iso',swapNote:'Doar coapsa din față: fesierii și interiorul coapsei nu lucrează aici.',name:'Extensii cvadriceps la aparat',muscle:'Cvadriceps',pattern:'squat',equipment:['aparate'],level:1,compound:false,starEligible:false,prio:7,
@@ -243,6 +249,7 @@ var EX_WHY={
   gym_chest_press:['Mișcarea e ghidată: ușor și sigur','Doar la sală, la aparatul lui'],
   bw_flotari:['Oriunde, fără nimic; lucrează și abdomenul','Ridici greutatea corpului: crești pe repetări'],
   bw_flotari_banca:['Flotările ușoare, bune pentru început','Devin ușoare repede; apoi treci pe podea'],
+  bw_flotari_genunchi:['Flotări pe podea, dar cu greutate mai mică','Ai nevoie de ceva moale sub genunchi'],
   bw_flotari_declinate:['Mai grele decât flotările clasice','Cer forță: după ce faci ușor flotări clasice'],
   db_impins_deasupra:['Umerii, cu spatele sprijinit','Îți trebuie banca pusă aproape vertical'],
   bara_ohp:['Greutăți mari; lucrează și trunchiul','Mai greu de învățat; spatele se poate arcui'],
@@ -264,6 +271,7 @@ var EX_WHY={
   gym_leg_press:['Greutăți mari, cu spatele sprijinit','Doar la sală; trunchiul nu lucrează'],
   db_sumo:['Lucrează mai mult interiorul coapsei','Coapsa din față lucrează ceva mai puțin'],
   bw_squat:['Oriunde, fără nimic','Devine ușor: crești pe repetări și mai rar'],
+  bw_squat_scaun:['Ușor și sigur; aceeași mișcare ca zi de zi','Devine ușor: apoi faci genuflexiuni'],
   bw_bulgarian:['Cel mai greu fără greutăți, un picior pe rând','Cere echilibru și durează dublu'],
   gym_leg_extension:['Doar coapsa din față, foarte țintit','Doar la sală; fesierii nu lucrează'],
   db_rdl:['Spatele coapsei și fesierii, din șold','Cere tehnică: spatele rămâne drept'],
@@ -607,9 +615,28 @@ function poolFor(profile){
     if(ex.gymOnly&&profile.equipment!=='gym')return false;
     if(profile.experience==='incepator'&&ex.level>1)return false;
     if(profile.experience==='incepator'&&ex.risky)return false;
+    // v222: de la 60 de ani, și cu experiență: fără cele două cu bara însemnate `risky`, fără squat cu bara și pike push-up
+    // întreg (rămân goblet squat, presa, împinsul cu gantere, pike pe genunchi); din Plan le poate alege oricine
+    if(+profile.age>=SENIOR_AGE&&(ex.risky||SENIOR_SKIP.indexOf(ex.id)>=0))return false;
+    if((ex.easyOnly||ex.from60)&&!easyFirst(profile))return false;
+    if(ex.from60&&!(+profile.age>=SENIOR_AGE))return false;
     return true;
   });
 }
+// v222: EXERCIȚIUL PE MĂSURA TA. Fără greutăți nu poți pune mai puțin pe bară, deci o flotare clasică e prea grea pentru
+// mulți începători chiar din prima zi. Cine începe primește varianta ușoară (`regressionOf`) oriunde ar fi primit-o pe cea
+// întreagă; mai greu se trece dintr-o atingere, când îi iese (STEP_UP + Coach.variantStep).
+var SENIOR_AGE=60,SENIOR_SKIP=['gym_squat_bara','bw_pike_pushup'];
+function easyFirst(profile){return profile.experience==='incepator';}
+function easierInstead(ex,candidates){
+  if(!ex||ex.equipment.length)return ex;
+  for(var i=0;i<candidates.length;i++)if(candidates[i].regressionOf===ex.id&&!candidates[i].equipment.length)return candidates[i];
+  return ex;
+}
+// Trepte între exercițiile fără greutate: varianta mai grea a fiecăruia. Cea mai ușoară se citește invers (stepDown).
+var STEP_UP={bw_flotari_banca:'bw_flotari',bw_flotari_genunchi:'bw_flotari',bw_flotari:'bw_flotari_declinate',bw_pike_genunchi:'bw_pike_pushup',
+  bw_row_masa_genunchi:'bw_row_masa',bw_squat_scaun:'bw_squat',bw_glute_bridge:'bw_single_bridge',bw_hip_thrust:'bw_hip_thrust_un_picior'};
+function stepDown(id){return Object.keys(STEP_UP).filter(function(k){return STEP_UP[k]===id;});}
 
 /* Pattern-uri înrudite — dacă pool-ul nu acoperă pattern-ul cerut
    (ex: biceps la bodyweight), umplem slotul cu un pattern vecin
@@ -637,6 +664,8 @@ function isRegressionConflict(ex,usedIds){
   for(var i=0;i<EXERCISE_DB.length;i++){
     var o=EXERCISE_DB[i];
     if(o.regressionOf===ex.id&&usedIds.indexOf(o.id)>=0)return true;
+    // două variante ușoare ale aceluiași exercițiu (flotări cu mâinile pe bancă și pe genunchi) sunt tot aceeași mișcare
+    if(ex.regressionOf&&o.regressionOf===ex.regressionOf&&o.id!==ex.id&&usedIds.indexOf(o.id)>=0)return true;
   }
   return false;
 }
@@ -666,7 +695,7 @@ function pickFromPattern(pool,pattern,starWanted,usedIds,dayIds,sub,only){
   }
   if(!candidates.length)return null;
   candidates.sort(function(a,b){return a.prio-b.prio;});
-  return candidates[0];
+  return pool.easy?easierInstead(candidates[0],candidates):candidates[0];
 }
 
 // v175: NICIUN EXERCIȚIU DE DOUĂ ORI PE SĂPTĂMÂNĂ. Istoricul și ținta antrenorului sunt pe numele exercițiului: același
@@ -822,7 +851,7 @@ function generateProgram(profile){
   if(errors.length)return {errors:errors};
 
   var split=buildSplit(profile);
-  var pool=poolFor(profile);
+  var pool=poolFor(profile);pool.easy=easyFirst(profile);
   var exercises={};
   var morningRoutines={};
   var maxEx=maxExercisesPerDay(profile);
@@ -990,16 +1019,13 @@ var BW_HARDER={
   bw_yt_raises:'cu câte o sticlă de apă de jumătate de litru în fiecare mână',
   bw_snow_angel:'cu câte o sticlă de apă de jumătate de litru în fiecare mână',
   bw_superman:'ții 3 secunde sus la fiecare repetare',
-  bw_glute_bridge:'pe un singur picior (Glute bridge cu un picior)',
   bw_calf:'pe un singur picior, pe o treaptă',
   bw_fandari:'cu un rucsac cu cărți în spate',
   bw_squat:'cu un rucsac cu cărți în spate',
   bw_dead_bug:'cu brațele și picioarele mai întinse, mai departe de corp',
   bw_ridicari_picioare:'mai rar, cu 3 secunde la coborâre',
   bw_prosop_curl:'tragi mai tare cu piciorul și cobori în 3 secunde',
-  bw_prosop_row:'cu picioarele mai în față, corpul mai culcat',
-  bw_hip_thrust:'pe un singur picior',
-  bw_flotari:'cu picioarele ridicate (Flotări cu picioarele ridicate)'
+  bw_prosop_row:'cu picioarele mai în față, corpul mai culcat'
 };
 
 // v175: numele vechi din programul standard care nu mai sunt întocmai în bibliotecă → exercițiul lor. Numele din jurnal
@@ -1019,6 +1045,8 @@ var API={
   EXERCISE_DB:EXERCISE_DB,
   LOAD_REL:LOAD_REL,
   BW_HARDER:BW_HARDER,
+  STEP_UP:STEP_UP,
+  stepDown:stepDown,
   EQUIPMENT_PROFILES:EQUIPMENT_PROFILES,
   MORNING_TEMPLATES:MORNING_TEMPLATES,BALANCE_AGE:BALANCE_AGE,MORNING_BALANCE:MORNING_BALANCE,
   generateProgram:generateProgram,

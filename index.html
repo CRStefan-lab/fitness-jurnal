@@ -1855,7 +1855,9 @@ body.ss-full .rb-bar~.rb-next{margin-top:clamp(10px,2.2vh,22px)}
 #sesiune-content.fit2 .rb-inp .rb-plrow{min-height:44px;padding:2px 0 4px}
 #sesiune-content.fit3 .rb-focus .rb-coachline~.rb-cue{display:none}
 #sesiune-content.fit4 .rb-focus .rb-cue{display:none}
-#sesiune-content.fit4 .rb-focus:not(:has(.rb-coachline)){display:none}
+#sesiune-content.fit4 .rb-focus:not(:has(.rb-coachline)):not(.rb-var){display:none}
+.rb-var{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.rb-var .rb-pill{display:block;width:auto;max-width:100%;height:auto;padding:11px 22px;line-height:1.3;white-space:normal;text-align:left}
 #sesiune-content.fit5 .rb-inp .rb-plrow small{display:none}
 #sesiune-content.fit5 .rb-ttlk{display:none}
 /* v200 (ownerul, 8 dec 2026: „da” la telefoanele foarte mici): fit6 = treapta pentru ecranele foarte scunde (320×568). Nu mai ascunde
@@ -3212,7 +3214,11 @@ function rbItemsInfo(list){
   });
 }
 function rbBwPool(){return window.ProgramGenerator?ProgramGenerator.EXERCISE_DB.filter(function(x){return x.equipment.length===0&&!x.gymOnly&&x.ghid;}):[];}
-function rbBwOpts(){return {beginner:getProfile().experience==='incepator'};}
+function rbBwOpts(){
+  var p=getProfile(),known={};
+  try{loadStore().rows.forEach(function(r){if(r.type==='antrenament')known[r.exercise]=1;});}catch(e){}
+  return {beginner:p.experience==='incepator',senior:+p.age>=60&&p.bodySet!==0,known:known};
+}
 // Lista „doar cu corpul" a unui antrenament: aceeași mișcare, fără echipament; ce nu are variantă se scoate
 function rbBwList(src){
   var bl=Analytics.bodyweightList(rbItemsInfo(src.list),rbBwPool(),rbBwOpts()),DB=ProgramGenerator.EXERCISE_DB;
@@ -6286,6 +6292,7 @@ function sessTrendHtml(key,rows,tb){
 // Sub seturi: o singură vorbă a antrenorului. v181 (ideea ownerului, 7 dec 2026): graficul ultimelor dăți apare doar în pauză
 // (sub „Urmează”, pentru setul sau exercițiul care urmează) și în Progres; la set stătea sub panoul de jos, acoperit, fără niciun semn
 function sessFocusHtml(e,ei,p,rows){
+  var stp=bwStepFor(e,p);if(stp)return bwStepHtml(stp); // v222: varianta mai ușoară / mai grea ia locul sfatului
   var key=e.name,ls=rbLastSavedSet(key),effS=effectiveSets(e,ei),dn=exDoneCount(e,ei),h='<section class="rb-focus">',line='',medal=false;
   // v191: recordul se spune o dată. De obicei îl spune pauza de după setul cu recordul (sessRecSaid); la set apare doar dacă
   // pauza nu l-a spus (cronometrul oprit sau pauza sărită din alt motiv). Înainte stătea aici la fiecare set de după, sub panou.
@@ -6298,6 +6305,7 @@ function sessFocusHtml(e,ei,p,rows){
   // v182: deasupra panoului de jos încap pe telefon două-trei rânduri. Vorba despre setul trecut rămâne doar când spune ceva de făcut
   // sau de sărbătorit (record, sub țintă); „exact cât ținta” / „peste țintă” / „e notat” lasă locul sfatului (seturile rămase se văd în chenare)
   if(line&&!medal&&!/sub țintă/.test(line))line='';
+  if(!line&&!dn)line=bwStepNote(key);
   if(line)h+='<p class="rb-coachline">'+(medal?RB_MEDAL:'')+'<span>'+line+'</span></p>';
   // v182 (ownerul, 7 dec 2026: „acum că nu mai avem grafic, îl putem ține la toate”): un sfat din ghidul exercițiului la FIECARE set,
   // altul de la un set la altul: setul 1 = de ținut minte, 2 = cum se mișcă, 3 = de evitat, apoi iar de la capăt (fără ce lipsește din ghid)
@@ -9085,10 +9093,56 @@ function exBestLine(db){
 // Varianta mai grea a unui exercițiu fără greutate
 function bwHarderOf(db){
   if(!db)return '';
-  var DB=ProgramGenerator.EXERCISE_DB,h=null;
-  if(db.regressionOf)h=DB.find(function(x){return x.id===db.regressionOf;});
+  var h=exById((ProgramGenerator.STEP_UP||{})[db.id]);
   if(h)return h.name;
   return (ProgramGenerator.BW_HARDER||{})[db.id]||'mai rar, cu 3 secunde la coborâre';
+}
+function exById(id){return id&&window.ProgramGenerator?ProgramGenerator.EXERCISE_DB.find(function(x){return x.id===id;})||null:null;}
+
+// ═══════════════════════════════════════════════════════════════
+// v222 — EXERCIȚIUL PE MĂSURA TA (ownerul, 23 dec 2026: „Toate șase, pe rând”). Fără greutăți nu poți lua mai puțin sau mai
+// mult: potrivești exercițiul. Regulile sunt în Coach.easierDue (prea puține repetări) și în ținta „harder” (prea ușor);
+// treptele, în ProgramGenerator.STEP_UP / stepDown. Pe ecranul setului, în locul sfatului, un singur buton: „Trec la …”.
+// Schimbul e același ca în Plan (exercise_swaps), deci se întoarce cu „M-am răzgândit”.
+// ═══════════════════════════════════════════════════════════════
+function bwSteppedDown(name){
+  var d=exDbOf(name),h=d&&exById((ProgramGenerator.STEP_UP||{})[d.id]);
+  return !!(h&&Coach.steppedDown(loadStore().rows,name,h.name,getEffectiveDateRo()));
+}
+// {dir:'up'|'down', db, why} sau null. p = rbPlanOf(e): spune dacă antrenorul propune varianta mai grea
+function bwStepFor(e,p){
+  if(!e||e.custom||sessionEdit||!isBodyweightEx(e.name))return null;
+  var d=exDbOf(e.name),dk=todayExDay(),orig=((swapOriginalByDay[dk]||{})[e.name])||e.name;
+  if(!d||!planSlotDays(orig).length)return null;
+  // un exercițiu apare într-o singură zi: varianta care e deja în altă parte a săptămânii nu se oferă
+  function free(id){var x=exById(id);return x&&!Object.keys(exercises).some(function(k){return (exercises[k].list||[]).some(function(it){return it.name===x.name;});})?x:null;}
+  var act=(p.rec&&p.rec.action)||(p.acc&&p.acc.type)||'',done=setData[e.name]||{},best=null;
+  Object.keys(done).forEach(function(s){var x=done[s];if(x&&x.savedOnServer)best=Math.max(best||0,parseFloat(x.reps)||0);});
+  if(act==='harder'&&best==null){var up=free((ProgramGenerator.STEP_UP||{})[d.id]);return up?{dir:'up',db:up}:null;}
+  if(act==='pain_hold')return null;
+  var ids=ProgramGenerator.stepDown(d.id),dn=null;
+  for(var i=0;i<ids.length&&!dn;i++)dn=free(ids[i]);
+  if(!dn)return null;
+  var w=Coach.easierDue({rows:loadStore().rows,name:e.name,target:e.target,today:getEffectiveDateRo(),todayReps:best,easier:ids.map(function(x){return exById(x).name;})});
+  return w?{dir:'down',db:dn,why:w}:null;
+}
+function bwStepHtml(st){
+  return '<section class="rb-focus rb-var">'+(st.dir==='down'?'<p class="rb-coachline"><span>Cu varianta mai ușoară îți ies toate repetările, iar de acolo crești.</span></p>':'')+
+    '<button class="rb-pill" onclick="bwStepGo(\''+st.db.id+'\')"><span>Trec la</span> <span>'+escHtml(st.db.name)+'</span></button></section>';
+}
+// Schimbul din antrenament: ca în Plan, dar te întorci la exercițiul la care erai (sess_run)
+function bwStepGo(id){
+  var e=sessList()[sessionExIdx],db=exById(id);if(!e||!db)return;
+  var tdk=todayExDay(),orig=((swapOriginalByDay[tdk]||{})[e.name])||e.name,days=planSlotDays(orig);if(!days.length)return;
+  var od=exDbOf(orig);planSt.swapAll=true;
+  planSwapWrite(days.indexOf(tdk)>=0?tdk:days[0],orig,od&&od.id===id?'':id);
+  try{sessionStorage.setItem('bw_step',JSON.stringify({a:e.name,b:db.name}));}catch(x){}
+  location.reload();
+}
+// Imediat după schimb, o singură propoziție: ce s-a schimbat și de unde se întoarce
+function bwStepNote(name){
+  var o=null;try{o=JSON.parse(sessionStorage.getItem('bw_step')||'null');}catch(e){}
+  return o&&o.b===name?'<span>În locul lui</span> <span>'+escHtml(o.a)+'</span>. <span>Te răzgândești? Îl pui la loc din Plan.</span>':'';
 }
 // Ce notezi la un exercițiu
 function exLogTxt(db,name){
@@ -11542,8 +11596,11 @@ function planAltView(dk,nameEnc,id){
 }
 function planSwapScope(all,dk,nameEnc,more){planSt.swapAll=!!all;planExSheet(dk,nameEnc,more);}
 function planSwap(dk,origEnc,newId){
-  var orig=decodeURIComponent(origEnc),db=newId?ProgramGenerator.EXERCISE_DB.find(function(x){return x.id===newId;}):null;
-  if(newId&&!db)return;
+  if(planSwapWrite(dk,decodeURIComponent(origEnc),newId))planReload(planSt.view==='ex'?'ex':'');
+}
+function planSwapWrite(dk,orig,newId){
+  var db=newId?ProgramGenerator.EXERCISE_DB.find(function(x){return x.id===newId;}):null;
+  if(newId&&!db)return false;
   var snap=planRemember(),s=getSwaps(),days=planSlotDays(orig),has=function(k){return Object.prototype.hasOwnProperty.call(s,k);};
   // cheia veche, fără zi, se desface pe zilele care o foloseau
   if(has(orig)){days.forEach(function(d){if(!has(d+'|'+orig))s[d+'|'+orig]=s[orig];});delete s[orig];}
@@ -11562,7 +11619,7 @@ function planSwap(dk,origEnc,newId){
   var q=planQ;
   var msg=db?q(curName)+' <span>a devenit</span> '+q(db.name)+(days.length>1?(n>1?', <span>în tot planul</span>.':', <span>doar la</span> '+q(exercises[dk].label)+'.'):'.'):q(orig)+' <span>e din nou în plan.</span>';
   planSay(msg,snap);
-  planReload(planSt.view==='ex'?'ex':'');
+  return true;
 }
 
 // ── Obiectivul ──
@@ -16246,7 +16303,7 @@ function buildWarmupHint(exerciseName,e){
 
 // Exerciții fără greutate (kg=0): progresia se face pe repetări, nu pe kg
 function bwRecommendation(name,week,plannedSets,firstStar,last,minRep,maxRep){
-  return Coach.bwRec({week:week,plannedSets:plannedSets,last:last,minRep:minRep,maxRep:maxRep,later:laterCycle(effRefDate()),manualDeload:isManualDeload(),rv:week<=6?Coach.lastRIRNum(loadStore().rows,name,getEffectiveDateRo()):null,harder:bwHarderOf(exDbOf(name))});
+  return Coach.bwRec({week:week,plannedSets:plannedSets,last:last,minRep:minRep,maxRep:maxRep,later:laterCycle(effRefDate()),manualDeload:isManualDeload(),rv:week<=6?Coach.lastRIRNum(loadStore().rows,name,getEffectiveDateRo()):null,harder:bwHarderOf(exDbOf(name)),steppedDown:bwSteppedDown(name)});
 }
 
 // v157: regulile stau în coach.js (Coach.starRec); aici se adună starea: programul, jurnalul, ziua, ciclul, săptămâna ușoară
@@ -16254,7 +16311,7 @@ function getRecommendation(exerciseName,week,plannedSets,firstStar){
   var meta=findExerciseMeta(exerciseName);
   if(!meta)return null;
   return Coach.starRec({rows:loadStore().rows,name:exerciseName,target:meta.ex.target,week:week,plannedSets:plannedSets,
-    today:getEffectiveDateRo(),later:laterCycle(effRefDate()),manualDeload:isManualDeload(),equip:exEquip(exerciseName),nearOf:loadNearOf(exerciseName),harder:bwHarderOf(exDbOf(exerciseName)),catchSkip:catchSkipOf(exerciseName)});
+    today:getEffectiveDateRo(),later:laterCycle(effRefDate()),manualDeload:isManualDeload(),equip:exEquip(exerciseName),nearOf:loadNearOf(exerciseName),harder:bwHarderOf(exDbOf(exerciseName)),steppedDown:bwSteppedDown(exerciseName),body:bodyLoadOf(exerciseName),catchSkip:catchSkipOf(exerciseName)});
 }
 
 
@@ -16276,11 +16333,17 @@ function getStarExercises(){
 function getAccessoryIncrement(name,maxRep){return Coach.accessoryIncrement(name,maxRep,exEquip(name));}
 
 // Sugestie pentru exerciții NON-⭐ — double progression conservativă
+// v222: cât din corp ridici odată cu greutatea (Coach.bodyLoad), din ultima cântărire sau din datele de corp
+function bodyLoadOf(name){
+  var d=exDbOf(name);if(!d)return 0;
+  var w=nutLastW(),p=getProfile();
+  return Coach.bodyLoad(d,w?w.w:(nutBodyOk()?parseFloat(p.weight):0));
+}
 // v157: progresia dublă stă în coach.js (Coach.accessoryRec)
 function getAccessoryRec(exerciseName,exMeta){
   return Coach.accessoryRec({rows:loadStore().rows,name:exerciseName,target:exMeta.target,sets:exMeta.sets,today:getEffectiveDateRo(),
     week:getProgramWeek(currentWorkoutDate?parseRoDate(currentWorkoutDate):null),manualDeload:isManualDeload(),equip:exEquip(exerciseName),nearOf:loadNearOf(exerciseName),
-    bw:isBodyweightEx(exerciseName),catchSkip:catchSkipOf(exerciseName)});
+    bw:isBodyweightEx(exerciseName),steppedDown:bwSteppedDown(exerciseName),body:bodyLoadOf(exerciseName),catchSkip:catchSkipOf(exerciseName)});
 }
 
 

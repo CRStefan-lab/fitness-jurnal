@@ -93,11 +93,22 @@ function lastRIRNum(rows,exerciseName,todayRo){
 var OVER_TOP=5;
 function e1rm(kg,reps){return kg*(1+reps/30);}
 function repsAt(oneRm,kg){return kg>0?30*(oneRm/kg-1):0;}
-function jumpPlan(lastKg,lastReps,inc,minRep,maxRep,nearOf){
+// v222: la picioare ridici și corpul, nu doar ganterele: de la 8 la 10 kg la goblet squat nu e un salt de 25 %, ci de 3–4 %.
+// `body` = kilogramele din corp care se mișcă odată cu greutatea (bodyLoad); fără el rămâne socoteala simplă.
+// Partea de corp e luată puțin sub ce se măsoară (la genuflexiune se ridică tot corpul fără gambe, ~88 %), ca saltul să fie prudent.
+var BODY_SHARE={squat:0.75,lunge:0.75,gambe:0.9,hinge:0.45,glute:0.4},BODY_KG=60;
+function bodyLoad(ex,bodyKg){
+  if(!ex||!BODY_SHARE[ex.pattern]||ex.sub==='iso'||ex.sub==='knee')return 0;
+  var eq=ex.equipment||[];
+  if(!eq.length||eq.indexOf('aparate')>=0||eq.indexOf('cablu')>=0)return 0; // la aparat împingi plăcile, nu corpul
+  return Math.round(BODY_SHARE[ex.pattern]*(parseFloat(bodyKg)>0?parseFloat(bodyKg):BODY_KG));
+}
+function jumpPlan(lastKg,lastReps,inc,minRep,maxRep,nearOf,body){
   var raw=Math.round((lastKg+inc)*100)/100,kg=raw;
   if(nearOf){var nr=nearOf(raw);if(nr){var k2=roundToLoad(raw,nr,'add_kg');if(k2>lastKg)kg=k2;else if(nr.up==null&&!(nr.down>lastKg))return {jump:false,top:true,reps:Math.min(lastReps+1,maxRep+OVER_TOP),kg:lastKg};}}
   kg=Math.round(kg*100)/100;
-  var pred=Math.round(repsAt(e1rm(lastKg,lastReps),kg));
+  body=parseFloat(body)>0?parseFloat(body):0;
+  var pred=Math.round(repsAt(e1rm(lastKg+body,lastReps),kg+body));
   if(pred>=minRep)return {jump:true,kg:kg,raw:raw,reps:Math.max(1,Math.min(pred,maxRep)),pct:Math.round((kg/lastKg-1)*100)};
   if(lastReps>=maxRep+OVER_TOP)return {jump:true,forced:true,kg:kg,raw:raw,reps:Math.max(1,pred),pct:Math.round((kg/lastKg-1)*100)};
   return {jump:false,kg:kg,raw:raw,reps:lastReps+1,pred:Math.max(0,pred),pct:Math.round((kg/lastKg-1)*100)};
@@ -253,6 +264,8 @@ function bwRec(o){
   // limită, setul contează puțin (Robinson 2024).
   // v184: varianta mai grea e numită aici (o.harder), nu „vezi ghidul”: în aplicație nu mai e niciun buton „ghid”
   var harder={action:'harder',tag:'VARIANTĂ ↑',last:last,target:reps+' rep — treci la varianta mai grea',tip:'Ai depășit clar intervalul ('+minRep+'–'+maxRep+'). '+(o.harder?'Varianta mai grea: '+o.harder+'.':'Varianta mai grea e scrisă la „Cum se face”, sub „Cum crește”.')};
+  // v222: a coborât el de la varianta mai grea (Coach.steppedDown): reia de unde rămăsese aici, nu-l trimit imediat înapoi
+  if(o.steppedDown&&reps>=maxRep+3&&week!==7)return {action:'stabilize',tag:'REVENIRE',last:last,target:reps+' rep',tip:'Te-ai întors la varianta asta. Reiei repetările pe care le făceai; dacă ies ușor, data viitoare îți propun din nou varianta mai grea.'};
   if(week<=2&&!later){
     if(reps>=maxRep+3)return harder;
     if(rv!=null&&rv>=4){var up=repStep(rv,2);return {action:'add_rep',tag:'+'+up+' REP',last:last,target:(reps+up)+' rep',tip:'Data trecută mai puteai cel puțin 4. Fără greutate, un set atât de departe de limită contează puțin: urci de pe acum cu '+up+' repetări.'};}
@@ -280,7 +293,7 @@ function starRec(o){
   var last=lastPerformance(rows,exerciseName,o.today);
   if(last&&!(parseFloat(last.kg)>0)){
     return bwRec({week:week,plannedSets:plannedSets,last:last,minRep:minRep,maxRep:maxRep,later:later,manualDeload:o.manualDeload,
-      rv:week<=6?lastRIRNum(rows,exerciseName,o.today):null,harder:o.harder});
+      rv:week<=6?lastRIRNum(rows,exerciseName,o.today):null,harder:o.harder,steppedDown:o.steppedDown});
   }
 
   // Săptămâna ușoară acceptată din propunere: are prioritate peste tot
@@ -336,7 +349,7 @@ function starRec(o){
     }
     // La capătul de sus (sau peste el, după un salt amânat): greutatea următoare, dacă ies destule repetări cu ea
     if(last.reps>=maxRep){
-      var jp=jumpPlan(last.kg,last.reps,inc,minRep,maxRep,o.nearOf);
+      var jp=jumpPlan(last.kg,last.reps,inc,minRep,maxRep,o.nearOf,o.body);
       if(jp.jump){
         var rk={
           action:'add_kg',tag:'+'+(Math.round((jp.kg-last.kg)*100)/100)+' KG',last:last,
@@ -438,7 +451,7 @@ function accessoryRec(o){
   // v168: „la limită" nu mai ține pe loc; contează repetările. „Câte mai puteai" doar mărește sau micșorează pasul.
   var rv=lastRIRNum(rows,exerciseName,o.today);
   if(last.reps>=maxRep){
-    var jp=jumpPlan(last.kg,last.reps,inc,minRep,maxRep,o.nearOf);
+    var jp=jumpPlan(last.kg,last.reps,inc,minRep,maxRep,o.nearOf,o.body);
     if(jp.jump){
       var ra={
         type:'at_max',
@@ -490,10 +503,37 @@ function bwAccRec(o,last,minRep,maxRep){
     var ds=o.sets?deloadSets(o.sets):null;
     return R({type:'deload',targetStr:Math.max(1,Math.round(reps*DELOAD.bwReps))+' rep'+(ds?' · '+ds+' din '+o.sets+' seturi':''),why:'săptămâna ușoară: te refaci, nu schimbă țintele',color:'var(--purple)'});
   }
+  if(o.steppedDown&&reps>=maxRep+3)return R({type:'in_range',targetStr:reps+' rep',why:'te-ai întors la varianta asta, așa că reiei repetările pe care le făceai',color:'var(--acc2)'});
   if(reps>=maxRep+3)return R({type:'harder',targetStr:reps+' rep',why:'faci ușor mai mult decât cere ținta, așa că treci la varianta mai grea',color:'var(--green)'});
   var rv=lastRIRNum(o.rows||[],o.name,o.today),add=repStep(rv,1);
   return R({type:'in_range',targetStr:(reps+add)+' rep',
     why:rv!=null&&rv>=4?add+' repetări în plus, fiindcă data trecută mai puteai cel puțin 4':(rv!=null&&rv<=1?'o singură repetare în plus, fiindcă data trecută ai fost aproape de limită':(add===1?'o repetare':add+' repetări')+' în plus față de data trecută'),color:'var(--acc2)'});
+}
+
+// v222: EXERCIȚIUL PE MĂSURA TA. Fără greutăți nu poți lua mai puțin: dacă ies prea puține repetări, soluția e varianta mai
+// ușoară a aceleiași mișcări, nu încă o săptămână de trei flotări. Varianta mai grea o spune deja ținta (`harder`).
+// steppedDown: varianta mai grea a fost făcută mai de curând decât asta, deci omul a coborât de la ea.
+function lastDone(rows,name,today){
+  var t=0;if(name)sessionsOf(rows,name,today).forEach(function(s){if(+s.t>t)t=+s.t;});return t;
+}
+function steppedDown(rows,name,harderName,today){
+  var h=lastDone(rows,harderName,today);return h>0&&h>lastDone(rows,name,today);
+}
+// Când se propune varianta mai ușoară: mult sub minim (sub EASIER_FRAC din el), azi sau data trecută, ori sub minim de două
+// ori la rând. o: {rows, name, target, today, todayReps (cel mai bun set de azi) | null, easier: [numele variantelor mai ușoare]}
+// → {why:'azi'|'putin'|'doua', reps, min} | null
+var EASIER_FRAC=0.6;
+function easierDue(o){
+  var rr=repRange(o.target,0,0),min=rr.min;if(!min)return null;
+  var few=min*EASIER_FRAC;
+  if(o.todayReps!=null){var tr=parseFloat(o.todayReps)||0;return tr>0&&tr<few?{why:'azi',reps:tr,min:min}:null;}
+  var s=sessionsOf(o.rows||[],o.name,o.today).sort(function(a,b){return b.t-a.t;});
+  if(!s.length||s[0].kg>0||!(s[0].reps>0))return null;
+  // a venit înapoi de la varianta ușoară: îi dau întâi o zi la cea grea, nu judec o ședință mai veche
+  if((o.easier||[]).some(function(n){return lastDone(o.rows||[],n,o.today)>+s[0].t;}))return null;
+  if(s[0].reps<few)return {why:'putin',reps:s[0].reps,min:min};
+  if(s[0].reps<min&&s[1]&&!(s[1].kg>0)&&s[1].reps<min)return {why:'doua',reps:s[0].reps,min:min};
+  return null;
 }
 
 // v208: „RĂMÂN AICI” (ownerul, 14 dec 2026: la un platou adevărat să nu forțăm, dar „numai după o anumită perioadă, să nu
@@ -634,7 +674,7 @@ return {
   parseRo:parseRo,isDlRow:isDlRow,normalRows:normalRows,lastPerformance:lastPerformance,lastRIR:lastRIR,
   isRIRRelevant:isRIRRelevant,isMachine:isMachine,kgIncrement:kgIncrement,accessoryIncrement:accessoryIncrement,repRange:repRange,
   bwRec:bwRec,bwAccRec:bwAccRec,starRec:starRec,holdAdjustRec:holdAdjustRec,HOLD_UP:HOLD_UP,accessoryRec:accessoryRec,
-  rirValue:rirValue,rirNote:rirNote,lastRIRNum:lastRIRNum,e1rm:e1rm,repsAt:repsAt,jumpPlan:jumpPlan,repStep:repStep,OVER_TOP:OVER_TOP,
+  rirValue:rirValue,rirNote:rirNote,lastRIRNum:lastRIRNum,e1rm:e1rm,repsAt:repsAt,jumpPlan:jumpPlan,bodyLoad:bodyLoad,steppedDown:steppedDown,easierDue:easierDue,repStep:repStep,OVER_TOP:OVER_TOP,
   DELOAD:DELOAD,deloadSets:deloadSets,deloadKg:deloadKg,
   painAdjustRec:painAdjustRec,painAdjustAcc:painAdjustAcc,energyAdjustRec:energyAdjustRec,energyAdjustAcc:energyAdjustAcc,returnAdjustRec:returnAdjustRec,returnAdjustAcc:returnAdjustAcc,
   recentBest:recentBest,catchUp:catchUp,RECENT_DAYS:RECENT_DAYS,RECENT_GAP:RECENT_GAP,
