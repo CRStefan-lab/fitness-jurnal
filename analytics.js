@@ -2129,6 +2129,48 @@ var API={
   weekStreak:weekStreak,returnInfo:returnInfo,RETURN_GAP:RETURN_GAP,RETURN_RESTART:RETURN_RESTART,cycleCompare:cycleCompare,usualStart:usualStart,personalMilestones:personalMilestones,
   noteList:noteList,noteState:noteState,noteOffer:noteOffer,noteCame:noteCame
 };
+// ── v216: COPIA AUTOMATĂ (fișierul ales de om) ──
+// Amprenta unui text: spune dacă fișierul e exact cel scris ultima dată de telefonul ăsta.
+function textSig(s){
+  s=String(s==null?'':s);
+  var a=0xdeadbeef,b=0x41c6ce57,i,c;
+  for(i=0;i<s.length;i++){c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677);}
+  a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);
+  b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);
+  return s.length+'-'+(4294967296*(2097151&b)+(a>>>0)).toString(36);
+}
+// Ce e în fișierul ales: gol, o copie a aplicației, sau altceva (atunci nu se atinge)
+function copyRead(text){
+  text=String(text==null?'':text);
+  if(!text.trim())return {kind:'gol'};
+  try{var o=JSON.parse(text);if(o&&typeof o==='object'&&Array.isArray(o.rows))return {kind:'copie',obj:o};}catch(e){}
+  return {kind:'strain'};
+}
+// Are voie telefonul să scrie peste fișier? o = {rows, deleted (urmele ștergerilor), fileRows, key(rând), own (fișierul e
+// exact ce a scris telefonul ăsta), wrote (câte rânduri a scris ultima dată)}
+// → {ok:true} sau {ok:false, why, sets, other, last}: 'gol' = telefonul n-are niciun antrenament, fișierul are; 'lipsa' = în
+// fișier sunt rânduri (sau corecturi mai noi) care nu sunt pe telefon; 'putin' = fișierul nu se citește, dar telefonul a rămas cu
+// mai puțin de jumătate din ce a scris ultima dată. Câteva rânduri lipsă din propriul fișier (COPY_OWN_MISS) nu opresc scrierea.
+var COPY_OWN_MISS=20;
+function copyCheck(o){
+  var rows=o.rows||[],del=o.deleted||{},file=o.fileRows||[],have={},sets=0,other=0,last=0,lastRo='',fsets=0,flast=0,flastRo='';
+  function num(d){var p=String(d||'').split('.');return p.length===3?(+p[2])*10000+(+p[1])*100+(+p[0]):0;}
+  rows.forEach(function(r){var k=o.key(r);if(!(k in have)||(r.ts||0)>have[k])have[k]=r.ts||0;});
+  file.forEach(function(r){
+    var k=o.key(r),t=r.ts||0,n=num(r.date),tr=r.type==='antrenament';
+    if(tr){fsets++;if(n>flast){flast=n;flastRo=r.date;}}
+    if(del[k]&&del[k]>=t)return;
+    if((k in have)&&have[k]>=t)return;
+    if(tr)sets++;else other++;
+    if(n>last){last=n;lastRo=r.date;}
+  });
+  var trained=rows.some(function(r){return r.type==='antrenament';});
+  if(!trained&&fsets)return {ok:false,why:'gol',sets:fsets,other:file.length-fsets,last:flastRo};
+  if(!file.length&&(o.wrote||0)>=20&&rows.length<o.wrote/2)return {ok:false,why:'putin',sets:0,other:0,last:''};
+  if(sets+other>(o.own?COPY_OWN_MISS:0))return {ok:false,why:'lipsa',sets:sets,other:other,last:lastRo};
+  return {ok:true};
+}
+API.textSig=textSig;API.copyRead=copyRead;API.copyCheck=copyCheck;API.COPY_OWN_MISS=COPY_OWN_MISS;
 if(typeof module!=='undefined'&&module.exports){module.exports=API;}
 else{root.Analytics=API;}
 })(typeof window!=='undefined'?window:this);

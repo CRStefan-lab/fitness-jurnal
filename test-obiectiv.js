@@ -57,6 +57,17 @@ function ownerRows(now){
   }
   async function ready(page){await page.waitForFunction(function(){return typeof renderVolumePanel==='function'&&typeof obOpen==='function'&&document.readyState==='complete';});await page.clock.runFor(900);}
   async function reload(page){await page.reload();await ready(page);}
+  // Aplicația se reîncarcă singură (plan nou, „M-am răzgândit”): așteptăm chiar pagina nouă, altfel următoarea
+  // reîncărcare a testului pornește peste ea și pagina rămâne blocată.
+  async function reloads(page,fn){
+    await page.evaluate(function(){window._veche=1;});
+    await page.evaluate(fn).catch(function(){});
+    for(var i=0;i<100;i++){
+      if(await page.evaluate(function(){return !window._veche&&document.readyState==='complete';}).catch(function(){return false;}))break;
+      await page.waitForTimeout(100);
+    }
+    await ready(page);
+  }
   async function txt(page,sel){await page.clock.runFor(400);await page.waitForTimeout(120);return page.evaluate(function(s){var e=document.querySelector(s);if(!e)return '';/* v196: explicațiile din panoul săptămânii stau sub „De ce așa?”; le deschidem ca să le citim */[].forEach.call(e.querySelectorAll('details'),function(d){d.open=true;});return e.innerText;},sel);}
   async function shot(page,n,sel){
     if(!SHOTS)return;
@@ -122,8 +133,7 @@ function ownerRows(now){
     var done=await txt(page,'#wizardContent');
     assert(done.indexOf(L('Gata. Formă și sănătate, 3 zile pe săptămână','Done. Fitness and health, 3 days a week'))>=0,'„Planul tău” spune obiectivul ales',done.slice(0,300));
     await shot(page,lang+'-2-planul-tau');
-    await page.evaluate(function(){obDone();});
-    await page.waitForTimeout(200);await ready(page);
+    await reloads(page,function(){obDone();});
     var st=await page.evaluate(function(){var c=JSON.parse(localStorage.getItem('custom_program')),p=JSON.parse(localStorage.getItem('user_profile'));
       return {goal:c.meta.goal,pg:p.goal,kcal:c.nutrition.kcal,tdee:c.nutrition.tdee,prot:c.nutrition.protein,w:p.weight,ng:nutGoal(),mode:volMeasure().mode,days:Object.keys(c.exercises).filter(function(k){return (c.exercises[k].list||[]).some(function(e){return e.star;});}).length};});
     assert(st.goal==='fit'&&st.pg==='fit'&&st.ng==='fit','obiectivul e ținut minte în plan și în profil',st);
@@ -223,8 +233,7 @@ function ownerRows(now){
     assert(pn.indexOf(L('Măsura asta e pentru obiectivul „Masă musculară”','This measure is for the “Muscle gain” goal'))>=0,'și spune pentru ce obiectiv e măsura',pn.slice(-400));
     if(en)assert(!/[ăâîșț]/i.test(pn),'în engleză panoul nu are text românesc',pn);
     await shot(page,lang+'-5-jurnal-masa','#volumePanel');
-    await page.evaluate(function(){showTab('program');initProgram();planUndo();});
-    await page.waitForTimeout(200);await ready(page);
+    await reloads(page,function(){showTab('program');initProgram();planUndo();});
     g2=await page.evaluate(function(){return {g:nutGoal(),mode:volMeasure().mode};});
     assert(g2.g==='fit'&&g2.mode==='health','„M-am răzgândit” întoarce obiectivul și măsura',g2);
     assert(page._errors.length===0,'fără erori în pagină',page._errors);
@@ -234,7 +243,7 @@ function ownerRows(now){
     section('['+lang+'] o săptămână cu o singură zi făcută');
     page=await newPerson(lang);await page.evaluate(function(){obNext();});
     await finishStart(page,'recomp','home_min','incepator');
-    await page.evaluate(function(){obDone();});await page.waitForTimeout(200);await ready(page);
+    await reloads(page,function(){obDone();});
     await fillWeek(page,'2026-11-30',[0]);await reload(page);
     pn=await panel(page,-1);
     var low=await page.evaluate(function(){var d=buildWeeklyVolume(-1);return {v:Analytics.healthVolumeVerdict({done:d.fam.done,proj:d.fam.proj,sessions:d.sessions}),fam:d.fam.done,ses:d.sessions};});
@@ -316,8 +325,7 @@ function ownerRows(now){
     assert(say.indexOf(L('Obiectiv nou: formă și sănătate.','New goal: fitness and health.'))>=0,'antrenorul confirmă obiectivul nou',say.slice(0,400));
     o2=await page.evaluate(function(){return {g:nutGoal(),mode:volMeasure().mode};});
     assert(o2.g==='fit'&&o2.mode==='health','„Formă și sănătate” pe programul standard: măsura de sănătate',o2);
-    await page.evaluate(function(){planUndo();});
-    await page.waitForTimeout(200);await ready(page);
+    await reloads(page,function(){planUndo();});
     o2=await page.evaluate(function(){return {g:nutGoal()};});
     assert(o2.g==='masa','„M-am răzgândit” întoarce alegerea dinainte',o2);
     assert(page._errors.length===0,'fără erori în pagină',page._errors);
@@ -327,7 +335,7 @@ function ownerRows(now){
     section('['+lang+'] greutatea la menținere');
     page=await newPerson(lang);await page.evaluate(function(){obNext();});
     await finishStart(page,'fit','gym','incepator');
-    await page.evaluate(function(){obDone();});await page.waitForTimeout(200);await ready(page);
+    await reloads(page,function(){obDone();});
     async function weights(perDay){
       await page.evaluate(function(pd){
         var st=loadStore();st.rows=st.rows.filter(function(r){return r.type!=='masuratoare';});

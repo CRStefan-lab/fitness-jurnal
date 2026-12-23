@@ -1725,5 +1725,34 @@ console.log('\n── v176: mișcarea, verificarea de formă, varianta de 30 de 
   assert(!bad.length,'invarianții superseturilor pe toate programele: '+bad.slice(0,5).join('; '));
 })();
 
+console.log('\n── Copia automată (v216): citirea fișierului și paza lui ──');
+(function(){
+  var key=function(r){return r.date+'|'+r.type+'|'+r.exercise+'|'+(r.set||'');};
+  var set=function(d,x,s,ts){return {type:'antrenament',date:d,exercise:x,set:s,ts:ts||1};};
+  var ck=function(o){o.key=key;return A.copyCheck(o);};
+  assert(A.copyRead('').kind==='gol'&&A.copyRead('  \n').kind==='gol','fișier gol');
+  assert(A.copyRead('{"a":1}').kind==='strain'&&A.copyRead('{"rows":[').kind==='strain'&&A.copyRead('null').kind==='strain','fișier străin sau tăiat');
+  assert(A.copyRead('{"rows":[]}').kind==='copie','copia aplicației');
+  assert(A.textSig('abc')===A.textSig('abc')&&A.textSig('abc')!==A.textSig('abd')&&A.textSig('')!==A.textSig('0'),'amprenta deosebește textele');
+  var many=[];for(var i=0;i<60;i++)many.push(set('0'+(1+i%9)+'.12.2026','X'+i,1));
+  var r=ck({rows:[],fileRows:many,own:true,wrote:60});
+  assert(!r.ok&&r.why==='gol'&&r.sets===60&&r.last==='09.12.2026','telefon gol: nu scrie, nici în fișierul lui');
+  r=ck({rows:[{type:'masuratoare',date:'10.12.2026',exercise:''}],fileRows:many});
+  assert(!r.ok&&r.why==='gol','doar o cântărire pe telefon = tot fără antrenamente');
+  assert(ck({rows:many,fileRows:[],wrote:0}).ok,'fișier nou: scrie');
+  assert(ck({rows:many.concat(set('10.12.2026','N',1)),fileRows:many}).ok,'telefonul are tot ce e în fișier, plus ceva: scrie');
+  r=ck({rows:many,fileRows:many.concat(set('10.12.2026','N',1),{type:'rir',date:'10.12.2026',exercise:'N'})});
+  assert(!r.ok&&r.why==='lipsa'&&r.sets===1&&r.other===1&&r.last==='10.12.2026','un singur set de pe alt telefon oprește scrierea');
+  assert(ck({rows:many,deleted:{'10.12.2026|antrenament|N|1':5},fileRows:many.concat(set('10.12.2026','N',1,3))}).ok,'un set șters pe telefon nu întreabă');
+  r=ck({rows:[set('01.12.2026','A',1,5)],fileRows:[set('01.12.2026','A',1,9)]});
+  assert(!r.ok&&r.why==='lipsa','o corectură mai nouă în fișier contează');
+  assert(ck({rows:[set('01.12.2026','A',1,9)],fileRows:[set('01.12.2026','A',1,5)]}).ok,'corectura de pe telefon e mai nouă: scrie');
+  assert(ck({rows:many.slice(A.COPY_OWN_MISS),fileRows:many,own:true}).ok,'câteva rânduri lipsă din propriul fișier nu întreabă');
+  assert(!ck({rows:many.slice(A.COPY_OWN_MISS+1),fileRows:many,own:true}).ok,'multe rânduri lipsă din propriul fișier întreabă');
+  assert(ck({rows:many.slice(0,20),fileRows:[],wrote:60}).why==='putin','fișier necitit și jurnal înjumătățit: întreabă');
+  assert(ck({rows:many.slice(0,40),fileRows:[],wrote:60}).ok,'fișier necitit, jurnalul aproape întreg: scrie la loc');
+  assert(ck({rows:[],fileRows:[]}).ok,'amândouă goale');
+})();
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);

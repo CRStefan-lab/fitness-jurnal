@@ -228,6 +228,13 @@ var GYM={sex:'M',age:35,height:178,weight:82,experience:'intermediar',equipment:
     await boot();
     var s=await st();
     assert(s.tab==='azi'&&!s.guard,'pe Azi, fără antrenament: aplicația nu ține nimic în istoric („înapoi” iese)',s);
+    // v216: cât pagina se reîncarcă nu se mai pune nimic în istoric (altfel, la pornire, aplicația ieșea singură din ea)
+    await page.evaluate(function(){window.dispatchEvent(new Event('beforeunload'));showTab('nutritie');navSync();});
+    s=await st();
+    assert(!s.guard,'în timpul unei reîncărcări istoricul rămâne neatins',s);
+    await page.clock.runFor(3200);s=await st();
+    assert(s.guard,'dacă reîncărcarea nu are loc, „înapoi” merge din nou ca de obicei',s);
+    await page.evaluate(function(){showTab('azi');});await settle();
     // o foaie deschisă → „înapoi” o închide; apoi Plan → Azi
     await page.evaluate(function(){showTab('program');});await settle();
     await page.evaluate(function(){planGoalSheet();});await settle();
