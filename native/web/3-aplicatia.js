@@ -200,7 +200,8 @@
     'html.nativ #askDlg{z-index:1510}html.nativ .toast{z-index:1511}';
   document.head.appendChild(st);
   function say(sel,txt){var el=document.querySelector(sel);if(el)el.textContent=txt;else console.error('Aplicația de Android: lipsește '+sel);}
-  say('#setPauza>p.rb-pnote:last-child','Melodia sună și cu ecranul stins sau în altă aplicație, pe volumul media al telefonului. Muzica ta nu se oprește: se dă doar mai încet cât sună. Ceasul pauzei stă și pe ecranul blocat, dacă ai dat voie la notificări.');
+  var np=document.createElement('p');np.className='rb-pnote';np.id='fjPauza';(document.getElementById('restTestBtn')||document.body).insertAdjacentElement('afterend',np);
+  say('#setPauza>#fjPauza','Melodia sună și cu ecranul stins sau în altă aplicație, pe volumul media al telefonului. Muzica ta nu se oprește: se dă doar mai încet cât sună. Ceasul pauzei stă și pe ecranul blocat, dacă ai dat voie la notificări.');
   say('#keepScreenRow .notif-sub','cât ține antrenamentul');
   say('#setMemento>p.rb-pnote:last-child','Mementourile vin și cu aplicația închisă. Pot ajunge cu câteva minute mai târziu, ca telefonul să nu consume baterie.');
   say('#infoSwWait+p.rb-pnote','Versiunile noi vin din Google Play, ca la orice aplicație.');
