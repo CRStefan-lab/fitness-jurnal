@@ -12878,7 +12878,7 @@ function anulScena(s,k){return anulStrat(anulZi(s,k),anulOra(k),{nou:k==='start'
 function anulCam(s,k){
   if(k!=='start'||!s.start)return 'none';
   var D=anulDim(),z=innerHeight<620?2.4:3.2;
-  return 'translate('+Math.round(Math.min(D.W/2-(46-ANUL_X0)*D.k*z,ANUL_X0*D.k*z))+'px,0) scale('+z+')'; // cel mult până la marginea desenului
+  return 'translate('+Math.floor(Math.min(D.W/2-(46-ANUL_X0)*D.k*z,Math.round(ANUL_X0*D.k)*z-1))+'px,0) scale('+z+')'; // cel mult până la marginea desenului
 }
 function anulTxt(it,s,k){
   var P=function(c,t){return '<div class="rz-cap">'+c+'</div>'+t;};
