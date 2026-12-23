@@ -88,7 +88,7 @@ var TYPES={js:'application/javascript',html:'text/html; charset=utf-8',json:'app
       var L=await Promise.all([{now:'2026-12-31T20:00:00+02:00'},{now:'2027-01-15T10:00:00+02:00'},{from:'2026-12-22'}].map(open));
       for(var i=0;i<L.length;i++)assert(!(await azi(L[i])).card,'nu apare: '+['înainte de Anul Nou','după două săptămâni','sub opt antrenamente'][i]);
       var t=await L[0].evaluate(function(){showTab('progres');return document.getElementById('progres-content').textContent;});
-      assert(/Anul tău 2026vine pe 1 ian/.test(t.replace(/\s*vine/,'vine')),'în decembrie, în Progres: vine pe 1 ianuarie',t.slice(-300));
+      assert(/Anul tău 2026\s*,\s*vine pe 1 ian/.test(t),'în decembrie, în Progres: vine pe 1 ianuarie',t.slice(-300));
     },
     drum:async function(){
       var p=await open({misca:1});await p.click('.an-card .btn-acc');var r=await pag(p);

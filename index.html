@@ -59,7 +59,7 @@ a{color:var(--acc2)}
 @media (min-width:600px){#app{border-left:1px solid var(--bd);border-right:1px solid var(--bd)}}
 .sec{display:none;padding:4px 20px 28px}
 .sec.act{display:block}
-.num,.hdr-title,.set-in,.hist-date-num,.hist-ton,.chart-stat-val,.vol-val,.meal-kc,.rating-value,.morning-count,.rest-timer-time,.snap-date,.ach-date,.ach-prog,.modal-ttl{font-family:var(--fd);font-variant-numeric:tabular-nums}
+.num,.hdr-title,.set-in,.hist-date-num,.hist-ton,.chart-stat-val,.vol-val,.meal-kc,.rating-value,.morning-count,.rest-timer-time,.snap-date,.modal-ttl{font-family:var(--fd);font-variant-numeric:tabular-nums}
 
 /* ── Antet ── */
 .hdr{padding:calc(env(safe-area-inset-top) + 18px) 72px 10px 20px;position:relative}
@@ -84,14 +84,8 @@ a{color:var(--acc2)}
 .nb .ico svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .nb.act{color:var(--acc2)}
 .nb.act .ico svg{stroke-width:2.1}
-.subnav{display:flex;background:var(--s2);border-radius:12px;padding:3px;margin:8px 0 18px}
-.subnav button{flex:1;background:none;border:none;border-radius:9px;padding:9px 6px;font-size:14px;font-weight:600;color:var(--muted)}
-.subnav button.act{background:var(--s1);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.25)}
-html[data-mode="light"] .subnav button.act{background:#fff}
 
 /* ── Titluri de secțiune: linie de caiet sub titlu ── */
-.stitle{font-size:16px;font-weight:600;color:var(--text);margin:26px 0 10px;padding-bottom:7px;border-bottom:1px solid var(--bd);display:flex;align-items:baseline;gap:8px}
-.stitle small,.stitle span{font-weight:400;color:var(--muted);font-size:13px}
 
 .gl-ico{width:34px;height:34px;border-radius:10px;background:var(--s2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .gl-ico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -219,7 +213,7 @@ html[data-mode="light"] .seg-btn.act{background:#fff}
 .sgroup-ico svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #pgExercitii .sgroup-ico,#sgProfil .sgroup-ico{color:var(--acc2)}
 #sgProgram .sgroup-ico,#pgMasuratori .sgroup-ico{color:var(--blue)}
-#sgTimer .sgroup-ico,#pgRealizari .sgroup-ico{color:var(--amber)}
+#sgTimer .sgroup-ico{color:var(--amber)}
 #sgNotif .sgroup-ico,#pgCorp .sgroup-ico{color:var(--purple)}
 #sgBackup .sgroup-ico,#pgCalendar .sgroup-ico{color:var(--green)}
 #sgInfo .sgroup-ico{color:var(--muted)}
@@ -229,8 +223,6 @@ html[data-mode="light"] .seg-btn.act{background:#fff}
 .sgroup-sub{font-size:13px;color:var(--muted);margin-top:1px}
 .sgroup-bd{display:none;padding:0 0 18px}
 .sgroup.open .sgroup-bd{display:block}
-.sgroup-bd .stitle{margin-top:16px;font-size:14px;color:var(--muted);border-bottom:none;padding-bottom:0}
-.sgroup-bd .stitle:first-child{margin-top:6px}
 .notif-row{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--bd)}
 .notif-row:last-child{border-bottom:none}
 .notif-lbl{font-size:15px;font-weight:500;flex:1}
@@ -290,24 +282,17 @@ input:checked + .slider:before{transform:translateX(20px);background:#fff}
 .item-am{font-size:12.5px;color:var(--muted)}
 .item-kc{font-size:13px;color:var(--muted);font-weight:600;white-space:nowrap}
 .note-box{border-left:3px solid var(--orange);padding:8px 12px;margin:12px 0;font-size:13.5px;color:var(--text);line-height:1.5}
-#hist-content:not(:empty),#nutMeals:not(:empty),#ghid-content:not(:empty){margin-bottom:10px}
+#hist-content:not(:empty),#nutMeals:not(:empty){margin-bottom:10px}
 #hist-content>.hist-card,#nutMeals>.meal-card{border:none;border-radius:0;margin:0;background:transparent}
 #hist-content>.hist-card+.hist-card,#nutMeals>.meal-card+.meal-card{border-top:1px solid var(--bd)}
 
 /* ── Jurnal (istoric) ── */
-.week-nav{display:flex;align-items:center;gap:8px;padding:4px 0 10px}
-.week-nav-btn{background:var(--s2);border:none;color:var(--text);width:42px;height:42px;border-radius:50%;font-size:20px;font-weight:700;flex-shrink:0}
-.week-nav-btn:disabled{opacity:.3}
-.week-nav-title{flex:1;text-align:center;font-size:15px;font-weight:600}
-.week-nav-sub{font-size:13px;color:var(--muted);margin-top:1px;font-weight:400}
 .hist-card{margin-bottom:0}
 .hist-card-hd{padding:13px 0;display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none}
 .hist-date-col{display:flex;flex-direction:column;align-items:center;width:42px;flex-shrink:0}
 .hist-date-day{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.04em}
 .hist-card.trained .hist-date-day{color:var(--acc2)}
 .hist-date-num{font-size:24px;font-weight:700;line-height:1}
-.hist-viz{display:flex;gap:3px;align-items:center;margin-top:6px}
-.hist-viz>div{height:5px;border-radius:2px}
 .hist-ton{font-size:22px;font-weight:700;line-height:1}
 .hist-ton-lbl{font-size:13px;color:var(--muted);margin-top:2px}
 .hist-card-bd{display:none;padding:0 0 10px}
@@ -321,13 +306,6 @@ input:checked + .slider:before{transform:translateX(20px);background:#fff}
 .hist-set.pr>small{color:inherit;opacity:.75}
 .hist-set:active{background:var(--s3)}
 .hist-set.pr{background:rgba(232,184,74,.14);color:var(--amber)}
-.ai-panel{border:1px solid var(--bd);border-radius:var(--r);margin-bottom:14px}
-.ai-strip,.hud-strip{display:none}
-.ai-ico{width:38px;height:38px;border-radius:10px;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;color:var(--purple)}
-.ai-ico svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.ai-ttl{font-weight:600;font-size:15px}
-.ai-btn-main{flex:1;text-align:center;background:var(--acc-solid);color:var(--acc-fg);border:none;border-radius:11px;padding:12px;font-size:14px;font-weight:700}
-.ai-btn-ghost{flex:0 0 auto;border:1px solid var(--bd2);background:transparent;border-radius:11px;padding:12px 14px;font-size:14px;font-weight:600;color:var(--text)}
 .vol-row{margin-bottom:12px}
 .vol-hd{display:flex;align-items:baseline;gap:7px;margin-bottom:5px}
 .vol-name{font-size:14px;font-weight:600}
@@ -367,17 +345,6 @@ input:checked + .slider:before{transform:translateX(20px);background:#fff}
 .meas-unit{font-size:12px;color:var(--muted);font-weight:600}
 .meas-date{border:1px solid var(--acc);border-radius:10px;padding:10px 12px;margin-bottom:10px}
 
-.ach-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd)}
-.ach-row:last-child{border-bottom:none}
-.ach-ico{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
-.ach-ico.on{background:var(--acc-soft);border:1px solid var(--acc)}
-.ach-ico.off{background:var(--s2);opacity:.55;filter:grayscale(.8)}
-.ach-name{font-size:14px;font-weight:600}
-.ach-row.off .ach-name{color:var(--muted)}
-.ach-date{font-size:13px;color:var(--acc2);font-weight:700;flex-shrink:0}
-.ach-prog{font-size:13px;color:var(--muted);font-weight:700;flex-shrink:0}
-.ach-bar{height:3px;border-radius:2px;background:var(--s2);overflow:hidden;margin-top:6px}
-.ach-bar>div{height:100%;background:var(--acc)}
 
 .g-row{display:flex;gap:10px;margin-bottom:7px;font-size:14px;line-height:1.5}
 .g-lbl{font-weight:700;color:var(--muted);font-size:12px;width:56px;flex-shrink:0;padding-top:2px}
@@ -433,8 +400,6 @@ input:checked + .slider:before{transform:translateX(20px);background:#fff}
 .modal-inputs input{width:84px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;font-size:24px;font-weight:700;text-align:center;padding:10px 6px;font-family:var(--fd)}
 .modal-inputs input:focus{outline:none;border-color:var(--acc)}
 .modal-inputs span{color:var(--muted);font-weight:600}
-.modal-btns{display:flex;gap:8px;flex-wrap:wrap}
-.modal-btns .btn{flex:1;margin-bottom:0;min-width:45%}
 @keyframes sheetUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 @media (max-width:599px){
   .modal{align-items:flex-end;padding:0}
@@ -478,7 +443,7 @@ body:has(#rirPrompt.show) .toast{bottom:calc(240px + env(safe-area-inset-bottom)
 .undo-toast.pr .u-bar{background:var(--amber)}
 html[data-mode="light"] .toast,html[data-mode="light"] .undo-toast,html[data-mode="light"] .rest-timer{background:#fff;box-shadow:0 12px 30px rgba(30,27,22,.18)}
 
-.mode-btn,.day-pill,.dp-btn,.skip-pill,.seg-btn,.subnav button{cursor:pointer}
+.mode-btn,.day-pill,.dp-btn,.skip-pill,.seg-btn{cursor:pointer}
 
 /* ── Ecrane înguste ── */
 @media (max-width:370px){
@@ -646,7 +611,6 @@ body.in-session .ss-dock:has(>.show),body.in-session .ss-dock.on{display:flex}
 .pl-bars i{width:4px;background:var(--bd2);border-radius:1px}
 .pl-bars i.l{background:var(--acc)}
 
-#ghid-content .ag-row{gap:12px}
 .gh-chev{color:var(--muted2);flex-shrink:0}
 
 /* Progres → Evoluție */
@@ -656,7 +620,7 @@ body.in-session .ss-dock:has(>.show),body.in-session .ss-dock.on{display:flex}
 .pg-n{font-family:var(--fd);font-weight:700;font-size:48px;line-height:1;letter-spacing:-.02em;margin:4px 0 3px;font-variant-numeric:tabular-nums}
 .pg-n small{font-size:22px;color:var(--muted);margin-left:4px;font-weight:600}
 .pg-d{font-size:13.5px;color:var(--muted)}
-.pg-d em,.hist-meta em,#weekSummary em{font-style:normal;font-weight:600}
+.pg-d em,.hist-meta em{font-style:normal;font-weight:600}
 
 .pg-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .pg-tile{min-width:0;background:var(--s1);border:1px solid var(--bd);border-radius:16px;padding:10px 12px;box-shadow:var(--shadow);text-align:left;color:var(--text);font:inherit}
@@ -681,21 +645,15 @@ body.in-session .ss-dock:has(>.show),body.in-session .ss-dock.on{display:flex}
 .rb-rowlink.pg-jur .nw{white-space:nowrap}
 .rb-stats:has(+.pg-jur){border-bottom:0}
 .rb-stats+.pg-jur{border-top:1px solid var(--line)}
-.ai-panel.jur-ai{margin-top:26px}
-#tab-istoric .week-nav{padding-top:14px}
 /* Progres → Jurnal */
 #weekSummary{font-size:13px;color:var(--muted);text-align:center;margin-bottom:12px}
 .hist-mid{flex:1;min-width:0}
 .hist-ttl{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hist-meta{font-size:13px;color:var(--muted);margin-top:2px}
-.hist-viz i{display:block;height:5px;border-radius:2px;background:var(--c,var(--acc));min-width:6px}
 .hist-right{text-align:right;flex-shrink:0}
 .hist-ton-lbl{white-space:nowrap}
 .pr-tag{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;color:var(--amber);margin-left:7px;vertical-align:1px}
 .pr-tag .svi,.hist-set .svi{width:13px;height:13px;vertical-align:-2px}
-.hist-ex{position:relative}
-.hist-ex::before{content:'';position:absolute;left:44px;top:12px;bottom:12px;width:3px;border-radius:2px;background:var(--c,transparent)}
-.hist-ex.skip::before,.hist-ex.note::before{display:none}
 .hist-ex-nm span{color:var(--muted);font-weight:400;font-size:13px}
 .hist-set.add{background:transparent;color:var(--amber);border:1px dashed rgba(232,184,74,.5)}
 .hist-ex.skip .hist-ex-nm{color:var(--muted);margin-bottom:0}
@@ -727,7 +685,6 @@ body.in-session .ss-dock:has(>.show),body.in-session .ss-dock.on{display:flex}
 .help{font-size:13px;color:var(--muted);line-height:1.5;margin:8px 0}
 .help.c{text-align:center}
 .help b,.help strong{color:var(--text);font-weight:600}
-.ai-ico svg{width:20px;height:20px}
 
 /* Nutriție */
 .nt-days{margin-bottom:14px}
@@ -893,7 +850,6 @@ a{color:var(--acc)}
 .nb .ico,.nb.act .ico{background:none;width:auto}
 .nb.act{color:var(--acc);font-weight:700}
 /* Titluri de secțiune */
-.stitle{font-weight:700;color:var(--text);border-bottom-color:var(--line)}
 /* Butoane: unul plin (rază 8), restul pastile cu contur */
 .btn{border-radius:8px;min-height:54px;padding:14px 18px;font-size:17px;font-weight:700;transition:none}
 .btn:active{transform:none;filter:none;opacity:.85}
@@ -902,9 +858,9 @@ a{color:var(--acc)}
 .btn-ghost:active{background:var(--acc-soft)}
 .btn-danger{background:none;border:1.5px solid currentColor;border-radius:999px;min-height:46px;padding:10px 18px;font-size:16px;font-weight:600}
 .note-btns .btn{min-height:46px}
-.seg,.subnav{background:none;padding:0;gap:6px;border-radius:0}
-.seg-btn,.subnav button{border:1.5px solid var(--acc);color:var(--acc);border-radius:999px;min-height:40px;padding:8px 12px;font-size:14.5px;font-weight:600;box-shadow:none}
-.seg-btn.act,.subnav button.act,html[data-mode="light"] .seg-btn.act,html[data-mode="light"] .subnav button.act{background:var(--acc);color:var(--acc-fg);box-shadow:none}
+.seg{background:none;padding:0;gap:6px;border-radius:0}
+.seg-btn{border:1.5px solid var(--acc);color:var(--acc);border-radius:999px;min-height:40px;padding:8px 12px;font-size:14.5px;font-weight:600;box-shadow:none}
+.seg-btn.act,html[data-mode="light"] .seg-btn.act{background:var(--acc);color:var(--acc-fg);box-shadow:none}
 .mode-btn{background:none;border:1.5px solid var(--acc);color:var(--acc);border-radius:999px;min-height:46px;padding:10px;font-size:15px}
 .mode-btn.sel{background:var(--acc);color:var(--acc-fg);border-color:var(--acc)}
 .skip-pill,.date-quick-btn{background:none;border:1.5px solid var(--acc);color:var(--acc);border-radius:999px}
@@ -966,7 +922,6 @@ input:checked + .slider:before{background:var(--acc-fg)}
 .thm-lum .mode-btn{padding:8px 4px;font-size:14.5px}
 /* Iconițe mici în locul emoji-urilor */
 .ri{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.25em}
-.ach-ico svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* ══════════════════════════════════════════════════════════════════
    REGISTRU BLEUMARIN, lotul 2 (v142): AZI. Clasele noi poartă prefixul rb-.
@@ -1256,7 +1211,6 @@ body.on-plan .hdr-title{margin:0;font-size:14px;font-weight:400;line-height:1.3;
 body.on-plan .settings-gear{top:calc(env(safe-area-inset-top) + 7px);right:10px}
 body.on-plan .install-hint,body.plan-sub .hdr{display:none!important}
 #tab-program{padding-top:0}
-#tab-program .subnav{display:none}
 #tab-program .rb-coach{padding-top:8px}
 .rb-say0{min-height:0}
 .rb-head0{padding-bottom:0}
@@ -1419,8 +1373,6 @@ body.rz-on .upd-pill{bottom:calc(88px + env(safe-area-inset-bottom))}
 .rb-rzcard{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin-top:14px;padding:14px 16px;border:0;border-radius:8px;background:var(--warm);color:var(--text);text-align:left;font-family:inherit;font-size:17px;font-weight:700}
 .rb-rzcard small{display:block;font-size:14px;font-weight:400;color:var(--muted)}
 .rb-rzcard svg{flex:none;color:var(--acc)}
-.rb-prw.rz-next{border-top:0;border-bottom:1px solid var(--line);min-height:50px}
-.rb-prw.rz-next>span:first-child{color:var(--text)}
 .rz-h{margin:6px 0 2px;font-size:42px;line-height:1.05;font-weight:700}
 .rz-jn{display:block;font-size:17px;line-height:1.3;font-weight:400;color:var(--muted)}
 .rz-big{display:block;width:100%;margin-top:18px;padding:18px 0;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:none;color:var(--text);text-align:left;font-family:inherit}
@@ -1509,7 +1461,6 @@ body.on-nut .install-hint,body.nut-sub .hdr{display:none!important}
    ═══════════════════════════════════════════════════════════════ */
 body.on-set .hdr,body.on-set .install-hint{display:none!important}
 .set-sub[hidden],.rb-setrow[hidden]{display:none!important}
-.set-lab{padding-top:22px}
 .rb-prows.set-after{border-top:0}
 .rb-tog2{min-height:58px;padding:6px 0}
 .rb-tog small{display:block;font-size:14px;line-height:1.3;color:var(--muted)}
@@ -1632,12 +1583,11 @@ a.rb-rowlink{box-sizing:border-box;text-decoration:none}
 .rb-bigchart:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .rb-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .rb-chhint{margin:2px 0 0;font-size:13px;color:var(--muted);text-align:center}
-.rb-ex strong.sp{display:flex;align-items:center;gap:8px}
+.rb-ex strong.sp{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .rb-spark{flex:none;display:block}
 .rb-prw b.sp{display:flex;align-items:center;gap:10px}
 .rb-prw.tap{cursor:pointer}
 .rb-mcol{display:flex;flex-direction:column;align-items:flex-end}
-@media (max-width:359px){.rb-ex .rb-spark{display:none}}
 .rb-three.rb-rng{grid-template-columns:.9fr .9fr 1.25fr}
 #prog-content .rb-three .rb-pill,#progres-content .rb-three .rb-pill{padding:0 4px;min-width:0;font-size:15px}
 .rb-chsay{margin:10px 0 0;font-size:16px;line-height:1.35}
@@ -2185,6 +2135,106 @@ body.on-azi .hdr.cu-ins .hdr-wk[aria-hidden]{display:none}
 .ac-nm{min-width:0;overflow-wrap:anywhere;font-weight:600}
 .ac-done{margin-top:14px}
 #acBox .rb-pill:disabled{opacity:.55}
+/* ════════ v220: TRECEREA DE FINEȚE ════════
+   Un singur ritm pe toate ecranele din Plan, Progres, Nutriție, Setări și Jurnal: 22 px deasupra unei secțiuni, 16 px sub antet sau
+   sub vorba antrenorului. Eticheta (.rb-lab) nu-și mai pune singură distanța în style: vine de aici. Rezumatele au așezarea lor. */
+body:not(.rz-on) :is(#tab-program,#tab-progres,#tab-nutritie,#tab-setari,#tab-istoric) .rb-lab{padding-top:22px}
+body:not(.rz-on) :is(#tab-program,#tab-progres,#tab-nutritie,#tab-setari,#tab-istoric) :is(.rb-head,.rb-coach)+.rb-lab{padding-top:16px}
+#tab-nutritie,#tab-setari{padding-top:0}
+#tab-nutritie .rb-coach{padding-top:8px}
+.rb-prows0{border-top:0;padding-top:6px}
+.rb-nrow{padding:8px 0;box-sizing:border-box}
+/* titlurile de secțiune rămase din aspectul vechi arată ca eticheta */
+:is(#volumePanel,#digestBody,#nutOld,#digestBilant) .ag-st{margin:22px 0 0;padding-bottom:8px;font-size:14px;font-weight:400;color:var(--muted)}
+:is(#volumePanel,#digestBody,#nutOld,#digestBilant) .ag-st span{font-size:14px;font-weight:400}
+.chart-empty{border:0;padding:22px 0;text-align:left;font-size:16px;color:var(--text)}
+/* Jurnalul */
+#tab-istoric .week-nav{padding:14px 0 4px}
+.week-nav b{display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.25}
+.week-nav small{font-size:14px;font-weight:400;color:var(--muted)}
+#weekSummary{font-size:14px;line-height:1.4;margin:0 0 10px}
+#weekSummary:empty{display:none}
+#hist-content>.hist-card+.hist-card{border-top-color:var(--line)}
+#hist-content>.hist-card:first-child{border-top:1px solid var(--line)}
+.hist-card-hd{gap:10px;min-height:66px;padding:8px 0;box-sizing:border-box}
+.hist-date-col{width:34px;align-items:flex-start}
+.hist-date-day{font-weight:400;font-size:14px;letter-spacing:0}
+.hist-card.trained .hist-date-day{color:var(--muted)}
+.hist-date-num{font-size:20px}
+.hist-ttl{font-size:17px;font-weight:600;white-space:normal;line-height:1.2}
+.hist-meta{font-size:14px}
+.hist-ton{font-size:18px;font-weight:600}
+.hist-ton-lbl{font-size:14px}
+.pr-tag{font-size:14px}
+.hist-card-bd{padding:0 0 14px}
+.hist-ex{padding:9px 0;border-bottom:0;font-size:16px}
+.hist-ex-nm span{font-size:14px}
+.hist-ex.note{font-size:14px;padding:10px 0 0;border-left:0;margin:0}
+.hist-sets{gap:6px}
+.hist-set{background:none;border:1.5px solid var(--line);border-radius:8px;min-height:40px;padding:5px 8px;font-size:15px}
+.hist-set.pr{background:var(--warm);background:color-mix(in srgb,var(--sun) 28%,var(--bg));border-color:transparent;color:var(--text)}
+.hist-set.pr .svi{color:var(--text)}
+.hist-set.add{border:1.5px solid var(--line);color:var(--acc)}
+.hist-ex.skip .hist-ex-nm span{color:var(--muted)}
+.hist-addex{padding:0}
+.hist-other{margin:12px 0 0;font-size:15px}
+.hist-other .rb-chlink{font-size:15px}
+.vol-panel{margin:0}
+.vol-row{margin-bottom:14px}
+.vol-name{font-size:16px;font-weight:500}
+.vol-name::before{display:none}
+.vol-status,.vol-status.ok,.vol-status.low,.vol-status.high{background:none;padding:0;font-size:14px;font-weight:400;color:var(--muted)}
+.vol-status.low{color:var(--text);font-weight:600}
+.vol-val small{font-size:14px;font-weight:400}
+.vol-track{height:10px;border-radius:5px;overflow:hidden}
+.vol-fill{top:0;bottom:0;left:0;border-radius:5px}
+.vol-proj{border:0;opacity:.35;background:var(--c,var(--acc))}
+.vol-band{border-style:solid;border-width:0 0 0 1.5px;border-color:var(--green)}
+.vol-band:not(.open){border-right-width:1.5px}
+.vol-hint{background:none;padding:0;border-radius:0;margin-top:14px;font-size:16px;line-height:1.4}
+.vol-note{font-size:14px;line-height:1.4}
+.vol-facts .vol-note{font-size:16px}
+.vol-facts .vol-note b{font-weight:400;color:var(--muted)}
+.jur-rez{margin-top:22px}
+.jur-ai{margin-bottom:16px}
+.jur-ai .rb-lab{border:0}
+.jur-ai .rb-pnote{padding:0 0 12px}
+.jur-ai .export-box{margin:12px 0 0}
+/* rezumatul săptămânii și corectarea unui set */
+.modal-ttl{margin-bottom:10px}
+.modal-sub{font-size:14px}
+.modal-ttl+.modal-sub{margin-top:-6px}
+.sh-done1{margin:16px 0 0}
+#setDespre .rb-setrow.first{border-top:0}
+.rb-fin{height:56px;box-sizing:border-box;border:1.5px solid var(--line);border-radius:8px;background:var(--s1);text-align:center;margin-top:2px}
+.dg-btns{margin-top:18px}.dg-btns .rb-pill{padding:0 10px}
+#editModal .modal-inputs{margin:4px 0 16px}
+#editModal .modal-inputs input{height:58px;border:1.5px solid var(--line);border-radius:8px;box-sizing:border-box;width:92px}
+#editModal .modal-inputs span{font-size:16px;font-weight:400}
+#editDel{margin-top:4px}
+.pg-tile{border-radius:8px;box-shadow:none;border-color:var(--line)}
+.pg-l,.pg-d,.pg-tile span,.dg-bar span{font-size:14px}
+.pg-l{font-weight:400}
+/* măsurătorile și ecranele pentru avansați */
+.meas-field,.meas-date{border:0;padding:0;border-radius:0}
+.meas-date{margin:14px 0 12px}
+.meas-grid{gap:12px}
+.meas-lbl,.meas-unit,.nt-grid label{font-size:14px;font-weight:400;text-transform:none;letter-spacing:0}
+.select-box{background-color:var(--s1);border:1px solid var(--line)}
+.meas-in,.select-box{min-height:46px;border-radius:8px;box-sizing:border-box}
+#pgExercitii .sgroup-bd,#pgCalendar .sgroup-bd,#nutOld:not([hidden]){padding-top:16px}
+.dg-row .nt-kc{margin-left:auto}
+.hm-months{margin-left:24px}
+.hm-months span{font-size:13px;line-height:18px;height:18px}
+.hm-days{width:21px}
+.hm-days span{font-size:13px}
+.hm-leg{font-size:14px;margin-top:12px}
+.ag-rt{font-size:16px;font-weight:500}
+.ag-rs,.ag-rv>small{font-size:14px}
+.ag-rv b small{font-size:14px}
+.pr-rank{font-size:15px;font-weight:400;color:var(--muted)}
+.pr-row.top .pr-rank{color:var(--muted)}
+.item-am,.item-kc{font-size:14px}
 </style>
 </head>
 <body class="on-azi">
@@ -2308,7 +2358,7 @@ b.innerHTML='<div class="b-land"><svg viewBox="0 -213 390 343"><path fill="'+c[0
   </div>
 </div>
 
-<div id="tab-program" class="sec"><div class="subnav"><button data-tab="program" onclick="showTab('program')">Săptămâna</button><button data-tab="ghid" onclick="showTab('ghid')">Exerciții</button></div>
+<div id="tab-program" class="sec">
 <div id="prog-content"></div></div>
 
 <div id="tab-progres" class="sec">
@@ -2321,7 +2371,6 @@ b.innerHTML='<div class="b-land"><svg viewBox="0 -213 390 343"><path fill="'+c[0
       <div class="sgroup-chev" aria-hidden="true"></div>
     </div>
     <div class="sgroup-bd">
-      <div style="height:12px"></div>
       <select class="select-box" id="exerSelect" aria-label="Alege exercițiul">
         <option value="">— Alege exercițiu —</option>
       </select>
@@ -2340,7 +2389,7 @@ b.innerHTML='<div class="b-land"><svg viewBox="0 -213 390 343"><path fill="'+c[0
         <div id="exerChart"></div>
         <div id="exerStats" style="margin-top:10px"></div>
       </div>
-      <div class="stitle">Recorduri personale</div>
+      <div class="rb-lab"><span>Recorduri personale</span><span>estimat din seturile tale</span></div>
       <div id="prList"></div>
     </div>
   </div>
@@ -2352,20 +2401,7 @@ b.innerHTML='<div class="b-land"><svg viewBox="0 -213 390 343"><path fill="'+c[0
       <div class="sgroup-chev" aria-hidden="true"></div>
     </div>
     <div class="sgroup-bd">
-      <div class="rb-lab"><span>Harta</span><span>mai închis = mai mult ridicat</span></div>
       <div id="heatmapWrap"></div>
-    </div>
-  </div>
-
-  <div class="sgroup" id="pgRealizari">
-    <div class="sgroup-hd" onclick="this.parentElement.classList.toggle('open');pgRerender('pgRealizari')">
-      <div class="sgroup-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="14.5" r="5.5"/><path d="M8.5 3l3.5 6 3.5-6"/></svg></div>
-      <div style="flex:1;min-width:0"><div class="sgroup-ttl">Realizări</div><div class="sgroup-sub" id="pgAchSub">Praguri atinse pe drum</div></div>
-      <div class="sgroup-chev" aria-hidden="true"></div>
-    </div>
-    <div class="sgroup-bd">
-      <div class="rb-lab" style="padding-top:18px"><span>Realizări</span><span id="pgAchSub2"></span></div>
-      <div id="achWrap"></div>
     </div>
   </div>
 
@@ -2381,7 +2417,7 @@ b.innerHTML='<div class="b-land"><svg viewBox="0 -213 390 343"><path fill="'+c[0
       <button class="rb-pill" id="measFormToggle" onclick="toggleMeasForm()" aria-expanded="false"><span id="measFormLabel">Notez măsurătorile</span></button>
       <div class="date-drawer" id="measFormWrap">
       <div class="meas-date">
-        <div class="meas-lbl">DATA</div>
+        <div class="meas-lbl">Data</div>
         <input class="meas-in" type="date" id="measDate" aria-label="Data măsurătorii">
       </div>
       <div class="meas-grid">
@@ -2449,7 +2485,7 @@ b.innerHTML='<div class="b-land"><svg viewBox="0 -213 390 343"><path fill="'+c[0
         <div id="bodyStats" style="margin-top:10px"></div>
       </div>
 
-      <div class="rb-lab" style="padding-top:18px"><span>Greutate și masă slabă</span><span></span></div>
+      <div class="rb-lab"><span>Greutate și masă slabă</span><span></span></div>
       <p class="rb-pnote" style="padding-top:0">Cel mai bine e când greutatea scade, iar masa slabă rămâne la fel sau crește: atunci pierzi grăsime, nu mușchi.</p>
       <div class="chart-wrap">
         <div id="recompChart"></div>
@@ -2477,37 +2513,22 @@ b.innerHTML='<div class="b-land"><svg viewBox="0 -213 390 343"><path fill="'+c[0
 <div id="tab-istoric" class="sec">
 <section class="rb-head cool rb-bleed"><button class="rb-back" onclick="jurBack()"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>Înapoi la Progres</button><div class="rb-ttl"><svg width="44" height="34" viewBox="0 0 44 34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l3 3 5-6M8 22l3 3 5-6M22 10h14M22 23h14"/></svg><span><h1>Jurnal</h1><small>tot ce ai notat, pe săptămâni</small></span></div></section>
   <!-- v201: Jurnalul se deschide pe săptămână și pe zilele ei (pentru ele vii aici); ce ai lucrat, rezumatul și exportul pentru AI vin după -->
-  <div class="week-nav">
-    <button class="week-nav-btn" id="weekPrev" onclick="changeWeek(-1)" aria-label="Săptămâna anterioară">‹</button>
-    <div class="week-nav-title">
-      <div id="weekTitle">Săptămâna curentă</div>
-      <div class="week-nav-sub" id="weekRange"></div>
-    </div>
-    <button class="week-nav-btn" id="weekNext" onclick="changeWeek(1)" aria-label="Săptămâna următoare">›</button>
+  <div class="week-nav rb-calnav">
+    <button id="weekPrev" onclick="changeWeek(-1)" aria-label="Săptămâna anterioară"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg></button>
+    <b><span id="weekTitle">Săptămâna curentă</span><small id="weekRange"></small></b>
+    <button id="weekNext" onclick="changeWeek(1)" aria-label="Săptămâna următoare"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
   </div>
   <div id="weekSummary"></div>
   <div id="hist-content"></div>
   <div id="volumePanel"></div>
 
-  <div class="stitle">Rezumatul săptămânii</div>
-  <button class="btn btn-ghost" onclick="showWeeklyDigest(currentWeekOffset)">Vezi rezumatul săptămânii afișate</button>
+  <div class="rb-prows jur-rez"><div class="rb-prow"><button class="rb-rowlink" onclick="showWeeklyDigest(currentWeekOffset)"><span>Rezumatul săptămânii<small>cifrele, cum te-ai simțit și ce urmează</small></span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button></div></div>
 
   <div class="ai-panel jur-ai">
-    <div class="ai-strip"></div>
-    <div style="padding:14px;display:flex;flex-direction:column;gap:10px">
-      <div style="display:flex;align-items:center;gap:10px">
-        <div class="ai-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg></div>
-        <div style="flex:1;min-width:0">
-          <div class="ai-ttl">ANTRENORUL AI</div>
-          <div class="help">Tot istoricul, gata de analiză — lipește-l în Claude sau orice AI</div>
-        </div>
-      </div>
-      <div style="display:flex;gap:8px">
-        <button class="ai-btn-main" onclick="doExport()">Generează exportul</button>
-        <button class="ai-btn-ghost" onclick="copyExport()">Copiază</button>
-      </div>
-      <div class="export-box" id="exportBox" style="display:none;margin-bottom:0">Apasă butonul pentru a genera exportul complet.</div>
-    </div>
+    <div class="rb-lab"><span>Tot istoricul, pentru un AI</span><span>Claude sau altul</span></div>
+    <p class="rb-pnote">Un text cu tot ce ai notat. Îl lipești acolo și întrebi ce vrei.</p>
+    <div class="rb-two"><button class="rb-pill" onclick="copyExport()">Copiez textul</button><button class="rb-pill" onclick="doExport()">Îl văd</button></div>
+    <div class="export-box" id="exportBox" style="display:none">Apasă butonul pentru a genera exportul complet.</div>
   </div>
 </div>
 
@@ -2518,7 +2539,7 @@ b.innerHTML='<div class="b-land"><svg viewBox="0 -213 390 343"><path fill="'+c[0
   <div id="setCulori" class="set-sub" hidden>
     <div class="rb-lab"><span>Culoare</span><span id="themeCur"></span></div>
     <div class="thm-tiles" id="themeRow"></div>
-    <div class="rb-lab" style="padding-top:20px"><span>Luminozitate</span></div>
+    <div class="rb-lab"><span>Luminozitate</span></div>
     <div class="thm-lum" id="modeRow"></div>
     <p class="rb-pnote">Contrast înseamnă alb și negru, pentru cine vede mai greu. Ca telefonul înseamnă deschis ziua și închis când telefonul trece pe închis.</p>
   </div>
@@ -2531,7 +2552,6 @@ b.innerHTML='<div class="b-land"><svg viewBox="0 -213 390 343"><path fill="'+c[0
       </div>
       <label class="sw"><input type="checkbox" id="restTimerToggle" aria-label="Cronometrul de pauză" onchange="toggleRestTimer()"><span class="slider"></span></label>
     </div>
-    <p class="rb-pnote">Dacă ieși din antrenament în timpul pauzei, ceasul vine cu tine jos, pe orice ecran. „Înapoi la antrenament” te duce exact unde erai. După pauză, cât antrenamentul e început, rămâne doar rândul acesta, ca să te întorci dintr-o atingere. Butonul „înapoi” al telefonului te scoate din antrenament, nu din aplicație, iar ceasul merge mai departe și dacă închizi aplicația.</p>
     <div class="notif-row" id="restTimerDurRow">
       <div style="flex:1">
         <div class="notif-lbl">Cât ține pauza</div>
@@ -2581,8 +2601,8 @@ b.innerHTML='<div class="b-land"><svg viewBox="0 -213 390 343"><path fill="'+c[0
       <label class="sw"><input type="checkbox" id="restTimerBg" aria-label="Sună și cu ecranul stins" onchange="toggleRestTimerBg()"><span class="slider"></span></label>
     </div>
     <button class="rb-pill set-wide rest-test" id="restTestBtn" onclick="testRestAlarm()">Încerc 10 secunde cu ecranul stins</button>
-    <details class="ss-more"><summary>Jurnalul alarmei</summary><pre class="rest-diag" id="restDiag" data-noi18n></pre></details>
-    <p class="rb-pnote">Sunetul merge pe volumul media al telefonului, nu pe cel de sonerie. Dacă la probă nu sună cu ecranul stins, fă o captură a jurnalului de mai sus.</p>
+    <details class="ss-more"><summary>Dacă ieși din antrenament în pauză</summary><p class="rb-pnote">Ceasul vine cu tine jos, pe orice ecran. „Înapoi la antrenament” te duce exact unde erai. După pauză, cât antrenamentul e început, rămâne doar rândul acesta, ca să te întorci dintr-o atingere. Butonul „înapoi” al telefonului te scoate din antrenament, nu din aplicație, iar ceasul merge mai departe și dacă închizi aplicația.</p></details>
+    <details class="ss-more"><summary>Dacă nu se aude</summary><p class="rb-pnote">Sunetul merge pe volumul media al telefonului, nu pe cel de sonerie. Dacă la probă nu sună cu ecranul stins, fă o captură a jurnalului de mai jos.</p><pre class="rest-diag" id="restDiag" data-noi18n></pre></details>
   </div>
 
   <div id="setMemento" class="set-sub" hidden>
@@ -2660,12 +2680,12 @@ b.innerHTML='<div class="b-land"><svg viewBox="0 -213 390 343"><path fill="'+c[0
       <label class="sw"><input type="checkbox" id="backupPhotosToggle" aria-label="Pozele de progres în copie" checked onchange="toggleBackupPhotos()"><span class="slider"></span></label>
     </div>
 
-    <div class="rb-lab" style="padding-top:20px"><span>Copiile făcute singure</span><span>ultimele 7 zile</span></div>
+    <div class="rb-lab"><span>Copiile făcute singure</span><span>ultimele 7 zile</span></div>
     <p class="rb-pnote set-p0">Aplicația păstrează singură, în fiecare zi, o copie pe telefonul ăsta. Dacă se strică ceva, te întorci la una dintre ele.</p>
     <div id="snapList"><div class="help c">Se încarcă…</div></div>
 
     <div id="fsaWrapper" style="display:none">
-      <div class="rb-lab" style="padding-top:20px"><span>Sincronizare cu un fișier</span><span>doar pe calculator</span></div>
+      <div class="rb-lab"><span>Sincronizare cu un fișier</span><span>doar pe calculator</span></div>
       <div class="drive-card" id="fsaCard">
         <div class="drive-status" id="fsaStatus">Deconectat</div>
         <div class="drive-sub" id="fsaSub">
@@ -2693,46 +2713,9 @@ b.innerHTML='<div class="b-land"><svg viewBox="0 -213 390 343"><path fill="'+c[0
     <div class="rb-setrow"><span>Pusă pe ecranul principal</span><span id="infoPwa">verific…</span></div>
     <div class="rb-setrow"><span>Notificări</span><span id="infoNotif">verific…</span></div>
     <div class="rb-setrow"><span>Sincronizare</span><span id="infoSync">verific…</span></div>
-    <div class="rb-setrow"><span>Rânduri în jurnal</span><span id="infoRows">—</span></div>
     <p class="rb-pnote" id="infoSwWait" hidden></p>
     <p class="rb-pnote">Aplicația caută singură o versiune nouă de câte ori o deschizi. Când apare una, primești butonul „Versiune nouă”; în timpul antrenamentului așteaptă până termini, ca să nu te scoată din el.</p>
     <button class="rb-pill set-wide" style="margin-top:14px" id="infoSwBtn" onclick="manualUpdateCheck()">Caut o versiune nouă acum</button>
-  </div>
-</div>
-
-<div id="tab-ghid" class="sec">
-<div class="subnav"><button data-tab="program" onclick="showTab('program')">Săptămâna</button><button data-tab="ghid" onclick="showTab('ghid')">Exerciții</button></div>
-  <div class="stitle">Principii dovedite (cercetare 2020-2025)</div>
-  <div class="card" id="principiiCard">
-    <div class="card-hd" onclick="document.getElementById('principiiCard').classList.toggle('open')">
-      <div class="card-ico" style="color:var(--purple)"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6.5L4.5 19a1.5 1.5 0 0 0 1.3 2.2h12.4a1.5 1.5 0 0 0 1.3-2.2L14 9.5V3"/><path d="M7 15h10"/></svg></div>
-      <div style="flex:1"><div class="card-ttl">De ce e construit programul așa</div><div class="card-sub">7 principii din meta-analize recente</div></div>
-      <div class="card-chev" aria-hidden="true"></div>
-    </div>
-    <div class="card-bd"><div style="padding-top:10px;font-size:12px;line-height:1.6;color:var(--text)">
-      <p><strong>Amplitudine completă, cu accent pe întindere.</strong> Mușchiul crește cel mai mult lucrat în poziția întinsă — coboară adânc și controlat la fiecare exercițiu. (Wolf 2023, Kassiano 2023)</p>
-      <p><strong>Pauze: 90s la accesorii, 2-3 min la exercițiile de bază.</strong> Sub 60s pierzi creștere. Timerul "Auto" face asta pentru tine. (Singer 2024)</p>
-      <p><strong>Cât e destul.</strong> Pentru sănătate și formă: două zile de forță pe săptămână, cu tot corpul lucrat și cel puțin 4 seturi la împins, la tras și la picioare, din exerciții mari, care lucrează mai mulți mușchi odată. (OMS 2020, Iversen 2021) Pe lângă forță, cel puțin 150 de minute pe săptămână de mers alert sau altă mișcare care ridică pulsul: de aceea zilele fără antrenament sunt zile de mers. (OMS 2020, Momma 2022) Pentru creșterea mușchiului: 10–20 de seturi pe mușchi pe săptămână; peste, fiecare set aduce tot mai puțin. (Pelland 2025, 67 de studii)</p>
-      <p><strong>Cum face aplicația un program.</strong> Fiecare zi începe cu un exercițiu mare și are cel mult cinci exerciții (patru pentru cine abia începe). Un exercițiu stă într-o singură zi pe săptămână, ca antrenorul să-i poată urmări creșterea. Când ai cu ce, spatele primește și o tragere de sus, și una spre tine: lucrează părți diferite ale lui. Exercițiile fără greutate au ținte mai lungi, fiindcă primele repetări sunt ușoare. Un program făcut mai demult nu se schimbă singur: la sfârșit de ciclu antrenorul îți arată ce ar potrivi și de ce, iar tu hotărăști.</p>
-      <p><strong>Aceleași exerciții 6-12 săptămâni.</strong> Variația nu crește mușchiul — progresia da. De-asta ciclul de 8 săptămâni păstrează exercițiile fixe. (Kassiano 2024)</p>
-      <p><strong>Aproape de eșec, nu la eșec.</strong> Oprește-te cu 1-3 repetări "în rezervor" la majoritatea seturilor — crești la fel, recuperezi mai bine.</p>
-      <p><strong>"Tonifierea" = mușchi + mai puțină grăsime.</strong> Nu există exerciții care "doar tonifică" — aceleași mișcări construiesc mușchiul care dă forma fermă. Să devii masiv(ă) cere ani de surplus caloric intenționat; nu se întâmplă din greșeală, cu atât mai puțin în deficit. Femeile au de 10-15× mai puțin testosteron — frica de "mă fac prea mare" e cel mai costisitor mit din sală.</p>
-      <p><strong>Stânga vs. dreapta: partea slabă conduce.</strong> Diferențele de forță între brațe/picioare sunt normale (dominanta e mai puternică cu 5-10%). La gantere și exerciții pe o parte: începi cu partea slabă, iar cea puternică face EXACT aceleași repetări și kg — niciodată mai mult. Decalajul se închide singur în câteva săptămâni. Diferență mare (>20%) sau după accidentare → +1 set doar pe partea slabă.</p>
-    </div></div>
-  </div>
-
-  <div class="stitle">Ghid exerciții</div>
-  <p class="help">Apasă pentru detalii complete · sfaturile marcate cu autori = dovezi din studii</p>
-  <div id="ghid-content"></div>
-
-  <div class="stitle">Biblioteca completă</div>
-  <div class="card" id="libCard">
-    <div class="card-hd" onclick="toggleLib()">
-      <div class="card-ico"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5V5.5"/></svg></div>
-      <div style="flex:1;min-width:0"><div class="card-ttl">Toate exercițiile din bibliotecă</div><div class="card-sub">inclusiv cele care nu-s în programul tău · grupate pe mușchi</div></div>
-      <div class="card-chev" aria-hidden="true"></div>
-    </div>
-    <div class="card-bd"><div id="libContent" style="padding-top:10px"></div></div>
   </div>
 </div>
 
@@ -2743,16 +2726,13 @@ b.innerHTML='<div class="b-land"><svg viewBox="0 -213 390 343"><path fill="'+c[0
     <div class="modal-ttl" id="editTtl">Editează set</div>
     <div class="modal-sub" id="editSub"></div>
     <div class="modal-inputs">
-      <input id="editReps" aria-label="Repetări" type="number" inputmode="numeric" enterkeyhint="next" min="0" max="99" placeholder="rep">
-      <span>rep ×</span>
-      <input id="editKg" aria-label="Kilograme" type="number" inputmode="decimal" enterkeyhint="done" step="0.5" min="0" max="999" placeholder="kg">
-      <span>kg</span>
+      <input id="editKg" aria-label="Kilograme" type="number" inputmode="decimal" enterkeyhint="next" step="0.5" min="0" max="999" placeholder="kg">
+      <span>kg ×</span>
+      <input id="editReps" aria-label="Repetări" type="number" inputmode="numeric" enterkeyhint="done" min="0" max="99" placeholder="rep">
+      <span>repetări</span>
     </div>
-    <div class="modal-btns">
-      <button class="btn btn-acc" onclick="saveEdit()">Salvează</button>
-      <button class="btn btn-danger" onclick="deleteEdit()">Șterge</button>
-      <button class="btn btn-ghost" onclick="closeEdit()">Anulează</button>
-    </div>
+    <button class="rb-primary c" onclick="saveEdit()">Salvează</button>
+    <button class="rb-textbtn rb-delbtn" id="editDel" onclick="deleteEdit()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h12M7.5 5V3h3v2M4.5 5l.8 10.5h7.4L13.5 5M7.5 8v5M10.5 8v5"/></svg><span>Șterg setul</span></button>
   </div>
 </div>
 
@@ -2768,11 +2748,8 @@ b.innerHTML='<div class="b-land"><svg viewBox="0 -213 390 343"><path fill="'+c[0
     <div class="modal-ttl" id="digestTitle">Săptămâna ta</div>
     <div class="modal-sub" id="digestPeriod"></div>
     <div id="digestBody"></div>
-    <button class="btn btn-acc" style="margin-top:12px" onclick="downloadDigestImage()">Salvează ca imagine</button>
-    <div class="btn-row" style="margin-top:8px">
-      <button class="btn btn-ghost" onclick="copyDigestText()">Copiază text</button>
-      <button class="btn btn-ghost" onclick="closeDigest()">Închide</button>
-    </div>
+    <div class="rb-two dg-btns"><button class="rb-pill" onclick="downloadDigestImage()">Păstrez ca imagine</button><button class="rb-pill" onclick="copyDigestText()">Copiez textul</button></div>
+    <button class="btn btn-ghost sh-done1" onclick="closeDigest()">Gata</button>
   </div>
 </div>
 
@@ -3776,8 +3753,8 @@ function showToast(msg,color,subtle){
 }
 
 // Titlul mare din antet urmează tabul: pe Azi salutul, în rest numele secțiunii
-var TAB_TITLES={nutritie:'Nutriție',program:'Plan',ghid:'Plan',progres:'Progres',istoric:'Progres',setari:'Setări'};
-var NAV_FOR={azi:0,sesiune:0,lista:0,dimineata:0,program:1,ghid:1,progres:2,istoric:2,nutritie:3};
+var TAB_TITLES={nutritie:'Nutriție',program:'Plan',progres:'Progres',istoric:'Progres',setari:'Setări'};
+var NAV_FOR={azi:0,sesiune:0,lista:0,dimineata:0,program:1,progres:2,istoric:2,nutritie:3};
 function setHeaderForTab(name){
   var t=document.getElementById('hdrTitle'),sub=document.querySelector('.hdr-sub');
   if(!t)return;
@@ -3795,7 +3772,7 @@ function showTab(name,btn){
   document.body.classList.toggle('in-session',sessionOpen);
   if(sessionOpen)wakeAcquire();else wakeRelease();
   sessDockMount(sessionOpen);
-  if(name==='setari'&&curTabName!=='setari'){setSt.from=({lista:'azi',dimineata:'azi',sesiune:'azi',istoric:'progres',ghid:'program'})[curTabName]||curTabName||'azi';setSt.fromY=setSt.from===curTabName?window.scrollY:0;}
+  if(name==='setari'&&curTabName!=='setari'){setSt.from=({lista:'azi',dimineata:'azi',sesiune:'azi',istoric:'progres'})[curTabName]||curTabName||'azi';setSt.fromY=setSt.from===curTabName?window.scrollY:0;}
   curTabName=name;
   var subScr=(name==='lista'||name==='dimineata');
   document.body.classList.toggle('on-azi',name==='azi');
@@ -3818,7 +3795,6 @@ function showTab(name,btn){
   document.getElementById('tab-'+name).classList.add('act');
   var ni=NAV_FOR[name==='setari'?setSt.from:name],nbs=document.querySelectorAll('.nb');
   if(ni!==undefined&&nbs[ni])nbs[ni].classList.add('act');
-  document.querySelectorAll('.subnav button').forEach(function(b){b.classList.toggle('act',b.getAttribute('data-tab')===name);});
   if(name==='istoric'){
     renderHistoric();
   }
@@ -4219,6 +4195,21 @@ var RB_BOLT='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"
 var RB_CHEV='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>';
 var RB_BACK='<svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>';
 var RB_CHECK='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l3 3 7-7"/></svg>';
+// v220: semnele ecranelor în care intri (Setări, Plan, Progres, Nutriție), toate pe aceeași pânză (44 × 34) și cu aceeași linie
+function rbIcL(d){return '<svg width="44" height="34" viewBox="0 0 44 34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';}
+var RB_GEAR_L=rbIcL('<path d="M6 10h17M33 10h5M6 24h5M21 24h17"/><circle cx="28" cy="10" r="4.6"/><circle cx="16" cy="24" r="4.6"/>'),
+  RB_DROP_L=rbIcL('<path d="M22 4c6 6.6 9.4 10.6 9.4 16a9.4 9.4 0 0 1-18.8 0c0-5.4 3.4-9.4 9.4-16z"/><path d="M22 24.4a4.4 4.4 0 0 0 4.4-4.4"/>'),
+  RB_CLOCK_L=rbIcL('<circle cx="22" cy="17" r="12.6"/><path d="M22 10v7l4.6 2.8"/>'),
+  RB_BELL_L=rbIcL('<path d="M12 24v-8a10 10 0 0 1 20 0v8M8 24h28M19 29.4h6"/>'),
+  RB_SHIELD_L=rbIcL('<path d="M22 4l12 4.4v8c0 7-4.8 11.4-12 13.6-7.2-2.2-12-6.6-12-13.6v-8z"/><path d="M17 16.6l3.6 3.6 6.4-7"/>'),
+  RB_PHONE_L=rbIcL('<rect x="13" y="3" width="18" height="28" rx="4"/><path d="M20 26h4"/>'),
+  RB_MAN_L=rbIcL('<circle cx="22" cy="10" r="5.6"/><path d="M10 30c.8-7 5.6-10 12-10s11.2 3 12 10"/>'),
+  RB_CALE_L=rbIcL('<rect x="8" y="6" width="28" height="24" rx="4"/><path d="M8 14h28M15 3v6M29 3v6"/>'),
+  RB_PLATE_L=rbIcL('<circle cx="22" cy="17" r="13"/><path d="M22 4v26M22 17h13"/>');
+// v220: un singur antet pentru orice ecran în care intri: înapoi, semnul, numele (același cu al rândului pe care l-ai atins) și o singură linie
+function rbHead(back,backLbl,icon,title,sub){
+  return '<section class="rb-head cool rb-bleed"><button class="rb-back" onclick="'+back+'">'+RB_BACK+backLbl+'</button><div class="rb-ttl">'+icon+'<span><h1>'+title+'</h1><small>'+sub+'</small></span></div></section>';
+}
 function rbSegs(n,done){var h='<span class="rb-segs" aria-hidden="true">';for(var i=0;i<n;i++)h+='<i class="'+(i<done?'on':'')+'"></i>';return h+'</span>';}
 function rbRow(title,sub,onclick,extra){return '<button class="rb-rowlink"'+(extra||'')+' onclick="'+onclick+'"><span>'+title+(sub?'<small>'+sub+'</small>':'')+'</span>'+RB_CHEV+'</button>';}
 function rbSp(a){return a.filter(Boolean).map(function(x){return '<span>'+x+'</span>';}).join(' ');}
@@ -5170,7 +5161,7 @@ function moveSheetHtml(){
   h+='<div class="rb-three rb-mvq"><button class="rb-pill" onclick="moveStep(10)">+10</button><button class="rb-pill" onclick="moveStep(20)">+20</button><button class="rb-pill" onclick="moveStep(30)">+30</button></div>';
   h+='<p class="rb-pnote">Se numără mersul alert, bicicleta, înotul, dansul: tot ce îți ridică pulsul, dar te lasă să vorbești. Plimbarea lentă nu intră.</p>';
   h+='<p class="rb-pnote"><b>De ce 150?</b> <span>Organizația Mondială a Sănătății recomandă cel puțin 150 de minute pe săptămână, pe lângă cele două zile de forță. Cine le face pe amândouă are cel mai mic risc de boală (Momma 2022).</span> <span>Antrenamentele cu greutăți se numără separat, în Jurnal.</span></p>';
-  return h+'<button class="rb-primary c" style="margin-top:16px" onclick="closeAziSheet()">Gata</button>';
+  return h+'<button class="btn btn-ghost sh-done1" onclick="closeAziSheet()">Gata</button>';
 }
 function moveDay(i){if(i>todayIdx())return;moveSt.di=i;moveSheetRefresh();}
 function moveStep(d){
@@ -5565,7 +5556,7 @@ function ssPlanMin(o){
 }
 function ssPlanRow(){
   var m=ssPlanMin({first:1}),on=ssSetting();
-  return '<div class="rb-lab" style="padding-top:20px"><span>Superseturi</span><span>opțional</span></div>'+
+  return '<div class="rb-lab"><span>Superseturi</span><span>opțional</span></div>'+
     planOpt('aziSub(planTimeSheet,\'time\');ssSheet()',on?'Pornite':'Oprite','<span>două exerciții pe rând, cu o singură pauză după ele</span>'+(m>0?' · <span>cam '+roCount(m,'minut','minute')+' mai puțin</span>':''),true);
 }
 function ssSheet(){
@@ -7161,7 +7152,7 @@ function animGrafic(unde){
 }
 
 // 8. Ecranele: înainte vin din dreapta, înapoi din stânga; filele de jos se schimbă pe loc. Foile coboară la închidere.
-var TAB_DEPTH={lista:1,dimineata:1,setari:1,istoric:1,ghid:1,sesiune:2};
+var TAB_DEPTH={lista:1,dimineata:1,setari:1,istoric:1,sesiune:2};
 function animDir(d){
   _anD=d>0?1:(d<0?-1:0);
   if(_anDQ||!_anD)return;
@@ -7173,6 +7164,11 @@ function animDir(d){
     if(e._an)e._an.cancel();
     e._an=misca(e,[{transform:'translateX('+28*d2+'px)',opacity:.4},{transform:'none',opacity:1}],220);
   });
+}
+// v220: săptămâna sau luna schimbată cu săgețile (Plan, Progres, Jurnal): alunecă doar ce s-a schimbat, în partea în care mergi
+function animPagina(sel,d){
+  if(!d||anOff())return;
+  document.querySelectorAll(sel).forEach(function(e){misca(e,[{transform:'translateX('+(d>0?18:-18)+'px)',opacity:.4},{transform:'none',opacity:1}],200);});
 }
 function animFoaieStop(m){if(m._an){var a=m._an;m._an=null;a.forEach(function(x){if(x)x.cancel();});}m.classList.remove('bye');}
 function animFoaieJos(m){
@@ -8300,11 +8296,11 @@ document.addEventListener('keydown',function(ev){
         if(ni){ni.focus();if(ni.select)ni.select();}
       }else{el.blur();}
     }
-  }else if(el.id==='editReps'){
-    ev.preventDefault();
-    var k=document.getElementById('editKg');
-    if(k){k.focus();if(k.select)k.select();}
   }else if(el.id==='editKg'){
+    ev.preventDefault();
+    var k=document.getElementById('editReps');
+    if(k){k.focus();if(k.select)k.select();}
+  }else if(el.id==='editReps'){
     ev.preventDefault();
     saveEdit();
   }
@@ -8600,7 +8596,7 @@ function navBackAction(){
   var sec=document.querySelector('.sec.act');
   var bk=sec?[].filter.call(sec.querySelectorAll('.rb-back,.rz-close'),navVis)[0]:null;
   if(bk)return function(){bk.click();};
-  var up={setari:function(){setBack();},ghid:function(){showTab('program');},istoric:function(){showTab('progres');}}[curTabName];
+  var up={setari:function(){setBack();},istoric:function(){showTab('progres');}}[curTabName];
   if(up)return up;
   if(curTabName&&curTabName!=='azi')return function(){showTab('azi');};
   if(Date.now()-navExitArm>NAV_EXIT_MS&&(restTimerState.deadline||wkInProgress()))return navExitAsk;
@@ -9156,27 +9152,6 @@ function exClipRow(name){
   return '<div class="rb-opts" style="margin-top:12px"><a class="rb-opt last" href="https://www.youtube.com/results?search_query='+encodeURIComponent(q)+'&amp;sp=EgIYBA%3D%3D" target="_blank" rel="noopener"><span><b>Vezi un clip</b><small>'+(v?'<span>În clip, verifică:</span> <span>'+escHtml(v)+'</span>':'căutare pe YouTube')+'</small></span>'+RB_CHEV+'</a></div>';
 }
 
-// Biblioteca completă din tabul Ghid — randare lazy la prima deschidere
-function toggleLib(){
-  var c=document.getElementById('libCard');
-  if(!c)return;
-  c.classList.toggle('open');
-  var cont=document.getElementById('libContent');
-  if(c.classList.contains('open')&&cont&&!cont.innerHTML&&window.ProgramGenerator){
-    var byMuscle={};
-    ProgramGenerator.EXERCISE_DB.forEach(function(x){
-      (byMuscle[x.muscle]=byMuscle[x.muscle]||[]).push(x);
-    });
-    var h='';
-    Object.keys(byMuscle).sort().forEach(function(m){
-      h+='<div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--acc2);text-transform:uppercase;margin:10px 0 4px">'+m+' ('+byMuscle[m].length+')</div>';
-      byMuscle[m].forEach(function(x){
-        h+='<div style="padding:6px 0;border-bottom:1px solid var(--bd);font-size:13px;cursor:pointer;display:flex;align-items:center;gap:9px" onclick="openGuideByName(\''+encKey(x.name)+'\')"><span class="ex-thumb" style="width:28px;height:30px;border-radius:8px">'+muscleThumb(volumeGroupFor(x.muscle),20)+'</span><span style="flex:1;min-width:0">'+x.name+'</span><span style="color:var(--muted);font-size:11px;flex-shrink:0"></span></div>';
-      });
-    });
-    cont.innerHTML=h;
-  }
-}
 
 var guideDay=null; // ziua (exDay) pentru care s-a deschis ghidul — înlocuirea se face doar pe ea
 function todayExDay(){try{return schedule[getEffectiveDayIdx()].exDay;}catch(e){return null;}}
@@ -9739,7 +9714,7 @@ function randProgHtml(){
   st.wait.forEach(function(x){h+=planRow('randOpen(\''+x.id+'\')','Pus deoparte','<span>se deschide pe</span> '+randDay(x.o));});
   if(can)h+=planRow('randWrite()','Îmi scriu un rând','<span>îl deschid pe</span> '+randDay(can));
   st.read.forEach(function(x){h+=planRow('randOpen(\''+x.id+'\')','<span class="rd-scurt" data-noi18n>'+escHtml(x.t)+'</span>','<span>scris pe</span> '+randDay(x.w));});
-  return h?'<div class="rb-lab" style="padding-top:18px"><span>Un rând pentru tine</span></div><div class="rb-prows">'+h+'</div>':'';
+  return h?'<div class="rb-lab"><span>Un rând pentru tine</span></div><div class="rb-prows">'+h+'</div>':'';
 }
 // ═══ v176: VARIANTA DE 30 DE MINUTE, PROPUSĂ LA TIMP (Analytics.shortPlanDue: două săptămâni încheiate sub trei sferturi din plan) ═══
 function formLs(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
@@ -9879,12 +9854,12 @@ function progFormHtml(){
   s+='<p class="rb-pnote"><span>Reperul de sănătate e talia sub jumătate din înălțime (NICE 2022).</span> '+(ht?'<span>La tine, sub</span> <span data-noi18n>'+rbNum(Math.round(ht/2*10)/10)+'</span> cm. ':'<span>Înălțimea o spui la Nutriție.</span> ')+'<span>Spune mai mult decât cântarul: grăsimea din jurul taliei e cea care apasă pe inimă.</span>'+(fw&&fw.st==='high'?' <span>La valoarea de acum merită și părerea medicului de familie.</span>':'')+'</p>';
   // pulsul
   var fp=lp?A.formPulse(lp.v):null;
-  s+='<div class="rb-lab" style="padding-top:18px"><span>Pulsul în repaus</span><span>'+dt(lp)+'</span></div>';
+  s+='<div class="rb-lab"><span>Pulsul în repaus</span><span>'+dt(lp)+'</span></div>';
   if(lp)s+='<div class="rb-prw last"><span>'+(fp&&fp.st==='high'?'peste 100 în repaus':'bătăi pe minut, dimineața')+'<small>'+formTrend(lp,pp,'')+'</small></span><b data-noi18n>'+lp.v+'</b></div>';
   s+='<p class="rb-pnote"><span>Pe măsură ce inima se întărește, pulsul de dimineață scade; fiecare 10 bătăi în plus înseamnă un risc cu aproape o zecime mai mare (Zhang 2016).</span> <span>O noapte proastă, o răceală sau cafeaua îl urcă pentru o zi: contează drumul.</span>'+(fp&&fp.st==='high'?' <span>Peste 100 în repaus, dimineață după dimineață, e de spus medicului.</span>':'')+'</p>';
   // echilibrul
   if(showB){
-    s+='<div class="rb-lab" style="padding-top:18px"><span>Echilibrul</span><span>'+dt(lb)+'</span></div>';
+    s+='<div class="rb-lab"><span>Echilibrul</span><span>'+dt(lb)+'</span></div>';
     if(lb)s+='<div class="rb-prw last"><span>10 secunde într-un picior</span><b>'+(lb.v?'reușit':'încă nu')+'</b></div>';
     s+='<p class="rb-pnote">După 50 de ani, statul 10 secunde într-un picior e un semn bun de sănătate (Araujo 2022). Se antrenează ușor: 30 de secunde pe fiecare picior, în fiecare zi, lângă un perete.</p>';
   }
@@ -9893,7 +9868,7 @@ function progFormHtml(){
   h.waist.forEach(function(x){(by[x.n]=by[x.n]||{}).w=x.v;});h.pulse.forEach(function(x){(by[x.n]=by[x.n]||{}).p=x.v;});h.balance.forEach(function(x){(by[x.n]=by[x.n]||{}).b=x.v;});
   keys=Object.keys(by).map(Number).sort(function(a,b){return b-a;}).slice(0,6);
   if(keys.length>1){
-    s+='<div class="rb-lab" style="padding-top:18px"><span>Verificările tale</span><span>cele mai noi sus</span></div>';
+    s+='<div class="rb-lab"><span>Verificările tale</span><span>cele mai noi sus</span></div>';
     keys.forEach(function(n,i){
       var o=by[n],p=[];
       if(o.w!=null)p.push('<span>talie</span> <span data-noi18n>'+rbNum(o.w)+'</span>');
@@ -10158,9 +10133,9 @@ function progUpdAccept(){
 function planPropHtml(){
   if(!coachTipsOn())return '';
   var pu=progUpdCandidate();
-  if(pu)return '<div class="rb-lab" style="padding-top:14px"><span>Antrenorul îți propune</span><span>pentru ciclul nou</span></div><div class="rb-prows">'+planRow('progUpdOpen()','Programul adus la zi','<span>'+roCount(progUpdCount(pu.diff),'potrivire','potriviri')+'</span>'+(pu.more?'':', <span>niciun exercițiu în plus</span>'))+'</div><p class="rb-pnote">Vezi ce se schimbă și de ce, apoi hotărăști tu. Dacă nu vrei, programul rămâne cum e.</p>';
+  if(pu)return '<div class="rb-lab"><span>Antrenorul îți propune</span><span>pentru ciclul nou</span></div><div class="rb-prows">'+planRow('progUpdOpen()','Programul adus la zi','<span>'+roCount(progUpdCount(pu.diff),'potrivire','potriviri')+'</span>'+(pu.more?'':', <span>niciun exercițiu în plus</span>'))+'</div><p class="rb-pnote">Vezi ce se schimbă și de ce, apoi hotărăști tu. Dacă nu vrei, programul rămâne cum e.</p>';
   var pend=rotationCandidate();if(!pend.length)return '';
-  var h='<div class="rb-lab" style="padding-top:14px"><span>Antrenorul îți propune</span><span>pentru ciclul nou</span></div><div class="rb-prows">';
+  var h='<div class="rb-lab"><span>Antrenorul îți propune</span><span>pentru ciclul nou</span></div><div class="rb-prows">';
   pend.forEach(function(x){
     var o=swapOptions(x.name,x.dk,99),n=o?o.alts.length:0,d=exDaysHtml(x.name,true);
     h+=planRow('planSt.swapAll=true;planExSheet(\''+x.dk+'\',\''+encKey(x.name)+'\')',(d?d+' · ':'')+escHtml(x.name),(x.kg!=null?'<span>stă la</span> '+rbTgt(x.kg,x.reps)+' <span>de 6 săptămâni</span>':'<span>stă pe loc de 6 săptămâni</span>')+' · <span>'+roCount(n,'variantă','variante')+'</span>');
@@ -10487,7 +10462,7 @@ function nutFreq(days){var n=days.length;return n===0?'când vrei tu':(n===1?'o 
 function nutDaysBody(){
   var d=nutScaleDays(),h='';
   DP_LONG.forEach(function(nm,i){var on=d.indexOf(i)>=0;h+='<button class="rb-tog'+(i===6?' last':'')+'" onclick="nutDayTog('+i+')" aria-pressed="'+on+'"><span>'+nm+'</span><span class="rb-chk'+(on?' on':'')+'"><i>'+(on?RB_CHECK:'')+'</i></span></button>';});
-  return h+'<p class="rb-pnote">Două zile ajung. Aceleași zile, dimineața, înainte de masă.</p><button class="rb-primary c" style="margin-top:14px" onclick="closeAziSheet(true);initNutritie()">Gata</button>';
+  return h+'<p class="rb-pnote">Două zile ajung. Aceleași zile, dimineața, înainte de masă.</p><button class="btn btn-ghost sh-done1" onclick="closeAziSheet(true);initNutritie()">Gata</button>';
 }
 function nutSheet(title,html,onClose){openAziSheet(title,html,onClose);document.getElementById('aziSheet').classList.add('noact');}
 function nutDaysSheet(){nutSheet('În ce zile te cântărești?',nutDaysBody(),function(){initNutritie();});}
@@ -10583,7 +10558,7 @@ function nutAdv(yes){
 function nutPathHtml(){
   var cut=new Date();cut.setHours(0,0,0,0);cut.setDate(cut.getDate()-56);
   var pts=nutWeights().map(function(m){return {t:parseRoDate(m.date),kg:parseFloat(m.weight)};}).filter(function(x){return x.t>=cut;});
-  var kg=function(v){return nutK1(v)+' kg';},h='<div class="rb-lab" style="padding-top:18px"><span>Drumul greutății</span><span>'+nutFreq(nutScaleDays())+'</span></div>';
+  var kg=function(v){return nutK1(v)+' kg';},h='<div class="rb-lab"><span>Drumul greutății</span><span>'+nutFreq(nutScaleDays())+'</span></div>';
   if(pts.length>1){
     var a=pts[0],z=pts[pts.length-1];
     h+=progWeightChart(pts,'Greutatea: de la '+kg(a.kg)+' la '+kg(z.kg)+'.',false);
@@ -10596,7 +10571,7 @@ function nutWhySheet(){
   var n=nutNums(),gl=planLc(planGoalLbl(n.goal));
   var t=n.calc?'Pentru '+gl+', proteina contează cel mai mult: cam '+rbNum(n.gkg)+' g pe kilogram de corp, adică '+n.prot+' g pe zi.':'Pentru '+gl+', proteina contează cel mai mult: cam '+n.prot+' g pe zi.';
   var h=careAnswerHtml(t,roCount(n.por,'porție','porții')+' cât palma ajung. Farfuria ține restul în echilibru, fără numărat. Cântarul îmi spune dacă mănânci destul; dacă nu, schimb eu reperele.');
-  h+='<p class="rb-pnote">'+(n.calc?'Cifrele vin din studii publicate: Morton 2018 pentru proteină, formula Mifflin-St Jeor pentru energie.':'Cifra de proteină se sprijină pe studii publicate (Morton 2018).')+'</p><button class="rb-primary c" style="margin-top:14px" onclick="closeAziSheet(true)">Am înțeles</button>';
+  h+='<p class="rb-pnote">'+(n.calc?'Cifrele vin din studii publicate: Morton 2018 pentru proteină, formula Mifflin-St Jeor pentru energie.':'Cifra de proteină se sprijină pe studii publicate (Morton 2018).')+'</p><button class="btn btn-ghost sh-done1" onclick="closeAziSheet(true)">Am înțeles</button>';
   nutSheet('De ce aceste repere?',h);
 }
 function nutKcalTxt(n){var f=function(v){return Number(v).toLocaleString('ro-RO');};return n.kmin===n.kmax?'cam '+f(n.kmin)+' kcal pe zi':f(n.kmin)+'–'+f(n.kmax)+' kcal pe zi';}
@@ -10610,7 +10585,7 @@ function nutNumsSheet(){
   if(adv&&n.t){rows.push(['Mese',String(n.t.meals)]);rows.push(['Post',{none:'fără',if16:'16:8',if19:'19:6',omad:'o masă pe zi'}[n.t.regime]||'fără']);}
   var h='';rows.forEach(function(r,i){h+='<div class="rb-prw'+(i===rows.length-1?' last':'')+'"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>';});
   if(!rows.length)h+='<p class="rb-pnote">Încă nu am din ce să le socotesc.</p>';
-  h+='<p class="rb-pnote">Pentru cine vrea să numere. Nu e nevoie: reperele și cântarul ajung.</p><button class="rb-primary c" style="margin-top:14px" onclick="closeAziSheet(true)">Gata</button>';
+  h+='<p class="rb-pnote">Pentru cine vrea să numere. Nu e nevoie: reperele și cântarul ajung.</p><button class="btn btn-ghost sh-done1" onclick="closeAziSheet(true)">Gata</button>';
   if(adv)h+='<button class="rb-textbtn" onclick="closeAziSheet(true);nutGo(\'tinte\')">Am un regim al meu</button>';
   nutSheet('Cifrele mele',h);
 }
@@ -10624,15 +10599,15 @@ function nutBodyVal(k){var f=nutSt.body;return k==='kg'?nutK1(f.kg):String(f[k])
 function nutBodyHtml(){
   if(!nutSt.body)nutBodyStart();
   var f=nutSt.body,ed=f.edit,h='';
-  if(ed)h+='<section class="rb-head rb-head0"><button class="rb-back" onclick="nutGo(\'main\')">'+RB_BACK+'Înapoi la Nutriție</button></section>';
-  h+='<section class="rb-coach"><div class="rb-cap"><span>Antrenorul tău</span><span></span></div><p class="rb-say rb-say0">'+(ed?'Datele tale.':'Patru lucruri despre tine și îți fac reperele.')+'</p></section>';
+  if(ed)h+=nutSubHead('Datele mele','rămân doar pe telefonul tău',RB_MAN_L);
+  else h+='<section class="rb-coach"><div class="rb-cap"><span>Antrenorul tău</span><span></span></div><p class="rb-say rb-say0">Patru lucruri despre tine și îți fac reperele.</p></section>';
   h+='<div class="rb-lab"><span>Sex biologic</span><span>doar pentru calculul energiei</span></div><div class="rb-three" role="group" aria-label="Sex biologic">';
   [['M','Bărbat'],['F','Femeie'],['N','Nu spun']].forEach(function(x){h+='<button class="rb-pill'+(f.sex===x[0]?' on':'')+'" onclick="nutBodySex(\''+x[0]+'\')" aria-pressed="'+(f.sex===x[0])+'">'+x[1]+'</button>';});
   h+='</div><div style="height:12px"></div>';
   NUT_BODY_ROWS.forEach(function(r,i){
     h+='<div class="rb-step'+(i===2?' last':'')+'" style="border-top:1px solid var(--line)"><span><b>'+r[1]+'</b><small>'+r[2]+'</small></span><button class="rb-rnd" onclick="nutBodyStep(\''+r[0]+'\',-'+r[3]+')" aria-label="Mai puțin">−</button><input class="rb-nval" id="nutB_'+r[0]+'" type="text" inputmode="'+r[4]+'" autocomplete="off" value="'+nutBodyVal(r[0])+'" aria-label="'+r[5]+'" onchange="nutBodyType(\''+r[0]+'\',this.value)"><button class="rb-rnd" onclick="nutBodyStep(\''+r[0]+'\','+r[3]+')" aria-label="Mai mult">+</button></div>';
   });
-  h+='<p class="rb-pnote">Rămân doar pe telefonul tău. Le schimbi oricând.</p><button class="rb-primary c" style="margin-top:16px" onclick="nutBodySave()">'+(ed?'Păstrez':'Fă-mi reperele')+'</button><div style="height:16px"></div>';
+  h+=(ed?'':'<p class="rb-pnote">Rămân doar pe telefonul tău. Le schimbi oricând.</p>')+'<button class="rb-primary c" style="margin-top:16px" onclick="nutBodySave()">'+(ed?'Păstrez':'Fă-mi reperele')+'</button><div style="height:16px"></div>';
   return h;
 }
 function nutBodyRead(){
@@ -10684,7 +10659,7 @@ function nutBodyLine(){
 function nutMainHtml(){
   var n=nutNums(),i,d=nutDots(),days=nutScaleDays(),ti=todayIdx(),wt=nutWToday(),isDay=days.indexOf(ti)>=0,nx=Analytics.scaleNext(days,ti),adv=advOn();
   var h='<section class="rb-coach"><div class="rb-cap"><span>Antrenorul propune</span><span>pentru '+planLc(planGoalLbl(n.goal))+'</span></div><p class="rb-say rb-say0">Trei repere pe zi. Restul, ca de obicei.</p></section>';
-  h+='<div class="rb-lab" style="padding-top:16px"><span>Reperele de azi</span><span>nimic de numărat</span></div>';
+  h+='<div class="rb-lab"><span>Reperele de azi</span><span>nimic de numărat</span></div>';
   h+='<div class="rb-nrow">'+NUT_EGG+'<span><b>Proteină</b><small>o porție cât palma, la fiecare masă</small></span><strong>'+roCount(n.por,'porție','porții')+'</strong></div>';
   h+='<div class="rb-pdots" id="nutDots" role="group" aria-label="Porții de proteină mâncate azi">';
   for(i=0;i<n.por;i++)h+='<button'+(i<d?' class="on"':'')+' onclick="nutDot('+i+')" aria-label="Porția '+(i+1)+'" aria-pressed="'+(i<d)+'"></button>';
@@ -10713,7 +10688,7 @@ function nutMainHtml(){
   if(adv)h+=planRow('nutGo(\'tinte\')','Țintele mele',n.own?'puse de tine':'calorii, proteine, mese, post')+planRow('nutGo(\'vechi\')','Cifrele pe larg','macronutrienți, mese, de unde vin cifrele');
   return h+'</div><div style="height:16px"></div>';
 }
-function nutSubHead(title,sub){return '<section class="rb-head cool rb-bleed"><button class="rb-back" onclick="nutGo(\'main\')">'+RB_BACK+'Înapoi la Nutriție</button><div class="rb-ttl">'+RB_SCALE_L+'<span><h1>'+title+'</h1><small>'+sub+'</small></span></div></section>';}
+function nutSubHead(title,sub,icon){return rbHead('nutGo(\'main\')','Înapoi la Nutriție',icon||RB_PLATE_L,title,sub);}
 function nutGo(v){var y=scrNav('nut',nutSt.view,v);nutSt.view=v;nutSt.body=null;initNutritie();window.scrollTo(0,y);}
 function initNutritie(){
   var c=document.getElementById('nut-content'),old=document.getElementById('nutOld'),tb=document.getElementById('nutTinte');if(!c||!old||!tb)return;
@@ -10747,7 +10722,7 @@ function initNutritie(){
 // din Analytics.startProfile. Datele de corp nu se cer aici (bodySet = 0 → le cere Nutriția).
 // ═══════════════════════════════════════════════════════════════
 var setSt={view:'main',from:'azi'};
-var SET_SUB={culori:['setCulori','Alege culorile care te liniștesc.'],pauza:['setPauza','Pauza dintre seturi, cum îți vine bine.'],memento:['setMemento','Îți amintesc eu, dacă vrei.'],copie:['setCopie','Ce ai notat rămâne al tău.'],despre:['setDespre','Cum stă aplicația pe telefonul ăsta.']};
+var SET_SUB={culori:['setCulori','Culori','le alegi pe cele care te liniștesc',RB_DROP_L],pauza:['setPauza','Pauza dintre seturi','cum îți vine ție bine',RB_CLOCK_L],memento:['setMemento','Memento-uri','îți amintesc eu, dacă vrei',RB_BELL_L],copie:['setCopie','Copie de siguranță','ce ai notat rămâne al tău',RB_SHIELD_L],despre:['setDespre','Starea aplicației','pe telefonul ăsta',RB_PHONE_L]};
 function setLs(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function askRateOn(){return setLs('ask_rate')!=='0';}
 function setTog(fn,title,sub,on,last){return '<button class="rb-tog rb-tog2'+(last?' last':'')+'" onclick="'+fn+'" aria-pressed="'+!!on+'"><span>'+title+(sub?'<small>'+sub+'</small>':'')+'</span><span class="rb-chk'+(on?' on':'')+'"><i>'+(on?RB_CHECK:'')+'</i></span></button>';}
@@ -10767,26 +10742,21 @@ function setMemTxt(){
 }
 function setMainHtml(){
   var cfg=getRestTimerCfg(),dk=document.documentElement.getAttribute('data-mode')==='dark',md=setLs('app_mode')||'light',adv=advOn();
-  var lab=function(a,b){return '<div class="rb-lab set-lab"><span>'+a+'</span>'+(b?'<span>'+b+'</span>':'')+'</div>';};
-  var h='<section class="rb-head rb-head0"><button class="rb-back" onclick="setBack()">'+RB_BACK+'Înapoi</button></section>';
-  h+='<p class="rb-say rb-say0" style="margin-top:16px">Aplicația, cum îți place ție.</p>';
+  var lab=function(a,b){return '<div class="rb-lab"><span>'+a+'</span>'+(b?'<span>'+b+'</span>':'')+'</div>';};
+  var h=rbHead('setBack()','Înapoi',RB_GEAR_L,'Setări','aplicația, cum îți place ție');
   h+=lab('Aspect')+'<div class="rb-prows">'+planRow('setGo(\'culori\')','Culori','<span>'+themeById(setLs('app_theme')||'').lbl+'</span> · <span>'+(md==='auto'?'ca telefonul':(dk?'închis':'deschis'))+'</span>');
   h+=planRow('setLangSheet()','Limbă','<span data-noi18n>'+(window.APP_LANG==='en'?'English':'Română')+'</span>')+'</div>';
   h+=lab('Antrenamentul');
   var wl=('wakeLock' in navigator);
-  if(cfg.enabled){
-    h+=setTog('setRest(\'restTimerSound\')','Sunet la sfârșitul pauzei','',cfg.sound,!cfg.sound&&!wl);
-    if(cfg.sound)h+=setTog('setRest(\'restTimerBg\')','Sună și cu ecranul stins','cât ține pauza, oprește muzica din altă aplicație',cfg.bg,!wl);
-  }
   if(wl)h+=setTog('setRest(\'keepScreen\')','Ecranul rămâne aprins','cât ține antrenamentul',wakeWanted(),true);
-  h+='<div class="rb-prows'+((cfg.enabled||wl)?' set-after':'')+'">'+planRow('setGo(\'pauza\')','Pauza dintre seturi',cfg.enabled?(cfg.auto?'antrenorul alege: 1½ sau 2½ minute':'<span>cronometru de</span> <span>'+cfg.seconds+' s</span>'):'cronometrul e oprit')+'</div>';
+  h+='<div class="rb-prows'+(wl?' set-after':'')+'">'+planRow('setGo(\'pauza\')','Pauza dintre seturi',cfg.enabled?(cfg.auto?'<span>antrenorul alege: 1½ sau 2½ minute</span>':'<span>cronometru de</span> <span>'+cfg.seconds+' s</span>')+' · <span>'+(cfg.sound?'cu sunet la sfârșit':'fără sunet')+'</span>':'cronometrul e oprit')+'</div>';
   h+=lab('Antrenorul');
   h+=setTog('setFlip(\'ask\')','Întreabă de somn și energie','pe Azi, în fiecare zi',askRateOn());
   h+=setTog('setFlip(\'tips\')','Propunerile antrenorului','pe Azi și în antrenament',coachTipsOn());
   h+=setTog('setFlip(\'morn\')','Dimineața','rutina scurtă, pe Azi',morningShown());
   h+=setTog('setFlip(\'obj\')','Obiectivele mele','un bloc în plus pe Azi',goalsShown(),true);
   h+='<div class="rb-prows set-after">'+planRow('setGo(\'memento\')','Memento-uri',setMemTxt())+'</div>';
-  h+=lab('Pentru avansați')+setTog('setFlip(\'adv\')','Mod avansat','forță maximă estimată, procent de grăsime, ținte de mâncare, realizări',adv,true);
+  h+=lab('Pentru avansați')+setTog('setFlip(\'adv\')','Mod avansat','forță maximă estimată, procent de grăsime, ținte de mâncare, harta antrenamentelor',adv,true);
   if(adv)h+='<p class="rb-pnote">Le găsești în Progres, la „Pentru avansați”, și în Nutriție, jos.</p>';
   h+=lab('Tot ce am notat',acSt.h?'pe telefon și în fișierul tău':'stă doar pe telefonul tău')+'<div class="rb-prows">';
   h+=planRow('setGo(\'copie\')','Copie de siguranță',(acSt.h?'<span>automată</span> · ':'')+'<span>'+setBkTxt()+'</span>');
@@ -10798,7 +10768,7 @@ function setMainHtml(){
   h+='<div class="rb-setrow" id="setVerRow" hidden onclick="setGo(\'despre\')"><span>Versiune</span><span id="setVer"></span></div>';
   return h+'<div style="height:16px"></div>';
 }
-function setSubHtml(v){return '<section class="rb-head rb-head0"><button class="rb-back" onclick="setGo(\'main\')">'+RB_BACK+'Înapoi la Setări</button></section><p class="rb-say rb-say0" style="margin-top:16px">'+SET_SUB[v][1]+'</p>';}
+function setSubHtml(v){var x=SET_SUB[v];return rbHead('setGo(\'main\')','Înapoi la Setări',x[3],x[1],x[2]);}
 function setVerFill(){
   appVerInfo(function(run,next){
     var el=document.getElementById('setVer');if(!el||!run)return;
@@ -11174,13 +11144,12 @@ function planDaysHtml(days){return days.slice().sort(function(a,b){return a-b;})
 function planUntilHtml(iso){var d=parseRoDate(iso);return d?'<span>'+DP_LONG[(d.getDay()+6)%7].toLowerCase()+'</span>, '+isoToRo(iso).slice(0,5):escHtml(iso);}
 function planLc(s){s=String(s||'');return s.charAt(0).toLowerCase()+s.slice(1);}
 function planGoalLbl(g){for(var i=0;i<PLAN_GOALS.length;i++)if(PLAN_GOALS[i][0]===g)return PLAN_GOALS[i][1];return 'Tonifiere';} // obiectiv lipsă sau necunoscut = tonifiere ('recomp'), ca în nutGoal()
-// „bara de 20 kg · gantere cu discuri, mânerul 2 kg · cel mai mic disc 1,25 kg”
+// „bara de 20 kg · gantere cu discuri”
 function gearSummaryHtml(g){
   var a=[];
   a.push(g.bars.length>1?'<span>'+g.bars.length+' bare</span>':'<span>bara de</span> <span data-noi18n>'+rbNum(g.bars[0].kg)+'</span> kg');
   if(g.handle>0)a.push('<span>gantere cu discuri</span>');
   else if(g.handle===0)a.push(g.dbStep?'<span>gantere fixe, din '+rbNum(g.dbStep)+' în '+rbNum(g.dbStep)+' kg</span>':'<span>gantere fixe</span>');
-  a.push('<span>cel mai mic disc</span> <span data-noi18n>'+rbNum(g.plates[g.plates.length-1])+'</span> kg');
   if(g.counts){var t=0;Object.keys(g.counts).forEach(function(k){t+=g.counts[k];});a.push('<span>'+t+' discuri numărate</span>');}
   return a.join(' · ');
 }
@@ -11283,7 +11252,7 @@ function planMainHtml(){
   h+='<p class="rb-say rb-say0">Planul tău: '+planLc(planGoalLbl(nutGoal()))+', '+(n===1?'o zi':n+' zile')+' pe săptămână'+(min?', cam '+roCount(min,'minut','minute'):'')+'.</p></section>';
   h+=planPropHtml();
   var pend=coachTipsOn()?rotPendSet():{};
-  h+='<div class="rb-lab" style="padding-top:14px"><span>Setările tale</span><span>le pui o dată</span></div>';
+  h+='<div class="rb-lab"><span>Setările tale</span><span>le pui o dată</span></div>';
   h+=planBoxHtml();
   h+='<div class="rb-prows">';
   h+=carePlanRowHtml();
@@ -11296,10 +11265,10 @@ function planMainHtml(){
   h+=planRow('planGearSheet()','Echipament','<span>'+planGearTxt()+'</span>'+(p.equipment!=='bodyweight'?' · '+gearSummaryHtml(gearHome())+' · <span>calculatorul de discuri</span>':''));
   var wk=planWorkouts(),ne=0;wk.forEach(function(k){ne+=exercises[k].list.length;});
   h+=planRow('planGo(\'ex\')','Exercițiile mele',roCount(ne,'exercițiu','exerciții')+(wk.length===1?', la fiecare antrenament':' în '+roCount(wk.length,'antrenament','antrenamente'))+'; schimbi oricare');
-  h+='</div><p class="rb-pnote">Le pui o dată, aici. În fiecare zi doar apeși „Începe”: antrenorul îți pune singur greutățile și repetările.</p>';
+  h+='</div>';
   // cele opt săptămâni
   var ph=planPhase(w,later);
-  h+='<div class="rb-lab" style="padding-top:22px"><span>'+(isCur?'Unde ești':(w<cur?'Ce a fost':'Ce urmează'))+'</span><span>săptămâna '+w+' din 8</span></div>';
+  h+='<div class="rb-lab"><span>'+(isCur?'Unde ești':(w<cur?'Ce a fost':'Ce urmează'))+'</span><span>săptămâna '+w+' din 8</span></div>';
   h+='<div class="rb-wks" role="group" aria-label="Cele opt săptămâni">';
   for(var k=1;k<=8;k++)h+='<button class="rb-wkb'+(k<cur?' past':'')+(k===cur?' now':'')+(k===w&&k!==cur?' sel':'')+'" onclick="planWeek('+k+')" aria-label="Săptămâna '+k+(k===cur?', acum':'')+'" aria-pressed="'+(k===w)+'">'+k+'</button>';
   var monW=planMonday(w),wpW=weekPlanOf(planIso(monW));
@@ -11334,10 +11303,10 @@ function planMainHtml(){
   }
   var nSch=sch.filter(function(s){return isTrainingExDay(s.exDay);}).length,nW=wpW?Math.max(done,nSch):n;
   var right=isCur?(nW?done+' din '+nW+' făcute':'pauză'):(w<cur?(done?planNAntr(done):'nimic notat'):(nSch?planNAntr(nSch):'pauză'));
-  h+='<div class="rb-lab" style="padding-top:16px"><span>'+(isCur?'Săptămâna asta':'Săptămâna '+w)+'</span><span>'+right+'</span></div>';
+  h+='<div class="rb-lab"><span>'+(isCur?'Săptămâna asta':'Săptămâna '+w)+'</span><span>'+right+'</span></div>';
   return h+planWeekNote(planIso(mon),w)+rowsH+'<div style="height:16px"></div>';
 }
-function planWeek(k){planSt.week=k;initProgram();}
+function planWeek(k){var w0=planSt.week||getProgramWeek();planSt.week=k;initProgram();if(k!==w0)animPagina('#prog-content .rb-wkcap,#prog-content .rb-drow',k-w0);}
 // v185: ÎNAPOI UNDE ERAI. Ecranele dintr-o filă (Plan, Progres, Nutriție, Setări) țin minte, pe drumul în care ai intrat,
 // cât erai de derulat în fiecare; „Înapoi” te pune exact acolo (înainte te ducea mereu sus și trebuia să derulezi din nou).
 // Un ecran nou pornește de sus; același ecran refăcut rămâne unde e.
@@ -11435,9 +11404,8 @@ function planFix(iso){
 
 // ── „Exercițiile mele": toate exercițiile din plan, pe antrenamente; atingi unul și îl schimbi de tot ──
 function planExHtml(){
-  var h='<section class="rb-head rb-head0"><button class="rb-back" onclick="planGo(\'main\')">'+RB_BACK+'Înapoi la Plan</button></section>';
-  h+='<p class="rb-say rb-say0" style="margin-top:16px">Exercițiile din planul tău.</p><p class="rb-pnote" style="padding-top:6px">Nu-ți place unul? Atinge-l și îl schimbi de tot.</p>';
-  h+=planKindsHtml();
+  var h=rbHead('planGo(\'main\')','Înapoi la Plan',RB_DB,'Exercițiile mele','atinge unul și îl schimbi de tot');
+  h+='<div class="rb-prows rb-prows0">'+planRow('planWhySheet()','Cum e făcut programul','ce înseamnă „de bază” și „accesoriu”, de ce atâtea seturi')+'</div>';
   var box=planBoxHtml();if(box)h+='<div style="height:12px"></div>'+box;
   var pend=coachTipsOn()?rotPendSet():{};
   planWorkouts().forEach(function(dk){
@@ -11453,9 +11421,19 @@ function planExHtml(){
   return h+'<div style="height:16px"></div>';
 }
 // v158: ce înseamnă „de bază" și „accesoriu" (cum crește fiecare)
-function planKindsHtml(){
-  return '<div class="rb-kinds"><p><b>De bază</b><span>Exercițiile principale ale antrenamentului. În primele două săptămâni îți fixezi tehnica, apoi crești după cum îți merge: repetări, iar când ajungi la capătul de sus, greutate. În săptămâna 7 faci un set în plus, în săptămâna 8 te odihnești.</span></p>'+
-    '<p><b>Accesorii</b><span>Exercițiile care le completează. Cresc la fiecare antrenament: o repetare în plus, iar când ajungi la capătul de sus, puțin mai greu.</span></p></div>';
+var PLAN_WHY=[
+  ['De bază','Exercițiile principale ale antrenamentului. În primele două săptămâni îți fixezi tehnica, apoi crești după cum îți merge: repetări, iar când ajungi la capătul de sus, greutate. În săptămâna 7 faci un set în plus, în săptămâna 8 te odihnești.'],
+  ['Accesorii','Exercițiile care le completează. Cresc la fiecare antrenament: o repetare în plus, iar când ajungi la capătul de sus, puțin mai greu.'],
+  ['Cum e așezată săptămâna','Fiecare zi începe cu un exercițiu mare și are cel mult cinci exerciții (patru pentru cine abia începe). Un exercițiu stă într-o singură zi pe săptămână, ca antrenorul să-i poată urmări creșterea.'],
+  ['Cât e destul','Pentru sănătate și formă: două zile de forță pe săptămână, cu tot corpul lucrat și cel puțin 4 seturi la împins, la tras și la picioare, din exerciții mari (OMS 2020, Iversen 2021). Pentru creșterea mușchiului: 10–20 de seturi pe mușchi pe săptămână; peste, fiecare set aduce tot mai puțin (Pelland 2025).'],
+  ['Aceleași exerciții, opt săptămâni','Crești din progres, nu din schimbări. De aceea exercițiile rămân fixe cât ține un ciclu (Kassiano 2024).'],
+  ['Până jos, controlat','Coboară adânc la fiecare repetare: mușchiul crește cel mai mult lucrat întins (Wolf 2023, Kassiano 2023).'],
+  ['Aproape de limită, nu la limită','Oprește-te când mai puteai una până la trei repetări: crești la fel și te refaci mai bine.'],
+  ['Cât ține pauza','Un minut și jumătate la accesorii, două-trei minute la exercițiile de bază. Sub un minut pierzi din creștere (Singer 2024).'],
+  ['Partea mai slabă conduce','E normal ca un braț sau un picior să fie mai puternic. Începi cu partea slabă, iar cealaltă face exact cât ea. Diferența se închide singură în câteva săptămâni.']
+];
+function planWhySheet(){
+  openAziSheet('Cum e făcut programul','<div class="rb-kinds">'+PLAN_WHY.map(function(x){return '<p><b>'+x[0]+'</b><span>'+x[1]+'</span></p>';}).join('')+'</div>');
 }
 // Zilele (antrenamentele) în care stă același exercițiu din program, după numele lui original
 function planSlotDays(orig){
@@ -11727,8 +11705,8 @@ function planAllInfo(st){
 function planZileHtml(){
   var z=planSt.zile;if(!z){planSt.view='main';return planMainHtml();}
   var all=z.scope==='mereu',st=all?z.stAll:z.st,w=z.w,r=all?null:planArrange(z),c=r?r.ctx:{isCur:false,fixed:[]},bwOk=planBwAllowed();
-  var h='<section class="rb-head rb-head0"><button class="rb-back" onclick="planGo(\'main\')">'+RB_BACK+'Înapoi la Plan</button></section>';
-  h+='<p class="rb-say rb-say0" style="margin-top:16px">'+(all?'Cum arată o săptămână obișnuită?':(c.isCur?'Cum arată restul săptămânii?':'Cum arată săptămâna '+w+'?'))+'</p>';
+  var h=rbHead('planGo(\'main\')','Înapoi la Plan',RB_CALE_L,'Zilele mele',all?'de acum încolo':(c.isCur?'săptămâna asta':'săptămâna '+w));
+  h+='<p class="rb-lead">'+(all?'Cum arată o săptămână obișnuită?':(c.isCur?'Cum arată restul săptămânii?':'Cum arată săptămâna '+w+'?'))+'</p>';
   h+='<div class="rb-leg"><span>'+RB_CHECK+'antrenament</span>'+(bwOk?'<span>'+RB_BODY+'fără echipament</span>':'')+'<span>'+RB_REST+'pauză</span></div>';
   var icons=[RB_REST,RB_CHECK,RB_BODY];
   for(var i=0;i<7;i++){
@@ -11743,7 +11721,7 @@ function planZileHtml(){
   }
   var ai=all?planAllInfo(st):null;
   h+='<p class="rb-pbox rb-pflow" style="margin-top:14px">'+(all?ai.say:planWeekSay(r,w))+'</p>';
-  h+='<div class="rb-lab" style="padding-top:4px"><span>Pentru cât timp</span></div><div class="rb-two" style="margin-top:0"><button class="rb-pill'+(all?'':' on')+'" onclick="planZiScope(\'sapt\')" aria-pressed="'+!all+'">'+(planSt.zile.w===getProgramWeek()?'Săptămâna asta':'Săptămâna '+w)+'</button><button class="rb-pill'+(all?' on':'')+'" onclick="planZiScope(\'mereu\')" aria-pressed="'+all+'">De acum încolo</button></div>';
+  h+='<div class="rb-lab"><span>Pentru cât timp</span></div><div class="rb-two" style="margin-top:0"><button class="rb-pill'+(all?'':' on')+'" onclick="planZiScope(\'sapt\')" aria-pressed="'+!all+'">'+(planSt.zile.w===getProgramWeek()?'Săptămâna asta':'Săptămâna '+w)+'</button><button class="rb-pill'+(all?' on':'')+'" onclick="planZiScope(\'mereu\')" aria-pressed="'+all+'">De acum încolo</button></div>';
   if(all&&ai.mode==='ask')h+='<button class="rb-primary c" style="margin-top:16px" onclick="planWizard()">Răspund la întrebări</button>';
   else h+='<button class="rb-primary c" style="margin-top:16px"'+(all&&ai.mode==='no'?' disabled':'')+' onclick="planZileSave()">Păstrez</button>';
   if(!all&&getWeekPlans()[z.mon]&&weekPlanOf(z.mon))h+='<button class="rb-textbtn" onclick="planZileReset()">Ca de obicei</button>';
@@ -11852,16 +11830,6 @@ function initProgram(){
   cont.innerHTML=planSt.view==='ex'?planExHtml():(planSt.view==='zi'?planDayHtml():(planSt.view==='zile'?planZileHtml():planMainHtml()));
 }
 
-// Ghidul: rânduri cu silueta mușchiului; atingerea deschide foaia cu pașii, greșelile și video
-function initGhid(){
-  var cont=document.getElementById('ghid-content');if(!cont)return;
-  var html='<div class="ag-rows">';
-  ghidEx.forEach(function(ex){
-    html+='<button class="ag-row g-'+groupOf(ex.name)+'" onclick="openGuideByName(\''+encKey(ex.name)+'\')"><span class="ex-thumb">'+thumbForExercise(ex.name)+'</span><span class="ag-rm"><span class="ag-rt">'+escHtml(ex.name)+'</span><span class="ag-rs">'+escHtml(muscleLabelOf(ex.name))+(ex.tag?' · '+escHtml(ex.tag):'')+'</span></span><span class="gh-chev">'+svi('chr')+'</span></button>';
-  });
-  cont.innerHTML=html+'</div>';
-}
-
 // ═══════════════════════════════════════════════════════════════
 // REGISTRU BLEUMARIN, lotul 7 (v147): PROGRES. „A meritat?"
 // O pagină la care doar te uiți: propoziția, trei cifre, exercițiile cu săgeată, calendarul lunii, corpul, reperele.
@@ -11870,9 +11838,9 @@ function initGhid(){
 // rămâne în pagină ca blocuri `.sgroup`, arătate pe rând ca ecrane (`PROG_OLD`); cele avansate doar cu modul avansat.
 // ═══════════════════════════════════════════════════════════════
 var progSt={view:'main',ex:null,from:'main',range:'luna',wrange:'luna',month:0,allDates:false};
-var PROG_OLD={masuratori:['pgMasuratori'],poze:['pgPoze'],grasime:['pgCorp'],harta:['pgCalendar','pgRealizari'],forta:['pgExercitii']};
+var PROG_OLD={masuratori:['pgMasuratori'],poze:['pgPoze'],grasime:['pgCorp'],harta:['pgCalendar'],forta:['pgExercitii']};
 var PROG_ADV={grasime:1,harta:1,forta:1,energie:1};
-var PROG_TTL={masuratori:['Măsurători','o dată pe lună e destul'],poze:['Poze','rămân doar pe telefonul tău'],grasime:['Procent de grăsime','estimat din talie, gât și înălțime'],harta:['Hartă și realizări','ultimele 20 de săptămâni'],forta:['Forță estimată','o repetare maximă, pe exerciții'],energie:['Energie și somn','ultimele 8 săptămâni']};
+var PROG_TTL={masuratori:['Măsurători','o dată pe lună e destul'],poze:['Poze','rămân doar pe telefonul tău'],grasime:['Procent de grăsime','estimat din talie, gât și înălțime'],harta:['Harta antrenamentelor','ultimele 20 de săptămâni'],forta:['Forță estimată','o repetare maximă, pe exerciții'],energie:['Energie și somn','ultimele 8 săptămâni']};
 function advOn(){try{return localStorage.getItem('adv_mode')==='1';}catch(e){return false;}}
 function toggleAdv(on){
   try{localStorage.setItem('adv_mode',on?'1':'0');}catch(e){}
@@ -11919,8 +11887,8 @@ function rbSpark(pts,w,h){
 }
 function progExRow(name,last){
   var ss=progSess(name),t=Analytics.exTrend(ss),tt=progTrendTxt(t);
-  var sp=t.n>=2?rbSpark(ss.map(function(x){return {t:x.t,v:rbE1(x.kg,x.reps)};}),46,28):'';
-  var inner=rbEqIcon(name)+'<span><b>'+escHtml(name)+'</b><small>'+(tt[0]?'<span class="rb-ar">'+tt[0]+'</span>':'')+tt[1]+'</small></span><strong'+(sp?' class="sp"':'')+'>'+sp+(t.n?rbTgt(t.last.kg,t.last.reps):'—')+'</strong>';
+  var sp=t.n>=2?rbSpark(ss.map(function(x){return {t:x.t,v:rbE1(x.kg,x.reps)};}),56,20):'';
+  var inner=rbEqIcon(name)+'<span><b>'+escHtml(name)+'</b><small>'+(tt[0]?'<span class="rb-ar">'+tt[0]+'</span>':'')+tt[1]+'</small></span><strong'+(sp?' class="sp"':'')+'>'+(t.n?rbTgt(t.last.kg,t.last.reps):'—')+sp+'</strong>';
   return t.n?'<button class="rb-ex'+(last?' last':'')+'" onclick="progEx(\''+encKey(name)+'\')">'+inner+'</button>':'<div class="rb-ex off'+(last?' last':'')+'">'+inner+'</div>';
 }
 function progSentence(o,any){
@@ -11959,7 +11927,7 @@ function progMainHtml(){
   if(any)h+=rzCardHtml();
   h+='</section>';
   if(any&&pn.base.length){
-    h+='<div class="rb-lab" style="padding-top:18px"><span>Exercițiile tale</span><span>atinge pentru drum</span></div>';
+    h+='<div class="rb-lab"><span>Exercițiile tale</span><span>atinge pentru drum</span></div>';
     pn.base.forEach(function(n,i){h+=progExRow(n,i===pn.base.length-1);});
     h+='<button class="rb-textbtn" onclick="progGo(\'all\')">Toate exercițiile</button>';
   }
@@ -11977,7 +11945,7 @@ function progMonthLimit(){
   var f=progFirstDate(),n=new Date();if(!f)return 0;
   return -((n.getFullYear()-f.getFullYear())*12+n.getMonth()-f.getMonth());
 }
-function progMonth(d){var lim=progMonthLimit();progSt.month=Math.max(lim,Math.min(0,progSt.month+d));initProgres();}
+function progMonth(d){var lim=progMonthLimit(),m0=progSt.month;progSt.month=Math.max(lim,Math.min(0,m0+d));initProgres();if(progSt.month!==m0)animPagina('#progres-content .rb-cal',d);}
 function progMonthHtml(any){
   var now=new Date(),lim=progMonthLimit();if(progSt.month<lim)progSt.month=lim;if(progSt.month>0)progSt.month=0;
   var dt=new Date(now.getFullYear(),now.getMonth()+progSt.month,1),y=dt.getFullYear(),m=dt.getMonth(),cur=progSt.month===0;
@@ -11989,7 +11957,7 @@ function progMonthHtml(any){
     for(var k=ti+1;k<7;k++){var fd=new Date(now.getFullYear(),now.getMonth(),today+(k-ti));if(fd.getMonth()===m&&sch[k]&&isTrainingExDay(sch[k].exDay))fut[fd.getDate()]=1;}
   }
   var title=dt.toLocaleDateString('ro-RO',{month:'long',year:'numeric'});
-  var h='<div class="rb-lab" style="padding-top:'+(any?10:18)+'px"><span>Zilele tale</span><span>'+(md.count?planNAntr(md.count):(cur?'luna abia începe':'nimic notat'))+'</span></div>';
+  var h='<div class="rb-lab"><span>Zilele tale</span><span>'+(md.count?planNAntr(md.count):(cur?'luna abia începe':'nimic notat'))+'</span></div>';
   h+='<div class="rb-calnav"><button onclick="progMonth(-1)" aria-label="Luna dinainte"'+(progSt.month<=lim?' disabled':'')+'>'+RB_BACK+'</button><b>'+title+'</b><button onclick="progMonth(1)" aria-label="Luna următoare"'+(cur?' disabled':'')+'>'+RB_CHEV+'</button></div>';
   h+='<div class="rb-cal" role="group" aria-label="'+title+'">';
   DP_SHORT.forEach(function(x){h+='<span aria-hidden="true">'+x+'</span>';});
@@ -12063,7 +12031,7 @@ function progBodyHtml(){
   if(!wa)ms2=ms.length?'<span>ultimele:</span> '+progDate(parseRoDate(ms[0].date)):'talie, piept, brațe, coapse';
   else if(wa.rv==null)ms2='<span>talie '+rbNum(wa.v)+' cm</span> · '+progDate(wa.t);
   else ms2=wa.month?'talie '+rbNum(wa.v)+' cm · acum o lună '+rbNum(wa.rv):'<span>talie '+rbNum(wa.v)+' cm</span> · '+progDate(wa.rt)+': '+rbNum(wa.rv);
-  var h='<div class="rb-lab" style="padding-top:18px"><span>Corpul</span><span>aici te și cântărești</span></div><div class="rb-prows">';
+  var h='<div class="rb-lab"><span>Corpul</span><span>aici te și cântărești</span></div><div class="rb-prows">';
   h+=planRow('progGo(\'greutate\')','Greutate',ws);
   h+=planRow('progGo(\'masuratori\')','Măsurători',ms2);
   h+=planRow('progGo(\'forma\')','Forma ta',formSubTxt());
@@ -12082,7 +12050,7 @@ function progRepere(){
 }
 function progInsNr(n){return n===1?'o insignă':n+' '+(n%100>=1&&n%100<=19?'':'de ')+'insigne';}
 function progRepereRowHtml(){
-  var r=progRepere(),g=r.top[0],h='<div class="rb-lab" style="padding-top:18px"><span>Repere</span><span>'+(r.top.length?progInsNr(r.top.length):'vin pe parcurs')+'</span></div><div class="rb-prows">';
+  var r=progRepere(),g=r.top[0],h='<div class="rb-lab"><span>Repere</span><span>'+(r.top.length?progInsNr(r.top.length):'vin pe parcurs')+'</span></div><div class="rb-prows">';
   if(g){
     h+='<button class="ins-trei" onclick="progGo(\'repere\')" aria-label="Repere">'+r.top.slice(0,3).map(function(a){return insSvg(a,72);}).join('')+'</button>';
     h+=planRow('progGo(\'repere\')',planQ(g.name),(g.date?'<span>ultima ta insignă</span>, '+progDate(g.date):'ultima ta insignă'));
@@ -12105,12 +12073,12 @@ function progRepereHtml(){
     h+='</div>';
   }
   if(n){
-    h+='<div class="rb-lab" style="padding-top:18px"><span>Urmează</span><span></span></div>';
+    h+='<div class="rb-lab"><span>Urmează</span><span></span></div>';
     h+='<div class="ins-next">'+insSvg(n,68,{next:1})+'<b>'+escHtml(n.name)+'</b><span>'+insLeft(n)+'</span></div>';
   }
   h+='<p class="rb-pnote"><span>Insignele vin singure, din ce notezi. Nu se pierd.</span> <span>Frunzele arată cât ai din drum; când cununa e plină, insigna devine aurie.</span></p>';
   var ws=weekStreakInfo();
-  h+='<div class="rb-lab" style="padding-top:18px"><span>Seria ta</span><span>'+(ws.best>ws.cur?'cea mai lungă: '+roCount(ws.best,'săptămână','săptămâni'):'')+'</span></div>';
+  h+='<div class="rb-lab"><span>Seria ta</span><span>'+(ws.best>ws.cur?'cea mai lungă: '+roCount(ws.best,'săptămână','săptămâni'):'')+'</span></div>';
   h+='<div class="rb-prw last"><span>Acum</span><b>'+(ws.cur?weekStreakTxt(ws.cur):'începe săptămâna asta')+'</b></div>';
   h+='<p class="rb-pnote"><span>O săptămână intră în serie când faci antrenamentele din plan, chiar și mutate în altă zi.</span> <span>Săptămâna în care ai fost bolnav sau ai avut o durere spusă antrenorului n-o rupe.</span></p>';
   return h+'<div style="height:16px"></div>';
@@ -12119,11 +12087,10 @@ function progRepereHtml(){
 function progAdvRowsHtml(){
   var ms=getMeasurements(),p=getProfile(),bf=null;
   for(var i=0;i<ms.length&&bf==null;i++)bf=calcBFNavy(ms[i].waist,ms[i].neck,p.height,p.sex,ms[i].hip);
-  var ach=buildAchievements().filter(function(a){return a.unlocked||!a.hid;}),na=ach.filter(function(a){return a.unlocked;}).length;
-  var h='<div class="rb-lab" style="padding-top:18px"><span>Pentru avansați</span><span>modul avansat</span></div><div class="rb-prows">';
+  var h='<div class="rb-lab"><span>Pentru avansați</span><span>modul avansat</span></div><div class="rb-prows">';
   h+=planRow('progGo(\'forta\')','Forță estimată','o repetare maximă, pe exerciții');
   h+=planRow('progGo(\'grasime\')','Procent de grăsime',bf!=null?'estimat din măsurători: '+rbNum(bf)+'%':'din talie, gât și înălțime');
-  h+=planRow('progGo(\'harta\')','Hartă și realizări','20 de săptămâni · '+na+' din '+ach.length+' realizări');
+  h+=planRow('progGo(\'harta\')','Harta antrenamentelor','ultimele 20 de săptămâni');
   if(energyVsTrainingData())h+=planRow('progGo(\'energie\')','Energie și somn','în zilele cu antrenament și în cele fără');
   return h+'</div>';
 }
@@ -12131,11 +12098,11 @@ function progFatHtml(){
   var ms=getMeasurements(),p=getProfile(),bf=null,r=null;
   for(var i=0;i<ms.length&&bf==null;i++){bf=calcBFNavy(ms[i].waist,ms[i].neck,p.height,p.sex,ms[i].hip);if(bf!=null)r=ms[i];}
   if(bf==null&&p.sex==='N')return '<p class="rb-lead">Nu îl pot estima.</p><p class="rb-pnote">Formula are nevoie de sexul biologic. Dacă vrei, îl spui la Nutriție, la „Datele mele”.</p><div style="height:16px"></div>';
-  if(bf==null)return '<p class="rb-lead">Încă nu îl pot estima.</p><p class="rb-pnote">Am nevoie de talie, gât și înălțime'+(p.sex==='F'?', plus șolduri':'')+'. Le notezi la Măsurători.</p><div class="rb-lab" style="padding-top:18px"><span>Grafice de corp</span><span></span></div>';
+  if(bf==null)return '<p class="rb-lead">Încă nu îl pot estima.</p><p class="rb-pnote">Am nevoie de talie, gât și înălțime'+(p.sex==='F'?', plus șolduri':'')+'. Le notezi la Măsurători.</p><div class="rb-lab"><span>Grafice de corp</span><span></span></div>';
   var w=null;for(var k=0;k<ms.length&&w==null;k++)if(parseFloat(ms[k].weight)>0)w=parseFloat(ms[k].weight);
   var h='<p class="rb-lead"><span>Cam '+rbNum(bf)+'%, estimat pe</span> '+progDate(parseRoDate(r.date))+'.</p>';
   if(w)h+='<div class="rb-prw last"><span>Masă slabă, estimat</span><b>'+rbNum(Math.round(w*(1-bf/100)*10)/10)+' kg</b></div>';
-  return h+'<p class="rb-pnote">Socotit din talie, gât și înălțime. E orientativ: contează încotro merge, nu cifra.</p><div class="rb-lab" style="padding-top:18px"><span>Grafice de corp</span><span>greutate, talie, masă slabă</span></div>';
+  return h+'<p class="rb-pnote">Socotit din talie, gât și înălțime. E orientativ: contează încotro merge, nu cifra.</p><div class="rb-lab"><span>Grafice de corp</span><span>greutate, talie, masă slabă</span></div>';
 }
 // ── Antetul paginilor din Progres ──
 var RB_MEDAL_L='<svg width="44" height="34" viewBox="0 0 44 34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="22" cy="21" r="8"/><path d="M16 4l6 9 6-9"/></svg>';
@@ -12145,7 +12112,7 @@ var RB_CAM_L='<svg width="44" height="34" viewBox="0 0 44 34" fill="none" stroke
 var RB_GRAPH_L='<svg width="44" height="34" viewBox="0 0 44 34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 26l10-10 7 6 14-15M6 30h32"/></svg>';
 function progHead(title,sub,icon,back){
   var b=back==='all'?['all','Înapoi la exerciții']:(back==='sess'?['sess','Înapoi la antrenament']:['main','Înapoi la Progres']);
-  return '<section class="rb-head cool rb-bleed"><button class="rb-back" onclick="'+(b[0]==='sess'?'progBackSess()':'progGo(\''+b[0]+'\')')+'">'+RB_BACK+b[1]+'</button><div class="rb-ttl">'+(icon||RB_GRAPH_L)+'<span><h1>'+title+'</h1><small>'+sub+'</small></span></div></section>';
+  return rbHead(b[0]==='sess'?'progBackSess()':'progGo(\''+b[0]+'\')',b[1],icon||RB_GRAPH_L,title,sub);
 }
 // ── Graficul mare (v160): timpul real pe axa orizontală, lunile jos, pauzele punctate, atingi un punct și vezi ziua ──
 // pts = [{t: Date, v, lbl (data scurtă), txt (valoarea scrisă)}], în ordinea timpului
@@ -12280,7 +12247,7 @@ function progExHtml(){
   var name=progSt.ex,all=name?progSess(name):[];
   if(!all.length){progSt.view=progSt.from==='all'?'all':'main';return progSt.view==='all'?progAllHtml():progMainHtml();}
   var t=Analytics.exTrend(all),tt=progTrendTxt(t),P=progPeriod(all,progSt.range),useAll=P.cur==='tot',d=P.d,a=d[0],z=d[d.length-1];
-  var h=progHead(escHtml(name),all.length===1?tt[1]:(t.state==='flat'?'fără record nou':tt[1])+' · '+roCount(all.length,'antrenament','antrenamente'),RB_DB,progSt.from);
+  var h=progHead(escHtml(name),all.length===1?tt[1]:'<span>'+(t.state==='flat'?'fără record nou':tt[1])+'</span> · <span>'+roCount(all.length,'antrenament','antrenamente')+'</span>',RB_DB,progSt.from);
   var same=d.length>1&&a.kg===z.kg&&a.reps===z.reps;
   var lead=same?(useAll?'Faci tot '+rbTgt(z.kg,z.reps)+', ca la început.':'Faci tot '+rbTgt(z.kg,z.reps)+(P.cur==='3luni'?' de trei luni.':' de o lună.')):(d.length>1?'De la '+rbTgt(a.kg,a.reps)+' la '+rbTgt(z.kg,z.reps)+'.':'Prima dată: '+rbTgt(a.kg,a.reps)+'.');
   h+='<p class="rb-lead">'+lead+'</p>';
@@ -12302,7 +12269,7 @@ function progExHtml(){
     h+='<div class="rb-pbox" style="margin-top:14px"><span><span>De '+fn+' antrenamente n-ai mai trecut de recordul tău aici ('+rbTgt(t.best.kg,t.best.reps)+').</span> <span>Se întâmplă tuturor și de obicei trece singur.</span>'+(can?' <span>Dacă vrei, îl înlocuiesc cu alt exercițiu pentru aceiași mușchi; ce ai notat rămâne.</span>':'')+'</span>'+(can?'<button class="rb-undo" onclick="progSwap(\''+encKey(name)+'\')">Aleg alt exercițiu</button>':'')+'</div>';
   }
   var rev=d.slice().reverse(),show=progSt.allDates?rev:rev.slice(0,12);
-  h+='<div class="rb-lab" style="padding-top:18px"><span>Toate dățile</span><span>cel mai bun set din fiecare zi</span></div>';
+  h+='<div class="rb-lab"><span>Toate dățile</span><span>cel mai bun set din fiecare zi</span></div>';
   show.forEach(function(x,i){h+='<div class="rb-prw'+(i===show.length-1?' last':'')+'"><span>'+progDate(x.t,true)+'</span><b>'+(x===t.best?RB_MEDAL:'')+rbTgt(x.kg,x.reps)+'</b></div>';});
   if(rev.length>show.length)h+='<button class="rb-textbtn" onclick="progAllDates()">Toate cele '+rev.length+'</button>';
   return h+'<div style="height:16px"></div>';
@@ -12311,8 +12278,7 @@ function progExHtml(){
 function progAllHtml(){
   var pn=progPlanNames(),m=progMap(),old=Object.keys(m).filter(function(n){return !pn.seen[n]&&isRIRRelevant(n)&&progSess(n).length;});
   old.sort(function(a,b){var x=progSess(a),y=progSess(b);return y[y.length-1].t-x[x.length-1].t;});
-  var h='<section class="rb-head rb-head0"><button class="rb-back" onclick="progGo(\'main\')">'+RB_BACK+'Înapoi la Progres</button></section>';
-  h+='<p class="rb-say rb-say0" style="margin-top:16px">Toate exercițiile, fiecare cu drumul lui.</p>';
+  var h=progHead('Toate exercițiile','fiecare cu drumul lui',RB_DB);
   var grp=function(lbl,right,names){if(!names.length)return;h+='<div class="rb-lab"><span>'+lbl+'</span><span>'+right+'</span></div>';names.forEach(function(n,i){h+=progExRow(n,i===names.length-1);});};
   grp('De bază','din planul tău',pn.base);grp('Accesorii','din planul tău',pn.acc);grp('Nu mai sunt în plan','rămân în jurnal',old);
   return h+'<div style="height:16px"></div>';
@@ -12349,7 +12315,7 @@ function progWeightHtml(){
   }
   if(rw)h+='<div style="height:10px"></div>'+rw+'<div class="rb-prw-end"></div>';
   var rev=d.slice().reverse(),show=progSt.allDates?rev:rev.slice(0,12);
-  h+='<div class="rb-lab" style="padding-top:18px"><span>Toate cântăririle</span><span>'+PROG_RNG[P.cur][2]+'</span></div>';
+  h+='<div class="rb-lab"><span>Toate cântăririle</span><span>'+PROG_RNG[P.cur][2]+'</span></div>';
   show.forEach(function(x,i){h+='<div class="rb-prw edit'+(i===show.length-1?' last':'')+'" onclick="nutScaleOpen(\''+x.ro+'\')" aria-label="'+progDate(x.t)+', '+kg(x.kg)+'. Atinge ca să corectezi sau să ștergi."><span>'+progDate(x.t,true)+'</span><b style="margin-left:auto">'+kg(x.kg)+'</b></div>';});
   if(rev.length>show.length)h+='<button class="rb-textbtn" onclick="progAllDates()">Toate cele '+rev.length+'</button>';
   h+='<p class="rb-pnote">Atinge o cântărire ca s-o corectezi sau s-o ștergi.</p>';
@@ -12807,11 +12773,13 @@ function rzShowAll(){rzAllShown=true;initProgres();}
 function rzSectionHtml(){
   var l=rzList(),read=rzReadMap();if(!l.ready.length&&!l.next.length)return '';
   var show=rzAllShown?l.ready:l.ready.slice(0,3);
-  var h='<div class="rb-lab" style="padding-top:18px"><span>Rezumate</span><span>vin singure, la termen</span></div><div class="rb-prows">';
+  var h='<div class="rb-lab"><span>Rezumate</span><span>vin singure, la termen</span></div><div class="rb-prows">';
   show.forEach(function(it){h+=planRow('rzOpen(\''+it.key+'\')',rzTitle(it),(it.kind==='month'?'rezumatul lunii':(it.kind==='cycle'?'opt săptămâni':(it.kind==='year'?'dealul tău, tot anul':'rezumat')))+' · '+(read[it.key]?'citit':'gata de citit'));});
   h+='</div>';
   if(l.ready.length>show.length)h+='<button class="rb-textbtn" onclick="rzShowAll()">Toate cele '+l.ready.length+'</button>';
-  l.next.forEach(function(it,i){h+='<div class="rb-prw rz-next'+(i===l.next.length-1?' last':'')+'"><span>'+rzTitle(it)+'</span><span><span>vine pe</span> '+progDate(it.due)+'</span></div>';});
+  // v220: doar următorul (înainte erau trei rânduri „vine pe…”, dintre care două pentru peste câteva luni)
+  var nx=l.next.slice().sort(function(a,b){return a.due-b.due||(b.kind==='year')-(a.kind==='year');})[0]; // pe 1 ianuarie vin două: spunem „Anul tău”
+  if(nx)h+='<p class="rb-pnote rz-next"><span>Urmează:</span> <span>'+rzTitle(nx)+'</span>, <span>vine pe</span> '+progDate(nx.due)+'.</p>';
   return h;
 }
 // ── „Păstrez ca imagine": o planșă cu cifrele perioadei (fără greutate și măsurători: sunt doar ale tale) ──
@@ -13265,7 +13233,7 @@ function renderMeasurements(){
   if(rows.some(function(x){return x.tap;}))h+='<p class="rb-pnote">Atinge un rând ca să-i vezi graficul.</p>';
   if(advOn()&&bf==null)h+='<p class="rb-pnote">Pentru procentul de grăsime am nevoie de talie și gât.</p>';
   if(nowEl)nowEl.innerHTML=h+'<div style="height:14px"></div>';
-  var show=measShowAll?list:list.slice(0,6),hh='<div class="rb-lab" style="padding-top:18px"><span>Toate măsurătorile</span><span>în centimetri</span></div>';
+  var show=measShowAll?list:list.slice(0,6),hh='<div class="rb-lab"><span>Toate măsurătorile</span><span>în centimetri</span></div>';
   show.forEach(function(r,k){
     var parts=[];cm.forEach(function(f){if(has(r,f))parts.push('<span>'+f.label.toLowerCase()+'</span> '+rbNum(r[f.id]));});
     var dt=parseRoDate(r.date);
@@ -13309,6 +13277,7 @@ function changeWeek(delta){
   if(delta>0 && newOffset>0) return; // nu permitem viitor
   currentWeekOffset=newOffset;
   renderHistoric();
+  animPagina('#hist-content',delta);
 }
 
 // Ziua de program care conține cele mai multe dintre exercițiile logate (după o schimbare de zile,
@@ -13326,7 +13295,7 @@ function renderHistoric(){
     currentWeekOffset===0?'Săptămâna curentă':
     currentWeekOffset===-1?'Săptămâna trecută':
     Math.abs(currentWeekOffset)+' săptămâni în urmă';
-  document.getElementById('weekRange').textContent=fmt(b.monday)+' — '+fmt(endOfWeek);
+  document.getElementById('weekRange').textContent=fmt(b.monday)+' – '+fmt(endOfWeek);
   document.getElementById('weekNext').disabled=(currentWeekOffset>=0);
 
   var cont=document.getElementById('hist-content');
@@ -13338,13 +13307,13 @@ function renderHistoric(){
   var totalMornings=rows.filter(function(r){return r.type==='dimineata'&&r.note==='DA';}).length;
   var totalChecks=rows.filter(function(r){return r.type==='checklist'&&r.note==='DA';}).length;
   var prevSets=getRowsForWeek(currentWeekOffset-1).filter(function(r){return r.type==='antrenament';}).length;
-  var delta=totalSets-prevSets,deltaStr='';
-  if(prevSets>0)deltaStr=' · <em class="'+(delta>0?'ag-up':(delta<0?'ag-dn':''))+'">'+(delta>0?'+'+delta:(delta<0?'−'+Math.abs(delta):'la fel'))+'</em> față de săptămâna dinainte';
-  if(summaryEl){
-    summaryEl.innerHTML=(totalSets||totalMornings||totalChecks)?
-      roCount(totalSets,'set','seturi')+' · '+totalMornings+' bife de dimineață · '+roCount(totalChecks,'obiectiv','obiective')+deltaStr
-      :'Nicio activitate înregistrată';
-  }
+  // v220: doar ce ai făcut (fără „0 bife · 0 obiective”), iar diferența abia după ce s-a încheiat săptămâna, sau dacă ai trecut-o deja
+  var delta=totalSets-prevSets,sm=[];
+  if(totalSets)sm.push(roCount(totalSets,'set','seturi'));
+  if(totalMornings)sm.push(roCount(totalMornings,'bifă de dimineață','bife de dimineață'));
+  if(totalChecks)sm.push(roCount(totalChecks,'obiectiv','obiective'));
+  if(totalSets&&prevSets>0&&(currentWeekOffset<0||delta>0))sm.push((delta>0?'+'+delta:(delta<0?'−'+Math.abs(delta):'la fel ca'))+(delta?' față de săptămâna dinainte':' săptămâna dinainte'));
+  if(summaryEl)summaryEl.innerHTML=sm.map(function(x){return '<span>'+x+'</span>';}).join(' · ');
 
   // Volum pe mușchi vs banda 10–20 — navighează cu ‹ › odată cu săptămâna
   renderVolumePanel();
@@ -13410,9 +13379,6 @@ function renderHistoric(){
     html+='<div class="hist-mid"><div class="hist-ttl">'+(trained?escHtml(progLabel):dayNice(calDay))+(D.prCount?'<span class="pr-tag">'+svi('medal')+D.prCount+'</span>':'')+'</div>';
     if(trained){
       if(progName&&progName!==calDay)html+='<div class="hist-meta">programul de '+dayNice(progName).toLowerCase()+'</div>';
-      html+='<div class="hist-viz">';
-      D.exOrder.forEach(function(ex){html+='<i class="g-'+groupOf(ex)+'" style="flex:'+D.exercises[ex].length+'"></i>';});
-      html+='</div>';
     }else{
       var mParts=[];
       if(D.weight)mParts.push('Cântar '+rbNum(D.weight)+' kg');
@@ -13671,7 +13637,7 @@ function volRowHtml(o){
 // v197 (a treia bucată din „e prea mult scris și cifre?”): sub bare rămân la vedere doar verdictul și cifrele omului (exerciții mici,
 // minutele de mișcare, jumătățile de set); explicațiile (cum se citește bara, de unde vine ținta, ce se numără) stau, toate, sub un
 // singur „De ce așa?” care se deschide pe loc. Nimic nu s-a șters.
-var VOL_PROJ_WHY='Săptămâna nu s-a terminat: bara plină = seturile făcute, conturul = proiecția (făcute + ce mai ai programat până duminică). Verdictul e dat pe proiecție.';
+var VOL_PROJ_WHY='Săptămâna nu s-a terminat: partea plină a barei = seturile făcute, partea mai deschisă = proiecția (făcute + ce mai ai programat până duminică). Verdictul e dat pe proiecție.';
 function volWhyHtml(paras){
   paras=(paras||[]).filter(Boolean);
   return paras.length?'<details class="vol-why"><summary><span class="rb-pill">De ce așa?</span></summary>'+paras.map(function(x){return '<p class="vol-note">'+x+'</p>';}).join('')+'</details>':'';
@@ -14618,8 +14584,6 @@ function updateInfo(){
     fsaState.handle?'<span>cu fișierul</span> <span data-noi18n>'+escHtml(fsaState.fileName)+'</span>':
     'doar pe dispozitivul ăsta';
   set('infoSync',syncTxt);
-  var rows=loadStore().rows.length;
-  set('infoRows',rows);
   if('serviceWorker' in navigator){
     appVerInfo(function(run,next){
       set('infoSw',run?appVerTxt(run,next):'—');
@@ -16018,7 +15982,7 @@ function renderActivityCalendar(){
   for(var w=0;w<WEEKS;w++){
     var monday=new Date(start);monday.setDate(start.getDate()+w*7);
     var mLbl='';
-    if(monday.getMonth()!==lastMonth){mLbl=months[monday.getMonth()];lastMonth=monday.getMonth();}
+    if(monday.getMonth()!==lastMonth){var nxm=new Date(monday);nxm.setDate(nxm.getDate()+14);if(w||nxm.getMonth()===monday.getMonth())mLbl=months[monday.getMonth()];lastMonth=monday.getMonth();}
     monthRow+='<span>'+mLbl+'</span>';
     var cells='';
     for(var dd=0;dd<7;dd++){
@@ -16032,10 +15996,7 @@ function renderActivityCalendar(){
   }
   var html='<div class="hm-scroll"><div class="hm-months">'+monthRow+'</div><div class="hm-grid"><div class="hm-days">'+DP_SHORT.map(function(s){return '<span>'+s+'</span>';}).join('')+'</div>'+cols+'</div></div>';
   html+='<div class="hm-leg">mai puțin <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> mai mult</div>';
-  var wsI=weekStreakInfo(),curStreak=wsI.cur,bestStreak=wsI.best;
   html+='<div class="ag-rows hm-stats">';
-  html+='<div class="ag-row"><span class="ag-rm"><span class="ag-rt">Seria de acum</span></span><span class="nt-kc hot">'+roCount(curStreak,'săptămână','săptămâni')+'</span></div>';
-  html+='<div class="ag-row"><span class="ag-rm"><span class="ag-rt">Cea mai lungă serie</span></span><span class="nt-kc gold">'+roCount(bestStreak,'săptămână','săptămâni')+'</span></div>';
   html+='<div class="ag-row"><span class="ag-rm"><span class="ag-rt">Antrenamente în 20 de săptămâni</span></span><span class="nt-kc">'+Object.keys(trainDays).length+'</span></div>';
   html+='</div>';
   el.innerHTML=html;
@@ -16045,13 +16006,6 @@ function renderActivityCalendar(){
 // REALIZĂRI — praguri atinse (sobru, fără confetti)
 // Deblocat = teal + data; în progres = bară. Totul recalculat din date.
 // ═══════════════════════════════════════════════════════════════
-function achDateLbl(d){
-  if(!d)return '';
-  var months=['IAN','FEB','MAR','APR','MAI','IUN','IUL','AUG','SEP','OCT','NOI','DEC'];
-  var s=('0'+d.getDate()).slice(-2)+' '+months[d.getMonth()];
-  if(d.getFullYear()!==new Date().getFullYear())s+=' \''+String(d.getFullYear()).slice(2);
-  return s;
-}
 
 // v214: INSIGNELE (ownerul, 23 dec 2026: „insigne finuțe și elegante”, a ales cercul cu lauri; apoi „da” la toate 30 și la locul de pe Azi).
 // Reperele de dinainte, cu haină nouă, plus unsprezece: 200 / 300 / 500 de antrenamente, 52 de săptămâni, 100 de recorduri, 3 și 6 cicluri,
@@ -16219,34 +16173,6 @@ function insSheet(enc,azi){
   if(azi)h+='<button class="rb-pill set-wide" style="margin-top:20px" onclick="closeAziSheet(true);showTab(\'progres\');progGo(\'repere\')">Văd toate insignele</button>';
   openAziSheet(azi?'Insigna ta':'Insignă',h);
 }
-function renderAchievements(){
-  var el=document.getElementById('achWrap');if(!el)return;
-  var list=buildAchievements();
-  var unlocked=list.filter(function(a){return a.unlocked;});
-  var locked=list.filter(function(a){return !a.unlocked&&!a.hid;});
-  unlocked.sort(function(a,b){return (a.date||new Date(0))-(b.date||new Date(0));});
-  locked.sort(function(a,b){return b.cur/b.target-a.cur/a.target;});
-  list=unlocked.concat(locked);
-  var sub=document.getElementById('pgAchSub');
-  if(sub)sub.textContent=unlocked.length+' din '+list.length+' deblocate';
-  var sub2=document.getElementById('pgAchSub2');if(sub2)sub2.textContent=unlocked.length+' din '+list.length;
-  var html='';
-  unlocked.forEach(function(a){
-    html+='<div class="ach-row"><div class="ach-ico on">'+a.icon+'</div>';
-    html+='<div class="ach-name" style="flex:1;min-width:0">'+a.name+'</div>';
-    html+='<div class="ach-date">DEBLOCAT'+(a.date?' · '+achDateLbl(a.date):'')+'</div></div>';
-  });
-  locked.forEach(function(a){
-    var pct=Math.min(100,a.cur/a.target*100);
-    html+='<div class="ach-row off"><div class="ach-ico off">'+a.icon+'</div>';
-    html+='<div style="flex:1;min-width:0"><div class="ach-name">'+a.name+'</div><div class="ach-bar"><div style="width:'+pct.toFixed(1)+'%"></div></div></div>';
-    html+='<div class="ach-prog">'+a.cur.toLocaleString('ro-RO')+' / '+a.target.toLocaleString('ro-RO')+(a.unit?' SĂPT':'')+'</div></div>';
-  });
-  if(!list.some(function(a){return a.cur>0;})){
-    html='<div style="font-size:12px;color:var(--muted);text-align:center;padding:14px 0">Primul antrenament salvat deblochează prima realizare.</div>';
-  }
-  el.innerHTML=html;
-}
 
 function hmInfo(ro){
   var rows=getRowsForDate(ro).filter(function(r){return r.type==='antrenament';});
@@ -16349,7 +16275,6 @@ function pgRerender(id){
   else if(id==='pgMasuratori'){renderMeasurements();syncMeasFormState();}
   else if(id==='pgPoze'){renderPhotos();}
   else if(id==='pgCalendar'){renderActivityCalendar();}
-  else if(id==='pgRealizari'){renderAchievements();}
 }
 
 function initMetricSeg(){
@@ -16548,7 +16473,7 @@ function renderPRList(){
   var html='';
   records.forEach(function(pr,i){
     if(pr.bw){html+='<div class="pr-row g-'+groupOf(pr.exercise)+'"><span class="pr-rank">'+(i+1)+'</span><span class="ag-rm"><span class="ag-rt">'+escHtml(pr.exercise)+'</span><span class="ag-rs">fără greutate · '+escHtml(String(pr.date).slice(0,5))+'</span></span><span class="ag-rv"><b>'+pr.reps+'<small>rep</small></b><small>repetări maxime</small></span></div>';return;}
-    html+='<div class="pr-row g-'+groupOf(pr.exercise)+(i<3?' top':'')+'"><span class="pr-rank">'+(i+1)+'</span><span class="ag-rm"><span class="ag-rt">'+escHtml(pr.exercise)+'</span><span class="ag-rs">'+rbTgt(pr.maxKg,pr.reps)+' · '+escHtml(String(pr.date).slice(0,5))+' · volum maxim '+Math.round(pr.vol).toLocaleString('ro-RO')+'</span></span><span class="ag-rv"><b>'+rbNum(Math.round(pr.orm*10)/10)+'<small>kg</small></b><small>1RM estimat</small></span></div>';
+    html+='<div class="pr-row g-'+groupOf(pr.exercise)+(i<3?' top':'')+'"><span class="pr-rank">'+(i+1)+'</span><span class="ag-rm"><span class="ag-rt">'+escHtml(pr.exercise)+'</span><span class="ag-rs">'+rbTgt(pr.maxKg,pr.reps)+' · '+escHtml(String(pr.date).slice(0,5))+'</span></span><span class="ag-rv"><b>'+rbNum(Math.round(pr.orm*10)/10)+'<small>kg</small></b></span></div>';
   });
   cont.innerHTML=html;
 }
@@ -16564,12 +16489,12 @@ function openEdit(dayName,exerEnc,setNum){
   var row=rows.find(function(r){return r.type==='antrenament'&&(r.date===dayName||r.day===dayName)&&r.exercise===exer&&r.set===setNum;});
   if(!row){showToast('Set nu a fost găsit','var(--red)');return;}
   editCtx={date:row.date,day:row.day,exercise:exer,set:setNum,isNew:false};
-  document.getElementById('editTtl').textContent='Editează set '+setNum;
-  document.getElementById('editSub').textContent=exer+' — '+row.day+' ('+row.date+')';
+  document.getElementById('editTtl').textContent='Setul '+setNum;
+  document.getElementById('editSub').textContent=exer+' · '+dayNice(row.day).toLowerCase()+', '+progDate(parseRoDate(row.date));
   document.getElementById('editReps').value=row.reps;
   document.getElementById('editKg').value=row.kg;
   // Show delete button (în caz că a fost ascuns la addSet)
-  document.querySelectorAll('.modal-btns .btn-danger').forEach(function(b){b.style.display='';});
+  document.getElementById('editDel').hidden=false;
   document.getElementById('editModal').classList.add('show');
 }
 
@@ -16605,12 +16530,12 @@ function openAddSet(dayName,exerEnc,setNum){
   var prefReps=prevSet?prevSet.reps:'';
   var prefKg=prevSet?prevSet.kg:'';
 
-  document.getElementById('editTtl').textContent='+ Adaugă set '+setNum;
-  document.getElementById('editSub').textContent=exer+' — '+existingRow.day+' ('+existingRow.date+')';
+  document.getElementById('editTtl').textContent='Adaug setul '+setNum;
+  document.getElementById('editSub').textContent=exer+' · '+dayNice(existingRow.day).toLowerCase()+', '+progDate(parseRoDate(existingRow.date));
   document.getElementById('editReps').value=prefReps;
   document.getElementById('editKg').value=prefKg;
   // Ascund butonul delete (n-are sens să ștergi ceva inexistent)
-  document.querySelectorAll('.modal-btns .btn-danger').forEach(function(b){b.style.display='none';});
+  document.getElementById('editDel').hidden=true;
   document.getElementById('editModal').classList.add('show');
 }
 
@@ -17048,7 +16973,7 @@ function buildDigestStats(offset){
   var prevTonnage=getRowsForWeek(offset-1).filter(function(r){return r.type==='antrenament';})
     .reduce(function(a,r){return a+(parseFloat(r.kg)||0)*(parseFloat(r.reps)||0);},0);
   return {
-    period:fmt(b.monday)+' — '+fmt(endW),
+    period:fmt(b.monday)+' – '+fmt(endW),
     sessions:Object.keys(sessionDays).length,
     target:isCustomProgram?(parseInt(getProfile().days)||4):4,
     prevTonnage:Math.round(prevTonnage),
@@ -17104,9 +17029,9 @@ function showWeeklyDigest(offset){
   var useTon=d.tonnage>0;
   html+='<div class="pg-big"><div class="pg-l">'+(useTon?'Kilograme ridicate':'Seturi făcute')+'</div>';
   html+='<div class="pg-n">'+(useTon?d.tonnage.toLocaleString('ro-RO')+'<small>kg</small>':d.sets)+'</div>';
-  if(useTon&&d.prevTonnage>0){
+  if(useTon&&d.prevTonnage>0&&((offset||0)<0||d.tonnage>d.prevTonnage)){ // v220: săptămâna neîncheiată nu se compară cu una întreagă
     var wPct=Math.round((d.tonnage-d.prevTonnage)/d.prevTonnage*100);
-    html+='<div class="pg-d"><em class="'+(wPct>=0?'ag-up':'ag-dn')+'">'+(wPct>=0?'▲ ':'▼ ')+Math.abs(wPct)+' %</em> față de săptămâna dinainte</div>';
+    html+='<div class="pg-d"><em'+(wPct>0?' class="ag-up"':'')+'>'+(wPct>0?'+':(wPct<0?'−':''))+Math.abs(wPct)+' %</em> față de săptămâna dinainte</div>';
   }
   html+='</div>';
   html+='<div class="pg-tiles dg-tiles">';
@@ -17402,7 +17327,7 @@ function renderPhotos(){
       cmp.innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">'+
         '<div><img src="'+u1+'" alt="Prima poză" style="width:100%;border-radius:8px;border:1px solid var(--line)"><div class="rb-phcap"><span>prima</span> · '+oldest.dateRo+'</div></div>'+
         '<div><img src="'+u2+'" alt="Ultima poză" style="width:100%;border-radius:8px;border:1px solid var(--line)"><div class="rb-phcap"><span>ultima</span> · '+newest.dateRo+'</div></div>'+
-        '</div><div class="rb-lab" style="padding-top:18px"><span>Toate pozele</span><span>'+photos.length+'</span></div>';
+        '</div><div class="rb-lab"><span>Toate pozele</span><span>'+photos.length+'</span></div>';
     }else{cmp.innerHTML='';}
     grid.innerHTML=photos.map(function(p){
       var u=URL.createObjectURL(p.blob);
@@ -17832,7 +17757,6 @@ window.addEventListener('load',function(){
   window.addEventListener('focus',checkDayChanged);
   setInterval(checkDayChanged,60000); // check la fiecare 60s și când app e deschis
   safeRun(initProgram);
-  safeRun(initGhid);
   safeRun(sessResume); // v189: după o reîncărcare, ziua antrenamentului și ce era doar în memorie
   safeRun(restRestore); // v180: pauza începută înainte să se închidă aplicația continuă
   safeRun(navInit); // v180: butonul „înapoi” al telefonului rămâne în aplicație

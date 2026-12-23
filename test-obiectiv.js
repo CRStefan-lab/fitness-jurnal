@@ -200,11 +200,11 @@ function ownerRows(now){
     var ex=await page.evaluate(function(){return buildVolumePerGroup(-1);});
     assert(/Măsura: sănătate și formă \(obiectiv: formă și sănătate\)/.test(ex)&&/Împins: \d+ sets \[acoperit ✓\]/.test(ex)&&/Zile de forță: 3/.test(ex),'exportul spune măsura, familiile și zilele de forță',ex);
     assert(!/SUB banda|ÎN banda|PESTE banda/.test(ex),'exportul nu mai judecă mușchii după banda 10–20',ex);
-    await page.evaluate(function(){showTab('ghid');document.getElementById('principiiCard').classList.add('open');});
-    var gh=await txt(page,'#principiiCard');
-    assert(gh.indexOf(L('Cât e destul.','How much is enough.'))>=0&&gh.indexOf(L('cel puțin 4 seturi la împins, la tras și la picioare','at least 4 sets each of push, pull and legs'))>=0,'ghidul: „Cât e destul”, cu cele două măsuri',gh.slice(0,900));
+    await page.evaluate(function(){showTab('program');planGo('ex');planWhySheet();});
+    var gh=await txt(page,'#aziSheetBody');
+    assert(gh.indexOf(L('Cât e destul','How much is enough'))>=0&&gh.indexOf(L('cel puțin 4 seturi la împins, la tras și la picioare','at least 4 sets each of push, pull and legs'))>=0,'„Cum e făcut programul”: „Cât e destul”, cu cele două măsuri',gh.slice(0,900));
     assert(!/Programul tău e calibrat în acest interval/.test(gh),'ghidul nu mai spune că programul e calibrat pe 10–20',gh.slice(0,900));
-    await page.evaluate(function(){showWeeklyDigest(-1);});
+    await page.evaluate(function(){closeAziSheet(true);showTab('istoric');showWeeklyDigest(-1);});
     var dg=await txt(page,'#digestBody');
     assert(dg.indexOf(L('Grupe sub țintă','Groups below target'))>=0&&/(niciuna|none)/i.test(dg),'bilanțul: nicio grupă sub țintă',dg.slice(-500));
     assert(!/Pune 2–4 seturi|Add 2–4 extra sets/.test(dg),'bilanțul nu mai cere seturi în plus',dg.slice(-300));
