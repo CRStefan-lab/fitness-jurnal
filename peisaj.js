@@ -73,6 +73,7 @@ function calendar(now,orto){
 }
 // Ce se vede: st = stateOf, o = {now, time, md, way, rest (zi fără antrenament în plan), orto}
 function things(st,o){
+  if(o.gol)return {cal:{month:'',look:''},x:{},go:['pasari']}; // prima pornire (v218): dealul gol, același tot anul
   var c=calendar(o.now,o.orto),night=o.time==='noapte',dusk=night||o.time==='seara',x={},go=[],wd=o.now.getDay();
   if(st.weeks>=WK_CABIN)x.cabana=1;
   if(st.weeks>=WK_PATH)x.carare=1;
@@ -256,7 +257,7 @@ var X={
   lumini:function(c){ // bradul de lângă cabană, cu lumini: 1 decembrie – 7 ianuarie; până crește el, primul copac
     var i=c.weeks>3?3:0,t=T[i],k=treeSize(i,c.weeks)*t[3]/28,x=t[1],y=hillY(2,x)+2.5,s='';
     [[0,6.5],[-2.3,10.5],[2.5,11.5],[-.5,14.5],[-4,17],[3.8,18],[.3,20],[-5,23.5],[-1.5,24.2],[2.6,23.6],[5.6,24.5]].forEach(function(p,j){s+=lp('licar',1800+j%4*420,j*.19,C(x+p[0]*k,y-28*k+p[1]*k,.95,j%3===1?W:c.aur));});
-    return [2,s+at(x,y-28*k-1,P('M0-3.600L1-1.100L3.500-1L1.500.6L2.200 3L0 1.600L-2.200 3L-1.500.6L-3.500-1L-1-1.100Z',c.aur))];
+    return [2,'<g class="pz-lumini">'+s+at(x,y-28*k-1,P('M0-3.600L1-1.100L3.500-1L1.500.6L2.200 3L0 1.600L-2.200 3L-1.500.6L-3.500-1L-1-1.100Z',c.aur))+'</g>'];
   },
   artificii:function(c){
     var s='';[[92,34,19,c.aur],[156,24,14,c.lum],[212,42,15,c.q('#8FA9DA')]].forEach(function(b,k){

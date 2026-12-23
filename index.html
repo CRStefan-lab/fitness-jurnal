@@ -1552,6 +1552,28 @@ a.rb-rowlink{box-sizing:border-box;text-decoration:none}
 .ob-sky{height:calc(130px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);box-sizing:border-box}
 #wizardContent .rb-opt[aria-pressed="true"] b{color:var(--text)}
 #wizardContent .rb-pbox{min-height:40px;box-sizing:border-box}
+/* v218: PRIMA IMPRESIE. Același deal gol la pornire (#boot), la „Bun venit” și sub întrebări (#obLand): stă jos, mereu în același loc,
+   iar soarele urcă la fiecare răspuns. La pornire și la „Bun venit” dealul e privit de aproape (--z), apoi se depărtează. Pe ecranele pline se strânge singur; sub 56 px nu se mai vede. */
+#boot{position:fixed;inset:0;z-index:3000;background:var(--bg);overflow:hidden;animation:bootgata .3s 6s forwards}
+#boot.bye{opacity:0;pointer-events:none;transition:opacity .26s ease-out}
+@keyframes bootgata{to{opacity:0;visibility:hidden}}
+#boot svg,.ob-land svg{position:absolute;left:0;right:0;bottom:0;margin:0 auto;display:block;width:100%;max-width:var(--appw);height:auto;aspect-ratio:390/343;transform:scale(var(--z,1));transform-origin:21.5% 100%}
+.b-land,.ob-land .rb-sky{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 min(45%,170px));mask-image:linear-gradient(to bottom,transparent,#000 min(45%,170px))}
+.b-land{position:absolute;left:0;right:0;bottom:0;height:56%;--z:1.9}
+@media (max-height:650px){.b-land{--z:1.4}}
+.ob-land.mers svg{transition:transform 1.1s cubic-bezier(.3,.7,.2,1)}
+#boot .b-orb{animation:bootsoare 1.4s cubic-bezier(.16,.8,.3,1) .15s backwards}
+@keyframes bootsoare{from{transform:translateY(56px)}}
+.onboarding-card:focus,.onboarding-card:focus-visible{outline:none}
+#onboarding.ob-first .onboarding-card{min-height:100%;display:flex;flex-direction:column;padding-bottom:0}
+#onboarding.ob-first #wizardContent{flex:none;padding-bottom:14px}
+.ob-land{flex:1 1 0;min-height:0;position:relative;overflow:hidden;margin:0 calc(-1*var(--gut))}
+.ob-land.mic{visibility:hidden}
+.ob-land .rb-sky{position:absolute;left:0;right:0;bottom:0;height:min(100%,calc(86vw*var(--z,1)),calc(450px*var(--z,1)));overflow:hidden;margin:0;padding:0}
+.ob-orb{transform:translate(var(--sx,0px),var(--sy,0px))}
+.ob-land.mers .ob-orb{transition:transform 1.1s cubic-bezier(.3,.7,.2,1)}
+.ob-bun{padding-top:calc(env(safe-area-inset-top) + 34px)}
+#onboarding.ob-first .ob-foot{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 .ob-foot{position:sticky;bottom:0;z-index:1;margin-top:10px;padding:10px 0 calc(6px + env(safe-area-inset-bottom));background:var(--bg)}
 
 /* ═══════════════════════════════════════════════════════════════
@@ -2071,6 +2093,8 @@ html[data-mode="dark"],html[data-theme="contrast"]{--an-ink:var(--bg)}
 @media (max-height:600px){#azi-content .sky-way{display:none}}
 @media (max-height:700px){#azi-content.azi-two .sky-way{display:none}}
 /* v213: peisajul care crește. Punctele în jurul cărora se mișcă lucrurile din desen (peisaj.js); restul mișcărilor pornesc din originea lor */
+.rb-say:has(+.pz-c1){min-height:0}
+.pz-c1{margin-bottom:10px}
 .pz-t{transform-box:fill-box;transform-origin:50% 100%}
 #azi-content .rb-sky svg.pz,.pz-pag svg.pz{cursor:default;-webkit-tap-highlight-color:transparent}
 .rb-sky.pz-pag,.rb-sky.pz-pag svg.pz{height:min(330px,48vh)}
@@ -2164,9 +2188,16 @@ body.on-azi .hdr.cu-ins .hdr-wk[aria-hidden]{display:none}
 </style>
 </head>
 <body class="on-azi">
+<!-- v218: PORNIREA. Cât se încarcă aplicația se vede dealul din peisaj, cu soarele care răsare, nu o pagină goală. Doar la o pornire
+     adevărată (nu la reîncărcările dinăuntru); pleacă singur când ecranul e gata (bootGata), iar dacă ceva nu merge, după 6 secunde (CSS).
+     Culorile = `boot_sky`, scrise de aplicație după culoarea aleasă (bootCulori). Dealurile = SKY (HILL). -->
+<div id="boot" aria-hidden="true"></div>
+<script>(function(){var b=document.getElementById('boot'),c=null;try{if(sessionStorage.getItem('boot')){b.remove();return;}sessionStorage.setItem('boot','1');c=JSON.parse(localStorage.getItem('boot_sky')||'null');c=c&&c[document.documentElement.getAttribute('data-mode')==='dark'?'d':'l'];}catch(e){}
+if(!c||c.length!==6||!c.every(function(x){return /^#[0-9a-f]{6}$/i.test(x);}))c=document.documentElement.getAttribute('data-mode')==='dark'?['#5D6677','#7D7769','#B4933C','#5A677B','#3D4D67','#1F3150']:['#DBE1EC','#ebd3a2','#e2b540','#B6C3D8','#8297BC','#45649C'];
+b.innerHTML='<div class="b-land"><svg viewBox="0 -213 390 343"><path fill="'+c[0]+'" d="M0-213H390V130H0z"/><path fill="'+c[1]+'" opacity=".8" d="M0 62H390V106H0z"/><circle class="b-orb" cx="84" cy="74" r="20" fill="'+c[2]+'"/><path fill="'+c[3]+'" d="M0 86C40 70 80 62 120 72C160 82 200 58 250 60C300 62 340 78 390 66V130H0Z"/><path fill="'+c[4]+'" d="M0 100C50 84 100 92 150 88C210 82 250 98 300 92C340 88 370 96 390 92V130H0Z"/><path fill="'+c[5]+'" d="M0 114C60 104 120 112 180 108C240 104 300 116 390 106V130H0Z"/></svg></div>';})();</script>
 <div id="app">
 <div class="hdr">
-  <div class="hdr-lbl"><span id="hdrLblText">FITNESS JURNAL · 8 SĂPTĂMÂNI</span> <span id="syncBadge" class="sync-badge sb-off" onclick="showTab('setari')" title="Setări & Sync">LOCAL</span></div>
+  <div class="hdr-lbl"><span id="hdrLblText">&nbsp;</span> <span id="syncBadge" class="sync-badge sb-off" onclick="showTab('setari')" title="Setări & Sync">LOCAL</span></div>
   <div class="hdr-title" id="hdrTitle">BLOC FRIENDLY</div>
   <div class="hdr-sub">Bancă · Gantere · Bară · Fără zgomot</div>
   <div class="hdr-date" id="hdrDate"></div>
@@ -2728,6 +2759,7 @@ body.on-azi .hdr.cu-ins .hdr-wk[aria-hidden]{display:none}
 <div class="onboarding" id="onboarding">
   <div class="onboarding-card" role="dialog" aria-modal="true" aria-label="Configurarea programului">
     <div id="wizardContent"></div>
+    <div class="ob-land" id="obLand" aria-hidden="true" hidden></div>
   </div>
 </div>
 
@@ -4068,15 +4100,21 @@ var SKY=(function(){
     s+='<circle class="w-azi" cx="'+WAY_AZI+'" cy="'+wayY(WAY_AZI)+'" r="7" fill="#E2B540" stroke="'+ink+'" stroke-width="2.5"/>';
     return s+tx('w-t1',WAY_LAST,way)+tx('w-t2',WAY_AZI,'azi')+'</g>';
   }
-  // v213: land = {st, now, rest, orto, nou, tall}: ce a crescut în peisaj (peisaj.js), pus între dealuri; fără el, desenul e cel simplu
-  function scene(id,dark,bg,time,md,way,land){
-    var t=T[id]||T[''],con=id==='contrast',ly=null,tall=land&&land.tall?(land.tall===true?213:land.tall):0; // cât cer se vede deasupra (v218: oricât)
-    var sky=t.sky,hor=t.horizon,sun=t.sun,h=t.hills.slice(),s='';
-    var cloud=dark?(con?'#5A5A5A':mix(bg,W,0.32)):'#FFFFFF',ink=dark?'#FFFFFF':'#000000';
+  // culorile scenei: cerul, orizontul, soarele, cele trei dealuri
+  function tones(id,dark,bg,time){
+    var t=T[id]||T[''],con=id==='contrast',sky=t.sky,hor=t.horizon,sun=t.sun,h=t.hills.slice();
     if(time==='seara')sky=mix(sky,t.acc,0.22);
     if(time==='noapte'){sky=con?'#111111':mix(t.acc,K,0.35);h=nightHills(t,con);}
     if(dark){sky=mix(sky,bg,0.62);hor=mix(hor,bg,0.5);sun=mix(sun,bg,0.22);h=[mix(h[0],bg,0.55),mix(h[1],bg,0.6),mix(h[2],bg,0.7)];}
-    if(land){ly=Peisaj.layers({h:h,dark:dark,con:con,time:time,way:way,tall:tall,st:land.st,now:land.now,md:md,rest:land.rest,orto:land.orto,cutie:land.cutie,nou:land.nou});h=ly.hills;}
+    return {sky:sky,hor:hor,sun:sun,h:h};
+  }
+  // land.gol (v219) = dealul gol de la prima pornire: fără anotimp și fără nimic crescut, doar păsările care trec
+  // v213: land = {st, now, rest, orto, nou, tall}: ce a crescut în peisaj (peisaj.js), pus între dealuri; fără el, desenul e cel simplu
+  function scene(id,dark,bg,time,md,way,land){
+    var t=T[id]||T[''],con=id==='contrast',ly=null,tall=land&&land.tall?(land.tall===true?213:land.tall):0; // cât cer se vede deasupra (v218: oricât)
+    var c=tones(id,dark,bg,time),sky=c.sky,hor=c.hor,sun=c.sun,h=c.h,s='';
+    var cloud=dark?(con?'#5A5A5A':mix(bg,W,0.32)):'#FFFFFF',ink=dark?'#FFFFFF':'#000000';
+    if(land){ly=Peisaj.layers({h:h,dark:dark,con:con,time:time,way:way,tall:tall,st:land.st,now:land.now,md:md,rest:land.rest,orto:land.orto,cutie:land.cutie,nou:land.nou,gol:land.gol});h=ly.hills;}
     s+='<rect'+(tall?' y="'+-tall+'" width="390" height="'+(tall+130)+'"':' width="390" height="130"')+' fill="'+sky+'"/>';
     if(time==='dimineata'||time==='seara')s+='<rect y="62" width="390" height="44" fill="'+hor+'" opacity=".8"/>';
     var sp=null;
@@ -4088,7 +4126,7 @@ var SKY=(function(){
       sp={dimineata:[84,74,20],zi:[300,36,22],seara:[310,78,22]}[time];
       if(way)sp=[WAY_AZI,50,20]; // întoarcerea după pauză: soarele stă deasupra zilei de azi
       sp[3]='<circle class="sky-orb" cx="'+sp[0]+'" cy="'+sp[1]+'" r="'+sp[2]+'" fill="'+sun+'"'+(con?' stroke="'+ink+'" stroke-width="2"':'')+'/>';
-      s+=time==='zi'&&!way&&ly?Peisaj.cer(300,sp[3]):sp[3];
+      s+=time==='zi'&&!way&&ly?Peisaj.cer(300,sp[3]):(land&&land.gol?'<g class="ob-orb">'+sp[3]+'</g>':sp[3]);
     }
     if(ly)s+=ly.sky+'<path d="'+HILL[0]+'" fill="'+h[0]+'"/>'+ly.back[0]+'<path d="'+HILL[1]+'" fill="'+h[1]+'"/>'+ly.back[1]+'<path d="'+HILL[2]+'" fill="'+h[2]+'"/>'+ly.front;
     else s+='<path d="'+HILL[0]+'" fill="'+h[0]+'"/><path d="'+HILL[1]+'" fill="'+h[1]+'"/>';
@@ -4107,7 +4145,7 @@ var SKY=(function(){
     if(way)s+=waySvg(way,h[0]);
     return '<svg '+(ly?'class="pz" ':'')+(tall?'data-cer="'+sky+'" data-sol="'+h[2]+'" ':'')+'viewBox="'+(tall?'0 '+-tall+' 390 '+(tall+130):'0 0 390 130')+'" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+s+'</svg>';
   }
-  return {scene:scene,night:night};
+  return {scene:scene,night:night,tones:tones};
 })();
 // v166: pe Azi, lângă „Antrenorul propune”, stă săptămâna din program (în locul numelui scenei, care nu spunea nimic)
 function aziWeekLbl(dl){return dl?'săptămâna ușoară':'săptămâna '+getProgramWeek()+' din 8';}
@@ -4154,6 +4192,13 @@ function skyHtml(time,md,way,land){
   var id=localStorage.getItem('app_theme')||'',dk=document.documentElement.getAttribute('data-mode')==='dark';
   return SKY.scene(id,dk,dk?themeById(id).dbg:themeById(id).bg,time,md,way,land);
 }
+// v218: PORNIREA (#boot, la începutul paginii). Culorile dealului pentru culoarea aleasă, deschis și închis, ca pornirea să fie din prima
+// clipă în culorile omului (cheia boot_sky, doar pe telefon); bootGata() = ecranul e desenat, dealul se topește în el.
+function bootCulori(){
+  var id=localStorage.getItem('app_theme')||'',f=function(dk){var c=SKY.tones(id,dk,dk?themeById(id).dbg:themeById(id).bg,'dimineata');return [c.sky,c.hor,c.sun].concat(c.h);};
+  try{localStorage.setItem('boot_sky',JSON.stringify({l:f(false),d:f(true)}));}catch(e){}
+}
+function bootGata(){var b=document.getElementById('boot');if(!b||b.classList.contains('bye'))return;b.classList.add('bye');setTimeout(function(){b.remove();},320);}
 // v213: PEISAJUL CARE CREȘTE. Ce se vede se socotește din jurnal la fiecare deschidere (Peisaj.stateOf), nu se ține minte nicăieri;
 // d = ziua la care e privit (azi sau sfârșitul perioadei unui rezumat), o = {rest: zi fără antrenament în plan, nou: copacul nou e auriu, tall}
 var _pzS={};
@@ -5168,12 +5213,15 @@ function renderToday(){
   // Cerul zilei
   var time=skyTime(),skyMd=(!training||dateOverride)?(dl&&!dateOverride?'deload':'normal'):(m==='pauza'?'pauza':(dl?'deload':m));
   // v166: scena e doar decor (aria-hidden); în dreapta etichetei stă săptămâna din program, nu numele scenei
-  var way=aziWay(c);
-  html+='<div class="rb-sky rb-bleed" aria-hidden="true">'+skyHtml(time,skyMd,way?way.txt:'',peisajLa(null,{rest:aziRest(c)}))+'</div>';
+  var way=aziWay(c),land=peisajLa(null,{rest:aziRest(c)});
+  html+='<div class="rb-sky rb-bleed" aria-hidden="true">'+skyHtml(time,skyMd,way?way.txt:'',land)+'</div>';
   // Antrenorul: o frază, somnul și energia, două butoane egale
   var capL=dateOverride?'Altă zi':(done?'Antrenamentul de azi':(!training?'Zi de mers':(picked?'Ai ales tu':'Antrenorul propune')));
   html+='<section class="rb-coach"><div class="rb-cap"><span>'+capL+'</span><span>'+(dateOverride?'':wkLinkHtml(aziWeekLbl(dl)))+'</span></div>';
   html+='<p class="rb-say">'+aziSentence(c)+'</p>';
+  // v218: PRIMUL COPAC. La primul antrenament ecranul de final e al insignei, deci copacul se arată aici: crește o dată, cu regula lui spusă
+  var copac1=done&&!over&&!c.isRecovery&&curTabName==='azi'&&land.st.weeks===1&&land.st.fresh;
+  if(copac1&&peisajSpus(today()))html+='<p class="rb-pnote pz-spus pz-c1">Primul tău copac e pe deal. Fiecare săptămână în care te antrenezi pune unul nou sau îl face mai mare.</p>';
   if(askRateOn()&&aziHasWorked())html+=aziDotsRow(RB_MOON,'Somn','sleep')+aziDotsRow(RB_BOLT,'Energie','energy');
   if(training&&!dateOverride){
     html+='<div class="rb-two"><button class="rb-pill'+(aziWhy?' on':'')+'" onclick="aziToggle(\'why\')" aria-expanded="'+aziWhy+'">De ce așa?</button><button class="rb-pill'+(aziChoose?' on':'')+'" onclick="aziToggle(\'choose\')" aria-expanded="'+aziChoose+'">Aleg eu</button></div>';
@@ -5246,6 +5294,7 @@ function renderToday(){
   // Dimineața, cu rutina deasupra antrenamentului: pe ecrane scunde desenul (decor) lasă loc, ca „Încep” să încapă (CSS: .azi-two)
   cont.classList.toggle('azi-two',training&&!!mornHtml&&!mornLow);
   if(way&&curTabName==='azi')animIntors(cont,way);
+  if(copac1){var tC=anOnce('cop','1',1500);if(tC>=0){_anBack=tC;misca(cont.querySelector('.pz-t'),[{transform:'scale(.05)'},{transform:'scale(1.12)',offset:.7},{transform:'none'}],1100,400);misca(cont.querySelector('.pz-lumini'),[{opacity:0},{opacity:1}],500,1300);_anBack=0;}}
   peisajSync(cont);
   insAziSync(!!way);
   if(curTabName==='lista')renderLista();
@@ -6943,7 +6992,7 @@ function peisajSync(cont){
     var r=v.getBoundingClientRect();o.vis=r.height>0&&r.bottom>0&&r.top<innerHeight;pzCheck(o);
   });
 }
-function pzCheck(o){var r=o.vis&&!anOff()&&o.svg.isConnected&&o.svg.getBoundingClientRect().height>=50;if(r&&!o.on)pzStart(o);else if(!r&&o.on)pzStop(o);}
+function pzCheck(o){var r=o.vis&&!anOff()&&!(obSt&&obSt.mode==='first'&&!o.svg.closest('#onboarding'))&&o.svg.isConnected&&o.svg.getBoundingClientRect().height>=50;if(r&&!o.on)pzStart(o);else if(!r&&o.on)pzStop(o);}
 function pzStart(o){
   o.on=true;if(_pzZero===null)_pzZero=pzNow();
   anQ('.pz-l',o.svg).forEach(function(g){
@@ -7140,7 +7189,9 @@ function animFoaieJos(m){
 // prima pornire (soarele răsare peste „Bun venit” și peste „Planul tău”, iar zilele vin pe rând), bifa de la Dimineața (la ultima răsare
 // soarele din titlu), minutele de mers care umplu săptămâna, celelalte pagini din rezumat și punctul nou din graficul greutății.
 function animInceput(c){
-  misca(c.querySelector('.ob-sky .sky-orb'),[{transform:'translateY(56px)'},{transform:'none'}],1400,150,'cubic-bezier(.16,.8,.3,1)');
+  // la „Bun venit” soarele a început deja să răsară pe ecranul de pornire: continuă de acolo
+  var a=misca(c.querySelector('.ob-sky .sky-orb,.ob-land .sky-orb'),[{transform:'translateY(56px)'},{transform:'none'}],1400,150,'cubic-bezier(.16,.8,.3,1)'),b=document.querySelector('#boot .b-orb'),v=b&&b.getAnimations&&b.getAnimations()[0];
+  if(a&&v&&v.currentTime)a.currentTime=v.currentTime;
   anQ('.rb-drow',c).forEach(function(e,i){misca(e,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],300,350+i*80,'ease-out');});
 }
 function animBifa(id,all){
@@ -10845,8 +10896,11 @@ function obOpen(mode){
   obSt={mode:plan?'plan':'first',step:plan?1:0,goal:plan?nutGoal():null,
     gear:plan?(p.equipment||(isCustomProgram?null:'home_min')):null,bara:plan?(p.equipment?!!p.hasBara:!isCustomProgram):false,
     days:days,exp:plan?(p.experience||null):null,time:plan?workoutTime():null,prof:null,res:null,full:0,inGx:false,gx:obGxInit(plan)};
-  obRender();
-  var ov=document.getElementById('onboarding');ov.classList.toggle('ob-plan',plan);ov.classList.add('show');
+  var ov=document.getElementById('onboarding');ov.classList.toggle('ob-plan',plan);ov.classList.toggle('ob-first',!plan);
+  var ld=document.getElementById('obLand');ld.hidden=plan;
+  ld.classList.remove('mers');ld.innerHTML=plan?'':'<div class="rb-sky">'+skyHtml('dimineata','normal','',peisajLa(null,{tall:true,gol:true}))+'</div>';
+  ov.classList.add('show');obRender();
+  if(!plan){ld.firstChild.style.background=ld.querySelector('rect').getAttribute('fill');_pz.forEach(pzCheck);peisajSync(ld);peisajIntri(2400);} // păsările trec după ce a răsărit soarele
 }
 // Ecranul „Ganterele și discurile tale” (doar la „Gantere și bancă”): se scrie în gear_load la final
 function obGxInit(plan){
@@ -10881,6 +10935,19 @@ function obGxSave(){
   gearSaveTo('acasa',{bars:bars,handle:x.handle,plates:pl,dbStep:x.handle===0?x.step:g.dbStep});
 }
 function obClose(){obSt=null;document.getElementById('onboarding').classList.remove('show');}
+// v218: SOARELE URCĂ LA FIECARE RĂSPUNS (prima pornire): de după deal la „Bun venit” până sus, la ultima întrebare; niciodată în afara
+// părții de cer care se vede. Dealul ocupă ce rămâne sub întrebare; dacă rămâne prea puțin, se ascunde.
+function obSoare(){
+  var o=obSt,ld=document.getElementById('obLand');if(!o||o.mode==='plan'||!ld)return;
+  ld.classList.remove('mic');
+  var H=ld.clientHeight,k=ld.querySelector('svg').clientWidth/390||1,z=o.step?1:Math.max(1,Math.min(1.9,H/170)),sus=130-H/k,mic=H<56;ld.classList.toggle('mic',mic);
+  var t=Math.min(1,(o.step+(o.inGx?.5:0))/5),x=84+216*t,y=74-128*Math.sin(t*Math.PI/2);
+  y=Math.min(74,Math.max(y,sus+44));
+  ld.style.setProperty('--z',z);ld.style.setProperty('--sx',Math.round(x-84)+'px');ld.style.setProperty('--sy',Math.round(y-74)+'px');
+  var d=document.querySelector('#wizardContent .ob-deal');if(d)d.hidden=H<150;
+  ld.offsetWidth;ld.classList.add('mers'); // prima așezare e pe loc (ca pe ecranul de pornire); de aici încolo se mișcă lin
+}
+window.addEventListener('resize',function(){if(obSt)obSoare();});
 function obHead(n){var hm=obSt&&obSt.gear==='home_min';if(hm&&n>=3&&!(obSt.step===2))n++;return '<div class="ob-hd"><button class="rb-back" onclick="obBack()">'+RB_BACK+'Înapoi</button><span class="ob-hdr"><span class="ob-n">'+n+' din '+(hm?6:5)+'</span>'+obXBtn()+'</span></div>';}
 function obAllowed(){return (window.ProgramGenerator&&ProgramGenerator.allowedDays)?ProgramGenerator.allowedDays(obSt.gear||'gym'):[2,3,4,5,6];}
 function obDayList(){var a=[];obSt.days.forEach(function(v,i){if(v)a.push(i);});return a;}
@@ -10908,8 +10975,8 @@ function obRender(){
   var c=document.getElementById('wizardContent'),o=obSt;if(!c||!o)return;
   var s=o.step,h='',sky='<div class="rb-sky rb-bleed ob-sky" aria-hidden="true">'+skyHtml('dimineata','normal')+'</div>';
   if(s===0){
-    h=sky+'<section class="rb-coach"><div class="rb-cap"><span>Bun venit</span><span></span></div><p class="rb-say rb-say0">Sunt antrenorul tău. Câteva întrebări scurte și îți fac planul.</p></section>';
-    h+='<p class="rb-pnote">Durează un minut. Răspunzi o singură dată: totul se păstrează în Plan, de unde schimbi oricând. În fiecare zi doar începi antrenamentul.</p>';
+    h='<section class="rb-coach ob-bun"><div class="rb-cap"><span>Bun venit</span><span></span></div><p class="rb-say rb-say0">Sunt antrenorul tău. Câteva întrebări scurte și îți fac planul.</p></section>';
+    h+='<p class="rb-pnote"><span>Durează un minut și schimbi oricând din Plan.</span> <span class="ob-deal">Dealul de jos e gol acum: crește odată cu tine.</span></p>';
     h+='<p class="rb-pnote">Aplicația nu ține loc de sfatul medicului. Dacă ai o problemă de sănătate (inimă, articulații, tensiune), întreabă-l înainte să începi.</p>';
     h+='<button class="rb-primary c" style="margin-top:20px" onclick="obNext()">Începem</button>';
   }else if(s===1){
@@ -10953,7 +11020,8 @@ function obRender(){
   c.innerHTML=h;
   var card=c.parentNode;if(card)card.scrollTop=0;
   var ov=document.getElementById('onboarding');if(ov)ov.scrollTop=0;
-  if((s===0||s>5)&&!o['an'+s]){o['an'+s]=1;animInceput(c);}
+  obSoare();
+  if((s===0||s>5)&&!o['an'+s]){o['an'+s]=1;animInceput(s?c:document.getElementById('onboarding'));}
 }
 function obSet(k,v){
   var o=obSt;if(!o)return;
@@ -11007,7 +11075,7 @@ function obDone(){
   }else{
     planSay('Plan făcut din ce ai spus la început. Îl schimbi de aici, oricând.',null);
   }
-  try{sessionStorage.setItem('rb_tab','program');}catch(e){}
+  try{sessionStorage.setItem('rb_tab','program');if(!plan)sessionStorage.removeItem('boot');}catch(e){}
   sessSnapStop();location.reload(); // aplicare curată a programului nou
 }
 // Numele vechi, păstrate pentru locurile care le cheamă
@@ -11020,7 +11088,7 @@ function maybeShowOnboarding(){
     localStorage.setItem('legacy_program','1');
     return;
   }
-  setTimeout(function(){if(!obSt)obOpen('first');},600);
+  setTimeout(function(){if(!obSt)obOpen('first');},0); // imediat: înainte se vedea întâi, o clipă, ecranul Azi al altcuiva
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -14458,6 +14526,7 @@ function applyTheme(t){
   if(t)document.documentElement.setAttribute('data-theme',t);
   else document.documentElement.removeAttribute('data-theme');
   applyMode(localStorage.getItem('app_mode')||'light');
+  bootCulori();
 }
 function setTheme(t){
   if(t)localStorage.setItem('app_theme',t);else localStorage.removeItem('app_theme');
@@ -17874,6 +17943,7 @@ window.addEventListener('load',function(){
   // File System Access sync (desktop Chrome/Edge) — restaurează handle-ul salvat
   fsaInit();
   acInit();
+  bootCulori();setTimeout(bootGata,0); // v218: după obOpen (tot la 0 ms, pus înainte)
 });
 </script>
 </body>
