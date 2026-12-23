@@ -143,7 +143,7 @@ public class RestService extends Service {
         deadline = 0;
         FjPlugin.restEnded();
         NotificationManager nm = getSystemService(NotificationManager.class);
-        nm.notify(ID_RUN, base(CH_RUN).setContentTitle(txt("doneTitle", "Pauza s-a terminat")).setSilent(true).setOngoing(true).build());
+        nm.notify(ID_RUN, base(CH_RUN).setContentTitle(txt("doneTitle", "Pauza s-a terminat")).setOnlyAlertOnce(true).setOngoing(true).build());
         if (!MainActivity.visible) nm.notify(ID_DONE, done());
         buzz();
         if (!cfg.getBooleanExtra("sound", true) || !playSound()) {
@@ -252,7 +252,10 @@ public class RestService extends Service {
 
     private void channels() {
         NotificationManager nm = getSystemService(NotificationManager.class);
-        NotificationChannel run = new NotificationChannel(CH_RUN, txt("chRun", "Ceasul pauzei"), NotificationManager.IMPORTANCE_LOW);
+        // DEFAULT fără sunet, nu LOW: notificările „silențioase” nu apar pe ecranul blocat
+        NotificationChannel run = new NotificationChannel(CH_RUN, txt("chRun", "Ceasul pauzei"), NotificationManager.IMPORTANCE_DEFAULT);
+        run.setSound(null, null);
+        run.enableVibration(false);
         run.setShowBadge(false);
         run.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         nm.createNotificationChannel(run);
@@ -294,7 +297,6 @@ public class RestService extends Service {
             .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .setSilent(true)
             .setWhen(deadline)
             .setShowWhen(true)
             .setUsesChronometer(true)
