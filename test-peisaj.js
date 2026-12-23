@@ -69,14 +69,23 @@ var NOW=zi(2026,12,23,18);
   assert(!V({weeks:7}).x.cabana&&V({weeks:8}).x.cabana&&!V({weeks:23}).x.carare&&V({weeks:24}).x.carare&&!V({weeks:47}).x.banca&&V({weeks:48}).x.banca,'cabana, cărarea, banca');
   assert(!V({workouts:49}).x.balon&&V({workouts:50}).x.balon&&!V({workouts:99}).x.moara&&V({workouts:100}).x.moara,'balonul la 50, moara la 100');
   assert(V().go.indexOf('biciclist')>=0&&V({moved:false}).go.indexOf('biciclist')<0,'biciclistul după 150 de minute');
-  assert(V({},{md:'deload'}).x.barca&&!V().x.barca,'barca în săptămâna ușoară');
+  assert(V({},{md:'deload'}).x.barca&&V({},{md:'deload'}).x.lac&&!V().x.barca&&!V().x.lac,'lacul și barca în săptămâna ușoară');
+  assert(V({lake:true}).x.lac&&!V({lake:true}).x.barca&&V({lake:true},{now:zi(2027,5,15)}).x.barca&&!V({lake:true},{now:zi(2027,1,16)}).x.barca&&V({lake:true},{way:'1 dec.'}).x.lac,'lacul rămâne, barca vine și pleacă');
+  var rw=function(n,dl){var a=[];for(var i=0;i<n;i++){var d=new Date(2027,0,4+7*i);a.push(Object.assign({type:'antrenament',exercise:'Goblet squat',date:ro(d)},dl===i?{dl:1}:{}));}return P.stateOf(a,zi(2028,1,1)).lake;};
+  assert(!rw(15)&&rw(16)&&rw(9,7),'lacul: după prima săptămână ușoară sau la 16 săptămâni');
+  // ce ai câștigat e acolo în fiecare lună, la orice oră
+  var lip=[];for(var lu=1;lu<=12;lu++)['dimineata','zi','seara','noapte'].forEach(function(t){var x=V({lake:true},{now:zi(2027,lu,12),time:t}).x;['cabana','carare','banca','moara','lac'].forEach(function(k){if(!x[k])lip.push(k+lu+t);});});
+  assert(!lip.length,'cabana, cărarea, banca, moara și lacul nu dispar',lip);
   assert(V({},{now:zi(2027,12,24),time:'noapte'}).go[0]==='sanie'&&V({},{now:zi(2027,12,24)}).go[0]==='sanie','sania, prima de Crăciun');
   assert(V({},{now:zi(2027,5,2)}).x.iepuras&&!V({},{now:zi(2027,5,2),orto:false}).x.iepuras,'iepurașul de Paște');
   assert(V({today:true},{time:'noapte'}).x.lumina&&!V({},{time:'noapte'}).x.lumina,'lumina din cabană după antrenament');
   assert(!V({},{time:'noapte'}).x.balon&&V({},{time:'noapte'}).go.indexOf('pasari')<0,'noaptea fără balon și fără păsări');
+  var le=function(m,t,wk){return V({weeks:wk||20},{now:zi(2027,m,12),time:t||'zi'}).x.leagan;};
+  assert(le(3)===2&&le(4)===2&&le(5,'seara')===2&&le(4,'noapte')===1&&!le(6)&&!le(2)&&!le(4,'zi',7),'leagănul lângă cabană, primăvara; noaptea fără copii');
+  assert(V({},{now:zi(2027,8,12),time:'noapte'}).x.foc&&V({},{now:zi(2027,8,12),time:'seara'}).x.foc&&!V({},{now:zi(2027,8,12)}).x.foc,'focul de lângă cort, seara și noaptea');
   var w=V({},{way:'1 dec.'});assert(!w.go.length&&!w.x.moara&&!w.x.balon,'în ziua întoarcerii, pe cer e doar drumul',w);
   // nimic despre boală, durere sau kilograme în stare
-  assert(Object.keys(P.stateOf([],NOW)).sort().join()==='back,early,fresh,late,months,moved,today,weeks,workouts','starea are doar ce trebuie');
+  assert(Object.keys(P.stateOf([],NOW)).sort().join()==='back,early,fresh,lake,late,months,moved,today,weeks,workouts','starea are doar ce trebuie');
   // toate combinațiile se desenează întreg
   var H=['#a4b3cf','#7d93bb','#45649c'],n=0,bad=[];
   for(var m=1;m<=12;m++)['dimineata','zi','seara','noapte'].forEach(function(t){[0,1].forEach(function(dk){['normal','deload'].forEach(function(md){[1,24,31].forEach(function(d){[0,1,50].forEach(function(wk){

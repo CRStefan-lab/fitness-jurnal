@@ -7,6 +7,7 @@
 
    Reguli (ownerul, 23 dec 2026):
    · nimic nu se alege și nimic nu e promis dinainte: lucrurile apar singure, cu timpul, cu insignele, cu luna și de sărbători;
+   · ce ai câștigat rămâne (copacii, cabana, lacul, cărarea, banca, moara); vine și pleacă doar ce se mișcă (barca, balonul, păsările, biciclistul);
    · o săptămână în care te antrenezi = un copac (primele 16) sau un copac mai mare (17–48);
    · se mișcă ceva și când intri, și când atingi, și tot timpul; cel mult unul care trece odată, ca desenul să rămână aerisit;
    · nimic despre boală, durere sau kilograme: desenul ajunge și în imaginile pe care omul le dă altora.
@@ -14,7 +15,7 @@
 (function(root){
 'use strict';
 var W='#ffffff',K='#000000',INK='#0B1A36';
-var TREES=16,GROW=48,WK_CABIN=8,WK_PATH=24,WK_BENCH=48,N_BALLOON=50,N_MILL=100,STARS=7,GAP=14;
+var TREES=16,GROW=48,WK_CABIN=8,WK_LAKE=16,WK_PATH=24,WK_BENCH=48,N_BALLOON=50,N_MILL=100,STARS=7,GAP=14;
 
 // ── Datele ──
 function date(s){
@@ -28,14 +29,14 @@ function monday(n){return n-((n%7)+10)%7;}
 
 // Starea peisajului la o zi: rows = jurnalul, now = ziua privită, strength(nume) = exercițiu cu greutăți (nu recuperare)
 function stateOf(rows,now,strength){
-  var today=num(now),days={},weeks={},months={},mv={},first=null,last=null;
+  var today=num(now),days={},weeks={},months={},mv={},first=null,last=null,easy=false;
   (rows||[]).forEach(function(r){
     if(!r)return;
     var n;
     if(r.type==='antrenament'){
       if(strength&&!strength(r.exercise))return;
       n=num(r.date);if(n===null||n>today)return;
-      days[n]=1;weeks[monday(n)]=1;var d=date(r.date);months[d.getFullYear()*12+d.getMonth()]=1;
+      days[n]=1;weeks[monday(n)]=1;if(r.dl)easy=true;var d=date(r.date);months[d.getFullYear()*12+d.getMonth()]=1;
       if(n===today){var t=r.sts||r.ts;if(t&&num(new Date(t))===today){if(first===null||t<first)first=t;if(last===null||t>last)last=t;}}
     }else if(r.type==='miscare'){
       n=num(r.date);if(n===null||n>today)return;
@@ -44,7 +45,7 @@ function stateOf(rows,now,strength){
   });
   var L=Object.keys(days).map(Number).sort(function(a,b){return a-b;}),w=Object.keys(weeks).length,done=!!days[today];
   var inWeek=L.filter(function(n){return n>=monday(today);}).length,prev=done?L[L.length-2]:undefined;
-  return {weeks:w,workouts:L.length,months:Object.keys(months).length,moved:Object.keys(mv).some(function(k){return mv[k]>=150;}),
+  return {weeks:w,workouts:L.length,months:Object.keys(months).length,moved:Object.keys(mv).some(function(k){return mv[k]>=150;}),lake:easy||w>=WK_LAKE,
     today:done,fresh:done&&inWeek===1&&w<=GROW,back:done&&prev!==undefined&&today-prev>=GAP,
     early:first!==null&&new Date(first).getHours()<7,late:last!==null&&new Date(last).getHours()>=21};
 }
@@ -72,13 +73,17 @@ function calendar(now,orto){
 }
 // Ce se vede: st = stateOf, o = {now, time, md, way, rest (zi fără antrenament în plan), orto}
 function things(st,o){
-  var c=calendar(o.now,o.orto),night=o.time==='noapte',dusk=night||o.time==='seara',x={},go=[],lake=o.md==='deload';
+  var c=calendar(o.now,o.orto),night=o.time==='noapte',dusk=night||o.time==='seara',x={},go=[],wd=o.now.getDay();
   if(st.weeks>=WK_CABIN)x.cabana=1;
   if(st.weeks>=WK_PATH)x.carare=1;
   if(st.weeks>=WK_BENCH)x.banca=1;
+  if(c.month==='ghiocei'||c.month==='petale'||c.month==='flori')if(x.cabana)x.leagan=night?1:2; // primăvara; noaptea, fără copii
+  if(o.cutie)x.cutie=o.cutie; // 1 = ai un rând pus deoparte, 2 = se poate deschide (steagul ridicat)
   if(st.workouts>=N_MILL&&!o.way)x.moara=1;
   if(st.today&&dusk)x.lumina=1;
-  if(lake)x.lac=x.barca=1;
+  // lacul: din prima săptămână ușoară (sau din săptămâna 16) rămâne; barca iese pe el în săptămâna ușoară, în iulie și în weekendurile calde
+  if(st.lake||o.md==='deload')x.lac=1;
+  if(x.lac&&(o.md==='deload'||(!night&&c.look!=='iarna'&&(wd===0||wd===6))))x.barca=1;
   if(night&&st.months&&!(c.feast==='revelion'))x.car=Math.min(STARS,st.months);
   if(st.back&&!night&&!o.way)x.curcubeu=1;
   // în mijloc, pe dealul din față, stă un singur lucru: al sărbătorii sau al lunii
@@ -135,15 +140,14 @@ var T=[[2,46,'brad',27],[2,92,'mar',23],[2,136,'mesteacan',29],[2,251,'brad',28]
 var VERDE={brad:1,pin:1}; // rămân la fel tot anul
 // coroanele făcute din bucăți rotunde: [x, y, rx, ry] în părți din înălțime; prima e cea de sus
 var COR={pin:[[0,.87,.25,.12],[-.15,.65,.2,.095],[.16,.57,.2,.095]],stejar:[[.01,.74,.27,.25],[-.21,.54,.22,.19],[.21,.55,.22,.19]],mesteacan:[[0,.75,.16,.25],[-.1,.52,.13,.17],[.1,.5,.14,.18]],mar:[[0,.66,.34,.31],[-.17,.55,.24,.22],[.18,.54,.24,.22]],
-  rotund:[[0,.64,.33,.36]],plop:[[0,.52,.15,.48]],salcie:[[0,.74,.36,.26]]};
+  rotund:[[0,.64,.33,.36]],plop:[[0,.52,.15,.48]],salcie:[[0,.7,.3,.27]]};
 // lumina vine din dreapta: a = fața luminată, u = umbra din stânga
 function tree(k,x,y,h,a,u,tr){
   var w,c,ry,s;
   if(k==='salcie'){
-    // salcia: boltă și șuvițe care atârnă, cu trunchiul la vedere între ele
-    s='<path d="M'+r1(x)+' '+r1(y+2)+'V'+r1(y-h*.6)+'" stroke="'+u+'" stroke-width="'+r1(h*.085)+'"/>';
-    var f=function(o,j,q){return L('M'+r1(x+o*h*.82)+' '+r1(y-h*.74)+'Q'+r1(x+o*h*1.04)+' '+r1(y-h*.6)+' '+r1(x+o*h)+' '+r1(y-h*j),q,r1(h*.13));};
-    return s+f(-.36,.2,u)+f(-.23,.3,u)+f(-.1,.42,u)+f(.36,.2,a)+f(.23,.3,a)+f(.1,.4,a)+'<ellipse cx="'+r1(x)+'" cy="'+r1(y-h*.74)+'" rx="'+r1(h*.36)+'" ry="'+r1(h*.26)+'" fill="'+u+'"/><ellipse cx="'+r1(x+h*.07)+'" cy="'+r1(y-h*.75)+'" rx="'+r1(h*.29)+'" ry="'+r1(h*.23)+'" fill="'+a+'"/>';
+    // salcia: șuvițe lungi, ascuțite, care pornesc toate din vârf și se arcuiesc spre pământ
+    var f=function(o,j,q){var X=x+o*h,Y=y-h*j,t=y-h*.9,m=o<0?-1:1;return P('M'+r1(x-m*h*.05)+' '+r1(t+h*.05)+'C'+r1(x+o*h*.35)+' '+r1(t-h*.13)+' '+r1(X+m*h*.05)+' '+r1(t+h*.02)+' '+r1(X)+' '+r1(Y)+'C'+r1(X-m*h*.13)+' '+r1(y-h*.42)+' '+r1(X-m*h*.16)+' '+r1(y-h*.58)+' '+r1(x-m*h*.05)+' '+r1(y-h*.6)+'Z',q);},b=mix(a,u,.5);
+    return '<path d="M'+r1(x)+' '+r1(y+2)+'V'+r1(y-h*.7)+'" stroke="'+u+'" stroke-width="'+r1(h*.08)+'"/>'+f(-.4,.2,u)+f(.4,.2,b)+f(-.27,.1,b)+f(.28,.1,a)+f(-.13,.26,u)+f(.15,.24,b);
   }
   if(k==='pin'||k==='stejar'||k==='mesteacan'||k==='mar'){
     s='<path d="M'+r1(x)+' '+r1(y+2)+'V'+r1(y-h*(k==='mar'?.45:.7))+'" stroke="'+(tr||u)+'" stroke-width="'+r1(h*(k==='stejar'?.11:(k==='mar'?.085:.065)))+'"/>';
@@ -207,6 +211,16 @@ var X={
     var y=hillY(2,330)+3.5,a=c.n?mix(c.h[2],W,.42):mix(c.h[2],K,.45);if(c.look==='iarna')a=c.n?mix(c.h[2],K,.6):mix(c.h[2],INK,.75);
     return [3,L('M327 '+r1(y-3.2)+'h10.5M327 '+r1(y-6.8)+'h10.5M328.5 '+r1(y-3.2)+'v3.2M336 '+r1(y-3.2)+'v3.2M329.5 '+r1(y-6.8)+'v3.4M335 '+r1(y-6.8)+'v3.4',a,1.3)+(c.noapte?C(323,y-14.5,7,c.q('#FFCF7A'),' opacity=".16"'):'')+L('M323 '+r1(y+.5)+'V'+r1(y-12),a,1.2)+'<rect x="321.2" y="'+r1(y-17)+'" width="3.6" height="5" rx="1" fill="'+c.aur+'"/>'+P('M320.5 '+r1(y-17)+'h5l-1.2-1.8h-2.6z',a)];
   },
+  leagan:function(c){ // primăvara: doi copii în leagăn, lângă cabană
+    var y=hillY(2,268)+4,d=c.n?mix(c.h[2],W,.5):mix(c.h1[2],K,.5),f=c.n?mix(c.h[2],W,.7):W,k=c.q('#E9C9A6');
+    var cop=function(x,ms,st,h,p,par){return at(x,-15.5,lp('balans',ms,st,L('M-1.300 0V10.500M1.300 0V10.500',f,.5)+L('M-2.200 10.700H2.200',d,1.100)+(c.x.leagan===2?L('M0 9.800H2.800L4 12.600',p,1.300)+L('M-.2 9.600L.1 6.200',h,2.200)+C(.3,3.700,1.550,k)+P('M-1.400 4A1.750 1.750 0 0 1 1.900 3.100C1 2.900.2 3-.3 4Z',par)+L('M0 6.900L1.300 6',h,.8):''))); };
+    return [3,at(268,y,L('M-11 0L-8-16L-5 0M5 0L8-16L11 0M-8-16H8',d,1.200)+cop(-3.7,1500,0,c.aur,c.q('#5B79B5'),c.q('#7A4E2C'))+cop(3.7,1500,.14,c.q('#D98E73'),c.q('#EFE3D0'),c.q('#3A2A22')),1.12)];
+  },
+  cutie:function(c){ // cutia poștală din fața cabanei („Un rând pentru tine”)
+    var x=310,y=125.5,a=c.n?mix(c.h[2],W,.42):mix(c.h[2],K,.45),b=c.n?mix(c.h1[0],W,.3):mix(c.h1[2],W,.82),u=c.n?mix(c.h1[0],W,.12):mix(c.h1[2],W,.55),st=L('M0 0V-6',c.aur,1)+P('M0-6.200H4.200V-3.400H0Z',c.aur);
+    if(c.look==='iarna'){a=c.n?mix(c.h[2],K,.6):mix(c.h[2],INK,.75);if(!c.n)b=mix(c.h1[2],W,.6),u=mix(c.h1[2],W,.35);}
+    return [3,at(x,y,L('M0 0V-8',a,1.300)+P('M-4.500-7.500V-11.300A2.700 2.700 0 0 1 .9-11.300V-7.500Z',u)+P('M-1.800-14H3.300A2.700 2.700 0 0 1 6-11.300V-7.500H.9V-11.300A2.700 2.700 0 0 0-1.800-14Z',b)+L('M-3-10.500H-.6',a,.8)+at(3.6,-10.5,c.x.cutie===2?lp('dans',2600,0,st):'<g transform="rotate(90)">'+st+'</g>'))];
+  },
   moara:function(c){
     var y=hillY(0,212)+2,b=c.n?mix(c.h[0],W,.36):mix(c.h1[1],c.h1[2],.25),u=c.n?mix(c.h[0],W,.2):mix(c.h1[1],c.h1[2],.7),a=c.n?mix(c.h[0],W,.6):mix(c.h1[2],K,.12),v='';
     for(var i=0;i<4;i++)v+='<g transform="rotate('+(22+i*90)+')">'+L('M0 0V-14',a,.9)+P('M.4-3.5H3.6V-14H.4Z',a,' opacity=".55"')+'</g>';
@@ -268,9 +282,9 @@ var X={
     return [3,'<ellipse cx="192" cy="'+r1(y)+'" rx="22" ry="3.4" fill="'+c.q('#EBD3A2')+'" opacity="'+(c.n?.35:.95)+'"/>'+at(185,y,'<g transform="rotate(-9)">'+L('M0 0V-19',d,1.2)+P('M-12.500-15.500C-10.500-22-5-24.500 0-24.500S10.500-22 12.500-15.500C10-16.800 7-16.800 4.500-15.500C2-16.800-2-16.800-4.500-15.500C-7-16.800-10-16.800-12.500-15.500Z',c.aur)+P('M-4.500-15.500C-4-20-2.500-23 0-24.500C2.500-23 4-20 4.500-15.500C2-16.800-2-16.800-4.500-15.500Z',W)+'</g>')+at(201,y,L('M-6-3.500H3L9-9.500M-4.500-3.500L-5.500 0M3-3.500L4.500 0',b,1.7))];
   },
   cort:function(c){ // august: vacanță la munte
-    var y=hillY(2,196)+4,a=c.n?mix(c.q('#D9A441'),c.h[2],.3):c.aur,u=mix(a,c.h1[2],.42),s=P('M-14 0L-4-15.500L3 0Z',a)+P('M-4-15.500L7-14L15 0H3Z',u)+P('M-7.500 0L-4-9L-.5 0Z',c.x.foc?c.q('#FFE2A0'):mix(a,INK,.6))+L('M-4-15.500L-4.800-18',u,1);
-    if(c.x.foc)s+=at(26,1,C(0,-4,10,c.q('#FFB65C'),' opacity=".16"')+L('M-4.500 0L4.500-1.800M-4.500-1.800L4.500 0',c.n?mix(c.h[2],W,.35):mix(c.h1[2],K,.5),1.4)+lp('foc',900,0,P('M0-1.500C-4.500-1.500-4.300-5-2.200-7.200C-1.800-6-1.200-5.600-.8-5.500C-1.200-8 .2-10 1.600-11C1.400-8.800 4.200-6.800 3.700-4C3.400-2.300 2-1.500 0-1.500Z',c.q('#E8A13C'))+P('M.2-1.500C-1.900-1.500-1.900-3.500-.6-5C0-4.200.6-4.700.9-5.600C2-4.300 2.300-1.500.2-1.500Z',c.q('#FFE2A0'))));
-    return [3,at(196,y,s)];
+    var y=hillY(2,188)+4,a=c.n?mix(c.q('#D9A441'),c.h[2],.3):c.aur,u=mix(a,c.h1[2],.42),s=P('M-14 0L-4-15.500L3 0Z',a)+P('M-4-15.500L7-14L15 0H3Z',u)+P('M-7.500 0L-4-9L-.5 0Z',c.x.foc?c.q('#FFE2A0'):mix(a,INK,.6))+L('M-4-15.500L-4.800-18',u,1);
+    if(c.x.foc)s+=at(27,1.5,C(0,-5,15,c.q('#FFB65C'),' opacity=".1"')+C(0,-4.5,9.5,c.q('#FFB65C'),' opacity=".2"')+L('M-5 0L5-2M-5-2L5 0',c.n?mix(c.h[2],W,.35):mix(c.h1[2],K,.5),1.6)+lp('foc',900,0,P('M0-1.500C-4.500-1.500-4.300-5-2.200-7.200C-1.800-6-1.200-5.600-.8-5.500C-1.200-8 .2-10 1.600-11C1.400-8.800 4.200-6.800 3.700-4C3.400-2.300 2-1.500 0-1.500Z',c.q('#E8A13C'))+P('M.2-1.500C-1.900-1.500-1.900-3.500-.6-5C0-4.200.6-4.700.9-5.600C2-4.300 2.300-1.500.2-1.500Z',c.q('#FFE2A0')))+[[-2,-13,0],[1.5,-15,.4],[3,-12,.7]].map(function(e){return lp('licurici',2600+e[2]*900,e[2],C(e[0],e[1],.6,c.q('#FFCF7A')));}).join(''),1.3);
+    return [3,at(188,y,s)];
   },
   caprioara:function(c){
     var x=c.mid||c.early?114:206,y=hillY(2,x)+3,a=c.q('#B9834F'),b=c.q('#7D5430');
@@ -352,6 +366,7 @@ function loop(kind,par){
     case 'fum':return [[{transform:'translate(0px,1px)',opacity:.55},{transform:'translate(1.2px,-1.6px)',opacity:1}],'ease-in-out',1];
     case 'roata':return [[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],'linear'];
     case 'leagan':return [[{transform:'rotate(-2.6deg)'},{transform:'rotate(2.6deg)'}],'ease-in-out',1,par&&par!=='0 0'?par:''];
+    case 'balans':return [[{transform:'rotate(20deg)'},{transform:'rotate(-20deg)'}],'ease-in-out',1];
     case 'plimba':return [[{transform:'translate(-26px,0px)'},{transform:'translate(34px,0px)'}],'ease-in-out',1];
     case 'apa':return [[{transform:'translate(-5px,0px)',opacity:.35},{transform:'translate(5px,0px)',opacity:1}],'ease-in-out',1];
     case 'licar':return [[{opacity:1},{opacity:.3},{opacity:1}],'ease-in-out'];
@@ -416,7 +431,7 @@ function layers(o){
     if(c.look==='iarna'&&t[2]==='brad'){var w=H*.167,v=y-H,z=v+H*.4,d=r1(w*.43);s+=P('M'+t[1]+' '+r1(v-.4)+'L'+r1(t[1]+w*.86)+' '+r1(z-1.4)+'l-'+d+' -1.600l-'+d+' 2.200l-'+d+' -2.200l-'+d+' 1.600Z',c.n&&!night?mix(h[2],W,.6):W);}
     pre[t[0]]+='<g class="pz-t'+(isN?' pz-nou':'')+'" data-x="'+t[1]+'">'+s+'</g>';
   });
-  ['curcubeu','car','artificii','moara','balon','lac','barca','lumini','cabana','bufnita','carare','lumina','banca','ghiocei','flori','caprioara','omat','iepuras','plaja','cort','fluturi','licurici'].forEach(function(k){if(t.x[k])put(X[k](c));});
+  ['curcubeu','car','artificii','moara','balon','lac','barca','lumini','cabana','bufnita','carare','lumina','banca','leagan','cutie','ghiocei','flori','caprioara','omat','iepuras','plaja','cort','fluturi','licurici'].forEach(function(k){if(t.x[k])put(X[k](c));});
   pre[3]=fallen(c)+pre[3];
   // cine trece: în desenul care nu se mișcă se vede doar primul (și păsările, ca înainte)
   t.go.forEach(function(k,i){

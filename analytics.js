@@ -2071,6 +2071,31 @@ function energyByTraining(rows,from,to,isStrength){
 }
 
 
+// ═══ v215: UN RÂND PENTRU TINE ═══
+// Câteva cuvinte scrise de om, deschise în ziua în care începe ciclul următor. {id, w: scris pe, o: se deschide pe, t, r: deschis pe | ''}
+var NOTE_MIN_DAYS=21,NOTE_MIN_WORKOUTS=3;
+function noteList(a){
+  var iso=/^\d{4}-\d{2}-\d{2}$/;
+  return (Array.isArray(a)?a:[]).filter(function(x){return x&&/^[a-z0-9]{1,24}$/.test(x.id)&&iso.test(x.w)&&iso.test(x.o)&&typeof x.t==='string'&&x.t.trim();})
+    .map(function(x){return {id:x.id,w:x.w,o:x.o,t:x.t.slice(0,1000),r:iso.test(x.r)?x.r:''};});
+}
+// due = cel care se poate deschide azi (cel mai vechi), wait = cele care așteaptă, read = cele deschise, cele mai noi primele
+function noteState(list,today){
+  var by=function(a,b){return a.o<b.o?-1:(a.o>b.o?1:0);},open=list.filter(function(x){return !x.r;}).sort(by);
+  return {due:open.filter(function(x){return x.o<=today;})[0]||null,wait:open.filter(function(x){return x.o>today;}),read:list.filter(function(x){return x.r;}).sort(by).reverse()};
+}
+// Ziua pentru care se poate scrie acum: începutul ciclului următor, dacă mai sunt cel puțin trei săptămâni până atunci și nu e deja unul nedeschis
+function noteOffer(o){
+  if(!o.next||!(o.workouts>=NOTE_MIN_WORKOUTS)||o.list.some(function(x){return !x.r;}))return '';
+  return dayNum(o.next)-dayNum(o.today)>=NOTE_MIN_DAYS?o.next:'';
+}
+// Câte zile de antrenament au fost după ziua în care ai scris, până la cea în care ai deschis
+function noteCame(rows,from,to,strength){
+  var a=dayNum(from),b=dayNum(to),d={};
+  (rows||[]).forEach(function(r){if(r&&r.type==='antrenament'&&(!strength||strength(r.exercise))){var n=dayNum(r.date);if(n!==null&&n>a&&n<=b)d[n]=1;}});
+  return Object.keys(d).length;
+}
+
 var API={
   parseRo:parseRo,dayNum:dayNum,fromDayNum:fromDayNum,weekdayOf:weekdayOf,mondayOf:mondayOf,roDate:roDate,
   adherence:adherence,
@@ -2101,7 +2126,8 @@ var API={
   MOVE_TARGET:MOVE_TARGET,MOVE_WALK:MOVE_WALK,MOVE_DAY_MAX:MOVE_DAY_MAX,moveMinutes:moveMinutes,moveWeek:moveWeek,moveWeeksOk:moveWeeksOk,returns:returns,
   FORM_BAL_AGE:FORM_BAL_AGE,FORM_PULSE:FORM_PULSE,FORM_WAIST:FORM_WAIST,formWaist:formWaist,formPulse:formPulse,formBalanceAsk:formBalanceAsk,formHistory:formHistory,formCheckDue:formCheckDue,
   SHORT_RATIO:SHORT_RATIO,shortPlanDue:shortPlanDue,energyByTraining:energyByTraining,
-  weekStreak:weekStreak,returnInfo:returnInfo,RETURN_GAP:RETURN_GAP,RETURN_RESTART:RETURN_RESTART,cycleCompare:cycleCompare,usualStart:usualStart,personalMilestones:personalMilestones
+  weekStreak:weekStreak,returnInfo:returnInfo,RETURN_GAP:RETURN_GAP,RETURN_RESTART:RETURN_RESTART,cycleCompare:cycleCompare,usualStart:usualStart,personalMilestones:personalMilestones,
+  noteList:noteList,noteState:noteState,noteOffer:noteOffer,noteCame:noteCame
 };
 if(typeof module!=='undefined'&&module.exports){module.exports=API;}
 else{root.Analytics=API;}
