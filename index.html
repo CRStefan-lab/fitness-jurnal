@@ -2046,6 +2046,14 @@ html[data-mode="dark"],html[data-theme="contrast"]{--an-ink:var(--bg)}
 /* drumul de pe cer: când desenul de pe Azi e doar o fâșie (24 px, ecrane scunde), nu încape */
 @media (max-height:600px){#azi-content .sky-way{display:none}}
 @media (max-height:700px){#azi-content.azi-two .sky-way{display:none}}
+/* v213: peisajul care crește. Punctele în jurul cărora se mișcă lucrurile din desen (peisaj.js); restul mișcărilor pornesc din originea lor */
+.pz-t{transform-box:fill-box;transform-origin:50% 100%}
+#azi-content .rb-sky svg.pz,.pz-pag svg.pz{cursor:default;-webkit-tap-highlight-color:transparent}
+.rb-sky.pz-pag,.rb-sky.pz-pag svg.pz{height:min(330px,48vh)}
+.rb-sky .rb-back svg{width:18px;height:18px}
+.rb-sky.pz-pag{position:relative}
+.pz-pag .rb-back{position:absolute;left:var(--gut);top:calc(env(safe-area-inset-top) + 12px);background:var(--bg)}
+.pz-txt{margin:18px 0 0;font-size:17px;line-height:1.5}
 /* seria de săptămâni, pe ecranul de final */
 .rb-lant{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin:14px 0 4px;font-size:17px;font-weight:600}
 .rb-lant .nr{display:inline-block;font-weight:700}
@@ -2707,6 +2715,7 @@ html[data-mode="dark"],html[data-theme="contrast"]{--an-ink:var(--bg)}
 <script src="./generator.js"></script>
 <script src="./analytics.js"></script>
 <script src="./coach.js"></script>
+<script src="./peisaj.js"></script>
 <script>
 // ═══════════════════════════════════════════════════════════════
 // i18n — traducere la AFIȘARE (DOM). Datele (jurnal, chei, nume de exerciții
@@ -3645,6 +3654,7 @@ function setHeaderForTab(name){
 function showTab(name,btn){
   // Modul antrenament: la intrare docul preia notificările de jos, la ieșire agenda se re-randează
   var wasSession=sessionOpen;
+  peisajIntri();
   animDir((TAB_DEPTH[name]||0)-(TAB_DEPTH[curTabName]||0));
   sessionOpen=(name==='sesiune');
   if(wasSession&&!sessionOpen){sessionEdit=null;aziDirty=true;}
@@ -3956,26 +3966,31 @@ var SKY=(function(){
     s+='<circle class="w-azi" cx="'+WAY_AZI+'" cy="'+wayY(WAY_AZI)+'" r="7" fill="#E2B540" stroke="'+ink+'" stroke-width="2.5"/>';
     return s+tx('w-t1',WAY_LAST,way)+tx('w-t2',WAY_AZI,'azi')+'</g>';
   }
-  function scene(id,dark,bg,time,md,way){
-    var t=T[id]||T[''],con=id==='contrast';
+  // v213: land = {st, now, rest, orto, nou, tall}: ce a crescut în peisaj (peisaj.js), pus între dealuri; fără el, desenul e cel simplu
+  function scene(id,dark,bg,time,md,way,land){
+    var t=T[id]||T[''],con=id==='contrast',ly=null,tall=!!(land&&land.tall);
     var sky=t.sky,hor=t.horizon,sun=t.sun,h=t.hills.slice(),s='';
     var cloud=dark?(con?'#5A5A5A':mix(bg,W,0.32)):'#FFFFFF',ink=dark?'#FFFFFF':'#000000';
     if(time==='seara')sky=mix(sky,t.acc,0.22);
     if(time==='noapte'){sky=con?'#111111':mix(t.acc,K,0.35);h=nightHills(t,con);}
     if(dark){sky=mix(sky,bg,0.62);hor=mix(hor,bg,0.5);sun=mix(sun,bg,0.22);h=[mix(h[0],bg,0.55),mix(h[1],bg,0.6),mix(h[2],bg,0.7)];}
-    s+='<rect width="390" height="130" fill="'+sky+'"/>';
+    if(land){ly=Peisaj.layers({h:h,dark:dark,con:con,time:time,way:way,tall:tall,st:land.st,now:land.now,md:md,rest:land.rest,orto:land.orto,nou:land.nou});h=ly.hills;}
+    s+='<rect'+(tall?' y="-213" width="390" height="343"':' width="390" height="130"')+' fill="'+sky+'"/>';
     if(time==='dimineata'||time==='seara')s+='<rect y="62" width="390" height="44" fill="'+hor+'" opacity=".8"/>';
     var sp=null;
     if(time==='noapte'){
       [[40,22,2],[96,50,1],[150,16,2],[204,40,1],[240,24,1],[352,58,2],[22,66,1],[128,70,1],[268,66,1],[372,20,1]].forEach(function(p){s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+p[2]+'" class="sky-st" fill="#C9D2DF"/>';});
-      s+='<path class="sky-orb" d="'+MOON+'" fill="#F3E7C4"/>';
+      if(tall)[[60,-40,2],[132,-88,1],[250,-60,2],[330,-118,1],[36,-120,1],[196,-140,2],[300,-20,1],[110,-170,1],[356,-172,2]].forEach(function(p){s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+p[2]+'" class="sky-st" fill="#C9D2DF"/>';});
+      s+=ly?ly.moon:'<path class="sky-orb" d="'+MOON+'" fill="#F3E7C4"/>';
     }else{
       sp={dimineata:[84,74,20],zi:[300,36,22],seara:[310,78,22]}[time];
       if(way)sp=[WAY_AZI,50,20]; // întoarcerea după pauză: soarele stă deasupra zilei de azi
       s+='<circle class="sky-orb" cx="'+sp[0]+'" cy="'+sp[1]+'" r="'+sp[2]+'" fill="'+sun+'"'+(con?' stroke="'+ink+'" stroke-width="2"':'')+'/>';
     }
-    s+='<path d="'+HILL[0]+'" fill="'+h[0]+'"/><path d="'+HILL[1]+'" fill="'+h[1]+'"/>';
-    if(md==='deload'){
+    if(ly)s+=ly.sky+'<path d="'+HILL[0]+'" fill="'+h[0]+'"/>'+ly.back[0]+'<path d="'+HILL[1]+'" fill="'+h[1]+'"/>'+ly.back[1]+'<path d="'+HILL[2]+'" fill="'+h[2]+'"/>'+ly.front;
+    else s+='<path d="'+HILL[0]+'" fill="'+h[0]+'"/><path d="'+HILL[1]+'" fill="'+h[1]+'"/>';
+    if(ly){/* în săptămâna ușoară lacul stă între dealuri, cu barca, iar copacii rămân */}
+    else if(md==='deload'){
       // lac liniștit: apa ia locul dealului din față, cu câteva linii de lumină
       var water=mix(sky,h[1],0.35),lx=sp?sp[0]:304,lc=sp?sun:'#F3E7C4';
       s+='<rect y="102" width="390" height="28" fill="'+water+'"/>';
@@ -3985,9 +4000,9 @@ var SKY=(function(){
     var op=time==='noapte'?'.3':'.9';
     if(md==='mentii')s+='<g opacity="'+op+'"><rect x="140" y="30" width="150" height="8" rx="4" fill="'+cloud+'"/><rect x="198" y="44" width="110" height="6" rx="3" fill="'+cloud+'"/><rect x="34" y="38" width="90" height="6" rx="3" fill="'+cloud+'"/></g>';
     if(md==='usor')s+='<g opacity="'+(time==='noapte'?'.3':'1')+'"><rect width="390" height="130" fill="'+cloud+'" opacity=".4"/><rect x="-20" y="70" width="270" height="12" rx="6" fill="'+cloud+'" opacity=".8"/><rect x="170" y="88" width="260" height="10" rx="5" fill="'+cloud+'" opacity=".75"/><rect x="30" y="106" width="230" height="8" rx="4" fill="'+cloud+'" opacity=".7"/></g>';
-    if(md==='normal'&&time!=='noapte'&&!way)s+='<path class="sky-birds" d="M150 30l7-5l7 5M176 22l6-4l6 4" fill="none" stroke="'+h[2]+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+    if(!ly&&md==='normal'&&time!=='noapte'&&!way)s+='<path class="sky-birds" d="M150 30l7-5l7 5M176 22l6-4l6 4" fill="none" stroke="'+h[2]+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
     if(way)s+=waySvg(way,h[0]);
-    return '<svg viewBox="0 0 390 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+s+'</svg>';
+    return '<svg '+(ly?'class="pz" ':'')+'viewBox="'+(tall?'0 -213 390 343':'0 0 390 130')+'" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+s+'</svg>';
   }
   return {scene:scene,night:night};
 })();
@@ -4032,9 +4047,18 @@ function skyNight(){
   var id=localStorage.getItem('app_theme')||'',dk=document.documentElement.getAttribute('data-mode')==='dark';
   return SKY.night(id,dk,dk?themeById(id).dbg:themeById(id).bg);
 }
-function skyHtml(time,md,way){
+function skyHtml(time,md,way,land){
   var id=localStorage.getItem('app_theme')||'',dk=document.documentElement.getAttribute('data-mode')==='dark';
-  return SKY.scene(id,dk,dk?themeById(id).dbg:themeById(id).bg,time,md,way);
+  return SKY.scene(id,dk,dk?themeById(id).dbg:themeById(id).bg,time,md,way,land);
+}
+// v213: PEISAJUL CARE CREȘTE. Ce se vede se socotește din jurnal la fiecare deschidere (Peisaj.stateOf), nu se ține minte nicăieri;
+// d = ziua la care e privit (azi sau sfârșitul perioadei unui rezumat), o = {rest: zi fără antrenament în plan, nou: copacul nou e auriu, tall}
+var _pzS={};
+function peisajLa(d,o){
+  var n=new Date(),k=_storeVer+'|'+Analytics.isoOf(d||n);
+  if(_pzS.k!==k)_pzS={k:k,st:Peisaj.stateOf(loadStore().rows,d||n,isRIRRelevant)};
+  var orto=!I18N.on;try{orto=orto||/Bucharest|Chisinau|Athens|Belgrade|Sofia|Nicosia/.test(Intl.DateTimeFormat().resolvedOptions().timeZone);}catch(e){}
+  return Object.assign({st:_pzS.st,now:d||n,orto:orto},o||{});
 }
 
 // ── Iconițe ale blocurilor ──
@@ -5035,10 +5059,10 @@ function renderToday(){
   }
 
   // Cerul zilei
-  var time=skyTime(),skyMd=(!training||dateOverride)?'normal':(m==='pauza'?'pauza':(dl?'deload':m));
+  var time=skyTime(),skyMd=(!training||dateOverride)?(dl&&!dateOverride?'deload':'normal'):(m==='pauza'?'pauza':(dl?'deload':m));
   // v166: scena e doar decor (aria-hidden); în dreapta etichetei stă săptămâna din program, nu numele scenei
   var way=aziWay(c);
-  html+='<div class="rb-sky rb-bleed" aria-hidden="true">'+skyHtml(time,skyMd,way?way.txt:'')+'</div>';
+  html+='<div class="rb-sky rb-bleed" aria-hidden="true">'+skyHtml(time,skyMd,way?way.txt:'',peisajLa(null,{rest:!training&&!dateOverride}))+'</div>';
   // Antrenorul: o frază, somnul și energia, două butoane egale
   var capL=dateOverride?'Altă zi':(done?'Antrenamentul de azi':(!training?'Zi de mers':(picked?'Ai ales tu':'Antrenorul propune')));
   html+='<section class="rb-coach"><div class="rb-cap"><span>'+capL+'</span><span>'+(dateOverride?'':wkLinkHtml(aziWeekLbl(dl)))+'</span></div>';
@@ -5115,6 +5139,7 @@ function renderToday(){
   // Dimineața, cu rutina deasupra antrenamentului: pe ecrane scunde desenul (decor) lasă loc, ca „Încep” să încapă (CSS: .azi-two)
   cont.classList.toggle('azi-two',training&&!!mornHtml&&!mornLow);
   if(way&&curTabName==='azi')animIntors(cont,way);
+  peisajSync(cont);
   if(curTabName==='lista')renderLista();
   if(curTabName==='dimineata')renderDimineata();
   if(sessionOpen){if(sessionKey!==sessDayKey())showTab('azi');else renderSession(sessionExIdx);}
@@ -5127,7 +5152,7 @@ function renderLista(){
   var setsToday=c.setsToday,totalSetsExpected=c.totalSetsExpected,tonnageToday=c.tonnageToday,skippedList=c.skippedList,morningDone=c.morningDone,morningTotal=c.morningTotal,checkDone=c.checkDone;
   var training=isTrainingExDay(sch.exDay),m=dayMode(),done=aziDayDone(c);
   // Ziua e gata: ecranul de final (rămâne aici cât e ziua; atingi un exercițiu ca să corectezi)
-  if(done){cont.innerHTML=rbDoneHtml(c);if(!animFinal(cont))animateHero();return;}
+  if(done){cont.innerHTML=rbDoneHtml(c);if(!animFinal(cont))animateHero();peisajSync(cont);return;}
   // v191: săptămâna din program stă sus, lângă „Înapoi la Azi” (ca în bara exercițiului), nu pe un rând nou
   var wkTop=(training&&!dateOverride)?wkLinkHtml(aziWeekLbl(deloadNow()).replace(/^s/,'S')):'';
   html+='<section class="rb-head cool rb-bleed">'+(wkTop?'<div class="rb-hdrow">':'')+'<button class="rb-back" onclick="showTab(\'azi\')">'+RB_BACK+'Înapoi la Azi</button>'+(wkTop?wkTop+'</div>':'')+'<div class="rb-ttl">'+RB_DB+'<span><h1>'+(isRecovery?'Recuperarea':'Antrenamentul')+'</h1><small>'+escHtml(ex.label)+' · '+roCount(totalSetsExpected,'set','seturi')+(/\d/.test(c.durTxt)?' · '+escHtml(c.durTxt):'')+'</small></span></div></section>';
@@ -5910,10 +5935,12 @@ function rbDoneHtml(c){
     body+='<button class="rb-ex'+(b&&rbIsRecordToday(key)?' rec':'')+'" onclick="sessPeekOpen('+ei+')">'+rbEqIcon(key)+'<span><b>'+escHtml(key)+'</b><small>'+(ar?'<span class="rb-ar">'+ar+'</span>':'')+note+'</small></span><strong>'+val+'</strong></button>';
   });
   var mins=(t0&&t1&&!c.dateOverride)?Math.max(1,Math.round((t1-t0)/60000)):null;if(mins!==null&&mins>240)mins=null;
+  // v213: primul antrenament din săptămână pune un copac (sau îl crește) în desenul de sus
+  var land=peisajLa(null,{nou:!c.dateOverride&&!c.isRecovery}),copac=land.nou&&land.st.fresh&&land.st.weeks<=Peisaj.TREES;
   var msg;
   if(c.totalSetsExpected===0)msg='Ai sărit tot azi. Exercițiile se reiau data viitoare.';
   else if(c.isRecovery)msg='Gata. Odihnă bună.';
-  else if(recs.length)msg='Gata. '+(recs.length===1?'Un record azi.':recs.length+' recorduri azi.');
+  else if(recs.length)msg='Gata. '+(copac?(recs.length===1?'Un record și un copac.':recs.length+' recorduri și un copac.'):(recs.length===1?'Un record azi.':recs.length+' recorduri azi.'));
   else if(aziDeloadDay)msg='Gata. Săptămâna ușoară merge mai departe.';
   else if(aziLightDay)msg='Gata. Zi ușoară, făcută.';
   else msg='Gata. '+(allOk&&!c.skippedList.length?'Ai făcut tot ce ți-ai propus.':'Ai venit și ai făcut-o.');
@@ -5923,7 +5950,7 @@ function rbDoneHtml(c){
   var lant=doneStreakHtml(c); // rândul seriei ține locul bulinelor săptămânii: ultima lui bulină, cea aurie, e chiar ea
   var wk='';
   if(wkN&&agWeekOff===0&&!c.isRecovery&&!lant){wk='<span class="rb-wk" role="img" aria-label="'+Math.min(wkDone,wkN)+' din '+wkN+' antrenamente, săptămâna asta">';for(var q=0;q<wkN;q++)wk+='<i class="'+(q<wkDone?'on':'')+'"></i>';wk+='</span>';}
-  h+='<div class="rb-sky rb-bleed top" aria-hidden="true">'+skyHtml(time,'normal')+'</div>';
+  h+='<div class="rb-sky rb-bleed top" aria-hidden="true">'+skyHtml(time,'normal','',land)+'</div>';
   h+='<section class="rb-coach"><div class="rb-cap"><span>'+(c.dateOverride?dayNice(schedule[c.dateDayIdx].day)+', '+isoToRo(currentWorkoutDate).slice(0,5):'Antrenamentul de azi')+'</span>'+wk+'</div><p class="rb-say" style="min-height:0">'+msg+'</p>'+lant;
   if(c.setsToday>0){
     h+='<div class="rb-stats"><div>'+RB_SETS+'<b>'+c.setsToday+'</b><small>'+(c.setsToday===1?'set':'seturi')+'</small></div>';
@@ -5935,6 +5962,7 @@ function rbDoneHtml(c){
   }
   _doneImg={date:dateRo,label:c.ex.label,msg:msg,recs:recs,sets:c.setsToday,mins:mins,ton:Math.round(ton),reps:Math.round(repsT),nEx:c.nEx,
     live:!c.isRecovery&&c.setsToday>0&&t1!==null&&Date.now()-t1<WK_BAR_MIN*60000};
+  if(_doneImg.live&&land.st.fresh&&peisajSpus(dateRo))h+='<p class="rb-pnote pz-spus">Peisajul de sus crește cu tine: fiecare săptămână în care te antrenezi pune un copac sau îl face mai mare.</p>';
   h+='<div class="rb-lab"><span>Ce ai făcut</span><span>atinge ca să corectezi</span></div>'+body;
   h+='<div class="rb-addrow"><button class="rb-rowlink" onclick="openAddExercise()"><span>Adaugă un exercițiu<small>doar pentru azi</small></span>'+RB_CHEV+'</button></div>';
   h+='</section>'+aziMemHtml(c)+'<button class="rb-primary c" style="margin-top:16px" onclick="showTab(\'azi\')">Înapoi la Azi</button>';
@@ -6003,7 +6031,7 @@ function doneImage(){
   };
   var im=new Image(),done=false,go=function(ok){if(done)return;done=true;try{draw(ok?im:null);}catch(e){showToast('Nu am putut face imaginea.',null,true);}};
   im.onload=function(){go(true);};im.onerror=function(){go(false);};setTimeout(function(){go(false);},1500);
-  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(skyHtml(skyTime(),'normal').replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="360" '));
+  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(skyHtml(skyTime(),'normal','',peisajLa()).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="360" '));
 }
 
 // ── Ecranul unui exercițiu ──
@@ -6750,6 +6778,8 @@ function anQ(q,e){return [].slice.call(e.querySelectorAll(q));}
 
 // 1 + 4. Ecranul de final: luna sau soarele urcă, cifrele se adună, recordurile lucesc. La antrenamentul care încheie săptămâna, în locul
 // cerului se mișcă seria (niciodată două momente mari deodată).
+// Regula peisajului, spusă o singură dată: la primul copac pus după ce a apărut (și cât e ziua aceea)
+function peisajSpus(dRo){try{var v=localStorage.getItem('peisaj_spus');if(!v)localStorage.setItem('peisaj_spus',v=dRo);return v===dRo;}catch(e){return false;}}
 function animFinal(cont){
   var d=_doneImg;if(!d||!d.live||curTabName!=='lista')return false;
   var t=anOnce('fin',d.date,2400);if(t<0)return false;
@@ -6771,7 +6801,9 @@ function animFinal(cont){
   }
   anNumara(b[0],nr[0],900,250);anNumara(b[1],nr[1],900,350);anNumara(b[2],nr[2],1150,450);
   anQ('.rb-ex.rec',cont).slice(0,4).forEach(function(r,i){anStraluce(r,D+i*230);});
-  _anBack=0;return true;
+  // v213: copacul nou crește după ce soarele a urcat
+  misca(cont.querySelector('.pz-nou'),[{transform:'scale(.05)'},{transform:'scale(1.12)',offset:.7},{transform:'none'}],1100,D+150);
+  _anBack=0;peisajIntri(3600);return true;
 }
 // pe rândul cu record trece o lumină, iar medalia crește o clipă
 function anStraluce(r,dupa){
@@ -6779,6 +6811,74 @@ function anStraluce(r,dupa){
   var im='linear-gradient(100deg,transparent 30%,var(--seg) 50%,transparent 70%)',c=function(x){return {backgroundImage:im,backgroundSize:'260% 100%',backgroundRepeat:'no-repeat',backgroundPosition:x+' 0'};};
   misca(r,[c('130%'),c('-40%')],850,dupa,'ease-in-out');
 }
+
+// v213. PEISAJUL VIU (ownerul, 23 dec 2026: „să fie și când intri în ea frumos”, „să apară și la comandă când apeși pe ecran, dar și tot
+// timpul”). Excepția de la „nimic în buclă”, doar pentru desenul cerului: fum, moară, balon, barcă, zăpadă, frunze (buclele, Peisaj.loop,
+// pe ceasul paginii, deci un ecran redesenat continuă de unde era) și cei care trec, câte unul, cu o pauză între ei (Peisaj.pass).
+// Merge doar cât desenul e pe ecran și aplicația în față; cu „mișcare redusă” nu pornește nimic și desenul rămâne întreg.
+var _pz=[],_pzIO=null,_pzGo={},_pzI=0,_pzNext=0,_pzT=null,_pzZero=null,PZ_GAP=5000,PZ_IN=700;
+function pzNow(){return document.timeline&&document.timeline.currentTime||0;}
+function peisajSync(cont){
+  _pz=_pz.filter(function(o){if(o.svg.isConnected)return true;pzStop(o);if(_pzIO)_pzIO.unobserve(o.svg);return false;});
+  if(!cont||!Element.prototype.animate)return;
+  anQ('.rb-sky svg.pz',cont).forEach(function(v){
+    if(_pz.some(function(o){return o.svg===v;}))return;
+    var o={svg:v,on:false,an:[]};_pz.push(o);
+    if(!_pzIO&&window.IntersectionObserver)_pzIO=new IntersectionObserver(function(es){es.forEach(function(e){_pz.forEach(function(o){if(o.svg===e.target){o.vis=e.isIntersecting;pzCheck(o);}});});});
+    if(_pzIO)_pzIO.observe(v);
+    var r=v.getBoundingClientRect();o.vis=r.height>0&&r.bottom>0&&r.top<innerHeight;pzCheck(o);
+  });
+}
+function pzCheck(o){var r=o.vis&&!anOff()&&o.svg.isConnected&&o.svg.getBoundingClientRect().height>=50;if(r&&!o.on)pzStart(o);else if(!r&&o.on)pzStop(o);}
+function pzStart(o){
+  o.on=true;if(_pzZero===null)_pzZero=pzNow();
+  anQ('.pz-l',o.svg).forEach(function(g){
+    var d=g.getAttribute('data-l').split('|'),f=Peisaj.loop(d[0],d[3]),fs=Peisaj.fallStart(d[0],d[3]);if(!f)return;
+    if(f[3])g.style.transformOrigin=f[3].split(' ').map(function(x){return x+'px';}).join(' ');
+    try{var a=g.animate(f[0],{duration:+d[1],iterations:Infinity,iterationStart:fs===null?+d[2]:fs,easing:'linear',direction:f[2]?'alternate':'normal'});
+      if(f[1]!=='linear')a.effect.setKeyframes(f[0].map(function(k){return Object.assign({easing:f[1]},k);}));
+      a.startTime=_pzZero;o.an.push(a);}catch(e){}
+  });
+  anQ('.pz-go',o.svg).forEach(function(g){g.setAttribute('visibility','hidden');});
+  Object.keys(_pzGo).forEach(function(k){pzRun(o,k);});
+  pzPlan();
+}
+function pzStop(o){o.on=false;o.an.forEach(function(a){try{a.cancel();}catch(e){}});o.an=[];}
+// cineva trece: aceeași trecere pe toate desenele de pe ecran și pe cel redesenat între timp
+function pzRun(o,k){
+  var g=o.svg.querySelector('.pz-go[data-go="'+k+'"]'),t=_pzGo[k],p=Peisaj.pass(k);if(!g||t===undefined||pzNow()-t>=p[0])return;
+  g.setAttribute('visibility','visible');
+  try{var a=g.animate(p[1],{duration:p[0],easing:p[2],fill:'both'});a.startTime=t;o.an.push(a);a.onfinish=function(){g.setAttribute('visibility','hidden');};}catch(e){}
+}
+function pzList(){var l=[];_pz.forEach(function(o){if(o.on&&!l.length)l=anQ('.pz-go',o.svg).map(function(g){return g.getAttribute('data-go');});});return l;}
+function pzBusy(k){return _pzGo[k]!==undefined&&pzNow()-_pzGo[k]<Peisaj.pass(k)[0];}
+// pornește următorul din listă; atins = peste cel care trece deja, altfel așteaptă să termine
+function pzTrece(){
+  var l=pzList(),k=null;
+  for(var i=0;i<l.length&&!k;i++)if(!pzBusy(l[(_pzI+i)%l.length])){k=l[(_pzI+i)%l.length];_pzI=_pzI+i+1;}
+  if(!k)return null;
+  _pzGo[k]=pzNow();_pzNext=_pzGo[k]+Peisaj.pass(k)[0]+PZ_GAP;
+  _pz.forEach(function(o){if(o.on)pzRun(o,k);});pzPlan();return k;
+}
+function pzPlan(){
+  clearTimeout(_pzT);if(!_pz.some(function(o){return o.on;}))return;
+  if(!_pzNext)_pzNext=pzNow()+PZ_IN;
+  _pzT=setTimeout(function(){if(_pzNext-pzNow()>40)pzPlan();else pzTrece();},Math.max(0,_pzNext-pzNow()));
+}
+// intri pe un ecran cu peisaj: primul (cel mai rar) pornește imediat, după mișcarea mare a ecranului, dacă e una
+function peisajIntri(dupa){_pzI=0;if(!Object.keys(_pzGo).some(pzBusy))_pzNext=pzNow()+(dupa||PZ_IN);pzPlan();}
+// atingi desenul: trece următorul, iar copacii se leagănă dinspre deget
+function pzAtins(svg,x){
+  var o=_pz.filter(function(q){return q.svg===svg&&q.on;})[0];if(!o)return;
+  pzTrece();
+  var r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal,k=Math.max(r.width/vb.width,r.height/vb.height),ux=(x-r.left-r.width/2)/k+195;
+  anQ('.pz-t',svg).forEach(function(g){
+    var d=+g.getAttribute('data-x')-ux,s=d<0?-1:1;
+    misca(g,[{transform:'none'},{transform:'rotate('+7*s+'deg)'},{transform:'rotate('+-4*s+'deg)'},{transform:'rotate('+2*s+'deg)'},{transform:'none'}],1300,Math.abs(d)*3);
+  });
+}
+document.addEventListener('click',function(e){var v=e.target&&e.target.closest&&e.target.closest('.rb-sky svg.pz');if(v)pzAtins(v,e.clientX);});
+document.addEventListener('visibilitychange',function(){_pz.forEach(pzCheck);if(!document.hidden)pzPlan();});
 
 // 2 + 6. Pauza de după un set: cifra salvată urcă din panoul de jos în rândul ei de sus; dacă e record, rândul se face auriu, medalia
 // apare mare și se așază la locul ei, iar punctul din grafic urcă la noua înălțime. Se pornește după ce ecranul s-a așezat (derulat sus).
@@ -11702,7 +11802,15 @@ function progRepereRowHtml(){
     var nx=null;r.next.forEach(function(a){if(a.fam===g.fam)nx=a;});
     h+=planRow('progGo(\'repere\')','<span>Ultimul:</span> '+planQ(g.name),(g.date?'<span>atins pe</span> '+progDate(g.date):'atins')+(nx?' · <span>urmează:</span> '+planQ(nx.name):''));
   }else h+=planRow('progGo(\'repere\')','Primul reper','vine odată cu primul antrenament');
+  h+=planRow('progGo(\'peisaj\')','Peisajul tău',roCount(peisajLa().st.weeks,'săptămână','săptămâni')+' cu antrenament');
   return h+'</div>';
+}
+// v213: pagina peisajului: desenul înalt, câte săptămâni ai și regula, fără „mai ai atât până la…”
+function progPeisajHtml(){
+  var l=peisajLa(null,{tall:true});
+  return '<div class="rb-sky rb-bleed pz-pag"><div aria-hidden="true">'+skyHtml(skyTime(),deloadNow()?'deload':'normal','',l)+'</div><button class="rb-back" onclick="progGo(\'main\')">'+RB_BACK+'Înapoi la Progres</button></div>'
+    +'<section class="rb-coach"><h1 class="rz-h">Peisajul tău</h1><p class="rb-pnote">'+roCount(l.st.weeks,'săptămână','săptămâni')+' cu antrenament</p>'
+    +'<p class="pz-txt">Fiecare săptămână în care te antrenezi pune un copac sau îl face mai mare. Nimic nu se pierde.</p><p class="pz-txt">Restul îl descoperi singur.</p></section><div style="height:16px"></div>';
 }
 function progRepereHtml(){
   var r=progRepere(),h=progHead('Repere',r.got.length?(r.got.length===1?'unul atins':r.got.length+' atinse'):'vin pe parcurs',RB_MEDAL_L);
@@ -11961,12 +12069,12 @@ function progWeightHtml(){
   return h+'<div style="height:16px"></div>';
 }
 // ── Navigarea ──
-function progGo(v){var y=scrNav('prog',progSt.view,v);progSt.view=v;if(v!=='ex')progSt.allDates=false;initProgres();window.scrollTo(0,y);if(v==='ex'||v==='greutate')animGrafic('#progres-content');}
+function progGo(v){var y=scrNav('prog',progSt.view,v);progSt.view=v;if(v==='peisaj')peisajIntri();if(v!=='ex')progSt.allDates=false;initProgres();window.scrollTo(0,y);if(v==='ex'||v==='greutate')animGrafic('#progres-content');}
 function initProgres(){
   var c=document.getElementById('progres-content'),tab=document.getElementById('tab-progres');if(!c||!tab)return;
   var v=progSt.view;
   if(PROG_ADV[v]&&!advOn())v='main';
-  if(v!=='main'&&v!=='ex'&&v!=='all'&&v!=='greutate'&&v!=='repere'&&v!=='energie'&&v!=='forma'&&v!=='rezumat'&&!PROG_OLD[v])v='main';
+  if(v!=='main'&&v!=='ex'&&v!=='all'&&v!=='greutate'&&v!=='repere'&&v!=='peisaj'&&v!=='energie'&&v!=='forma'&&v!=='rezumat'&&!PROG_OLD[v])v='main';
   progSt.view=v;
   document.body.classList.toggle('prog-sub',curTabName==='progres'&&v!=='main');
   var h;
@@ -11975,6 +12083,7 @@ function initProgres(){
   else if(v==='all')h=progAllHtml();
   else if(v==='greutate')h=progWeightHtml();
   else if(v==='repere')h=progRepereHtml();
+  else if(v==='peisaj')h=progPeisajHtml();
   else if(v==='energie')h=progHead(PROG_TTL.energie[0],PROG_TTL.energie[1])+energyVsTrainingHtml()+'<div style="height:16px"></div>';
   else if(v==='forma')h=progHead('Forma ta','repere de sănătate, dincolo de kilograme')+progFormHtml();
   else if(PROG_OLD[v])h=progHead(PROG_TTL[v][0],PROG_TTL[v][1],{masuratori:RB_TAPE_L,poze:RB_CAM_L}[v])+(v==='grasime'?progFatHtml():'');
@@ -11983,6 +12092,7 @@ function initProgres(){
   document.body.classList.toggle('rz-on',curTabName==='progres'&&v==='rezumat');
   c.innerHTML=h;
   if(v==='rezumat'){rzCmpSync();animRezumat(c);}
+  peisajSync(c);
   var on=PROG_OLD[v]||[];
   tab.querySelectorAll('.sgroup').forEach(function(g){
     var show=on.indexOf(g.id)>=0;
@@ -12314,12 +12424,14 @@ function rzFeelRows(f){
   return r('Zilele cu antrenament',f.trained)+r('Celelalte zile',f.other,true);
 }
 // ── Varianta pe pagini ──
+// v213: peisajul din rezumat e cel de la sfârșitul perioadei lui (luna aceea, cu copacii de atunci)
+function rzZi(it){var n=new Date(),d=new Date(it.to.getFullYear(),it.to.getMonth(),it.to.getDate()-1);return d<n?d:n;}
 function rzPagedHtml(it,s){
   var pages=rzPages(it,s),N=pages.length,mon=it.kind==='month',cap=rzCapTxt(it),i;
   rzSt.pg=Math.max(0,Math.min(N-1,rzSt.pg));
   var pg=rzSt.pg,kind=pages[pg],body='',cls='',top='',st='';
   if(kind==='cover'){
-    top='<div class="rb-sky rz-sky" aria-hidden="true">'+skyHtml('seara','normal')+'</div>';
+    top='<div class="rb-sky rz-sky" aria-hidden="true">'+skyHtml('seara','normal','',peisajLa(rzZi(it)))+'</div>';
     body='<div class="rz-cap">'+(mon?cap[0]+' · '+cap[1]:'<span>'+cap[0]+'</span> · '+cap[1])+'</div><h1 class="rz-x">'+rzTitle(it,true)+'</h1><p class="rz-s">'+rzCover(it,s)+'</p><p class="rb-pnote">'+rzCap1(progNWord(N))+' pagini scurte. Mergi mai departe cu butonul de jos.</p>';
   }else if(kind==='came'){
     var hr=rzHours(s.minutes),r=s.days%100,tail=s.days===1?'dată,':((r>=20||r===0)?'de ori,':'ori,'),tp=rzTop(s);
@@ -12344,7 +12456,7 @@ function rzPagedHtml(it,s){
     body='<div class="rz-cap">Cum te-ai simțit</div><h2 class="rz-t">'+rzFeelSay(s.feel)+'</h2><div class="rb-lab" style="padding-top:14px"><span>Energia notată de tine</span><span>media, din 10</span></div>'+rzFeelRows(s.feel)+'<p class="rb-pnote">'+rzFeelNote(s.feel)+'</p>';
   }else{
     cls=' rz-night';st=' style="background:'+skyNight()+'"';
-    top='<div class="rb-sky rz-sky" aria-hidden="true">'+skyHtml('noapte','normal')+'</div>';
+    top='<div class="rb-sky rz-sky" aria-hidden="true">'+skyHtml('noapte','normal','',peisajLa(rzZi(it)))+'</div>';
     body='<div class="rz-cap">Antrenorul</div><p class="rz-q">'+rzSayTxt(it,s)+'</p><button class="rb-pill rz-pill0" onclick="rzImage()">Păstrez ca imagine</button><button class="rb-textbtn rb-tb-l" onclick="rzMode(\'lung\')">Văd totul pe o singură pagină</button>';
   }
   var h='<div class="rz-p rb-bleed'+cls+'"'+st+'><div class="rz-seg"><span role="img" aria-label="Pagina '+(pg+1)+' din '+N+'">';
@@ -12356,7 +12468,7 @@ function rzPagedHtml(it,s){
 // ── Varianta pe o singură pagină ──
 function rzLongHtml(it,s){
   var mon=it.kind==='month',cap=rzCapTxt(it),lp=rzLeadParts(s),hr=rzHours(s.minutes),tp=rzTop(s),b=rzBody(it,s);
-  var h='<div class="rb-sky rb-bleed top" aria-hidden="true">'+skyHtml('seara','normal')+'</div>';
+  var h='<div class="rb-sky rb-bleed top" aria-hidden="true">'+skyHtml('seara','normal','',peisajLa(rzZi(it)))+'</div>';
   h+='<section class="rb-coach"><div class="rb-cap"><span>'+cap[0]+'</span><span>'+cap[1]+'</span></div><h1 class="rz-h">'+rzTitle(it,true)+'</h1>';
   h+='<p class="rb-say rb-say0"><span>'+lp[0]+'</span>'+(lp[1]?' <span>'+lp[1]+'</span>':'')+'</p>';
   h+='<div class="rb-stats"><div>'+RB_SETS+'<b>'+s.days+'</b><small>'+(s.days===1?'antrenament':'antrenamente')+'</small></div><div>'+(s.recs.length?RB_MEDAL+'<b>'+s.recs.length+'</b><small>'+(s.recs.length===1?'record':'recorduri')+'</small>':RB_KG+'<b>'+s.sets.toLocaleString('ro-RO')+'</b><small>'+(s.sets===1?'set':'seturi')+'</small>')+'</div><div>'+RB_CLOCK+'<b>'+hr.n+'</b><small>'+hr.lab+'</small></div></div></section>';
@@ -12371,7 +12483,7 @@ function rzLongHtml(it,s){
   else h+='<div class="rb-lab" style="padding-top:18px"><span>'+(mon?'Zilele lunii':'Pe luni')+'</span><span>'+tp+'</span></div>'+(mon?rzCalHtml(it.y,it.m):rzMonthsHtml(s));
   if(b.any)h+='<div class="rb-lab" style="padding-top:12px"><span>Corpul</span><span>'+(mon?'de la începutul lunii':'de la început')+'</span></div>'+rzBodyRows(b,0);
   if(s.feel)h+='<div class="rb-lab" style="padding-top:12px"><span>Cum te-ai simțit</span><span>energia, media din 10</span></div>'+rzFeelRows(s.feel)+'<p class="rb-pnote"><span>'+rzFeelSay(s.feel)+'</span> <span>'+rzFeelNote(s.feel)+'</span></p>';
-  h+='<div class="rb-sky rb-bleed rz-nsky" aria-hidden="true">'+skyHtml('noapte','normal')+'</div>';
+  h+='<div class="rb-sky rb-bleed rz-nsky" aria-hidden="true">'+skyHtml('noapte','normal','',peisajLa(rzZi(it)))+'</div>';
   h+='<div class="rb-answer rb-bleed rz-night" style="background:'+skyNight()+'"><small>Antrenorul</small><p>'+rzSayTxt(it,s)+'</p></div>';
   h+='<button class="rb-primary c" style="margin-top:16px" onclick="rzClose()">Înapoi la Progres</button><button class="rb-textbtn" onclick="rzImage()">Păstrez ca imagine</button><button class="rb-textbtn" style="margin-top:-8px" onclick="rzMode(\'pagini\')">Văd varianta pe pagini</button>';
   return h+'<div style="height:16px"></div>';
@@ -12497,7 +12609,7 @@ function rzImage(){
   var imgs=['seara','noapte'].map(function(tm){
     var o={im:new Image(),ok:false,end:false};
     o.im.onload=function(){o.ok=true;o.end=true;check();};o.im.onerror=function(){o.end=true;check();};
-    o.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(skyHtml(tm,'normal').replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="360" '));
+    o.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(skyHtml(tm,'normal','',peisajLa(rzZi(it))).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="360" '));
     return o;
   }),done=false;
   var go=function(){if(done)return;done=true;try{draw(imgs[0].ok?imgs[0].im:null,imgs[1].ok?imgs[1].im:null);}catch(e){showToast('Nu am putut face imaginea.',null,true);}};
