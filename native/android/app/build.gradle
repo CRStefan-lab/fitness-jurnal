@@ -23,6 +23,11 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    lint {
+        xmlReport = true
+        textReport = false
+        htmlReport = false
+    }
     buildTypes {
         release {
             minifyEnabled true
