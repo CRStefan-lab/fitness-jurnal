@@ -118,6 +118,9 @@ var TYPES={js:'application/javascript',html:'text/html; charset=utf-8',json:'app
   var dim=function(f){var b=fs.readFileSync(path.join(ROOT,f));return b.readUInt32BE(16)+'x'+b.readUInt32BE(20);},M=JSON.parse(fs.readFileSync(path.join(ROOT,'manifest.json'),'utf8'));
   M.icons.forEach(function(ic){assert(dim(ic.src)===ic.sizes,'iconița '+ic.src+' are mărimea din manifest',dim(ic.src));});
   assert(M.icons.some(function(x){return x.purpose==='maskable'&&x.sizes==='512x512';}),'iconița pentru Android (maskable)');
+  ['index.html','sw.js','manifest.json'].forEach(function(f){
+    var L=(fs.readFileSync(path.join(ROOT,f),'utf8').match(/icons\/[\w-]+\.png/g)||[]).filter(function(x){return !fs.existsSync(path.join(ROOT,x));});
+    assert(!L.length,f+': toate iconițele numite există',L);});
   await browser.close();
   console.log('\n'+pass+' PASS, '+fail+' FAIL');process.exit(fail?1:0);
 })();

@@ -4,7 +4,7 @@ const CACHE = 'fitness-v218-prima-impresie';
 const PRECACHE = ['./', './index.html', './manifest.json', './generator.js', './analytics.js', './coach.js', './peisaj.js', './privacy.html', './i18n-en.js',
   './fonts/atkinson-next-latin-ext.woff2',
   './fonts/atkinson-next-latin.woff2',
-  './icons/icon-192.png', './icons/favicon-32.png', './icons/apple-touch-icon.png'];
+  './icons/omulet-192.png', './icons/omulet-32.png', './icons/omulet-apple-180.png', './icons/omulet-alb-96.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(

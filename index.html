@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Fitness">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
-<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/omulet-32.png">
+<link rel="apple-touch-icon" href="./icons/omulet-apple-180.png">
 <link rel="preload" href="./fonts/atkinson-next-latin.woff2" as="font" type="font/woff2" crossorigin>
 <title>Fitness Jurnal</title>
 <script>window.APP_LANG='ro';try{var _t=localStorage.getItem('app_theme'),_mg={teal:'mare',ocean:'mare',verde:'padure',mov:'liliac',roz:'visina',foc:'pamant'};if(_t&&_mg[_t]){_t=_mg[_t];localStorage.setItem('app_theme',_t);}if(_t)document.documentElement.setAttribute('data-theme',_t);var _m=localStorage.getItem('app_mode');if(_m!=='dark'&&_m!=='auto'){_m='light';localStorage.setItem('app_mode',_m);}var _dk=_m==='dark'||(_m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-mode',_dk?'dark':'light');if(_dk){var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribute('content','#0F1B2F');}var _l=localStorage.getItem('app_lang');if(_l!=='ro'&&_l!=='en'){var _h=localStorage.getItem('fitness_jurnal_v1')||localStorage.getItem('custom_program')||localStorage.getItem('legacy_program')||localStorage.getItem('onboarding_done');_l=_h?'ro':(/^ro/i.test(navigator.language||'')?'ro':'en');localStorage.setItem('app_lang',_l);}window.APP_LANG=_l;document.documentElement.lang=_l;}catch(e){}</script>
@@ -8363,7 +8363,7 @@ function restTimerDone(){
   // Dacă app-ul e minimizat → notificare (necesită permisiunea de notificări activată)
   if(document.hidden&&'Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker){
     navigator.serviceWorker.getRegistration().then(function(reg){
-      if(reg)reg.showNotification('Pauza s-a terminat',{body:'Următorul set — hai!',tag:'rest-timer',vibrate:[200,100,200],icon:'./icons/icon-192.png'});
+      if(reg)reg.showNotification('Pauza s-a terminat',{body:'Următorul set — hai!',tag:'rest-timer',vibrate:[200,100,200],icon:'./icons/omulet-192.png',badge:'./icons/omulet-alb-96.png'});
     });
   }
   restTimerState.deadline=null;
@@ -16592,7 +16592,7 @@ function fireReminder(){
     navigator.serviceWorker.getRegistration().then(function(reg){
       if(reg){
         reg.showNotification('Fitness Jurnal',{
-          body:body,icon:'./icons/icon-192.png',badge:'./icons/icon-192.png',
+          body:body,icon:'./icons/omulet-192.png',badge:'./icons/omulet-alb-96.png',
           tag:'daily-reminder',requireInteraction:false,vibrate:[200,100,200]
         });
       }else{new Notification('Fitness Jurnal',{body:body});}
@@ -16606,7 +16606,7 @@ function testNotif(){
   if(Notification.permission!=='granted'){showToast('Pornește întâi mementoul de antrenament.','var(--acc2)');return;}
   if(navigator.serviceWorker){
     navigator.serviceWorker.getRegistration().then(function(reg){
-      if(reg) reg.showNotification('Fitness Jurnal',{body:'Notificarea de probă a ajuns. Așa arată mementoul de antrenament.',icon:'./icons/icon-192.png',tag:'test',vibrate:[200,100,200]});
+      if(reg) reg.showNotification('Fitness Jurnal',{body:'Notificarea de probă a ajuns. Așa arată mementoul de antrenament.',icon:'./icons/omulet-192.png',badge:'./icons/omulet-alb-96.png',tag:'test',vibrate:[200,100,200]});
       else new Notification('Fitness Jurnal',{body:'Test OK!'});
     });
   }else{new Notification('Fitness Jurnal',{body:'Test OK!'});}
@@ -16741,7 +16741,7 @@ function fireBackupReminder(){
     navigator.serviceWorker.getRegistration().then(function(reg){
       if(reg){
         reg.showNotification('Fitness — Backup zilnic',{
-          body:body,icon:'./icons/icon-192.png',badge:'./icons/icon-192.png',
+          body:body,icon:'./icons/omulet-192.png',badge:'./icons/omulet-alb-96.png',
           tag:'backup-reminder',requireInteraction:true,vibrate:[200,100,200],
           data:{action:'backup'}
         });
