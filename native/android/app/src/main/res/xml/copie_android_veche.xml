@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 8–11: aceleași reguli ca în copie_android.xml -->
+<full-backup-content>
+    <include domain="file" path="jurnal/" />
+    <exclude domain="file" path="jurnal/k_nativ_notif_cerut" />
+    <exclude domain="file" path="jurnal/k_nativ_fisier" />
+</full-backup-content>

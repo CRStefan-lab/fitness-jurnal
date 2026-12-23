@@ -1,0 +1,12 @@
+node_modules/
+# refăcute de build-web.js la fiecare construcție
+www/
+android/app/src/main/res/raw/
+android/app/src/main/res/drawable-nodpi/
+android/app/src/proba/
+capturi/
+# cheia cu care se semnează aplicația nu intră niciodată în depozit (e public)
+*.jks
+*.keystore
+*.p12
+iesire/

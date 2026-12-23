@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copia pe care o face telefonul singur (contul Google al omului) și mutarea pe un telefon nou: doar jurnalul și
+     setările, nu și pozele sau fișierele browserului din aplicație. „Am întrebat de notificări” și fișierul ales
+     pentru copie țin de telefonul ăsta, deci nu se mută. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="file" path="jurnal/" />
+        <exclude domain="file" path="jurnal/k_nativ_notif_cerut" />
+        <exclude domain="file" path="jurnal/k_nativ_fisier" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="file" path="jurnal/" />
+        <exclude domain="file" path="jurnal/k_nativ_notif_cerut" />
+        <exclude domain="file" path="jurnal/k_nativ_fisier" />
+    </device-transfer>
+</data-extraction-rules>

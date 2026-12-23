@@ -1,0 +1,14 @@
+{
+  "appId": "io.github.crstefanlab.fitness",
+  "appName": "Fitness Jurnal",
+  "webDir": "www",
+  "zoomEnabled": false,
+  "android": {
+    "minWebViewVersion": 111,
+    "backgroundColor": "#EEF1F6"
+  },
+  "server": { "errorPath": "webview-vechi.html" },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "native", "initialViewportFitValueHint": "cover" }
+  }
+}

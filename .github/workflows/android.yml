@@ -1,0 +1,95 @@
+# Aplicația de Android: verificările, fișierele pentru Google Play și proba pe un telefon simulat.
+# Nu publică nimic: fișierele rămân la o versiune nepublicată (draft) a depozitului, „android-proba”.
+# Fișierul .aab iese nesemnat; cheia nu e aici (depozitul e public). Vezi native/CITESTE.md.
+name: Aplicația de Android
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/android*']
+permissions:
+  contents: read
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  construiesc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: native
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm, cache-dependency-path: native/package-lock.json }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - run: npm run sync
+      - run: ./gradlew assembleProba bundleRelease lintRelease --console=plain
+        working-directory: native/android
+      - run: |
+          mkdir -p iesire
+          cp android/app/build/outputs/apk/proba/*.apk iesire/fitness-proba.apk
+          cp android/app/build/outputs/bundle/release/*.aab iesire/fitness-nesemnat.aab
+          cp android/app/build/outputs/mapping/release/mapping.txt iesire/ || true
+          cp android/app/build/reports/lint-results-release.txt iesire/ || true
+          ls -la iesire
+      - uses: actions/upload-artifact@v4
+        with: { name: iesire, path: native/iesire }
+  telefon:
+    needs: construiesc
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 36, target: google_apis }
+          - { api: 30, target: google_apis }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - uses: actions/download-artifact@v5
+        with: { name: iesire, path: native/iesire }
+      - run: npm ci
+        working-directory: native
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1 }
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: node native/test-telefon.js native/iesire/fitness-proba.apk
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturi-${{ matrix.api }}
+          path: native/capturi
+          if-no-files-found: ignore
+  rezultate:
+    needs: [construiesc, telefon]
+    if: always() && needs.construiesc.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v5
+        with: { path: tot }
+      - run: |
+          cd tot
+          for d in capturi-*; do [ -d "$d" ] && (cd "$d" && zip -qr "../iesire/$d.zip" .); done
+          gh release view android-proba >/dev/null 2>&1 || gh release create android-proba --draft --title "Aplicația de Android, probă" --notes "Fișiere de probă, nepublicate."
+          gh release upload android-proba iesire/* --clobber
