@@ -30,7 +30,11 @@ const find = rx => {
   }
   return null;
 };
-const tap = async (rx, ms) => { const p = await until(() => find(rx), ms || 10000); if (p) sh('input tap ' + p.join(' ')); return !!p; };
+// La o notificare cu ceas, uiautomator de pe Android 14 nu apucă o clipă de liniște: atunci `loc` = [x, y] din ecran
+const tap = async (rx, ms, loc) => {
+  let p = await until(() => find(rx), ms || 10000);
+  if (!p && loc) { const [w, h] = sh('wm size').match(/(\d+)x(\d+)/).slice(1).map(Number); p = [w * loc[0] | 0, h * loc[1] | 0]; }
+  if (p) sh('input tap ' + p.join(' ')); return !!p; };
 const notes = () => sh('dumpsys notification --noredact');
 const top = () => sh('dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity"');
 
@@ -50,7 +54,7 @@ const top = () => sh('dumpsys activity activities | grep -m1 -E "topResumedActiv
   adb('root'); await sleep(3000); [device] = await _android.devices(); device.setDefaultTimeout(60000);
   console.log('Android ' + sh('getprop ro.build.version.release').trim() + ' (' + sh('getprop ro.build.version.sdk').trim() + '), WebView ' + (sh('dumpsys webviewupdate | grep -m1 "Current WebView"').trim()));
   sh('settings put global window_animation_scale 0'); sh('settings put global transition_animation_scale 0'); sh('settings put system screen_off_timeout 600000');
-  sh('svc power stayon false'); sh('settings put secure lock_screen_show_notifications 1');
+  sh('svc power stayon false'); sh('locksettings set-disabled false'); sh('settings put secure lock_screen_show_notifications 1');
   sh('pm uninstall ' + PKG); console.log(adb('install', '-r', APK).trim()); sh('logcat -c');
 
   // Imediat după pornirea lui, telefonul simulat e ocupat cu ale lui; un om nu instalează aplicația în secunda aceea
@@ -127,10 +131,10 @@ const top = () => sh('dumpsys activity activities | grep -m1 -E "topResumedActiv
   section('„+15 s” din notificare');
   await page.evaluate(() => startRestTimer(false, 120)); const d0 = await page.evaluate(() => restTimerState.deadline);
   sh('input keyevent 3'); await sleep(1000); shot('5-pauza-in-alta-aplicatie'); sh('cmd statusbar expand-notifications'); await sleep(1500); shot('6-notificarea-pauzei');
-  const plus = await tap(/^\+15 s$/i); await sleep(1200);
+  const plus = await tap(/^\+15 s$/i, 4000, [0.206, 0.432]); await sleep(1200);
   const d1 = await page.evaluate(() => restTimerState.deadline);
   assert(plus && d1 === d0 + 15000, 'ceasul din aplicație se mută la fel', { plus, dif: d1 - d0 });
-  const gata = await tap(/^Sunt gata$/i); await sleep(1200);
+  const gata = await tap(/^Sunt gata$/i, 4000, [0.388, 0.432]); await sleep(1200);
   assert(gata && await page.evaluate(() => !restTimerState.deadline), '„Sunt gata” oprește pauza');
   sh('cmd statusbar collapse');
 
@@ -159,7 +163,7 @@ const top = () => sh('dumpsys activity activities | grep -m1 -E "topResumedActiv
   assert(!/crstefanlab/.test(top()), 'aplicația e închisă', top());
   sh('settings put global auto_time 0'); sh('date @' + (at + 3600)); await sleep(1000);
   sh('am broadcast -a android.intent.action.TIME_SET'); // ca la un telefon pornit după oră; alarma trecută se declanșează
-  const rem = await until(() => { const m = /pkg=io\.github\.crstefanlab[^]*?android\.text=[^\n]*\(?(Azi[^\n)]*)/.exec(notes()); return m && m[1]; }, 60000);
+  const rem = await until(() => { const m = /pkg=io\.github\.crstefanlab[^]*?android\.title=[^\n]*?(Azi[^\n)]*)/.exec(notes()); return m && m[1]; }, 60000);
   assert(rem, 'mementoul vine cu aplicația închisă și spune ce te așteaptă', log('FjReminders')); console.log('  „' + rem + '”');
   sh('cmd statusbar expand-notifications'); await sleep(1500); shot('7-memento'); sh('cmd statusbar collapse');
   sh('settings put global auto_time 1'); sh('date @' + Math.floor(Date.now() / 1000)); await sleep(1500);
