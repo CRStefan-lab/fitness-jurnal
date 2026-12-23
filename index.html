@@ -4961,12 +4961,12 @@ function renderToday(){
       var _mid=new Date();_mid.setHours(0,0,0,0);
       var daysAgo=Math.round((_mid-parseRoDate(currentWorkoutDate))/86400000);
       var rel=daysAgo===1?' (ieri)':daysAgo===2?' (alaltăieri)':daysAgo>0?' (acum '+daysAgo+' zile)':'';
-      html+='<strong>'+dayNice(schedule[dateDayIdx].day)+', '+isoToRo(currentWorkoutDate)+'</strong>'+rel;
+      html+='<strong>'+dayNice(schedule[dateDayIdx].day)+', '+isoToRo(currentWorkoutDate)+'</strong>'+(rel?' <span>'+rel.trim()+'</span>':'');
     }else{
       html+='<strong>azi, '+today()+'</strong>';
     }
     if(dayOverride){
-      html+=', cu antrenamentul de <strong>'+dayNice(schedule[idx].day).toLowerCase()+'</strong>';
+      html+='<span>, cu antrenamentul de</span> <strong>'+dayNice(schedule[idx].day).toLowerCase()+'</strong>';
     }
     html+='.</div>';
   }
@@ -6268,7 +6268,7 @@ function sessFixSheet(){
   // v202: corectarea e mereu primul rând; dacă e singurul lucru de făcut, nu mai deschid foaia
   var ssQ=ssPartner(sessionExIdx);if(ssQ>=0&&!exDoneCount(sessList()[ssQ],ssQ))ssQ=-1;
   if(rv==null&&!canUndo&&ssQ<0){sessPeekOpen(sessionExIdx,1);return;}
-  var h='<p class="sh-help" data-noi18n>'+escHtml(key)+' · '+(isRIRRelevant(key)?rbTgt(ls.d.kg,ls.d.reps):rbNum(ls.d.reps))+'</p><div class="rb-fixrows">';
+  var h='<p class="sh-help"><span'+(e.custom?' data-noi18n':'')+'>'+escHtml(key)+'</span> · <span>'+(isRIRRelevant(key)?rbTgt(ls.d.kg,ls.d.reps):rbNum(ls.d.reps))+'</span></p><div class="rb-fixrows">';
   h+='<button class="rb-rowlink" onclick="closeAziSheet(true);sessPeekOpen(sessionExIdx,1)"><span>Văd sau corectez seturile<small>atingi un set ca să-l corectezi sau să-l ștergi · pauza merge mai departe</small></span>'+RB_CHEV+'</button>';
   if(ssQ>=0)h+='<button class="rb-rowlink" onclick="closeAziSheet(true);sessPeekOpen('+ssQ+')"><span><span>Seturile de la perechea lui</span><small>'+ssNm(sessList()[ssQ])+'</small></span>'+RB_CHEV+'</button>';
   if(rv!=null)h+='<button class="rb-rowlink" onclick="closeAziSheet(true);rirEditOpen(\''+sk+'\')"><span>Câte mai puteai<small><span>acum:</span> <span data-noi18n>'+rirTxt(rv)+'</span></small></span>'+RB_CHEV+'</button>';
@@ -10687,8 +10687,9 @@ function planDayHtml(){
     if(!isRIRRelevant(x.name)){sm=x.sets>1?roCount(x.sets,'set','seturi'):'';val=rbTargetTxt(x);}
     else if(oldWeek){sm=planKind(x);val=planSetsTxt(x);}
     else if(isCur){var t=planTargetOf(x,w);sm=planKind(x)+' · <span>'+(t.first?'ținta o afli la primul set':'ținta de acum')+'</span>';val=t.first?planSetsTxt(x):(t.val||planSetsTxt(x));}
-    if(!did){var org=(swapOriginalByDay[exd]||{})[x.name];if(org)sm=(sm?sm+' · ':'')+'<span>în locul lui</span> '+planQ(org);if(rotPendSet()[x.name])sm=(sm?sm+' · ':'')+'<span>propunere: o variantă</span>';}
     else{sm=planKind(x)+' · <span>ținta se stabilește atunci</span>';val=planSetsTxt(x);}
+    var org=(swapOriginalByDay[exd]||{})[x.name];if(org)sm=(sm?sm+' · ':'')+'<span>în locul lui</span> '+planQ(org);
+    if(rotPendSet()[x.name])sm=(sm?sm+' · ':'')+'<span>propunere: o variantă</span>';
     var inner=rbEqIcon(x.name)+'<span><b>'+escHtml(x.name)+'</b>'+(sm?'<small>'+sm+'</small>':'')+'</span><strong'+(String(val).length>12?' class="sm"':'')+'>'+val+'</strong>';
     h+=oldWeek?'<div class="rb-ex'+last+'">'+inner+'</div>':'<button class="rb-ex'+last+'" onclick="planExSheet(\''+exd+'\',\''+encKey(x.name)+'\')">'+inner+'</button>';
   });
@@ -14491,7 +14492,9 @@ function baseWhyRec(r,week){
     return {text:'Săptămâna 8 din 8: săptămâna ușoară din program, jumătate din seturi și greutăți la ~90%. Ținta pornește de la ultimul antrenament obișnuit; ce faci în săptămâna ușoară nu schimbă țintele și recordurile.'};
   }
   if(r.action==='start')return {text:'Prima dată la acest exercițiu: găsești greutatea de lucru.'};
-  return {text:'Programul, săptămâna '+week+' din 8: '+stripEmo(r.tip||r.tag).replace(/^Săpt\.\s*\d+\s*:\s*/,'')};
+  // v211: titlul și motivul sunt bucăți separate (pre + body): lipite, engleza nu le mai găsea întregi și le amesteca cu româna
+  var pre='Programul, săptămâna '+week+' din 8:',body=stripEmo(r.tip||r.tag).replace(/^Săpt\.\s*\d+\s*:\s*/,'');
+  return {pre:pre,body:body,text:pre+' '+body};
 }
 function rangeItemFor(name){
   var dk=todayExDay(),it=null;
@@ -14509,7 +14512,8 @@ function painWhy(p){
 }
 function energyWhy(){
   var m=dayMode(),src=dayModePicked()?'aleasă de tine':'propusă: '+lowRatingsTxt();
-  if(m==='usor')return {text:'Zi ușoară ('+src+'): 90% din greutate și un set mai puțin la exercițiile de bază. Nu intră la stagnare și nu schimbă ținta următoare.',undo:{label:'Schimbă felul zilei',fn:'aziSub(null,\'why\');openDayModeSheet()'}};
+  if(m==='usor')return {pre:'Zi ușoară ('+src+'):',body:'90% din greutate și un set mai puțin la exercițiile de bază. Nu intră la stagnare și nu schimbă ținta următoare.',
+    text:'Zi ușoară ('+src+'): 90% din greutate și un set mai puțin la exercițiile de bază. Nu intră la stagnare și nu schimbă ținta următoare.',undo:{label:'Schimbă felul zilei',fn:'aziSub(null,\'why\');openDayModeSheet()'}};
   if(dayModePicked())return {text:'Ai ales să menții azi: aceleași greutăți și repetări, fără progresie forțată.',undo:{label:'Schimbă felul zilei',fn:'aziSub(null,\'why\');openDayModeSheet()'}};
   return {text:'Azi '+lowRatingsTxt()+': menții greutățile, fără progresie forțată.',undo:{label:'Mă simt bine azi',fn:'closeAziSheet(true);energyOk()'}};
 }
@@ -14517,7 +14521,7 @@ var _whyList=[];
 function openWhySheet(extra){
   var h='<p class="sh-help">Regulile se aplică în ordinea de mai jos; ultima care schimbă ceva decide ținta.</p><div class="why-list">';
   _whyList.forEach(function(w,i){
-    h+='<div class="why-row"><b>'+(i+1)+'</b><div><span>'+escHtml(w.text)+'</span>'+(w.undo?'<button class="ss-inl" onclick="'+w.undo.fn+'">'+escHtml(w.undo.label)+'</button>':'')+'</div></div>';
+    h+='<div class="why-row"><b>'+(i+1)+'</b><div>'+(w.pre?'<span>'+escHtml(w.pre)+'</span> <span>'+escHtml(w.body)+'</span>':'<span>'+escHtml(w.text)+'</span>')+(w.undo?'<button class="ss-inl" onclick="'+w.undo.fn+'">'+escHtml(w.undo.label)+'</button>':'')+'</div></div>';
   });
   openAziSheet('De ce această țintă',h+'</div>'+(extra||''));
 }
