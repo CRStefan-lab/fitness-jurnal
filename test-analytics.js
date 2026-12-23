@@ -1837,5 +1837,22 @@ console.log('\n── Copia automată (v216): citirea fișierului și paza lui �
   eq(A.firstWeight({sex:'M'}),null,'exercițiu fără greutate de pornire');eq(A.firstWeight(null),null,'nimic');
 })();
 
+(function(){
+  console.log('\n▸ v225 — Perioadă aglomerată');
+  var D=function(u,f,n){return A.busyDays(u,f,n).join();};
+  eq(D([0,1,3,4],0,2),'0,3','cele mai depărtate zile obișnuite');eq(D([0,2,4],0,2),'0,4','trei zile');eq(D([0,1],0,2),'0,3','zile lipite: a doua se mută');
+  eq(D([0,2,4],4,2),'4,6','vineri: vineri și duminică');eq(D([0,2],5,2),'5','sâmbătă: una singură');eq(D([0,2,4],2,1),'2','mai e nevoie de una');eq(D([0],6,1),'6','nicio zi obișnuită rămasă');eq(D([0,2],0,0),'','nimic de pus');
+  var P=function(o){return A.busyPlan(Object.assign({weeks:2,mon:'2026-12-14',today:0,done:0,usual:[0,2,4],base:[1,0,1,0,1,0,0]},o));};
+  var p=P({}),k=Object.keys(p.plans);
+  eq([p.from,p.until,p.now,k.join()].join('|'),'2026-12-14|2026-12-27|true|2026-12-14,2026-12-21','de luni: chiar două săptămâni');
+  eq(k.every(function(x){return A.weekPlanValid(p.plans[x],['luni'])&&p.plans[x].hold&&p.plans[x].busy===1;}),true,'săptămâni schimbate obișnuite, care nu se numără');
+  p=P({today:2,done:1,doneToday:true});eq([p.from,p.until,p.plans['2026-12-14'].hold,p.plans['2026-12-14'].days.map(function(x){return x?1:0;}).join('')].join('|'),'2026-12-17|2026-12-27|false|0000100','miercuri, cu un antrenament făcut: mai vine unul, iar săptămâna se numără');
+  p=P({today:5});eq([p.from,p.until,Object.keys(p.plans).length].join('|'),'2026-12-19|2027-01-03|3','sâmbătă: zilele rămase vin pe deasupra');
+  p=P({easy:true});eq([p.from,p.now,p.until].join('|'),'2026-12-21|false|2027-01-03','săptămâna ușoară se termină întâi');p=P({today:3,done:2});eq(p.from,'2026-12-21','a făcut deja două: de luni');
+  p=P({weeks:8,bw:[0]});eq(Object.keys(p.plans).length+'|'+p.plans['2026-12-21'].st.join('')+'|'+p.plans['2026-12-21'].days[0].bw,'8|2000100|true','opt săptămâni, ziua fără echipament rămâne așa');
+  eq(P({weeks:5}).until,'2026-12-27','altă durată: două');
+  eq([!!A.busyAt(p,'2026-12-14'),!!A.busyAt(p,p.until),!!A.busyAt(p,'2026-12-13'),!!A.busyAt({from:'x'},'2026-12-14'),!!A.busyAt(null,'2026-12-14')].join(),'true,true,false,false,false','cât ține');
+})();
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);

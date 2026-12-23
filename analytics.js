@@ -1069,6 +1069,43 @@ function weekPlanValid(wp,keys){
   }
   return true;
 }
+// ═══ v225: PERIOADĂ AGLOMERATĂ. 2, 4 sau 8 săptămâni cu două antrenamente scurte de tot corpul (WEEK_SHORT) în locul planului:
+// aceleași greutăți, nicio creștere, programul de 8 săptămâni stă pe loc (`hold`). Forța se ține până la 32 de săptămâni cu puține
+// seturi, dacă greutatea rămâne; după 60 de ani, cu două zile și 2–3 seturi (Spiering 2021): de aici două zile a câte 3 seturi.
+var BUSY_WEEKS=[2,4,8],BUSY_PER_WEEK=2;
+// Zilele: `need` din zilele obișnuite de la `from` încolo, cât mai depărtate una de alta (ca mușchii să se refacă); întâi cele mai devreme
+function busyDays(usual,from,need){
+  var c=(usual||[]).filter(function(d){return d>=from;}).sort(function(a,b){return a-b;}),i,j,best=null,g,bg=-1;
+  if(need<=0)return [];
+  if(need===1)return c.length?[c[0]]:(from<7?[from]:[]);
+  for(i=0;i<c.length;i++)for(j=i+1;j<c.length;j++){g=Math.min(c[j]-c[i],7-(c[j]-c[i]));if(g>bg){bg=g;best=[c[i],c[j]];}}
+  if(best&&bg>=2)return best;
+  // zilele obișnuite sunt lipite sau prea puține: a doua zi se pune la cel puțin două zile distanță, dacă încape
+  var a=c.length?c[0]:from;
+  if(a>6)return [];
+  return a+3<=6?[a,a+3]:(a+2<=6?[a,a+2]:(best||[a]));
+}
+// o: {weeks, mon: lunea de acum 'aaaa-ll-zz', today: 0–6, doneToday, done: antrenamente făcute deja săptămâna asta, easy: e săptămâna
+// ușoară, usual: [zilele obișnuite], bw: [zilele fără echipament], base: [starea de acum pe zile, 0/1/2]}
+// → {from, until, days: [zilele unei săptămâni obișnuite din perioadă], now: începe săptămâna asta, plans: {luni: săptămâna schimbată}}
+function busyPlan(o){
+  var n=BUSY_WEEKS.indexOf(o.weeks)>=0?o.weeks:2,m0=dayNum(o.mon),bw=o.bw||[],plans={};
+  var first=Math.min(7,(o.today||0)+(o.doneToday?1:0)),need=BUSY_PER_WEEK-(o.done||0);
+  var nowDays=(!o.easy&&need>0&&first<7)?busyDays(o.usual,first,need):[],now=nowDays.length>0;
+  function put(k,days,from,hold){
+    var st=[0,0,0,0,0,0,0],d=[null,null,null,null,null,null,null],i;
+    for(i=0;i<from;i++)st[i]=(o.base&&o.base[i])||0;
+    days.forEach(function(x){var b=bw.indexOf(x)>=0;st[x]=b?2:1;d[x]={k:WEEK_SHORT,bw:b};});
+    plans[isoOfNum(m0+7*k)]={st:st,days:d,from:from,hold:hold,busy:1,ts:o.ts||0};
+  }
+  // de vineri încolo, zilele rămase vin pe deasupra săptămânilor alese
+  if(now)put(0,nowDays,first,!(o.done>0));
+  var s=now&&(o.today||0)<4?0:1,week=busyDays(o.usual,0,BUSY_PER_WEEK);
+  for(var k=1;k<s+n;k++)put(k,week,0,true);
+  return {from:isoOfNum(m0+(now?first:7)),until:isoOfNum(m0+7*(s+n)-1),days:week,now:now,plans:plans};
+}
+// {from, until} dacă perioada ține la data dată (ISO), altfel null
+function busyAt(b,iso){return b&&typeof b==='object'&&/^\d{4}-\d\d-\d\d$/.test(b.from||'')&&/^\d{4}-\d\d-\d\d$/.test(b.until||'')&&b.from<=iso&&iso<=b.until?b:null;}
 // Antrenamentul scurt, de tot corpul: câte un exercițiu de bază pentru picioare, împins și tras, plus a doua mișcare
 // de picioare. workouts = [{key, list:[{name, star, group:'push'|'pull'|'legs'|'core', pattern}]}], în ordinea săptămânii.
 function shortWorkout(workouts,max){
@@ -2245,7 +2282,7 @@ var API={
   navyBF:navyBF,bodyCompTable:bodyCompTable,
   weightTrend:weightTrend,pullPush:pullPush,
   PLAN_UNDO_HOURS:PLAN_UNDO_HOURS,planSnapshot:planSnapshot,planUndoValid:planUndoValid,planRestoreOps:planRestoreOps,planMinutes:planMinutes,weekLog:weekLog,weekMoves:weekMoves,
-  WEEK_SHORT:WEEK_SHORT,arrangeWeek:arrangeWeek,weekDayKey:weekDayKey,weekBaseKey:weekBaseKey,weekPlanValid:weekPlanValid,shortWorkout:shortWorkout,trimWorkout:trimWorkout,supersetPairs:supersetPairs,supersetBlock:supersetBlock,supersetSaved:supersetSaved,supersetRest:supersetRest,supersetOrder:supersetOrder,
+  WEEK_SHORT:WEEK_SHORT,BUSY_WEEKS:BUSY_WEEKS,busyDays:busyDays,busyPlan:busyPlan,busyAt:busyAt,arrangeWeek:arrangeWeek,weekDayKey:weekDayKey,weekBaseKey:weekBaseKey,weekPlanValid:weekPlanValid,shortWorkout:shortWorkout,trimWorkout:trimWorkout,supersetPairs:supersetPairs,supersetBlock:supersetBlock,supersetSaved:supersetSaved,supersetRest:supersetRest,supersetOrder:supersetOrder,
   bodyweightList:bodyweightList,bwRankOf:bwRankOf,waitWeeks:waitWeeks,waitFrom:waitFrom,waitBack:waitBack,cyclePos:cyclePos,cycleMonday:cycleMonday,
   CARE_DURS:CARE_DURS,CARE_SINCE:CARE_SINCE,isoOfNum:isoOfNum,painLvl5:painLvl5,painFromLvl5:painFromLvl5,careIsPain:careIsPain,careId:careId,careValid:careValid,
   careClean:careClean,careNew:careNew,careEndNum:careEndNum,careGearDays:careGearDays,careGearExtend:careGearExtend,careDue:careDue,careDefer:careDefer,

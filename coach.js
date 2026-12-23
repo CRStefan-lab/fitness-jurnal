@@ -543,6 +543,16 @@ function easierDue(o){
 // greutate și aceleași repetări ca data trecută. Se schimbă doar țintele care ar crește; săptămâna ușoară, setul în plus din
 // săpt. 7, revenirea la nivelul recent, ziua ușoară și durerea rămân ale lor. hold = {until} sau null.
 var HOLD_UP=['add_rep','add_kg','over_top','harder'];
+// v225: perioada aglomerată = la fel, pentru toate exercițiile (și fără setul în plus din săptămâna 7)
+var BUSY_TIP='Perioadă aglomerată: aceleași greutăți și aceleași repetări ca data trecută. Așa îți păstrezi forța cu puține antrenamente.';
+function busyAdjustRec(r){
+  if(!r||!r.last||(HOLD_UP.indexOf(r.action)<0&&r.action!=='add_set'))return r;
+  return Object.assign(holdAdjustRec(Object.assign({},r,{action:'add_rep'}),{}),{tip:BUSY_TIP});
+}
+function busyAdjustAcc(a){
+  var b=energyAdjustAcc(a,'mentii',true);
+  return b===a?a:Object.assign(b,{why:'perioadă aglomerată, menții'});
+}
 function holdAdjustRec(r,hold){
   if(!r||!hold||!r.last||HOLD_UP.indexOf(r.action)<0)return r;
   var kg=parseFloat(r.last.kg)>0?r.last.kg+' kg × ':'';
@@ -675,7 +685,7 @@ return {
   roundToLoad:roundToLoad,loadAdjustTarget:loadAdjustTarget,
   parseRo:parseRo,isDlRow:isDlRow,normalRows:normalRows,lastPerformance:lastPerformance,lastRIR:lastRIR,
   isRIRRelevant:isRIRRelevant,isMachine:isMachine,kgIncrement:kgIncrement,accessoryIncrement:accessoryIncrement,repRange:repRange,
-  bwRec:bwRec,bwAccRec:bwAccRec,starRec:starRec,holdAdjustRec:holdAdjustRec,HOLD_UP:HOLD_UP,accessoryRec:accessoryRec,
+  bwRec:bwRec,bwAccRec:bwAccRec,starRec:starRec,holdAdjustRec:holdAdjustRec,busyAdjustRec:busyAdjustRec,busyAdjustAcc:busyAdjustAcc,HOLD_UP:HOLD_UP,accessoryRec:accessoryRec,
   rirValue:rirValue,rirNote:rirNote,lastRIRNum:lastRIRNum,e1rm:e1rm,repsAt:repsAt,jumpPlan:jumpPlan,bodyLoad:bodyLoad,steppedDown:steppedDown,easierDue:easierDue,repStep:repStep,OVER_TOP:OVER_TOP,
   DELOAD:DELOAD,deloadSets:deloadSets,deloadKg:deloadKg,
   painAdjustRec:painAdjustRec,painAdjustAcc:painAdjustAcc,energyAdjustRec:energyAdjustRec,energyAdjustAcc:energyAdjustAcc,returnAdjustRec:returnAdjustRec,returnAdjustAcc:returnAdjustAcc,
