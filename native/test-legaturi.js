@@ -203,7 +203,7 @@ function telefon() {
     let s = (await calls(p, 'setReminders')).pop();
     const a = s.items.filter(x => x.id === 'antrenament'), c = s.items.filter(x => x.id === 'copie');
     assert(a.length === 25 && a[0].at === '2026-12-03T19:00', 'zilele de luni până vineri, cinci săptămâni înainte', { n: a.length, first: a[0] });
-    assert(/^Azi: .+, cam \d+/.test(a[0].body) && /recuperare/.test(a.find(x => x.at.startsWith('2026-12-09')).body), 'textul zilei: antrenamentul cu durata, sau ziua de recuperare', [a[0].body]);
+    assert(/^Azi: .+, cam \d+[^.]*$/.test(a[0].title) && /recuperare$/.test(a.find(x => x.at.startsWith('2026-12-09')).title) && /plimbare/.test(a.find(x => x.at.startsWith('2026-12-09')).body), 'textul zilei: antrenamentul cu durata, sau ziua de recuperare', a[0]);
     assert(c.length === 5 && c[0].at === '2026-12-06T22:00' && c[0].action === 'backup', 'copia, duminica', c[0]);
     const w8 = await p.evaluate(() => { for (let i = 0; i < 60; i++) { const d = new Date(2026, 11, 3 + i, 12); if (getProgramWeek(d) >= 8) return i; } return -1; });
     if (w8 >= 0 && w8 < 30) assert(s.items.some(x => /Săptămâna ușoară/.test(x.body)), 'săptămâna ușoară e spusă din timp');

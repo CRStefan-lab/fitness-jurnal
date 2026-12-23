@@ -121,7 +121,8 @@
     for(var i=0;i<REM_DAYS;i++){
       var d=new Date(d0);d.setDate(d0.getDate()+i);
       if(c.enabled&&/^\d\d:\d\d$/.test(c.time)&&c.days.indexOf(d.getDay())>=0&&!(i===0&&doneToday)){
-        a.push({id:'antrenament',at:atLocal(d,c.time),title:'Fitness Jurnal',body:bodyFor(d,i),action:''});
+        var b0=bodyFor(d,i),tx=/^([^]+?)\.(?: ([^]+))?$/.exec(b0)||[b0,b0]; // prima propoziție = titlul: numele aplicației îl scrie oricum Android
+        a.push({id:'antrenament',at:atLocal(d,c.time),title:tx[1],body:tx[2]||'',action:''});
       }
       var bk=b.freq==='daily'||(b.freq==='monthly'?d.getDate()===1:d.getDay()===0);
       if(b.enabled&&bk&&/^\d\d:\d\d$/.test(b.time)&&!(i===0&&bkToday)){
