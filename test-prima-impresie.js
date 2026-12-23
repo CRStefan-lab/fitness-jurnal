@@ -1,4 +1,4 @@
-// Verificările v218, prima impresie (ownerul, 23 dec 2026: „Da toate” la „iconița, ecranul de pornire și primii pași în același stil, cu un
+// Verificările v219, prima impresie (ownerul, 23 dec 2026: „Da toate” la „iconița, ecranul de pornire și primii pași în același stil, cu un
 // deal gol și primul copac care apare după prima săptămână”). Ce se păzește:
 //   - la pornire se vede dealul în culoarea aleasă, nu o pagină goală; pleacă singur, nu apare la reîncărcările dinăuntru;
 //   - omul nou nu mai vede nicio clipă ecranul Azi înainte de „Bun venit”;

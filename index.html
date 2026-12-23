@@ -1552,7 +1552,7 @@ a.rb-rowlink{box-sizing:border-box;text-decoration:none}
 .ob-sky{height:calc(130px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);box-sizing:border-box}
 #wizardContent .rb-opt[aria-pressed="true"] b{color:var(--text)}
 #wizardContent .rb-pbox{min-height:40px;box-sizing:border-box}
-/* v218: PRIMA IMPRESIE. Același deal gol la pornire (#boot), la „Bun venit” și sub întrebări (#obLand): stă jos, mereu în același loc,
+/* v219: PRIMA IMPRESIE. Același deal gol la pornire (#boot), la „Bun venit” și sub întrebări (#obLand): stă jos, mereu în același loc,
    iar soarele urcă la fiecare răspuns. La pornire și la „Bun venit” dealul e privit de aproape (--z), apoi se depărtează. Pe ecranele pline se strânge singur; sub 56 px nu se mai vede. */
 #boot{position:fixed;inset:0;z-index:3000;background:var(--bg);overflow:hidden;animation:bootgata .3s 6s forwards}
 #boot.bye{opacity:0;pointer-events:none;transition:opacity .26s ease-out}
@@ -2188,7 +2188,7 @@ body.on-azi .hdr.cu-ins .hdr-wk[aria-hidden]{display:none}
 </style>
 </head>
 <body class="on-azi">
-<!-- v218: PORNIREA. Cât se încarcă aplicația se vede dealul din peisaj, cu soarele care răsare, nu o pagină goală. Doar la o pornire
+<!-- v219: PORNIREA. Cât se încarcă aplicația se vede dealul din peisaj, cu soarele care răsare, nu o pagină goală. Doar la o pornire
      adevărată (nu la reîncărcările dinăuntru); pleacă singur când ecranul e gata (bootGata), iar dacă ceva nu merge, după 6 secunde (CSS).
      Culorile = `boot_sky`, scrise de aplicație după culoarea aleasă (bootCulori). Dealurile = SKY (HILL). -->
 <div id="boot" aria-hidden="true"></div>
@@ -4192,7 +4192,7 @@ function skyHtml(time,md,way,land){
   var id=localStorage.getItem('app_theme')||'',dk=document.documentElement.getAttribute('data-mode')==='dark';
   return SKY.scene(id,dk,dk?themeById(id).dbg:themeById(id).bg,time,md,way,land);
 }
-// v218: PORNIREA (#boot, la începutul paginii). Culorile dealului pentru culoarea aleasă, deschis și închis, ca pornirea să fie din prima
+// v219: PORNIREA (#boot, la începutul paginii). Culorile dealului pentru culoarea aleasă, deschis și închis, ca pornirea să fie din prima
 // clipă în culorile omului (cheia boot_sky, doar pe telefon); bootGata() = ecranul e desenat, dealul se topește în el.
 function bootCulori(){
   var id=localStorage.getItem('app_theme')||'',f=function(dk){var c=SKY.tones(id,dk,dk?themeById(id).dbg:themeById(id).bg,'dimineata');return [c.sky,c.hor,c.sun].concat(c.h);};
@@ -5219,7 +5219,7 @@ function renderToday(){
   var capL=dateOverride?'Altă zi':(done?'Antrenamentul de azi':(!training?'Zi de mers':(picked?'Ai ales tu':'Antrenorul propune')));
   html+='<section class="rb-coach"><div class="rb-cap"><span>'+capL+'</span><span>'+(dateOverride?'':wkLinkHtml(aziWeekLbl(dl)))+'</span></div>';
   html+='<p class="rb-say">'+aziSentence(c)+'</p>';
-  // v218: PRIMUL COPAC. La primul antrenament ecranul de final e al insignei, deci copacul se arată aici: crește o dată, cu regula lui spusă
+  // v219: PRIMUL COPAC. La primul antrenament ecranul de final e al insignei, deci copacul se arată aici: crește o dată, cu regula lui spusă
   var copac1=done&&!over&&!c.isRecovery&&curTabName==='azi'&&land.st.weeks===1&&land.st.fresh;
   if(copac1&&peisajSpus(today()))html+='<p class="rb-pnote pz-spus pz-c1">Primul tău copac e pe deal. Fiecare săptămână în care te antrenezi pune unul nou sau îl face mai mare.</p>';
   if(askRateOn()&&aziHasWorked())html+=aziDotsRow(RB_MOON,'Somn','sleep')+aziDotsRow(RB_BOLT,'Energie','energy');
@@ -10935,7 +10935,7 @@ function obGxSave(){
   gearSaveTo('acasa',{bars:bars,handle:x.handle,plates:pl,dbStep:x.handle===0?x.step:g.dbStep});
 }
 function obClose(){obSt=null;document.getElementById('onboarding').classList.remove('show');}
-// v218: SOARELE URCĂ LA FIECARE RĂSPUNS (prima pornire): de după deal la „Bun venit” până sus, la ultima întrebare; niciodată în afara
+// v219: SOARELE URCĂ LA FIECARE RĂSPUNS (prima pornire): de după deal la „Bun venit” până sus, la ultima întrebare; niciodată în afara
 // părții de cer care se vede. Dealul ocupă ce rămâne sub întrebare; dacă rămâne prea puțin, se ascunde.
 function obSoare(){
   var o=obSt,ld=document.getElementById('obLand');if(!o||o.mode==='plan'||!ld)return;
@@ -17943,7 +17943,7 @@ window.addEventListener('load',function(){
   // File System Access sync (desktop Chrome/Edge) — restaurează handle-ul salvat
   fsaInit();
   acInit();
-  bootCulori();setTimeout(bootGata,0); // v218: după obOpen (tot la 0 ms, pus înainte)
+  bootCulori();setTimeout(bootGata,0); // v219: după obOpen (tot la 0 ms, pus înainte)
 });
 </script>
 </body>

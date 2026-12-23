@@ -73,7 +73,7 @@ function calendar(now,orto){
 }
 // Ce se vede: st = stateOf, o = {now, time, md, way, rest (zi fără antrenament în plan), orto}
 function things(st,o){
-  if(o.gol)return {cal:{month:'',look:''},x:{},go:['pasari']}; // prima pornire (v218): dealul gol, același tot anul
+  if(o.gol)return {cal:{month:'',look:''},x:{},go:['pasari']}; // prima pornire (v219): dealul gol, același tot anul
   var c=calendar(o.now,o.orto),night=o.time==='noapte',dusk=night||o.time==='seara',x={},go=[],wd=o.now.getDay();
   if(st.weeks>=WK_CABIN)x.cabana=1;
   if(st.weeks>=WK_PATH)x.carare=1;
