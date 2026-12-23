@@ -1002,6 +1002,15 @@ body.on-azi .install-hint,body.sub-screen .hdr,body.sub-screen .install-hint{dis
 @media (max-height:780px){#azi-content.azi-two .rb-sky,#azi-content.azi-two .rb-sky svg{height:88px}#azi-content.azi-two .rb-sky .sky-birds{display:none}}
 @media (max-height:700px){#azi-content.azi-two .rb-sky,#azi-content.azi-two .rb-sky svg{height:24px}}
 @media (max-height:660px){#azi-content.azi-two .rb-two .rb-pill{height:42px}#azi-content.azi-two .rb-week{padding-bottom:6px}#azi-content.azi-two .rb-coach{padding-top:8px}#azi-content.azi-two .rb-say{font-size:21px;min-height:0}#azi-content.azi-two .rb-block{margin-top:6px;padding-top:10px;padding-bottom:10px}}
+/* v217: pe fâșiile joase desenul stă cu picioarele la vedere (se taie din cer și din pajiște, nu din oameni și animale), iar soarele, luna, balonul, moara se strâng spre deal */
+@media (max-height:780px) and (min-height:700.1px){#azi-content.azi-two .rb-sky{display:flex;align-items:flex-end;--pzs:.8;--pzy:62px;--pzm:.92;--pzz:7px}}
+@media (max-height:650px) and (min-height:600.1px){#azi-content:not(.azi-two) .rb-sky{display:flex;align-items:flex-end;--pzs:.6;--pzy:78px;--pzm:.66;--pzz:15px}}
+@media (max-height:780px) and (min-height:700.1px){#azi-content.azi-two .rb-sky svg{height:auto;aspect-ratio:3;flex:none;margin-bottom:-4.1%}#azi-content.azi-two .pz-jos{display:none}}
+@media (max-height:650px) and (min-height:600.1px){#azi-content:not(.azi-two) .rb-sky svg{height:auto;aspect-ratio:3;flex:none;margin-bottom:-4.1%}#azi-content:not(.azi-two) .pz-jos{display:none}}
+.pz-cer,.pz-moara,.pz-zbor{transform-box:view-box}
+.pz-cer{transform-origin:var(--x) var(--pzy,0px);transform:scale(var(--pzs,1))}
+.pz-moara{transform-origin:var(--x) 60px;transform:scale(var(--pzm,1))}
+.pz-zbor{transform:translateY(var(--pzz,0px))}
 /* Antrenorul */
 .rb-coach{display:flex;flex-direction:column;padding:14px 0 4px}
 .rb-cap{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted)}
@@ -4039,7 +4048,8 @@ var SKY=(function(){
     }else{
       sp={dimineata:[84,74,20],zi:[300,36,22],seara:[310,78,22]}[time];
       if(way)sp=[WAY_AZI,50,20]; // întoarcerea după pauză: soarele stă deasupra zilei de azi
-      s+='<circle class="sky-orb" cx="'+sp[0]+'" cy="'+sp[1]+'" r="'+sp[2]+'" fill="'+sun+'"'+(con?' stroke="'+ink+'" stroke-width="2"':'')+'/>';
+      sp[3]='<circle class="sky-orb" cx="'+sp[0]+'" cy="'+sp[1]+'" r="'+sp[2]+'" fill="'+sun+'"'+(con?' stroke="'+ink+'" stroke-width="2"':'')+'/>';
+      s+=time==='zi'&&!way&&ly?Peisaj.cer(300,sp[3]):sp[3];
     }
     if(ly)s+=ly.sky+'<path d="'+HILL[0]+'" fill="'+h[0]+'"/>'+ly.back[0]+'<path d="'+HILL[1]+'" fill="'+h[1]+'"/>'+ly.back[1]+'<path d="'+HILL[2]+'" fill="'+h[2]+'"/>'+ly.front;
     else s+='<path d="'+HILL[0]+'" fill="'+h[0]+'"/><path d="'+HILL[1]+'" fill="'+h[1]+'"/>';
@@ -5089,6 +5099,7 @@ function moveSheetRefresh(){var b=document.getElementById('aziSheetBody');if(b)b
 function moveWeekAt(off){var d=new Date();d.setDate(d.getDate()+(off||0)*7);return Analytics.moveWeek(loadStore().rows,d);}
 
 function aziHasWorked(){return loadStore().rows.some(function(r){return r.type==='antrenament';});}
+function aziRest(c){return !c.dateOverride&&!isTrainingExDay(c.sch.exDay);} // zi fără antrenament în plan (peisajul: poate veni căprioara)
 function renderToday(){
   var c=aziCtx(),cont=document.getElementById('azi-content'),html='';
   var sch=c.sch,ex=c.ex,idx=c.idx,dateOverride=c.dateOverride,dayOverride=c.dayOverride,dateDayIdx=c.dateDayIdx,effDateISO=c.effDateISO;
@@ -5118,7 +5129,7 @@ function renderToday(){
   var time=skyTime(),skyMd=(!training||dateOverride)?(dl&&!dateOverride?'deload':'normal'):(m==='pauza'?'pauza':(dl?'deload':m));
   // v166: scena e doar decor (aria-hidden); în dreapta etichetei stă săptămâna din program, nu numele scenei
   var way=aziWay(c);
-  html+='<div class="rb-sky rb-bleed" aria-hidden="true">'+skyHtml(time,skyMd,way?way.txt:'',peisajLa(null,{rest:!training&&!dateOverride}))+'</div>';
+  html+='<div class="rb-sky rb-bleed" aria-hidden="true">'+skyHtml(time,skyMd,way?way.txt:'',peisajLa(null,{rest:aziRest(c)}))+'</div>';
   // Antrenorul: o frază, somnul și energia, două butoane egale
   var capL=dateOverride?'Altă zi':(done?'Antrenamentul de azi':(!training?'Zi de mers':(picked?'Ai ales tu':'Antrenorul propune')));
   html+='<section class="rb-coach"><div class="rb-cap"><span>'+capL+'</span><span>'+(dateOverride?'':wkLinkHtml(aziWeekLbl(dl)))+'</span></div>';
@@ -6915,11 +6926,13 @@ function pzRun(o,k){
 }
 function pzList(){var l=[];_pz.forEach(function(o){if(o.on&&!l.length)l=anQ('.pz-go',o.svg).map(function(g){return g.getAttribute('data-go');});});return l;}
 function pzBusy(k){return _pzGo[k]!==undefined&&pzNow()-_pzGo[k]<Peisaj.pass(k)[0];}
-// pornește următorul din listă; atins = peste cel care trece deja, altfel așteaptă să termine
+// pornește următorul din listă; niciodată doi deodată (v217, ownerul: „au apărut și păsările și avionul în același timp”): cât trece
+// cineva, atingerea îl cheamă pe următorul imediat după el, fără pauza obișnuită
 function pzTrece(){
-  var l=pzList(),k=null;
-  for(var i=0;i<l.length&&!k;i++)if(!pzBusy(l[(_pzI+i)%l.length])){k=l[(_pzI+i)%l.length];_pzI=_pzI+i+1;}
-  if(!k)return null;
+  var l=pzList(),b=Object.keys(_pzGo).filter(pzBusy)[0],k;
+  if(b){_pzNext=_pzGo[b]+Peisaj.pass(b)[0]+300;pzPlan();return null;}
+  if(!l.length)return null;
+  k=l[_pzI%l.length];_pzI++;
   _pzGo[k]=pzNow();_pzNext=_pzGo[k]+Peisaj.pass(k)[0]+PZ_GAP;
   _pz.forEach(function(o){if(o.on)pzRun(o,k);});pzPlan();return k;
 }
@@ -6930,7 +6943,7 @@ function pzPlan(){
 }
 // intri pe un ecran cu peisaj: primul (cel mai rar) pornește imediat, după mișcarea mare a ecranului, dacă e una
 function peisajIntri(dupa){_pzI=0;if(!Object.keys(_pzGo).some(pzBusy))_pzNext=pzNow()+(dupa||PZ_IN);pzPlan();}
-// atingi desenul: trece următorul, iar copacii se leagănă dinspre deget
+// atingi desenul: trece următorul (sau vine imediat după cel de pe cer), iar copacii se leagănă dinspre deget
 function pzAtins(svg,x){
   var o=_pz.filter(function(q){return q.svg===svg&&q.on;})[0];if(!o)return;
   pzTrece();
@@ -11971,7 +11984,7 @@ function progRepereRowHtml(){
 }
 // v213: pagina peisajului: desenul înalt, câte săptămâni ai și regula, fără „mai ai atât până la…”
 function progPeisajHtml(){
-  var l=peisajLa(null,{tall:true});
+  var l=peisajLa(null,{tall:true,rest:aziRest(aziCtx())});
   return '<div class="rb-sky rb-bleed pz-pag"><div aria-hidden="true">'+skyHtml(skyTime(),deloadNow()?'deload':'normal','',l)+'</div><button class="rb-back" onclick="progGo(\'main\')">'+RB_BACK+'Înapoi la Progres</button></div>'
     +'<section class="rb-coach"><h1 class="rz-h">Peisajul tău</h1><p class="rb-pnote">'+roCount(l.st.weeks,'săptămână','săptămâni')+' cu antrenament</p>'
     +'<p class="pz-txt">Fiecare săptămână în care te antrenezi pune un copac sau îl face mai mare. Nimic nu se pierde.</p><p class="pz-txt">Restul îl descoperi singur.</p></section>'+randProgHtml()+'<div style="height:16px"></div>';

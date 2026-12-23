@@ -68,9 +68,22 @@ var NOW=zi(2026,12,23,18);
   var V=function(st,o){return P.things(S(st),Object.assign({now:zi(2027,5,12),time:'zi',md:'normal',orto:true},o||{}));};
   assert(!V({weeks:7}).x.cabana&&V({weeks:8}).x.cabana&&!V({weeks:23}).x.carare&&V({weeks:24}).x.carare&&!V({weeks:47}).x.banca&&V({weeks:48}).x.banca,'cabana, cărarea, banca');
   assert(!V({workouts:49}).x.balon&&V({workouts:50}).x.balon&&!V({workouts:99}).x.moara&&V({workouts:100}).x.moara,'balonul la 50, moara la 100');
+  assert(!V({},{now:zi(2027,12,24)}).x.balon&&V({},{now:zi(2027,12,28)}).x.balon,'de Crăciun balonul lasă cerul saniei');
   assert(V().go.indexOf('biciclist')>=0&&V({moved:false}).go.indexOf('biciclist')<0,'biciclistul după 150 de minute');
-  assert(V({},{md:'deload'}).x.barca&&V({},{md:'deload'}).x.lac&&!V().x.barca&&!V().x.lac,'lacul și barca în săptămâna ușoară');
-  assert(V({lake:true}).x.lac&&!V({lake:true}).x.barca&&V({lake:true},{now:zi(2027,5,15)}).x.barca&&!V({lake:true},{now:zi(2027,1,16)}).x.barca&&V({lake:true},{way:'1 dec.'}).x.lac,'lacul rămâne, barca vine și pleacă');
+  assert(V({},{md:'deload'}).x.lac&&!V().x.lac&&V({lake:true}).x.lac&&V({lake:true},{way:'1 dec.'}).x.lac,'lacul vine în prima săptămână ușoară și rămâne');
+  // între lac și cabană, un singur musafir pe zi (v217, ownerul: „crezi că peisajul ajunge să fie prea încărcat?”)
+  var mus=function(x){return [x.leagan===2,x.barca,x.caprioara,x.iepuras].filter(Boolean).length;},prea=[],vin={},schimb=[];
+  for(var zz=0;zz<365;zz++)[0,1].forEach(function(rs){['normal','deload'].forEach(function(md){
+    var d=new Date(2027,0,1+zz,12),L=['dimineata','zi','seara','noapte'].map(function(t){return V({lake:true},{now:d,time:t,rest:!!rs,md:md}).x;});
+    L.forEach(function(x){if(mus(x)>1||(x.barca&&(x.omat||x.cort)))prea.push([ro(d),rs,md]);});
+    if(['barca','caprioara','leagan'].some(function(k){return L[0][k]!==L[1][k]||L[1][k]!==L[2][k];}))schimb.push(ro(d));
+    var f=V({lake:true,today:true},{now:d,time:'zi',rest:!!rs,md:md}).x;if(!!f.barca!==!!L[1].barca||f.leagan!==L[1].leagan)schimb.push('dupa '+ro(d));
+    var x=L[1],k=d.getMonth()+(rs?'r':'')+(md==='deload'?'u':'');(vin[k]=vin[k]||{});if(x.barca)vin[k].b=1;if(x.caprioara)vin[k].c=1;if(x.leagan===2)vin[k].l=1;
+  });});
+  assert(!prea.length,'niciodată doi musafiri deodată',prea.slice(0,5));
+  assert(!schimb.length,'musafirul zilei e același de dimineața până seara și după antrenament',schimb.slice(0,5));
+  assert(vin['4r'].b&&vin['4r'].c&&vin['4r'].l&&vin['6r'].b&&vin['6r'].c&&vin['0r'].c&&!vin['0r'].b&&vin['4u'].b&&vin['4'].l&&!vin['4'].c,'toți își au rândul: barca, căprioara, copiii',vin);
+  assert(V({},{now:zi(2027,5,2),rest:true}).x.leagan===1&&V({},{now:zi(2027,5,2),rest:true}).x.iepuras,'de Paște, iepurașul e musafirul; leagănul rămâne');
   var rw=function(n,dl){var a=[];for(var i=0;i<n;i++){var d=new Date(2027,0,4+7*i);a.push(Object.assign({type:'antrenament',exercise:'Goblet squat',date:ro(d)},dl===i?{dl:1}:{}));}return P.stateOf(a,zi(2028,1,1)).lake;};
   assert(!rw(15)&&rw(16)&&rw(9,7),'lacul: după prima săptămână ușoară sau la 16 săptămâni');
   // ce ai câștigat e acolo în fiecare lună, la orice oră
@@ -81,7 +94,7 @@ var NOW=zi(2026,12,23,18);
   assert(V({today:true},{time:'noapte'}).x.lumina&&!V({},{time:'noapte'}).x.lumina,'lumina din cabană după antrenament');
   assert(!V({},{time:'noapte'}).x.balon&&V({},{time:'noapte'}).go.indexOf('pasari')<0,'noaptea fără balon și fără păsări');
   var le=function(m,t,wk){return V({weeks:wk||20},{now:zi(2027,m,12),time:t||'zi'}).x.leagan;};
-  assert(le(3)===2&&le(4)===2&&le(5,'seara')===2&&le(4,'noapte')===1&&!le(6)&&!le(2)&&!le(4,'zi',7),'leagănul lângă cabană, primăvara; noaptea fără copii');
+  assert(le(3)===2&&le(4)===2&&le(5,'seara')===2&&le(4,'noapte')===1&&!le(6)&&!le(2)&&!le(4,'zi',7),'leagănul lângă cabană, primăvara, cu copii în zilele de antrenament; noaptea gol');
   assert(V({},{now:zi(2027,8,12),time:'noapte'}).x.foc&&V({},{now:zi(2027,8,12),time:'seara'}).x.foc&&!V({},{now:zi(2027,8,12)}).x.foc,'focul de lângă cort, seara și noaptea');
   var w=V({},{way:'1 dec.'});assert(!w.go.length&&!w.x.moara&&!w.x.balon,'în ziua întoarcerii, pe cer e doar drumul',w);
   // nimic despre boală, durere sau kilograme în stare
@@ -139,9 +152,14 @@ var TYPES={js:'application/javascript',html:'text/html; charset=utf-8',json:'app
       var r=await p.evaluate(function(){var g=document.querySelector('.pz-go[data-go="sanie"]'),x=function(){return document.querySelector('.pz-go[data-go="sanie"]').getBoundingClientRect().left;},a=x();for(var i=0;i<5;i++)renderToday();return {d:Math.abs(x()-a),nou:!g.isConnected,n:_pz.length};});
       assert(r.nou&&r.d<25&&r.n<=1,'ecranul redesenat continuă de unde era',r);
       var b=await stare(p);assert(b.an===b.bucle+1,'mișcările nu se adună',b);
-      // atingerea: trece următorul, copacii se leagănă, antrenamentul nu se deschide
-      await p.touchscreen.tap(190,170);await p.waitForTimeout(250);
-      var c=await stare(p);assert(c.trec.length===2&&c.an>=c.bucle+2+14,'atingi: trece următorul și copacii se leagănă',c);
+      // atingerea: copacii se leagănă; cât trece cineva nu mai vine altul peste el, ci imediat după; antrenamentul nu se deschide
+      var T0=await p.evaluate(function(){return _pzNext-(_pzGo.sanie+Peisaj.pass('sanie')[0]);});
+      for(var ap=0;ap<4;ap++){await p.touchscreen.tap(190,170);await p.waitForTimeout(80);}
+      var c=await stare(p),T1=await p.evaluate(function(){return _pzNext-(_pzGo.sanie+Peisaj.pass('sanie')[0]);});
+      assert(c.trec.join()==='sanie'&&c.an>=c.bucle+1+14,'atingi de mai multe ori: tot unul singur trece, copacii se leagănă',c);
+      assert(T0>4999&&T1>0&&T1<500,'atins, următorul vine imediat după cel de pe cer',[T0,T1]);
+      await p.evaluate(function(){document.getAnimations().forEach(function(x){if(x.effect.target.classList.contains('pz-go'))x.finish();});_pzGo={};});await p.touchscreen.tap(190,170);await p.waitForTimeout(250);
+      var c2=await stare(p);assert(c2.trec.length===1&&c2.trec[0]!=='sanie','cerul liber: atingi și trece următorul',c2);await p.waitForTimeout(1900); // copacii se liniștesc
       assert(await p.evaluate(function(){return curTabName;})==='azi','atingerea nu duce nicăieri');
       // se oprește când nu se vede
       await p.evaluate(function(){window.scrollTo(0,0);document.querySelector('#azi-content .rb-sky').style.marginTop='-900px';});await p.waitForTimeout(300);
@@ -193,6 +211,17 @@ var TYPES={js:'application/javascript',html:'text/html; charset=utf-8',json:'app
         var p=await open({weeks:14,w:z[0],h:z[1]});await p.waitForTimeout(900);
         var a=await stare(p),h=await p.evaluate(function(){return document.querySelector('#azi-content .rb-sky').getBoundingClientRect().height;});
         assert(h===z[2]&&(h<50?a.an===0:a.an>5),z[0]+'×'+z[1]+': înălțimea desenului rămâne, iar în fâșia de 24 px nu se mișcă nimic',[h,a]);await p.shot('azi-'+z[0]);await p.gata();
+      }
+    },
+    async picioare(){ // v217: pe fâșiile joase nu se taie nimeni la picioare, iar soarele și moara încap (pe un ecran lat și scund cedează cerul, nu picioarele)
+      for(var z of [[360,640,'2027-05-16T12:10:00+03:00','','.sky-orb'],[430,650,'2027-04-14T12:10:00+03:00','','.sky-orb'],[375,740,'2027-05-16T12:10:00+03:00','azi-two','.sky-orb'],[360,640,'2027-08-14T22:30:00+03:00','','.sky-orb']]){
+        var p=await open({weeks:52,w:z[0],h:z[1],now:z[2]});
+        var a=await p.evaluate(function(cl){
+          var az=document.getElementById('azi-content');if(cl)az.classList.add(cl);
+          var c=az.querySelector('.rb-sky'),R=c.getBoundingClientRect(),v=c.querySelector('svg'),V=v.getBoundingClientRect(),k=V.width/390,jos=function(y){return V.top+y*k;},m=function(s){var e=c.querySelector(s);return e?e.getBoundingClientRect():null;};
+          return {h:R.height,larg:Math.abs(V.width-R.width)<1&&Math.abs(V.height-V.width/3)<1.5,jos:jos(Peisaj.hillY(2,268)+4)-R.bottom,soare:m('.sky-orb circle,circle.sky-orb,.sky-orb path').top-R.top,moara:m('.pz-moara').top-R.top,pajiste:getComputedStyle(c.querySelector('.pz-jos')).display};
+        },z[3]);
+        assert(a.larg&&a.jos<=.5&&(z[0]>400||(a.soare>=-.5&&a.moara>=-1.5))&&a.pajiste==='none',z[0]+'×'+z[1]+' '+z[3]+': picioarele, soarele și moara sunt în fâșie',a);await p.gata();
       }
     }
   };

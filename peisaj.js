@@ -77,20 +77,31 @@ function things(st,o){
   if(st.weeks>=WK_CABIN)x.cabana=1;
   if(st.weeks>=WK_PATH)x.carare=1;
   if(st.weeks>=WK_BENCH)x.banca=1;
-  if(c.month==='ghiocei'||c.month==='petale'||c.month==='flori')if(x.cabana)x.leagan=night?1:2; // primăvara; noaptea, fără copii
+  if((c.month==='ghiocei'||c.month==='petale'||c.month==='flori')&&x.cabana)x.leagan=1; // primăvara; copiii vin când e rândul lor
   if(o.cutie)x.cutie=o.cutie; // 1 = ai un rând pus deoparte, 2 = se poate deschide (steagul ridicat)
   if(st.workouts>=N_MILL&&!o.way)x.moara=1;
   if(st.today&&dusk)x.lumina=1;
-  // lacul: din prima săptămână ușoară (sau din săptămâna 16) rămâne; barca iese pe el în săptămâna ușoară, în iulie și în weekendurile calde
+  // lacul: din prima săptămână ușoară (sau din săptămâna 16) rămâne
   if(st.lake||o.md==='deload')x.lac=1;
-  if(x.lac&&(o.md==='deload'||(!night&&c.look!=='iarna'&&(wd===0||wd===6))))x.barca=1;
   if(night&&st.months&&!(c.feast==='revelion'))x.car=Math.min(STARS,st.months);
   if(st.back&&!night&&!o.way)x.curcubeu=1;
   // în mijloc, pe dealul din față, stă un singur lucru: al sărbătorii sau al lunii
   if(c.feast==='paste')x.iepuras=1;
   else if(c.month==='omat')x.omat=1;
-  else if(c.month==='plaja'){x.lac=1;x.plaja=1;if(!night)x.barca=1;}
+  else if(c.month==='plaja'){x.lac=1;x.plaja=1;}
   else if(c.month==='cort'){x.cort=1;if(dusk)x.foc=1;}
+  // între lac și cabană vine un singur musafir pe zi: iepurașul de Paște; altfel, pe rând, copiii din leagăn, barca (săptămâna ușoară,
+  // iulie, weekendurile calde) și căprioara (zi fără antrenament). Rândul ține de zi, nu de oră sau de ce ai notat: nu se schimbă până seara.
+  var M=[],loc=x.omat||x.cort;
+  if(!x.iepuras){
+    if(x.leagan)M.push('copii');
+    if(x.lac&&!loc&&(o.md==='deload'||x.plaja||(c.look!=='iarna'&&(wd===0||wd===6))))M.push('barca');
+    if(o.rest)M.push('caprioara');
+  }
+  var azi=M.length?M[num(o.now)%M.length]:'';
+  if(azi==='copii'&&!night)x.leagan=2;
+  if(azi==='barca'&&(!night||o.md==='deload'))x.barca=1;
+  if(azi==='caprioara'&&!st.today&&!night)x.caprioara=1;
   if(c.month==='ghiocei')x.ghiocei=1;
   if(FLORI[c.month])x.flori=1;
   if(!night&&(c.month==='flori'||c.month==='licurici'))x.fluturi=1;
@@ -100,9 +111,8 @@ function things(st,o){
   if(c.month==='petale')x.petale=1;
   if(c.lights&&st.weeks>=1)x.lumini=1;
   if(c.feast==='revelion'&&dusk)x.artificii=1;
-  if(o.rest&&!st.today&&!night)x.caprioara=1;
   if(night&&st.late&&x.cabana)x.bufnita=1;
-  if(st.workouts>=N_BALLOON&&!night&&!x.curcubeu&&!o.way)x.balon=1;
+  if(st.workouts>=N_BALLOON&&!night&&!x.curcubeu&&!o.way&&c.feast!=='craciun')x.balon=1; // de Crăciun, cerul e al saniei
   // cine trece, pe rând; primul e cel mai rar
   if(!o.way){
     if(c.feast==='craciun')go.push('sanie');
@@ -114,6 +124,12 @@ function things(st,o){
   }
   return {cal:c,x:x,go:go};
 }
+
+// Pe fâșiile joase (telefoane scunde) desenul se vede de la picioarele copacilor în sus; ce stă pe cer se strânge spre deal, ca să nu iasă
+// tăiat (.pz-cer, .pz-moara, .pz-zbor din CSS-ul aplicației; x = în jurul cărui loc se micșorează)
+var JOS={flori:1,ghiocei:1,cutie:1}; // pe pajiște, sub marginea fâșiilor joase
+var CER={curcubeu:140,car:108,artificii:156,moara:212,balon:108};
+function cer(x,s,k){return '<g class="'+(k||'pz-cer')+'" style="--x:'+x+'px">'+s+'</g>';}
 
 // ── Culorile și dealurile ──
 function rgb(h){return [1,3,5].map(function(i){return parseInt(h.substr(i,2),16);});}
@@ -287,7 +303,7 @@ var X={
     return [3,at(188,y,s)];
   },
   caprioara:function(c){
-    var x=c.mid||c.early?114:206,y=hillY(2,x)+3,a=c.q('#B9834F'),b=c.q('#7D5430');
+    var x=c.mid||c.early?112:191,y=hillY(2,x)+3,a=c.q('#B9834F'),b=c.q('#7D5430');
     return [3,at(x,y,L('M-6.500-8.500V0M-4.200-8V0M4.300-8V0M6.300-8.500V0',b,1.1)+P('M-8-11.500C-8-13.800-6-14.300-3-14.100C0-13.900 3-14.300 5-14.800C6.500-13 8.500-11.500 8.200-10.500C7.500-8.200 6-7.300 3.500-7.600C.5-7.900-2-7.600-4.500-7.200C-7-7-8-9-8-11.500Z',a)+P('M-8-12.500l-1.800-.8.4 2.400z',W)+at(5.6,-12.2,lp('privire',9000,.3,P('M-1.800-1.600C1-4.300 2-6.800 2.400-9.300L5.600-8.600C5.200-5.300 4.400-1.300 2.600 1.700Z',a)+P('M2.200-9.600C2.400-11.400 4.200-12 5.700-11.300L9.400-9.500C10-9.100 9.700-8.300 9-8.200L5.400-7.700Z',a)+P('M3.400-11.100L.6-12.600L2.400-10.100Z',a)+C(6.1,-9.8,.5,INK))),1.02)];
   },
   bufnita:function(c){
@@ -404,7 +420,7 @@ function moonSvg(p,fill){
   var q=p<.5?p:1-p,s='';
   if(q>.44)s=C(304,38,24,fill,' opacity=".09"')+C(304,38,17,fill)+P('M297 30a4.500 4.500 0 1 0 6 6 5 5 0 0 1-6-6zM309 42a3.500 3 0 1 0 5 1 4 4 0 0 1-5-1z',mix(fill,'#8E7F55',.28));
   else s=P(moonPath(p,304,38,17),fill);
-  return '<g class="sky-orb">'+s+'</g>';
+  return cer(304,'<g class="sky-orb">'+s+'</g>');
 }
 
 // ── Straturile. o = {h (dealurile temei), dark, con, time, way, tall, st, now, md, rest, orto, nou} →
@@ -431,17 +447,17 @@ function layers(o){
     if(c.look==='iarna'&&t[2]==='brad'){var w=H*.167,v=y-H,z=v+H*.4,d=r1(w*.43);s+=P('M'+t[1]+' '+r1(v-.4)+'L'+r1(t[1]+w*.86)+' '+r1(z-1.4)+'l-'+d+' -1.600l-'+d+' 2.200l-'+d+' -2.200l-'+d+' 1.600Z',c.n&&!night?mix(h[2],W,.6):W);}
     pre[t[0]]+='<g class="pz-t'+(isN?' pz-nou':'')+'" data-x="'+t[1]+'">'+s+'</g>';
   });
-  ['curcubeu','car','artificii','moara','balon','lac','barca','lumini','cabana','bufnita','carare','lumina','banca','leagan','cutie','ghiocei','flori','caprioara','omat','iepuras','plaja','cort','fluturi','licurici'].forEach(function(k){if(t.x[k])put(X[k](c));});
+  ['curcubeu','car','artificii','moara','balon','lac','barca','lumini','cabana','bufnita','carare','lumina','banca','leagan','cutie','ghiocei','flori','caprioara','omat','iepuras','plaja','cort','fluturi','licurici'].forEach(function(k){if(!t.x[k])return;var a=X[k](c);if(JOS[k])a[1]='<g class="pz-jos">'+a[1]+'</g>';if(CER[k])a[1]=cer(CER[k],a[1],k==='moara'?'pz-moara':'');put(a);});
   pre[3]=fallen(c)+pre[3];
   // cine trece: în desenul care nu se mișcă se vede doar primul (și păsările, ca înainte)
   t.go.forEach(function(k,i){
     var g=GO[k](c),still=i===0||(k==='pasari'&&t.go[0]!=='sanie'),s='<g class="pz-go'+(k==='pasari'?' sky-birds':'')+'" data-go="'+k+'"'+(still&&k!=='stea'?'':' visibility="hidden"')+'>'+at(g[1],g[2],g[3])+'</g>';
-    if(g[0]===2)back[2]+=s;else if(g[0]===3)pre[3]+=s;else back[0]+=s;
+    if(g[0]===2)back[2]+=s;else if(g[0]===3)pre[3]+=s;else back[0]+=cer(0,s,'pz-zbor');
   });
   return {hills:h,moon:night?moonSvg(moon(o.now),con?W:'#F3E7C4'):'',sky:back[0]+pre[0],back:[back[1]+pre[1],back[2]+pre[2]],front:pre[3]+falling(c),things:t};
 }
 
-var API={TREES:TREES,GROW:GROW,stateOf:stateOf,treeSize:treeSize,easter:easter,moon:moon,calendar:calendar,things:things,layers:layers,pass:pass,loop:loop,fallStart:fallStart,hillY:hillY,T:T,FLORI:FLORI,GO:GO,X:X};
+var API={TREES:TREES,GROW:GROW,stateOf:stateOf,treeSize:treeSize,easter:easter,moon:moon,calendar:calendar,things:things,layers:layers,pass:pass,loop:loop,fallStart:fallStart,cer:cer,hillY:hillY,T:T,FLORI:FLORI,GO:GO,X:X};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;
 else root.Peisaj=API;
 })(typeof window!=='undefined'?window:this);
