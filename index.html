@@ -1524,6 +1524,9 @@ a.rb-rowlink{box-sizing:border-box;text-decoration:none}
 .ob-orb{transform:translate(var(--sx,0px),var(--sy,0px))}
 .ob-land.mers .ob-orb{transition:transform 1.1s cubic-bezier(.3,.7,.2,1)}
 .ob-bun{padding-top:calc(env(safe-area-inset-top) + 34px)}
+.rb-exro{margin:0 0 8px;font-size:15.5px;line-height:1.4;color:var(--muted)}
+.rb-tip{margin:0 0 10px}
+.rb-warml{white-space:nowrap}
 #onboarding.show~#aziSheet{z-index:1600} /* v223: foaia „Altă greutate” deschisă din întrebările de la început */
 #onboarding.ob-first .ob-foot{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 .ob-foot{position:sticky;bottom:0;z-index:1;margin-top:10px;padding:10px 0 calc(6px + env(safe-area-inset-bottom));background:var(--bg)}
@@ -5362,7 +5365,8 @@ function renderLista(){
   html+=rbListRowsHtml(c);
   html+='<div class="rb-addrow"><button class="rb-rowlink" onclick="openAddExercise()"><span>Adaugă un exercițiu<small>doar pentru azi</small></span>'+RB_CHEV+'</button></div>';
   var need=rbNeedTxt(ex.list);
-  if(need&&!done)html+='<p class="rb-pnote">'+need+'</p>';
+  var wl=training?warmLinkHtml(setsToday):'';
+  if(need||wl)html+='<p class="rb-pnote">'+need+(need&&wl?' ':'')+wl+'</p>';
   if(curIdx>=0)html+='<button class="rb-primary" style="margin-top:14px" onclick="startWorkout()"><span>'+(isRecovery?'Bifează':(setsToday===0?'Începe':'Continuă'))+'</span><small>'+(/\d/.test(c.durTxt)?escHtml(c.durTxt):'')+'</small></button>';
   cont.innerHTML=html;
 }
@@ -5637,9 +5641,33 @@ function ssPlanDayNote(dk){
   return (td?ssPairs():ssPairsOf(dk)).map(function(p){return '<p class="rb-pnote"><b>Superset:</b> '+ssNm(l[p.a])+' + '+ssNm(l[p.b])+'</p>';}).join('');
 }
 function startWorkout(){openSession(-1);}
+// v224 — PRIMUL ANTRENAMENT MAI BLÂND: o singură dată, înainte de primul antrenament al unui începător, ce e o repetare, ce e un
+// set și două minute de încălzire. După aceea foaia rămâne la „Încălzirea, două minute ›” de pe lista antrenamentului.
+function beginnerNow(){return isCustomProgram&&getProfile().experience==='incepator';}
+function firstTipsDue(){
+  if(formLs('first_tips')==='1'||!beginnerNow()||currentWorkoutDate||!isTrainingExDay(todayExDay()))return false;
+  return !aziHasWorked();
+}
+function firstTipsSheet(ei){
+  var go=ei!=null,bw=getProfile().equipment==='bodyweight';
+  var row=function(t,x){return '<p class="rb-ftxt rb-tip"><b>'+t+'</b> <span>'+x+'</span></p>';};
+  var h=row('O repetare','e mișcarea făcută o dată, dus și întors.')+
+    row('Un set','înseamnă câteva repetări la rând, apoi stai. „3 seturi de 10” = de trei ori câte 10, cu pauză între ele.')+
+    row('Cât de greu','te oprești când simți că mai poți două. '+(bw?'Nu trebuie să ajungi la limită.':'Începi ușor: după fiecare set te întreb cum a fost.'));
+  h+='<div class="rb-lab"><span>Încălzirea, două minute</span></div>';
+  [['Mers pe loc, cu genunchii sus','40 de secunde'],['Cercuri mari cu brațele','10 în față, 10 în spate'],['Te ridici de pe scaun și te așezi','de 10 ori, rar']]
+    .forEach(function(x,i){h+='<div class="rb-setrow'+(i?'':' first')+'"><span>'+x[0]+'</span><span>'+x[1]+'</span></div>';});
+  if(go)h+='<button class="rb-primary c" style="margin-top:18px" onclick="firstTipsGo('+ei+')">Sunt gata, încep</button>';
+  openAziSheet(go?'Primul tău antrenament':'Încălzirea și cuvintele',h);
+  document.getElementById('aziSheet').classList.toggle('noact',go);
+}
+function firstTipsGo(ei){try{localStorage.setItem('first_tips','1');}catch(e){}closeAziSheet(true);openSession(ei);}
+// Pe listă, cât începătorul e în primul lui ciclu și nu a început antrenamentul de azi
+function warmLinkHtml(setsToday){return beginnerNow()&&!setsToday&&!laterCycle()&&!currentWorkoutDate?'<button class="rb-inl rb-warml" onclick="firstTipsSheet()">Încălzirea, două minute</button>':'';}
 function openSession(ei,peek){
   var list=sessList();
   if(!list.length)return;
+  if(!peek&&firstTipsDue()){firstTipsSheet(ei);return;}
   sessPeek=!!peek&&sessResting();
   if(ei==null||ei<0||ei>=list.length){ei=aziCurrentIdx(list);if(ei<0)ei=0;}
   var changed=!sessionOpen||ei!==sessionExIdx;
@@ -5713,7 +5741,7 @@ function sessPrefill(e,s){
       else{
         var sst=swapStartFor(e);
         if(sst)pf={reps:sst.reps,kg:sst.how==='kg'?sst.kg:'',fromTarget:true,fromSwap:sst.how==='kg'?sst.from:null};
-        else{var lo=sessRepsLow(e);if(lo)pf={reps:lo,kg:'',fromTarget:true};} // prima dată: repetările din țintă, greutatea o alegi tu
+        else{var lo=sessRepsLow(e);if(lo)pf={reps:lo,kg:firstWeightKg(firstWeightFor(e)),fromTarget:true};} // prima dată: repetările din țintă și, la începători, o greutate mică
       }
     }
   }else{
@@ -5742,6 +5770,29 @@ function swapStartFor(e){
   var dk=todayExDay(),org=(swapOriginalByDay[dk]||{})[e.name];
   return org?swapStartCalc(org,e.name,e.target):null;
 }
+// v224: prima dată la un exercițiu, începătorul primește o greutate concretă (Analytics.firstWeight), nu „pune una ușoară”
+function firstWeightFor(e){
+  if(!e||e.custom||!isCustomProgram||!isRIRRelevant(e.name)||isBodyweightEx(e.name))return null;
+  var p=getProfile();if(p.experience!=='incepator')return null;
+  if(getLastPerformance(e.name,getEffectiveDateRo())||swapStartFor(e))return null;
+  var db=exDbOf(e.name);if(!db)return null;
+  var lb=null;try{lb=loadBaseOf(e);}catch(x){}
+  return Analytics.firstWeight({bar:lb&&lb.kind==='bar'?lb.base:null,stack:db.equipment.some(function(k){return k==='aparate'||k==='cablu';}),
+    startKg:db.startKg,sex:p.bodySet===0?'N':p.sex,age:p.bodySet===0?0:p.age,near:lb?function(k){return Analytics.loadableNear(k,lb.base,lb.plates);}:null});
+}
+function firstLeadHtml(e,w){
+  var ask=' <span>După fiecare set te întreb cum a fost.</span>',one=oneDbEx(e);
+  if(w.how==='bar')return '<span>Prima dată: începi cu bara goală, '+rbNum(w.kg)+' kg.</span>'+ask;
+  if(w.how==='stack')return '<span>Prima dată: pune știftul la a doua greutate de sus.</span>'+ask;
+  if(w.how==='about')return '<span>Prima dată: ia '+(one?'o ganteră':'gantere')+' de cam '+rbNum(w.kg)+' kg.</span>'+ask;
+  if(w.how==='light')return '<span>Prima dată: ia cea mai ușoară ganteră a ta, '+rbNum(w.kg)+' kg.</span> <span>Dacă e grea, te oprești mai devreme.</span>';
+  return '<span>Prima dată: începi cu '+rbNum(w.kg)+' kg, ușor intenționat.</span>'+ask;
+}
+function firstWeightKg(w){return w&&w.kg&&w.how!=='about'?w.kg:'';}
+// v224: ce înseamnă numele englezesc al exercițiului (EX_RO din generator.js); în engleză n-are rost
+function exRoOf(name){var d=window.APP_LANG==='en'?null:exDbOf(name);return d&&d.ro?d.ro:'';}
+// În antrenament și pe listă doar cât exercițiul e nou pentru om; apoi rămâne în fișă
+function sessRoOf(e,p){return p&&p.first&&!e.custom?exRoOf(e.name):'';}
 // Capătul de jos al țintei de repetări („8-12” → 8), doar la exercițiile cu repetări; altfel 0
 function sessRepsLow(e){if(!e)return 0;var m=String(e.target||'').match(/(\d+)/);return m?parseInt(m[1],10):0;}
 // Contextul stepper-elor: setul activ (sau cel pe care îl corectezi)
@@ -5923,7 +5974,8 @@ function rbPlanOf(e,ei){
   if(pz&&pz.level!=='ok'&&pz.level!=='watch')o.note=pz.level==='swap'?'doare: alege alt exercițiu':'doare: aceeași greutate';
   var sst=o.first?swapStartFor(e):null;
   if(sst&&!o.nums)o.nums={kg:sst.how==='kg'?sst.kg:'',reps:sst.reps};
-  if(o.first)o.lead=isBodyweightEx(key)?'Prima dată la acest exercițiu. Lucrează rar și oprește-te când mai poți 2.':(sst&&sst.how==='kg'?'<span>Prima dată la acest exercițiu.</span> <span>Pornești de la '+rbNum(sst.kg)+' kg, socotit din</span> <span>'+escHtml(sst.from)+'</span>.':'Prima dată la acest exercițiu. Pune o greutate ușoară: după fiecare set te întreb cum a fost.');
+  var fw=o.first&&!sst?firstWeightFor(e):null;if(fw&&!o.nums&&firstWeightKg(fw))o.nums={kg:fw.kg,reps:sessRepsLow(e)};
+  if(o.first)o.lead=fw?(rbLastSavedSet(key)?'Prima dată la acest exercițiu: după fiecare set îți potrivesc greutatea.':firstLeadHtml(e,fw)):isBodyweightEx(key)?'Prima dată la acest exercițiu. Lucrează rar și oprește-te când mai poți 2.':(sst&&sst.how==='kg'?'<span>Prima dată la acest exercițiu.</span> <span>Pornești de la '+rbNum(sst.kg)+' kg, socotit din</span> <span>'+escHtml(sst.from)+'</span>.':'Prima dată la acest exercițiu. Pune o greutate ușoară: după fiecare set te întreb cum a fost.');
   else if(act==='harder'&&isBodyweightEx(key))o.lead='<span>Faci ușor mai mult decât cere ținta. E timpul pentru varianta mai grea:</span> <span>'+escHtml(bwHarderOf(exDbOf(key))||'mai rar, cu 3 secunde la coborâre')+'</span>.';
   // v193 (ownerul, 8 dec 2026: numărul de seturi „la subtitlu se pierde”; să stea lângă ținta de azi, iar dedesubt ce se face în plus
   // sau în minus): ținta e întreagă pe un rând, „Azi: 4 seturi de 22 kg × 11”, iar schimbarea față de ultima dată pe rândul de sub ea
@@ -5985,7 +6037,7 @@ function rbListRowsHtml(c){
     if(ssA)h+='<div class="rb-sspair">'+ssListLabel(ssA);
     var effS=effectiveSets(e,ei),dn=exDoneCount(e,ei),isSk=skipData[key]!==undefined,comp=!isSk&&dn>=effS,p=rbPlanOf(e,ei);
     var rr=isRIRRelevant(key),tt=rr?'':rbTargetTxt(e);
-    var note=isSk?'sărit azi':(comp?'făcut':(dn?dn+' din '+roCount(effS,'set','seturi'):roCount(effS,'set','seturi')+(p.note?' · '+p.note:'')+(tt?' · '+tt:'')));
+    var note=isSk?'sărit azi':(comp?'făcut':(dn?dn+' din '+roCount(effS,'set','seturi'):roCount(effS,'set','seturi')+(p.note?' · '+(p.note==='prima dată'&&sessRoOf(e,p)||p.note):'')+(tt?' · '+tt:'')));
     // v172: ce exercițiu ține locul cui, și dacă e fără greutate
     if(!isSk&&!comp&&rr&&isBodyweightEx(key)&&!dn)note+=' · fără greutate';
     var org=(swapOriginalByDay[c.sch.exDay]||{})[key];if(org&&!isSk&&!comp)note+=' · <span>în locul lui</span> '+escHtml(org);
@@ -6331,8 +6383,8 @@ function sessWarmHtml(e,p,pn){
   if(p.first&&isRIRRelevant(key)){
     // v172: fără greutate = doar repetări; după o înlocuire, de unde vine greutatea de pornire
     var sst=swapStartFor(e);
-    if(isBodyweightEx(key))t='<p class="hint"><b>Fără greutate:</b> <span>notezi doar repetările. Fă-le rar, cu mișcarea întreagă, și oprește-te când mai poți 2. Data viitoare antrenorul preia de aici.</span></p>';
-    else if(sst&&sst.how==='kg')t='<p class="hint"><b>De unde vine:</b> <span>la</span> '+escHtml(sst.from)+' <span>făceai</span> '+rbTgt(sst.last.kg,sst.last.reps)+'. <span>E doar un punct de pornire: după fiecare set te întreb cum a fost.</span></p>';
+    // v224: la cele fără greutate nu mai e bandă: propoziția de sus spune deja „lucrează rar, oprește-te când mai poți 2”
+    if(sst&&sst.how==='kg')t='<p class="hint"><b>De unde vine:</b> <span>la</span> '+escHtml(sst.from)+' <span>făceai</span> '+rbTgt(sst.last.kg,sst.last.reps)+'. <span>E doar un punct de pornire: după fiecare set te întreb cum a fost.</span></p>';
   }
   else if(e.star&&(!pn||pn.level==='ok'))t=buildWarmupHint(key,e);
   return t?'<div class="rb-warm">'+t+'</div>':'';
@@ -6499,7 +6551,7 @@ function renderSession(ei){
   var p=rbPlanOf(e,ei),pn=painForExercise(key),rows=loadStore().rows;
   // v191: subtitlul are două bucăți, ca legătura să treacă întreagă pe rândul al doilea când nu încape (punctul dintre ele e desenat
   // de CSS și dispare când legătura ajunge la început de rând). v193: numărul de seturi nu mai stă aici, ci în „Azi: 4 seturi de …”
-  html+='<div class="rb-ttl sm">'+rbEqIcon(key)+'<span><h1'+(e.custom?' data-noi18n':'')+'>'+escHtml(key)+'</h1><small><span>'+escHtml(muscleLabelOf(key)||'')+(e.star?' · de bază':(e.custom?' · <button class="rb-chlink" onclick="customExSheet()" aria-label="Adăugat azi. Atinge ca să-i schimbi numele sau să-l scoți."><span>adăugat azi</span>'+RB_CHEV+'</button>':(isRIRRelevant(key)?' · accesoriu':'')))+'</span>'+(isRIRRelevant(key)&&progSess(key).length?'<span class="rb-ttlk"><button class="rb-chlink" onclick="sessProgEx(\''+encKey(key)+'\')" aria-label="Graficul tău la exercițiul ăsta, în Progres"><span>graficul tău</span>'+RB_CHEV+'</button></span>':'')+'</small></span></div>';
+  html+='<div class="rb-ttl sm">'+rbEqIcon(key)+'<span><h1'+(e.custom?' data-noi18n':'')+'>'+escHtml(key)+'</h1><small><span>'+(sessRoOf(e,p)||escHtml(muscleLabelOf(key)||''))+(sessRoOf(e,p)?'':e.star?' · de bază':(e.custom?' · <button class="rb-chlink" onclick="customExSheet()" aria-label="Adăugat azi. Atinge ca să-i schimbi numele sau să-l scoți."><span>adăugat azi</span>'+RB_CHEV+'</button>':(isRIRRelevant(key)?' · accesoriu':'')))+'</span>'+(isRIRRelevant(key)&&progSess(key).length?'<span class="rb-ttlk"><button class="rb-chlink" onclick="sessProgEx(\''+encKey(key)+'\')" aria-label="Graficul tău la exercițiul ăsta, în Progres"><span>graficul tău</span>'+RB_CHEV+'</button></span>':'')+'</small></span></div>';
   if(skipped){
     html+='<p class="rb-lead">Sărit azi: '+escHtml(skipData[key]||'fără motiv')+'.</p><p class="rb-pnote">'+(done?roCount(done,'set salvat','seturi salvate')+' rămân în jurnal. ':'')+'Exercițiul se reia data viitoare.</p>';
     html+='<button class="rb-pill" style="margin-top:14px;align-self:flex-start" onclick="unskipExercise(\''+sk+'\')">Îl fac totuși</button>';
@@ -9243,6 +9295,7 @@ function exFisaHtml(name,o){
   function sec(t,b){return '<div class="rb-lab rb-fl2"><span>'+t+'</span></div><p class="rb-ftxt">'+b+'</p>';}
   var pdb=prev?exDbOf(prev.cur):null,pnote=exMoveDiff(pdb,db)?' <span>'+db.swapNote+'</span>':'';
   if(prev)h+='<p class="rb-pnote" style="padding-top:0"><span>În locul lui</span> <b class="rb-ink">'+escHtml(prev.cur)+'</b>'+(exDaysTxt(prev.cur)?', '+exDaysHtml(prev.cur):'')+'.'+pnote+'</p>';
+  if(exRoOf(name))h+='<p class="rb-exro">'+exRoOf(name).replace(/^./,function(c){return c.toUpperCase();})+'.</p>';
   if(rr){
     h+='<div class="rb-chips">'+exChip(bw?'fără greutate':'cu greutate',1)+(db?exMuscleChip(db):'')+(slot&&isRIRRelevant(slot.name)?exChip(star?'de bază':'accesoriu'):'')+exBestChip(db)+'</div>';
   }
@@ -14409,7 +14462,7 @@ function todayDateForFile(){
 }
 
 // Backup complet: jurnalul + ce face programul utilizabil pe alt telefon (program, profil, zile, înlocuiri, ciclu)
-var BACKUP_KEYS=['plan_wait_from','form_done','form_dismiss','short_dismiss','bal_dismiss','morning_extra','prog_update_dismiss','week_log','cycle_log','return_skip','wk_read','ask_rate','scale_days','kcal_advice_last','rez_read','adv_mode','coach_care','backup_photos','week_plans','workout_time','supersets','superset_db2','show_goals','coach_tips','kcal_advice_until','target_overrides','stag_dismiss','nutrition_targets','custom_program','user_profile','legacy_program','training_days','training_days_temp','exercise_swaps','morning_swaps','program_cycle_start','cycles_completed','first_cycle_done','manual_deload_until','bar_weight','gear_load','ex_bar','gear_places','show_morning','app_theme','app_mode','app_lang',
+var BACKUP_KEYS=['plan_wait_from','first_tips','form_done','form_dismiss','short_dismiss','bal_dismiss','morning_extra','prog_update_dismiss','week_log','cycle_log','return_skip','wk_read','ask_rate','scale_days','kcal_advice_last','rez_read','adv_mode','coach_care','backup_photos','week_plans','workout_time','supersets','superset_db2','show_goals','coach_tips','kcal_advice_until','target_overrides','stag_dismiss','nutrition_targets','custom_program','user_profile','legacy_program','training_days','training_days_temp','exercise_swaps','morning_swaps','program_cycle_start','cycles_completed','first_cycle_done','manual_deload_until','bar_weight','gear_load','ex_bar','gear_places','show_morning','app_theme','app_mode','app_lang',
   // v167: și setările pauzei dintre seturi, felul rezumatului și propunerile refuzate (altfel pe telefonul nou le puneai din nou)
   'rest_timer_enabled','rest_timer_sec','rest_timer_sound','rest_timer_melody','rest_timer_bg','keep_screen','rez_mode','missed_dismiss','missed_later','pp_dismiss','deload_dismissed_until','kp_used',
   // v168: propunerile de nivel următor și de schimbare a accesoriilor refuzate
@@ -14604,7 +14657,7 @@ function resetAllGo(){
   sessSnapStop();
   localStorage.removeItem(STORAGE_KEY);
   // Starea derivată din jurnal (ciclu, deload, digest, backup) — altfel antrenorul ar crede că ești în săpt. 6
-  ['program_cycle_start','plan_wait_from','manual_deload_until','deload_dismissed_until','digest_shown_week','last_backup_ts','cycles_completed','first_cycle_done','coach_care','plan_undo','superset_day','rez_read','kcal_advice_last','kcal_advice_until','custom_extras','week_log','cycle_log','return_skip','wk_read','randuri','rand_nu','rand_vaz'].forEach(function(k){localStorage.removeItem(k);});
+  ['program_cycle_start','plan_wait_from','first_tips','manual_deload_until','deload_dismissed_until','digest_shown_week','last_backup_ts','cycles_completed','first_cycle_done','coach_care','plan_undo','superset_day','rez_read','kcal_advice_last','kcal_advice_until','custom_extras','week_log','cycle_log','return_skip','wk_read','randuri','rand_nu','rand_vaz'].forEach(function(k){localStorage.removeItem(k);});
   showToast('Am șters ce era notat.');
   fsaAfterReset().then(function(){setTimeout(function(){location.reload();},500);});
 }

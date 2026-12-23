@@ -466,6 +466,16 @@ console.log('\n▸ v175 — auditul: tras de sus + ramat, fără dubluri, spatel
   assert(!pull.length,'ramatul de bază rămâne cu greutăți ('+pull.slice(0,3).join(', ')+')');
 })();
 
+// ═══ v224 — PRIMUL ANTRENAMENT MAI BLÂND ═══
+(function(){
+  var en=/press|curl|squat|bridge|thrust|lunge|row|fly|pull|raise|plank|dead|crusher|dips|crunch|superman|bodyweight|pec deck|pike|diamond/i;
+  var L=G.EXERCISE_DB,no=L.filter(function(e){return en.test(e.name)&&!e.ro&&e.id!=='db_suitcase_carry';}).map(function(e){return e.id;});
+  assert(!no.length,'fiecare nume englezesc e spus și pe românește ('+no.join(', ')+')');
+  assert(L.every(function(e){return !e.ro||(e.ro.length<=42&&!/[.]$/.test(e.ro)&&!en.test(e.ro));}),'pe românește: scurt, fără punct, fără cuvinte englezești');
+  var w=L.filter(function(e){return e.equipment.indexOf('gantere')>=0&&!(e.startKg>0);}).map(function(e){return e.id;});
+  assert(!w.length,'fiecare exercițiu cu gantere are greutatea de pornire ('+w.join(', ')+')');
+})();
+
 // ═══ v176 — PAZA SCOPULUI ═══
 // Aplicația e pentru oameni care vor să fie în formă și sănătoși, nu pentru culturism: antrenamente scurte și simple.
 // Orice schimbare a generatorului trebuie să treacă pe aici, pe TOATE combinațiile, la toate obiectivele și vârstele.

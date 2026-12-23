@@ -328,7 +328,41 @@ var EX_WHY={
   bw_ridicari_picioare:['Abdomenul de jos, fără nimic','Spatele de jos se poate ridica de pe podea'],
   db_suitcase_carry:['Lateralele abdomenului și priza','Îți trebuie loc să mergi']
 };
-EXERCISE_DB.forEach(function(x){var w=EX_WHY[x.id];if(w){x.plus=w[0];x.minus=w[1];if(w[2])x.best=w[2];}});
+// v224: PRIMUL ANTRENAMENT MAI BLÂND. Exercițiile cu nume englezesc au și ce înseamnă, pe românește (doar la afișare:
+// numele rămâne cheia din jurnal). Se vede prima dată când faci exercițiul și mereu în fișa lui.
+var EX_RO={
+  gym_bench_bara:'împins din culcat, cu bara',gym_chest_press:'împins în față, la aparat',
+  bara_ohp:'împins cu bara deasupra capului',gym_shoulder_press:'împins deasupra capului, la aparat',
+  bw_pike_pushup:'flotare cu șoldurile ridicate',bw_pike_genunchi:'flotare cu șoldurile ridicate, pe genunchi',
+  gym_pec_deck:'aduci brațele în față, la aparat',db_skull_crusher:'extensii de triceps, din culcat',
+  cable_pushdown:'împingi mânerul în jos, la cablu',bw_flotari_inguste:'flotări cu palmele apropiate',
+  bw_dips_banca:'cobori și urci sprijinit în mâini',db_goblet:'genuflexiune cu o ganteră la piept',
+  gym_squat_bara:'genuflexiune cu bara pe umeri',gym_leg_press:'împingi cu picioarele, la aparat',
+  db_sumo:'genuflexiune cu picioarele depărtate',bw_squat:'genuflexiuni fără greutate',
+  bw_bulgarian:'fandare cu piciorul din spate pe bancă',bara_deadlift:'îndreptare: ridici bara de jos',
+  gym_leg_curl:'îndoi genunchii, așezat la aparat',bw_glute_bridge:'ridici bazinul, culcat pe spate',
+  bw_single_bridge:'ridici bazinul pe un picior, culcat',bw_sliding_leg_curl:'tragi călcâiele spre tine, culcat',
+  bara_hip_thrust:'ridici bazinul, cu spatele pe bancă',db_hip_thrust:'ridici bazinul, cu spatele pe bancă',
+  bw_hip_thrust_un_picior:'ridici bazinul pe un picior',bw_hip_thrust:'ridici bazinul, cu spatele pe bancă',
+  db_step_back:'fandări cu pasul în spate',bara_bent_over_row:'ramat aplecat, cu bara',
+  gym_lat_pulldown:'tragi bara de sus la piept',gym_seated_row:'tragi mânerul spre burtă, așezat',
+  db_pullover:'duci gantera peste cap, culcat',gym_reverse_pec_deck:'deschizi brațele în spate, la aparat',
+  db_reverse_fly:'deschizi brațele în lateral, aplecat',db_reverse_fly_banca:'deschizi brațele, culcat pe burtă',
+  cable_face_pull:'tragi coarda spre față',bw_yt_raises:'ridici brațele în Y și T, pe burtă',
+  bw_superman:'ridici brațele și picioarele, pe burtă',gym_preacher_curl:'flexii cu brațul sprijinit pe pernă',
+  db_hammer:'flexii cu palmele față în față',gym_cable_crunch:'strângi abdomenul, la cablu',
+  bw_plank:'stai sprijinit pe antebrațe, drept',bw_dead_bug:'întinzi brațul și piciorul opus, pe spate'
+};
+// Greutatea cu care pornește un începător (kg pe o ganteră, bărbat adult; Analytics.firstWeight o potrivește după om și după ce
+// gantere are). Mică intenționat: cu ea ies ușor repetările, iar „Cum a fost setul?” o urcă de la un set la altul.
+var START_KG={
+  db_impins_inclinat:7,db_impins_orizontal:8,db_impins_deasupra:5,db_impins_picioare:5,db_ridicari_laterale:3,
+  db_fluturari:4,db_fluturari_plat:4,db_extensii_triceps:6,db_skull_crusher:4,db_goblet:10,db_sumo:12,db_rdl:10,
+  db_hip_thrust:14,db_step_back:5,db_calf:10,db_ramat_sprijinit:8,db_ramat_un_brat:10,db_pullover:8,
+  db_reverse_fly:3,db_reverse_fly_banca:3,db_incline_curl:5,db_flexii_alternante:6,db_hammer:6,db_abdomene:4,
+  db_suitcase_carry:12
+};
+EXERCISE_DB.forEach(function(x){if(EX_RO[x.id])x.ro=EX_RO[x.id];if(START_KG[x.id])x.startKg=START_KG[x.id];var w=EX_WHY[x.id];if(w){x.plus=w[0];x.minus=w[1];if(w[2])x.best=w[2];}});
 
 /* ───────────────────────────────────────────────────────────────
    PROFILE ECHIPAMENT

@@ -1827,5 +1827,15 @@ console.log('\n── Copia automată (v216): citirea fișierului și paza lui �
   eq(A.startProfile({equipment:'home_min',flatBench:true,days:[0,2]}).flatBench+'|'+A.startProfile({equipment:'gym',flatBench:true,days:[0,2]}).flatBench,'true|false','banca dreaptă ține doar de acasă');
 })();
 
+(function(){
+  console.log('\n▸ v224 — Greutatea cu care pornește un începător');
+  var near=function(set){return function(k){return A.loadableNear(k,0,{set:set});};},F=function(o){var r=A.firstWeight(o);return r&&r.how+':'+r.kg;};
+  eq(F({bar:20,startKg:10}),'bar:20','la bară: bara goală');eq(F({stack:true}),'stack:null','la aparat: știftul, fără cifră');
+  eq(F({startKg:10,sex:'M',age:30,near:near([4,6,8,12])}),'set:8','bărbat: în jos, la ce are');eq(F({startKg:10,sex:'F',age:30,near:near([4,6,8])}),'set:6','femeie');
+  eq(F({startKg:10,sex:'F',age:62,near:near([4,6,8])}),'set:4','de la 60 de ani, mai ușor');eq(F({startKg:10,sex:'N',near:near([7])}),'set:7','sex nespus: la mijloc');
+  eq(F({startKg:5,sex:'F',near:near([10,20])}),'light:10','cea mai ușoară a lui e grea: o spune');eq(F({startKg:3,sex:'F',age:70}),'about:1','nu știm ce are: „cam”');
+  eq(A.firstWeight({sex:'M'}),null,'exercițiu fără greutate de pornire');eq(A.firstWeight(null),null,'nimic');
+})();
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);

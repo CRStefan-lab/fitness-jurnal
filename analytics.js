@@ -1870,6 +1870,20 @@ function plateShort(kg,base,plates){
 // Prima dată la un exercițiu, după un set: „Prea ușor” / „Bun” / „Prea greu” → greutatea setului următor.
 // step(kg, dir) = următoarea greutate care se poate pune (sau kg, dacă nu mai e alta). Ușor: cam +20 %, greu: cam −15 %,
 // cea mai apropiată greutate de țintă, mereu cel puțin un pas; „Bun” = la fel. Fără greutate (0) nu se schimbă nimic.
+// v224: greutatea primului set la un exercițiu nou, pentru un începător: un punct de pornire concret, ușor intenționat.
+// o: {bar: kg-ul barei goale | null, stack: aparat sau cablu, startKg, sex, age, near: fn(kg) → {down, up} | null (nu știm ce are)}
+// → {how: 'bar' | 'stack' | 'set' (o greutate pe care o are) | 'light' (cea mai ușoară a lui, mai grea decât ar trebui) | 'about', kg}
+function firstWeight(o){
+  if(!o)return null;
+  if(o.bar>0)return {how:'bar',kg:o.bar};
+  if(o.stack)return {how:'stack',kg:null};
+  if(!(o.startKg>0))return null;
+  var w=o.startKg*(o.sex==='M'?1:(o.sex==='F'?0.6:0.75))*(+o.age>=60?0.75:1);
+  if(!o.near)return {how:'about',kg:Math.max(1,Math.round(w))};
+  var n=o.near(w);if(!n)return null;
+  if(n.down>0&&n.down<=w)return {how:'set',kg:n.down};
+  return n.up>0?{how:n.up<=w*1.25?'set':'light',kg:n.up}:null;
+}
 function findWeightNext(kg,ans,step){
   kg=parseFloat(kg)||0;
   if(!(kg>0)||(ans!=='easy'&&ans!=='hard'))return r2(kg);
@@ -2242,7 +2256,7 @@ var API={
   protPortions:protPortions,waterGlasses:waterGlasses,scaleDays:scaleDays,scaleNext:scaleNext,weightPath:weightPath,weightVerdict:weightVerdict,
   startProfile:startProfile,startDaysCheck:startDaysCheck,
   chartGaps:chartGaps,rollingMean:rollingMean,weeklyPoints:weeklyPoints,chartTicks:chartTicks,chartRanges:chartRanges,
-  PLATES_ALL:PLATES_ALL,PLATES_DEFAULT:PLATES_DEFAULT,plateLoad:plateLoad,loadableNear:loadableNear,loadStep:loadStep,plateSpec:plateSpec,plateShort:plateShort,loadMax:loadMax,PLATE_COUNT_MAX:PLATE_COUNT_MAX,findWeightNext:findWeightNext,gearClean:gearClean,barFor:barFor,
+  PLATES_ALL:PLATES_ALL,PLATES_DEFAULT:PLATES_DEFAULT,plateLoad:plateLoad,loadableNear:loadableNear,loadStep:loadStep,plateSpec:plateSpec,plateShort:plateShort,loadMax:loadMax,PLATE_COUNT_MAX:PLATE_COUNT_MAX,findWeightNext:findWeightNext,firstWeight:firstWeight,gearClean:gearClean,barFor:barFor,
   GYM_GEAR:GYM_GEAR,DB_STEPS:DB_STEPS,FIXED_ALL:FIXED_ALL,gearDefault:gearDefault,placeNames:placeNames,isoPlus:isoPlus,placesClean:placesClean,placeNow:placeNow,placeById:placeById,placeChoose:placeChoose,placeDaysLeft:placeDaysLeft,placeAdd:placeAdd,placeDel:placeDel,
   MOVE_TARGET:MOVE_TARGET,MOVE_WALK:MOVE_WALK,MOVE_DAY_MAX:MOVE_DAY_MAX,moveMinutes:moveMinutes,moveWeek:moveWeek,moveWeeksOk:moveWeeksOk,returns:returns,
   FORM_BAL_AGE:FORM_BAL_AGE,FORM_PULSE:FORM_PULSE,FORM_WAIST:FORM_WAIST,formWaist:formWaist,formPulse:formPulse,formBalanceAsk:formBalanceAsk,formHistory:formHistory,formCheckDue:formCheckDue,
