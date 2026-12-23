@@ -105,7 +105,7 @@ function bodyLoad(ex,bodyKg){
 }
 function jumpPlan(lastKg,lastReps,inc,minRep,maxRep,nearOf,body){
   var raw=Math.round((lastKg+inc)*100)/100,kg=raw;
-  if(nearOf){var nr=nearOf(raw);if(nr){var k2=roundToLoad(raw,nr,'add_kg');if(k2>lastKg)kg=k2;else if(nr.up==null&&!(nr.down>lastKg))return {jump:false,top:true,reps:Math.min(lastReps+1,maxRep+OVER_TOP),kg:lastKg};}}
+  if(nearOf){var nr=nearOf(raw);if(nr){var k2=roundToLoad(raw,nr,'add_kg');if(k2>lastKg)kg=k2;else if(nr.up==null&&!(nr.down>lastKg))return {jump:false,top:true,slow:lastReps>=maxRep+OVER_TOP,reps:lastReps>=maxRep+OVER_TOP?lastReps:lastReps+1,kg:lastKg};}}
   kg=Math.round(kg*100)/100;
   body=parseFloat(body)>0?parseFloat(body):0;
   var pred=Math.round(repsAt(e1rm(lastKg+body,lastReps),kg+body));
@@ -360,7 +360,8 @@ function starRec(o){
         if(jp.raw!==jp.kg)rk.loadFrom=jp.raw;
         return rk;
       }
-      if(jp.top)return {action:'over_top',tag:'+1 REP',last:last,target:last.kg+' kg × '+jp.reps+' rep',tip:'Nu ai o greutate mai mare: urci repetările.'};
+      // v223: cea mai grea greutate a omului: întâi repetări în plus, apoi aceleași repetări, coborâte rar
+      if(jp.top)return {action:'over_top',tag:jp.slow?'MAI RAR':'+1 REP',last:last,slow:jp.slow,target:last.kg+' kg × '+jp.reps+' rep',tip:jp.slow?'E cea mai grea greutate pe care o ai și o faci ușor. Rămâi la '+jp.reps+' repetări, dar cobori greutatea în 3 secunde: devine din nou greu, fără să cumperi nimic.':'E cea mai grea greutate pe care o ai, așa că urci repetările.'};
       return {
         action:'over_top',tag:'+1 REP',last:last,jump:jp,
         target:last.kg+' kg × '+jp.reps+' rep',
@@ -467,7 +468,8 @@ function accessoryRec(o){
       type:'over_top',
       lastStr:last.reps+'×'+last.kg+'kg',
       targetStr:jp.reps+' rep × '+last.kg+' kg',
-      why:jp.top?'nu ai o greutate mai mare, așa că urci repetările':'următoarea greutate, '+jp.kg+' kg, e cu '+jp.pct+'% mai grea, așa că mai faci o repetare la '+last.kg+' kg',
+      slow:!!jp.slow,
+      why:jp.slow?'e cea mai grea greutate pe care o ai și o faci ușor, așa că rămâi la aceleași repetări, dar cobori greutatea în 3 secunde':jp.top?'e cea mai grea greutate pe care o ai, așa că urci repetările':'următoarea greutate, '+jp.kg+' kg, e cu '+jp.pct+'% mai grea, așa că mai faci o repetare la '+last.kg+' kg',
       jump:jp,
       color:'var(--acc2)'
     };

@@ -50,6 +50,9 @@ var EXERCISE_DB=[
   // ── PUSH VERTICAL (umeri) ──
   {id:'db_impins_deasupra',name:'Împins gantere deasupra capului (bancă 80–90°)',muscle:'Umeri',pattern:'push_v',equipment:['gantere','banca'],level:1,compound:true,starEligible:true,prio:1,
    yt:'seated dumbbell shoulder press form',ghid:{banca:'aproape dreaptă, la 80–90°',vezi:'așezat pe bancă aproape verticală (80–90°), gantere de la umeri în sus',start:'Bancă 80–90°. Gantere la nivelul umerilor, palme față în față.',move:'Împingi în sus până brațele aproape întinse. Cobori la urechi.',err:'Spatele se arcuiește.',tip:'Abdomenul contractat tot timpul.'}},
+  // v223: pentru banca dreaptă, care nu se ridică (`flatOnly`: nu se dau și nu se propun decât atunci)
+  {id:'db_impins_picioare',name:'Împins gantere deasupra capului, din picioare',muscle:'Umeri',pattern:'push_v',equipment:['gantere'],level:1,compound:true,starEligible:true,flatOnly:true,prio:1.5,
+   yt:'standing dumbbell overhead press form',ghid:{vezi:'în picioare, ganterele pornesc de la umeri și urcă drept, fără să se lase pe spate',start:'În picioare, tălpile la lățimea șoldurilor. Ganterele la nivelul umerilor, palmele față în față.',move:'Strângi fesele și abdomenul, împingi în sus până brațele sunt aproape întinse. Cobori încet la umeri.',err:'Te lași pe spate ca să împingi. Îți iei avânt din genunchi.',tip:'Dacă spatele se arcuiește, iei gantere mai ușoare sau stai pe marginea băncii.'}},
   {id:'bara_ohp',name:'Împins cu bara deasupra capului (OHP)',muscle:'Umeri',pattern:'push_v',equipment:['bara'],level:2,compound:true,starEligible:true,prio:2,
    yt:'standing barbell overhead press form',ghid:{vezi:'în picioare, bara pornește de la clavicule și urcă pe lângă față',start:'Stând, bara la clavicule, priza la lățimea umerilor.',move:'Împingi vertical pe lângă față, blochezi sus. Cobori controlat.',err:'Arcuirea lombară excesivă. Împins prin față (traiectorie greșită).',tip:'Strânge fesierii pentru stabilitate lombară.'}},
   {id:'gym_shoulder_press',name:'Shoulder press la aparat',muscle:'Umeri',pattern:'push_v',equipment:['aparate'],level:1,compound:true,starEligible:true,prio:3,
@@ -68,6 +71,8 @@ var EXERCISE_DB=[
   // ── IZOLĂRI PIEPT ──
   {id:'db_fluturari',name:'Fluturări gantere bancă înclinată',muscle:'Piept',pattern:'izo_piept',equipment:['gantere','banca'],level:1,compound:false,starEligible:false,prio:1,
    yt:'incline dumbbell fly form',ghid:{banca:'înclinată la 30°; 45° dacă a ta nu are treapta asta',vezi:'banca înclinată la 30°, coatele ușor îndoite și fixe, brațele se deschid în arc',start:'Bancă la 30°; 45° dacă banca ta nu are treapta asta. Gantere deasupra pieptului, coate ușor îndoite.',move:'Deschizi brațele în arc, revii strângând pieptul.',err:'Coatele se îndoaie prea mult (devine împins).',tip:'Mișcarea = îmbrățișare de copac.'}},
+  {id:'db_fluturari_plat',name:'Fluturări gantere bancă plată',muscle:'Piept',pattern:'izo_piept',equipment:['gantere','banca'],level:1,compound:false,starEligible:false,flatOnly:true,prio:1.5,
+   yt:'flat bench dumbbell fly form',ghid:{banca:'plată',vezi:'culcat pe banca plată, coatele ușor îndoite și fixe, brațele se deschid în arc',start:'Culcat pe banca plată, ganterele deasupra pieptului, palmele față în față, coatele ușor îndoite.',move:'Deschizi brațele în arc până simți pieptul întins, revii strângând pieptul.',err:'Cobori prea jos și trage umărul. Coatele se îndoaie și devine împins.',tip:'Greutate mică: te oprești când coatele ajung la nivelul băncii.'}},
   {id:'gym_pec_deck',name:'Fluturări la aparat (pec deck)',muscle:'Piept',pattern:'izo_piept',equipment:['aparate'],level:1,compound:false,starEligible:false,prio:2,
    yt:'pec deck machine fly form',ghid:{vezi:'mânerele la nivelul pieptului, brațele se închid în față',start:'Scaun reglat: mânerele la nivelul pieptului.',move:'Aduci brațele în față, strângi pieptul 1 sec.',err:'Umerii se rotesc în față.',tip:'Pieptul sus, omoplații strânși.'}},
 
@@ -163,7 +168,7 @@ var EXERCISE_DB=[
    yt:'inverted row under table bent knees beginner',ghid:{vezi:'culcat sub o masă solidă, genunchii îndoiți și tălpile pe podea, pieptul urcă spre margine',start:'Sub o masă solidă, prins de margine, genunchii îndoiți la 90° și tălpile pe podea, șoldurile ridicate.',move:'Tragi pieptul spre masă strângând omoplații, cobori controlat până brațele sunt întinse.',err:'Șoldurile cad. Te împingi din picioare în loc să tragi cu spatele.',tip:'Cu cât duci tălpile mai departe, cu atât e mai greu; cu picioarele întinse devine Ramat inversat sub masă. Verifică masa înainte!'}},
   {id:'bw_tractiuni',reps:'5–10',repsWhy:'short',sub:'v',swapNote:'Tragi de sus în jos: mai mult spatele lat, mai puțin mijlocul spatelui.',name:'Tracțiuni la bară',muscle:'Spate',pattern:'pull',equipment:['tractiuni'],level:2,compound:true,starEligible:true,prio:2,
    yt:'pull up proper form',ghid:{vezi:'palmele spre înainte, bărbia peste bară, fără balans',start:'Atârnat de bară, priza puțin mai lată decât umerii.',move:'Tragi bărbia peste bară, cobori complet controlat.',err:'Jumătăți de repetări. Balans (kipping).',tip:'Nu poți încă? Sărituri + coborâre lentă (negative).'}},
-  {id:'db_ramat_un_brat',oneDb:true,sub:'h',swapNote:'Tragi spre tine: mai mult mijlocul spatelui, puțin și spatele lat.',unilateral:true,name:'Ramat un braț sprijinit pe bancă',muscle:'Spate',pattern:'pull',equipment:['gantere','banca'],level:1,compound:true,starEligible:false,prio:5.5,
+  {id:'db_ramat_un_brat',flatStar:true,oneDb:true,sub:'h',swapNote:'Tragi spre tine: mai mult mijlocul spatelui, puțin și spatele lat.',unilateral:true,name:'Ramat un braț sprijinit pe bancă',muscle:'Spate',pattern:'pull',equipment:['gantere','banca'],level:1,compound:true,starEligible:false,prio:5.5,
    yt:'one arm dumbbell row on bench form',ghid:{banca:'plată',vezi:'un genunchi și o mână pe bancă, gantera trasă spre șold',start:'Bancă plată (0°). Genunchiul și mâna de aceeași parte pe bancă, gantera în cealaltă mână.',move:'Tragi gantera spre șold, strângi omoplatul.',err:'Rotirea trunchiului.',tip:'Spatele paralel cu podeaua.'}},
   // v175: `half` = exercițiul lucrează pe jumătate altă grupă (pulloverul: pieptul la fel de mult ca spatele, Marchetti & Uchida 2011,
   // Campos 2014): în volum se împarte ½ + ½, iar la tras / împins numără o jumătate de set de tras
@@ -252,6 +257,7 @@ var EX_WHY={
   bw_flotari_genunchi:['Flotări pe podea, dar cu greutate mai mică','Ai nevoie de ceva moale sub genunchi'],
   bw_flotari_declinate:['Mai grele decât flotările clasice','Cer forță: după ce faci ușor flotări clasice'],
   db_impins_deasupra:['Umerii, cu spatele sprijinit','Îți trebuie banca pusă aproape vertical'],
+  db_impins_picioare:['Umerii, fără bancă; lucrează și trunchiul','Greutăți ceva mai mici decât așezat'],
   bara_ohp:['Greutăți mari; lucrează și trunchiul','Mai greu de învățat; spatele se poate arcui'],
   gym_shoulder_press:['Mișcarea e ghidată: ușor și sigur','Doar la sală, la aparatul lui'],
   bw_pike_pushup:['Umerii fără nimic, oriunde','Cere forță și e greu de dozat'],
@@ -259,6 +265,7 @@ var EX_WHY={
   db_ridicari_laterale:['Partea laterală a umărului, doar cu gantere','Jos, mușchiul aproape nu lucrează'],
   cable_lateral:['Mușchiul lucrează pe toată mișcarea','Îți trebuie un aparat cu cablu'],
   db_fluturari:['Pieptul lucrează întins, cu greutate mică','Coborât prea jos, umărul poate supăra'],
+  db_fluturari_plat:['Pieptul lucrează întins, pe orice bancă','Coborât prea jos, umărul poate supăra'],
   gym_pec_deck:['Sigur și ușor de învățat','Doar la sală, la aparatul lui'],
   gym_overhead_cablu:['Tricepsul lucrează întins, deci crește mai mult','Îți trebuie un aparat cu cablu','triceps'],
   db_extensii_triceps:['Tricepsul lucrează întins, deci crește mai mult','La greutăți mari, cotul poate supăra','triceps'],
@@ -618,11 +625,17 @@ function poolFor(profile){
     // v222: de la 60 de ani, și cu experiență: fără cele două cu bara însemnate `risky`, fără squat cu bara și pike push-up
     // întreg (rămân goblet squat, presa, împinsul cu gantere, pike pe genunchi); din Plan le poate alege oricine
     if(+profile.age>=SENIOR_AGE&&(ex.risky||SENIOR_SKIP.indexOf(ex.id)>=0))return false;
+    // v223: o bancă dreaptă, care nu se ridică: fără exercițiile pe banca înclinată sau aproape verticală
+    if(profile.flatBench?needsIncline(ex):ex.flatOnly)return false;
     if((ex.easyOnly||ex.from60)&&!easyFirst(profile))return false;
     if(ex.from60&&!(+profile.age>=SENIOR_AGE))return false;
     return true;
   });
 }
+// Poate fi exercițiu de bază? Fără banca înclinată, ramatul cu un braț ține locul celui sprijinit (`flatStar`)
+function starOk(ex,flat){return !!(ex.starEligible||(flat&&ex.flatStar));}
+// Exercițiul cere o bancă care se ridică? (cum stă banca e scris în ghid)
+function needsIncline(ex){var b=ex&&ex.ghid&&ex.ghid.banca;return !!b&&!/^plată/.test(b);}
 // v222: EXERCIȚIUL PE MĂSURA TA. Fără greutăți nu poți pune mai puțin pe bară, deci o flotare clasică e prea grea pentru
 // mulți începători chiar din prima zi. Cine începe primește varianta ușoară (`regressionOf`) oriunde ar fi primit-o pe cea
 // întreagă; mai greu se trece dintr-o atingere, când îi iese (STEP_UP + Coach.variantStep).
@@ -679,7 +692,7 @@ function pickFromPattern(pool,pattern,starWanted,usedIds,dayIds,sub,only){
     if(ex.pattern!==pattern)return false;
     if(usedIds.indexOf(ex.id)>=0)return false;
     if(isRegressionConflict(ex,dayIds))return false;
-    if(starWanted&&!ex.starEligible)return false;
+    if(starWanted&&!starOk(ex,pool.flat))return false;
     return true;
   });
   if(!candidates.length&&starWanted){
@@ -851,7 +864,7 @@ function generateProgram(profile){
   if(errors.length)return {errors:errors};
 
   var split=buildSplit(profile);
-  var pool=poolFor(profile);pool.easy=easyFirst(profile);
+  var pool=poolFor(profile);pool.easy=easyFirst(profile);pool.flat=!!profile.flatBench;
   var exercises={};
   var morningRoutines={};
   var maxEx=maxExercisesPerDay(profile);
@@ -924,7 +937,7 @@ function generateProgram(profile){
       if(!pk)return;
       var slot=pk.slot,ex=pk.ex;
       var item={
-        star:slot.star&&ex.starEligible,
+        star:slot.star&&starOk(ex,pool.flat),
         name:ex.name,
         sets:adjustVolume(slot.sets,slot.star,profile),
         target:targetFor(ex,slot),
@@ -990,11 +1003,11 @@ var LOAD_REL={
   // împins orizontal (bara = 1)
   gym_bench_bara:1,db_impins_inclinat:0.36,db_impins_orizontal:0.4,gym_chest_press:0.9,
   // împins vertical
-  bara_ohp:1,db_impins_deasupra:0.4,gym_shoulder_press:0.9,
+  bara_ohp:1,db_impins_deasupra:0.4,db_impins_picioare:0.36,gym_shoulder_press:0.9,
   // umeri lateral
   db_ridicari_laterale:1,cable_lateral:0.6,
   // fluturări
-  db_fluturari:1,gym_pec_deck:3,
+  db_fluturari:1,db_fluturari_plat:1.05,gym_pec_deck:3,
   // triceps
   gym_overhead_cablu:1,db_extensii_triceps:0.8,db_skull_crusher:0.4,cable_pushdown:1.2,
   // genuflexiuni
@@ -1046,6 +1059,7 @@ var API={
   LOAD_REL:LOAD_REL,
   BW_HARDER:BW_HARDER,
   STEP_UP:STEP_UP,
+  needsIncline:needsIncline,
   stepDown:stepDown,
   EQUIPMENT_PROFILES:EQUIPMENT_PROFILES,
   MORNING_TEMPLATES:MORNING_TEMPLATES,BALANCE_AGE:BALANCE_AGE,MORNING_BALANCE:MORNING_BALANCE,

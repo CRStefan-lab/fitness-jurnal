@@ -445,6 +445,27 @@ console.log('\n▸ v175 — auditul: tras de sus + ramat, fără dubluri, spatel
   assert(G.GEN===undefined||G.GEN===2,'programele deja făcute nu primesc propunere din asta (GEN rămâne 2)');
 })();
 
+// ═══ v223 — BANCA DREAPTĂ ═══
+(function(){
+  var DB={};G.EXERCISE_DB.forEach(function(e){DB[e.id]=e;});
+  assert(G.needsIncline(DB.db_impins_inclinat)&&G.needsIncline(DB.db_impins_deasupra)&&!G.needsIncline(DB.db_impins_orizontal)&&!G.needsIncline(DB.db_goblet),'ce cere o bancă care se ridică se citește din ghid');
+  var inc=[],only=[],len=[],long=[],pull=[];
+  ['incepator','intermediar'].forEach(function(xp){[false,true].forEach(function(b){[2,3,4,5,6].forEach(function(d){['echilibrat','glute'].forEach(function(em){[30,47,62].forEach(function(age){
+    var p={sex:'M',age:age,height:178,weight:80,experience:xp,equipment:'home_min',hasBara:b,days:d,goal:'fit',emphasis:em,morningRoutine:true};
+    var n=G.generateProgram(p),f=G.generateProgram(Object.assign({flatBench:true},p)),k0=[xp,b,d,em,age].join('/');
+    Object.keys(f.exercises).forEach(function(k){
+      var L=f.exercises[k].list,N=n.exercises[k].list;if(L.length>N.length)len.push(k0+'/'+k);
+      if(L.reduce(function(s,e){return s+e.sets;},0)>20||parseInt(String(f.exercises[k].duration).replace(/\D*(\d+).*/,'$1'),10)>55)long.push(k0+'/'+k);
+      L.forEach(function(e){if(e.exId&&G.needsIncline(DB[e.exId]))inc.push(k0+':'+e.exId);if(e.star&&DB[e.exId].pattern==='pull'&&!DB[e.exId].equipment.length&&!N.some(function(y){return y.exId===e.exId;}))pull.push(k0+':'+e.exId);});
+      N.forEach(function(e){if(e.exId&&DB[e.exId].flatOnly)only.push(k0+':'+e.exId);});
+    });
+  });});});});});
+  assert(!inc.length,'cu banca dreaptă niciun exercițiu pe banca înclinată ('+inc.slice(0,3).join(', ')+')');
+  assert(!only.length,'cu banca înclinată programele rămân cum erau ('+only.slice(0,3).join(', ')+')');
+  assert(!len.length&&!long.length,'nimic adăugat: aceleași locuri, sub 55 de minute și 20 de seturi ('+len.concat(long).slice(0,3).join(', ')+')');
+  assert(!pull.length,'ramatul de bază rămâne cu greutăți ('+pull.slice(0,3).join(', ')+')');
+})();
+
 // ═══ v176 — PAZA SCOPULUI ═══
 // Aplicația e pentru oameni care vor să fie în formă și sănătoși, nu pentru culturism: antrenamente scurte și simple.
 // Orice schimbare a generatorului trebuie să treacă pe aici, pe TOATE combinațiile, la toate obiectivele și vârstele.

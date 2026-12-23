@@ -1814,5 +1814,18 @@ console.log('\n── Copia automată (v216): citirea fișierului și paza lui �
   eq(bad,0,'200 de jurnale la întâmplare: săptămâna urcă din una în una, niciodată înapoi');
 })();
 
+(function(){
+  console.log('\n▸ v223 — Ganterele pe care le ai');
+  var g=A.gearClean({handle:0,fixed:['8',4,4,6,-2,900,7.5],dbStep:2});
+  eq(g.fixed.join(),'4,6,7.5,8','lista curată, în ordine, fără dubluri');eq(A.gearClean({handle:2,fixed:[4]}).fixed,undefined,'gantere cu discuri: fără listă');
+  eq(A.gearClean({handle:0,fixed:[]}).fixed,undefined,'nimic bifat: ca înainte');
+  var S={set:[4,6,7.5,8,12]};
+  eq(JSON.stringify(A.loadableNear(9,0,S)),'{"down":8,"up":12}','9 kg: între 8 și 12');eq(JSON.stringify(A.loadableNear(20,0,S)),'{"down":12,"up":null}','peste cea mai grea: nimic în sus');
+  eq(JSON.stringify(A.loadableNear(2,0,S)),'{"down":4,"up":4}','sub cea mai ușoară: ea');
+  eq([A.loadStep(4,0,S,-1),A.loadStep(4,0,S,1),A.loadStep(8,0,S,1),A.loadStep(12,0,S,1),A.loadStep(0,0,S,1),A.loadStep(7.5,0,S,-1)].join(),'4,6,12,12,4,6','− / + sar doar între ele');
+  eq(A.loadMax(0,S),12,'cea mai grea');eq(A.plateShort(9,0,S),null,'niciun disc de numărat');eq(A.plateLoad(8,0,S).exact&&!A.plateLoad(9,0,S).exact,true,'8 există, 9 nu');
+  eq(A.startProfile({equipment:'home_min',flatBench:true,days:[0,2]}).flatBench+'|'+A.startProfile({equipment:'gym',flatBench:true,days:[0,2]}).flatBench,'true|false','banca dreaptă ține doar de acasă');
+})();
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);

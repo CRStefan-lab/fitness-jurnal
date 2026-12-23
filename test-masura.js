@@ -47,7 +47,7 @@ var NOW='2026-12-14T18:00:00'; // luni
     return page;
   }
   async function ready(page){await page.waitForFunction(function(){return typeof sessList==='function'&&typeof bwStepFor==='function'&&document.querySelector('#azi-content .rb-say');});await page.clock.runFor(900);}
-  async function shot(page,n){if(SHOTS){await page.waitForTimeout(60);await page.screenshot({path:path.join(SHOTS,n+'.png')});}}
+  async function shot(page,n){if(SHOTS){await page.waitForTimeout(550);await page.screenshot({path:path.join(SHOTS,n+'.png')});}}
   // deschide exercițiul din antrenamentul de azi și spune ce se vede
   async function ex(page,name){
     await page.evaluate(function(n){var i=sessList().findIndex(function(e){return e.name===n;});openSession(i);},name);

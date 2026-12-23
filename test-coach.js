@@ -521,5 +521,17 @@ console.log('▸ Revii la nivelul recent (v199)');
   eq(C.accessoryRec(acc).type,'harder','accesoriu: varianta mai grea');eq(C.accessoryRec(Object.assign({steppedDown:true},acc)).targetStr,'23 rep','accesoriu: reia');
 })();
 
+(function(){
+  console.log('\n▸ v223 — Cea mai grea ganteră pe care o ai');
+  var top=function(k){return {down:Math.min(k,10),up:k>10?null:Math.ceil(k)};};
+  var R=function(reps){return [1,2,3].map(function(i){return {type:'antrenament',date:'10.12.2026',exercise:'Goblet squat',set:i,reps:reps,kg:10};});};
+  var go=function(reps){return C.starRec({rows:R(reps),name:'Goblet squat',target:'8–12',week:4,today:'17.12.2026',equip:['gantere'],nearOf:top,body:45});};
+  eq(go(12).target,'10 kg × 13 rep','la 12: încă o repetare, nu o ganteră pe care n-o ai');eq(!!go(12).slow,false,'încă nu mai rar');
+  eq(go(17).target+'|'+go(17).slow,'10 kg × 17 rep|true','la 17: aceleași repetări, coborâte rar');
+  eq(/cumperi/.test(go(17).tip),true,'motivul e spus');
+  var a=C.accessoryRec({rows:R(17),name:'Goblet squat',target:'8–12',week:4,today:'17.12.2026',equip:['gantere'],nearOf:top});
+  eq(a.type+'|'+a.slow+'|'+a.targetStr,'over_top|true|17 rep × 10 kg','la fel la accesorii');
+})();
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);

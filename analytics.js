@@ -762,8 +762,9 @@ function swapAlternatives(db,cur,o){
     if(x.id===cur.id||pats.indexOf(x.pattern)<0||used[x.name])return false;
     for(var i=0;i<x.equipment.length;i++)if(avail.indexOf(x.equipment[i])<0)return false;
     if(x.gymOnly&&!o.gym)return false;
+    if(o.flat?o.flat(x):x.flatOnly)return false; // v223: banca nu se ridică; altfel, variantele pentru banca dreaptă n-au rost
     if(o.beginner&&(x.level>1||x.risky))return false;
-    if(o.star&&!x.starEligible)return false;
+    if(o.star&&!x.starEligible&&!(o.flat&&x.flatStar))return false;
     // v175: ce e deja în altă zi a săptămânii nu se oferă (un exercițiu apare o singură dată pe săptămână); se întoarce
     // separat, în `elsewhere`, ca ecranul să poată spune de ce lipsește
     if(week[x.name]){elsewhere.push({ex:x,where:week[x.name]});return false;}
@@ -1672,7 +1673,7 @@ function startProfile(ans,old){
   return {
     sex:ok?old.sex:'N',age:ok?age:30,height:ok?h:170,weight:ok?w:70,bodySet:ok?1:0,
     experience:ans.experience==='intermediar'?'intermediar':'incepator',
-    equipment:eq,hasBara:eq==='home_min'&&!!ans.hasBara,
+    equipment:eq,hasBara:eq==='home_min'&&!!ans.hasBara,flatBench:eq==='home_min'&&!!ans.flatBench,
     days:list.length,dayList:list,goal:goal,
     emphasis:old.emphasis==='glute'?'glute':'echilibrat',morningRoutine:old.morningRoutine!==false
   };
@@ -1754,6 +1755,7 @@ var _plCache={};
 // specificația plateSpec(gear, ends) = {list, counts:{mărime: câte bucăți ai}, ends: câte capete se încarcă odată}
 // (2 = o bară sau o ganteră, 4 = două gantere). Pe un capăt intră cel mult floor(bucăți / capete) din fiecare mărime.
 function plSpec(plates){
+  if(plates&&plates.set)return {list:[],lim:{},counts:null,ends:2,limited:false,set:plates.set,key:''}; // v223: greutăți întregi (gantere fixe bifate)
   if(plates&&!Array.isArray(plates)&&Array.isArray(plates.list)){
     var ends=Math.max(2,parseInt(plates.ends,10)||2),c=plates.counts||{},lim={},key=[];
     var list=plates.list.slice().sort(function(a,b){return b-a;});
@@ -1794,6 +1796,7 @@ function r2(x){return Math.round(x*100)/100;}
 // Greutatea totală kg pe o bază (bara sau mânerul) → {per: discurile de pe o parte, exact, under (sub bază)}
 function plateLoad(kg,base,plates){
   kg=parseFloat(kg)||0;base=parseFloat(base)||0;var sp=plSpec(plates);
+  if(sp.set){var sn=setNear(kg,sp.set);return {per:[],exact:sp.set.indexOf(r2(kg))>=0,under:kg<sp.set[0],kg:sn.down};}
   if(kg<base-1e-9)return {per:[],exact:false,under:true,kg:base};
   var t=plateTable(sp),side=(kg-base)/2,u=Math.round(side/0.25);
   if(Math.abs(side-u*0.25)<1e-6&&u<=t.max&&t.cnt[u]<Infinity)return {per:plateList(t,u),exact:true,under:false,kg:r2(kg)};
@@ -1802,8 +1805,15 @@ function plateLoad(kg,base,plates){
 }
 // Cele mai apropiate greutăți care se pot pune: down ≤ kg (cel puțin baza), up ≥ kg (null dacă nu mai e nimic mai greu:
 // peste 600 kg sau, cu discurile numărate, peste tot ce ai)
+// v223: ganterele fixe bifate una câte una: greutatea vine din listă, nu dintr-un pas
+function setNear(kg,set){
+  var down=set[0],up=null;
+  set.forEach(function(x){if(x<=kg+1e-9)down=x;if(up==null&&x>=kg-1e-9)up=x;});
+  return {down:down,up:up};
+}
 function loadableNear(kg,base,plates){
   kg=parseFloat(kg)||0;base=parseFloat(base)||0;var sp=plSpec(plates);
+  if(sp.set)return setNear(kg,sp.set);
   var t=plateTable(sp),side=(kg-base)/2;
   if(side<=0)return {down:r2(base),up:r2(base)};
   var lo=Math.min(t.max,Math.floor(side/0.25+1e-6)),hi=Math.ceil(side/0.25-1e-6),down=0,up=null;
@@ -1816,11 +1826,12 @@ function loadStep(kg,base,plates,dir){
   kg=parseFloat(kg)||0;
   if(dir>0){var n=loadableNear(kg+0.01,base,plates);return n.up==null?kg:n.up;}
   if(kg<=base+1e-9)return r2(base);
+  if(plates&&plates.set&&kg<=plates.set[0])return plates.set[0];
   return loadableNear(kg-0.01,base,plates).down;
 }
 // Cea mai grea greutate care se poate pune cu discurile numărate (null dacă nu sunt numărate)
 function loadMax(base,plates){
-  var sp=plSpec(plates);if(!sp.limited||sp.list.some(function(p){return sp.lim[p]==null;}))return null;
+  var sp=plSpec(plates);if(sp.set)return sp.set[sp.set.length-1];if(!sp.limited||sp.list.some(function(p){return sp.lim[p]==null;}))return null;
   var s=0;sp.list.forEach(function(p){s+=p*sp.lim[p];});return r2((parseFloat(base)||0)+2*s);
 }
 // Ce discuri îți lipsesc pentru kg (doar cu discurile numărate și când kg nu iese cu ele, dar ar ieși cu mărimile tale):
@@ -1873,6 +1884,11 @@ function findWeightNext(kg,ans,step){
 }
 // Ganterele fixe: din cât în cât cresc perechile (null = nu știm)
 var DB_STEPS=[0.5,1,2,2.5],PLATE_COUNT_MAX=60;
+var FIXED_ALL=[1,2,3,4,5,6,7,8,9,10,12,14,15,16,18,20,22,24,25,26,28,30];
+function fixedClean(a){
+  var o=(a||[]).map(function(x){return r2(parseFloat(x));}).filter(function(x){return x>=0.5&&x<=80;});
+  return o.filter(function(x,i){return o.indexOf(x)===i;}).sort(function(x,y){return x-y;}).slice(0,40);
+}
 function gearClean(raw,legacyBar){
   var g=raw&&typeof raw==='object'?raw:{},lb=parseFloat(legacyBar);
   var bars=(Array.isArray(g.bars)?g.bars:[]).filter(function(b){return b&&parseFloat(b.kg)>0&&parseFloat(b.kg)<=60;}).map(function(b,i){
@@ -1884,6 +1900,8 @@ function gearClean(raw,legacyBar){
   if(!pl.length)pl=PLATES_DEFAULT.slice();
   var st=parseFloat(g.dbStep);if(DB_STEPS.indexOf(st)<0)st=null;
   var out={bars:bars,handle:h,plates:pl,dbStep:st};
+  // v223: ganterele fixe pe care le are, bifate una câte una (lipsă = nu știm sau sunt multe, ca la sală: atunci dbStep)
+  if(h===0&&Array.isArray(g.fixed)){var fx=fixedClean(g.fixed);if(fx.length)out.fixed=fx;}
   // v207: câte bucăți ai din fiecare disc (toate, nu perechi); lipsă = „destule”, ca la sală
   if(g.counts&&typeof g.counts==='object'){
     var c={};pl.forEach(function(p){var n=parseInt(g.counts[String(p)],10);c[String(p)]=n>=1?Math.min(n,PLATE_COUNT_MAX):2;});out.counts=c;
@@ -2225,7 +2243,7 @@ var API={
   startProfile:startProfile,startDaysCheck:startDaysCheck,
   chartGaps:chartGaps,rollingMean:rollingMean,weeklyPoints:weeklyPoints,chartTicks:chartTicks,chartRanges:chartRanges,
   PLATES_ALL:PLATES_ALL,PLATES_DEFAULT:PLATES_DEFAULT,plateLoad:plateLoad,loadableNear:loadableNear,loadStep:loadStep,plateSpec:plateSpec,plateShort:plateShort,loadMax:loadMax,PLATE_COUNT_MAX:PLATE_COUNT_MAX,findWeightNext:findWeightNext,gearClean:gearClean,barFor:barFor,
-  GYM_GEAR:GYM_GEAR,DB_STEPS:DB_STEPS,gearDefault:gearDefault,placeNames:placeNames,isoPlus:isoPlus,placesClean:placesClean,placeNow:placeNow,placeById:placeById,placeChoose:placeChoose,placeDaysLeft:placeDaysLeft,placeAdd:placeAdd,placeDel:placeDel,
+  GYM_GEAR:GYM_GEAR,DB_STEPS:DB_STEPS,FIXED_ALL:FIXED_ALL,gearDefault:gearDefault,placeNames:placeNames,isoPlus:isoPlus,placesClean:placesClean,placeNow:placeNow,placeById:placeById,placeChoose:placeChoose,placeDaysLeft:placeDaysLeft,placeAdd:placeAdd,placeDel:placeDel,
   MOVE_TARGET:MOVE_TARGET,MOVE_WALK:MOVE_WALK,MOVE_DAY_MAX:MOVE_DAY_MAX,moveMinutes:moveMinutes,moveWeek:moveWeek,moveWeeksOk:moveWeeksOk,returns:returns,
   FORM_BAL_AGE:FORM_BAL_AGE,FORM_PULSE:FORM_PULSE,FORM_WAIST:FORM_WAIST,formWaist:formWaist,formPulse:formPulse,formBalanceAsk:formBalanceAsk,formHistory:formHistory,formCheckDue:formCheckDue,
   SHORT_RATIO:SHORT_RATIO,shortPlanDue:shortPlanDue,energyByTraining:energyByTraining,
