@@ -1527,6 +1527,7 @@ a.rb-rowlink{box-sizing:border-box;text-decoration:none}
 .rb-exro{margin:0 0 8px;font-size:15.5px;line-height:1.4;color:var(--muted)}
 .rb-tip{margin:0 0 10px}
 .rb-bsw{display:flex;gap:8px}.rb-bsw .rb-pill{flex:1;padding-left:6px;padding-right:6px}
+.rb-ivrow{margin-top:0;border-top:0}
 .rb-warml{white-space:nowrap}
 #onboarding.show~#aziSheet{z-index:1600} /* v223: foaia „Altă greutate” deschisă din întrebările de la început */
 #onboarding.ob-first .ob-foot{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
@@ -5165,10 +5166,45 @@ var RB_WALK='<svg width="44" height="34" viewBox="0 0 44 34" fill="none" stroke=
 var _mvW=null,_mvWK='';
 function moveWeekNow(){var k=_storeVer+'|'+todayISO();if(!_mvW||_mvWK!==k){_mvW=Analytics.moveWeek(loadStore().rows,new Date());_mvWK=k;}return _mvW;}
 function moveTodayMin(){return moveWeekNow().days[todayIdx()];}
-function moveSet(dateRo,min){
+// v226 — MERSUL ÎN REPRIZE (ownerul, 23 dec 2026: „Toate șase, pe rând”): după patru săptămâni cu 150 de minute, o plimbare pe
+// săptămână poate fi 3 minute repede, 3 lejer, de cinci ori (Analytics.walkIntervals). Ocupă locul unei plimbări, nu se adaugă.
+function moveIsIv(dateRo){return loadStore().rows.some(function(r){return r.type==='miscare'&&r.date===dateRo&&r.note==='iv';});}
+function ivSt(){try{return JSON.parse(localStorage.getItem('walk_iv')||'{}')||{};}catch(e){return {};}}
+function ivSave(s){try{localStorage.setItem('walk_iv',JSON.stringify(s));}catch(e){}}
+function ivInfo(){return Analytics.walkIntervals(loadStore().rows,new Date(),ivSt());}
+// Nu se propune când ceva doare, ești răcit, ziua e ușoară, revii după pauză sau antrenorul are deja un cartonaș pe Azi
+function ivWell(){return dayMode()==='normal'&&!activePainsNow().length&&!careNow().length&&!returnNow();}
+function ivRowHtml(){
+  if(!coachTipsOn()||moveTodayMin()||!ivWell())return '';
+  var i=ivInfo();if(!i.show)return '';
+  if(!i.ever){var s=ivSt();s.wk=s.wk||[];if(s.wk.indexOf(i.mon)<0){s.wk.push(i.mon);ivSave(s);}}
+  return '<div class="rb-move rb-ivrow">'+rbRow(i.ever?'Mers în reprize':'Azi poți merge în reprize','3 minute repede, 3 lejer, de cinci ori','ivSheet()')+'</div>';
+}
+function ivSheet(){
+  var w=moveTodayMin()>0,h='<p class="sh-help">Mergi deja de câteva săptămâni, așa că o plimbare pe săptămână poate să te și întărească. Durează tot 30 de minute.</p>';
+  h+='<div class="rb-setrow first" style="margin-top:12px"><span>3 minute repede</span><span>vorbești doar pe bucăți</span></div>';
+  h+='<div class="rb-setrow"><span>3 minute lejer</span><span>îți revine respirația</span></div>';
+  h+='<div class="rb-setrow"><span>De cinci ori</span><span>30 de minute cu totul</span></div>';
+  h+='<p class="rb-pnote">Fără ceas: o melodie repede, una lejer. Prima dată poți face doar trei reprize.</p>';
+  h+='<p class="rb-pbox rb-pflow" style="margin-top:14px">Dacă ai o boală de inimă sau tensiune mare, ori revii după o pauză lungă, întreabă întâi medicul. Te oprești dacă te doare pieptul sau amețești.</p>';
+  h+='<button class="rb-primary c" style="margin-top:16px" onclick="ivDone()">'+(w?'Plimbarea de azi a fost așa':'Am mers așa')+'</button>';
+  if(ivInfo().show)h+='<button class="rb-textbtn" onclick="ivNo()">Rămân la mersul obișnuit</button>';
+  h+='<details class="ss-more"><summary>De ce ajută</summary><p class="rb-pnote">Oameni în jur de 63 de ani care au mers așa cinci luni și-au întărit coapsele cu 13–17% și au ajuns cu tensiunea mai mică. La cei care au mers într-un singur pas, schimbarea a fost mult mai mică (Nemoto 2007). Ei o făceau de cel puțin patru ori pe săptămână; o dată e începutul, nu tot efectul.</p></details>';
+  openAziSheet('Mers în reprize',h);
+}
+function ivDone(){
+  var de=moveSegN(moveWeekNow());
+  if(!moveSet(today(),moveTodayMin()||Analytics.MOVE_WALK,true))return;
+  var s=ivSt();if(s.no){delete s.no;ivSave(s);}
+  closeAziSheet(true);aziDirty=true;var w=moveWeekNow();
+  showToast('Notat: '+moveTodayMin()+' de minute, în reprize. Săptămâna asta: '+w.total+' din '+w.target+'.',null,true);
+  renderToday();animSegs(document.querySelector('#azi-content [onclick="moveSheet()"] .rb-segs'),de);
+}
+function ivNo(){var s=ivSt();s.no=1;ivSave(s);closeAziSheet(true);showToast('Bine. Îl găsești oricând la „Mișcarea săptămânii”.',null,true);renderToday();}
+function moveSet(dateRo,min,iv){
   min=Analytics.moveMinutes(min);
   var d=parseRoDate(dateRo);
-  if(min>0)return addRow({date:dateRo,day:d?DP_DAY_NAMES[(d.getDay()+6)%7]:'',type:'miscare',exercise:'min',set:'',reps:min,kg:'',note:''});
+  if(min>0)return addRow({date:dateRo,day:d?DP_DAY_NAMES[(d.getDay()+6)%7]:'',type:'miscare',exercise:'min',set:'',reps:min,kg:'',note:iv||moveIsIv(dateRo)?'iv':''});
   var st=loadStore(),ch=false;
   st.rows=st.rows.filter(function(r){var m=r.type==='miscare'&&r.date===dateRo;if(m){markDeleted(st,r);ch=true;}return !m;});
   if(ch){saveStore(st);scheduleDriveSync();}
@@ -5177,10 +5213,10 @@ function moveSet(dateRo,min){
 function moveWeekTxt(w){return w.ok?'<span>'+roCount(w.total,'minut','minute')+' săptămâna asta</span> · <span>acoperit</span>':'<span>'+w.total+' din '+w.target+' de minute săptămâna asta</span>';}
 function moveSegN(w){return Math.min(5,Math.floor(w.total/Analytics.MOVE_WALK));}
 function moveSegs(w){return rbSegs(5,moveSegN(w));}
-function aziMoveHtml(c,training){
+function aziMoveHtml(c,training,noIv){
   var w=moveWeekNow(),td=w.days[todayIdx()];
   if(training)return '<div class="rb-move">'+rbRow('Mișcare',moveWeekTxt(w),'moveSheet()')+'</div>';
-  if(!td)return '<section class="rb-block rb-bleed">'+RB_WALK+'<span onclick="moveSheet()"><b>Mersul</b><small>'+Analytics.MOVE_WALK+' de minute în pas alert</small>'+moveSegs(w)+'</span><button class="rb-pill on" onclick="moveQuick()">Am mers</button></section>';
+  if(!td)return '<section class="rb-block rb-bleed">'+RB_WALK+'<span onclick="moveSheet()"><b>Mersul</b><small>'+Analytics.MOVE_WALK+' de minute în pas alert</small>'+moveSegs(w)+'</span><button class="rb-pill on" onclick="moveQuick()">Am mers</button></section>'+(noIv?'':ivRowHtml());
   return '<section class="rb-block rb-bleed">'+RB_WALK+'<span onclick="moveSheet()"><b>Mersul</b><small><span>făcut</span> · '+moveWeekTxt(w)+'</small>'+moveSegs(w)+'</span><button class="rb-pill" onclick="moveSheet()">Văd</button></section>';
 }
 // O atingere în ziua de mers: 30 de minute pe azi (se pot potrivi din foaie)
@@ -5210,7 +5246,7 @@ function moveSheetHtml(){
   h+='<div class="rb-lab"><span>'+(di===ti?'Azi':DP_LONG[di])+'</span><span>minute de mișcare</span></div>';
   h+='<div class="rb-wbig"><button class="rb-rnd" onclick="moveStep(-5)" aria-label="Cu cinci minute mai puțin"'+(v?'':' disabled')+'>−</button><b class="rb-mvnum" data-noi18n>'+v+'</b><button class="rb-rnd" onclick="moveStep(5)" aria-label="Cu cinci minute mai mult">+</button></div>';
   h+='<div class="rb-three rb-mvq"><button class="rb-pill" onclick="moveStep(10)">+10</button><button class="rb-pill" onclick="moveStep(20)">+20</button><button class="rb-pill" onclick="moveStep(30)">+30</button></div>';
-  h+='<p class="rb-pnote">Se numără mersul alert, bicicleta, înotul, dansul: tot ce îți ridică pulsul, dar te lasă să vorbești. Plimbarea lentă nu intră.</p>';
+  h+='<p class="rb-pnote">Se numără mersul alert, bicicleta, înotul, dansul: tot ce îți ridică pulsul, dar te lasă să vorbești. Plimbarea lentă nu intră.'+(ivInfo().can?' <button class="rb-inl" onclick="aziSub(null,\'mv\');ivSheet()">Mers în reprize</button>':'')+'</p>';
   h+='<p class="rb-pnote"><b>De ce 150?</b> <span>Organizația Mondială a Sănătății recomandă cel puțin 150 de minute pe săptămână, pe lângă cele două zile de forță. Cine le face pe amândouă are cel mai mic risc de boală (Momma 2022).</span> <span>Antrenamentele cu greutăți se numără separat, în Jurnal.</span></p>';
   return h+'<button class="btn btn-ghost sh-done1" onclick="closeAziSheet()">Gata</button>';
 }
@@ -5302,7 +5338,7 @@ function renderToday(){
   else wsub=c.isRecovery?roCount(c.nEx,'activitate ușoară','activități ușoare'):(escHtml(ex.label)+' · '+roCount(c.nEx,'exercițiu','exerciții')+(/\d/.test(c.durTxt)?' · '+escHtml(c.durTxt):''));
   // v176: ziua fără antrenament e zi de mers: blocul „Mersul” vine înaintea recuperării și are el butonul plin până e bifat;
   // în zilele de antrenament, minutele săptămânii sunt un singur rând, sub antrenament
-  var mvHtml=over?'':aziMoveHtml(c,training),walkFirst=!over&&!training&&!moveTodayMin();
+  var mvHtml=over?'':aziMoveHtml(c,training,!!cardHtml),walkFirst=!over&&!training&&!moveTodayMin();
   if(!training)html+=mvHtml;
   if(ex.list.length){
     html+='<section class="rb-block cool rb-bleed">'+RB_DB+'<span><b>'+(c.isRecovery?'Recuperarea':'Antrenamentul')+'</b><small>'+wsub+'</small>'+rbSegs(Math.max(1,c.nEx),done?c.nEx:c.doneEx)+'</span>'+(mvB?'<button class="rb-pill" onclick="aziGoDate(\''+mvB.iso+'\')">Văd</button>':'<button class="rb-pill'+(done||paused||walkFirst?'':' on')+'" onclick="showTab(\'lista\')">'+(done||paused?'Văd':(started?'Continui':'Încep'))+'</button>')+'</section>';
@@ -14544,7 +14580,7 @@ function todayDateForFile(){
 }
 
 // Backup complet: jurnalul + ce face programul utilizabil pe alt telefon (program, profil, zile, înlocuiri, ciclu)
-var BACKUP_KEYS=['busy_plan','plan_wait_from','first_tips','form_done','form_dismiss','short_dismiss','bal_dismiss','morning_extra','prog_update_dismiss','week_log','cycle_log','return_skip','wk_read','ask_rate','scale_days','kcal_advice_last','rez_read','adv_mode','coach_care','backup_photos','week_plans','workout_time','supersets','superset_db2','show_goals','coach_tips','kcal_advice_until','target_overrides','stag_dismiss','nutrition_targets','custom_program','user_profile','legacy_program','training_days','training_days_temp','exercise_swaps','morning_swaps','program_cycle_start','cycles_completed','first_cycle_done','manual_deload_until','bar_weight','gear_load','ex_bar','gear_places','show_morning','app_theme','app_mode','app_lang',
+var BACKUP_KEYS=['walk_iv','busy_plan','plan_wait_from','first_tips','form_done','form_dismiss','short_dismiss','bal_dismiss','morning_extra','prog_update_dismiss','week_log','cycle_log','return_skip','wk_read','ask_rate','scale_days','kcal_advice_last','rez_read','adv_mode','coach_care','backup_photos','week_plans','workout_time','supersets','superset_db2','show_goals','coach_tips','kcal_advice_until','target_overrides','stag_dismiss','nutrition_targets','custom_program','user_profile','legacy_program','training_days','training_days_temp','exercise_swaps','morning_swaps','program_cycle_start','cycles_completed','first_cycle_done','manual_deload_until','bar_weight','gear_load','ex_bar','gear_places','show_morning','app_theme','app_mode','app_lang',
   // v167: și setările pauzei dintre seturi, felul rezumatului și propunerile refuzate (altfel pe telefonul nou le puneai din nou)
   'rest_timer_enabled','rest_timer_sec','rest_timer_sound','rest_timer_melody','rest_timer_bg','keep_screen','rez_mode','missed_dismiss','missed_later','pp_dismiss','deload_dismissed_until','kp_used',
   // v168: propunerile de nivel următor și de schimbare a accesoriilor refuzate
@@ -14739,7 +14775,7 @@ function resetAllGo(){
   sessSnapStop();
   localStorage.removeItem(STORAGE_KEY);
   // Starea derivată din jurnal (ciclu, deload, digest, backup) — altfel antrenorul ar crede că ești în săpt. 6
-  ['program_cycle_start','busy_plan','plan_wait_from','first_tips','manual_deload_until','deload_dismissed_until','digest_shown_week','last_backup_ts','cycles_completed','first_cycle_done','coach_care','plan_undo','superset_day','rez_read','kcal_advice_last','kcal_advice_until','custom_extras','week_log','cycle_log','return_skip','wk_read','randuri','rand_nu','rand_vaz'].forEach(function(k){localStorage.removeItem(k);});
+  ['program_cycle_start','walk_iv','busy_plan','plan_wait_from','first_tips','manual_deload_until','deload_dismissed_until','digest_shown_week','last_backup_ts','cycles_completed','first_cycle_done','coach_care','plan_undo','superset_day','rez_read','kcal_advice_last','kcal_advice_until','custom_extras','week_log','cycle_log','return_skip','wk_read','randuri','rand_nu','rand_vaz'].forEach(function(k){localStorage.removeItem(k);});
   showToast('Am șters ce era notat.');
   fsaAfterReset().then(function(){setTimeout(function(){location.reload();},500);});
 }

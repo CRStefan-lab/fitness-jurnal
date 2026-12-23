@@ -1854,5 +1854,17 @@ console.log('\n── Copia automată (v216): citirea fișierului și paza lui �
   eq([!!A.busyAt(p,'2026-12-14'),!!A.busyAt(p,p.until),!!A.busyAt(p,'2026-12-13'),!!A.busyAt({from:'x'},'2026-12-14'),!!A.busyAt(null,'2026-12-14')].join(),'true,true,false,false,false','cât ține');
 })();
 
+(function(){
+  console.log('\n▸ v226 — Mersul în reprize');
+  var R=function(mons,per,note){var o=[];mons.forEach(function(m){for(var i=0;i<5;i++){var d=A.fromDayNum(A.dayNum(m)+i);o.push({type:'miscare',date:d.toLocaleDateString('ro-RO',{day:'2-digit',month:'2-digit',year:'numeric'}),exercise:'min',reps:per||30,note:note||''});}});return o;};
+  var W=['2026-11-16','2026-11-23','2026-11-30','2026-12-07'],ref=new Date(2026,11,15),I=function(r,st){var x=A.walkIntervals(r,ref,st);return [x.can,x.done,x.ever,x.show].join();};
+  eq(I(R(W)),'true,false,false,true','patru săptămâni cu 150 de minute');eq(I(R(W.slice(1))),'false,false,false,false','trei: încă nu');eq(I(R(W,25)),'false,false,false,false','patru cu 125: nu');
+  eq(I(R(['2026-09-07','2026-09-14','2026-09-21','2026-09-28'])),'false,false,false,false','prea demult');
+  eq(I(R(W.concat('2026-12-14'))),'true,false,false,true','săptămâna de acum nu contează la cele patru');
+  eq(I(R(W).concat({type:'miscare',date:'14.12.2026',exercise:'min',reps:30,note:'iv'})),'true,true,true,false','făcut săptămâna asta: o dată pe săptămână');
+  eq(I([{type:'miscare',date:'10.12.2026',exercise:'min',reps:30,note:'iv'}]),'true,false,true,true','cine l-a făcut o dată îl are în fiecare săptămână');
+  eq(I(R(W),{no:1}),'true,false,false,false','refuzat: nu mai apare');eq(I(R(W),{wk:['a','b','c','d']}),'true,false,false,false','nefolosit patru săptămâni: nu mai insistă');eq(I(R(W),{wk:['a','b','c','2026-12-14']}),'true,false,false,true','rămâne toată săptămâna');
+})();
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);

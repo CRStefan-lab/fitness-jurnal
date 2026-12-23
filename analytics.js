@@ -2144,6 +2144,18 @@ function moveWeek(rows,ref){
   var total=days.reduce(function(a,b){return a+b;},0);
   return {mon:mon,days:days,total:total,target:MOVE_TARGET,left:Math.max(0,MOVE_TARGET-total),ok:total>=MOVE_TARGET};
 }
+// v226: MERSUL ÎN REPRIZE (3 minute repede, 3 lejer, de 5 ori; Nemoto 2007): pentru cine merge deja de o vreme, o dată pe
+// săptămână, în locul unei plimbări. Rândul zilei poartă note 'iv'. st = {no: a refuzat, wk: [lunile (ISO) în care s-a arătat]}.
+// → {can: patru săptămâni cu 150 de minute din ultimele opt încheiate, done: săptămâna asta l-a făcut, ever, show: îl propunem azi}
+var IV_WEEKS=4,IV_WINDOW=8,IV_SHOW=4;
+function walkIntervals(rows,ref,st){
+  var m0=mondayOf(dayNum(ref||new Date())),ok={},ever=false,done=false;st=st||{};
+  moveWeeksOk(rows).forEach(function(n){var m=mondayOf(n);if(m<m0&&m>=m0-7*IV_WINDOW)ok[m]=1;});
+  (rows||[]).forEach(function(r){if(!r||r.type!=='miscare'||r.note!=='iv')return;ever=true;var n=dayNum(r.date);if(n!=null&&mondayOf(n)===m0)done=true;});
+  var can=ever||Object.keys(ok).length>=IV_WEEKS,wk=Array.isArray(st.wk)?st.wk:[],cur=isoOfNum(m0);
+  // nefolosit după IV_SHOW săptămâni la rând: nu mai insistă (rămâne în foaia mișcării)
+  return {can:can,done:done,ever:ever,show:can&&!done&&!st.no&&(ever||wk.indexOf(cur)>=0||wk.length<IV_SHOW),mon:cur};
+}
 // Săptămânile care au ajuns la MOVE_TARGET: ziua (număr) în care s-a adunat, în ordine (insignele, v214)
 function moveWeeksOk(rows){
   var by={},out=[];
@@ -2295,7 +2307,7 @@ var API={
   chartGaps:chartGaps,rollingMean:rollingMean,weeklyPoints:weeklyPoints,chartTicks:chartTicks,chartRanges:chartRanges,
   PLATES_ALL:PLATES_ALL,PLATES_DEFAULT:PLATES_DEFAULT,plateLoad:plateLoad,loadableNear:loadableNear,loadStep:loadStep,plateSpec:plateSpec,plateShort:plateShort,loadMax:loadMax,PLATE_COUNT_MAX:PLATE_COUNT_MAX,findWeightNext:findWeightNext,firstWeight:firstWeight,gearClean:gearClean,barFor:barFor,
   GYM_GEAR:GYM_GEAR,DB_STEPS:DB_STEPS,FIXED_ALL:FIXED_ALL,gearDefault:gearDefault,placeNames:placeNames,isoPlus:isoPlus,placesClean:placesClean,placeNow:placeNow,placeById:placeById,placeChoose:placeChoose,placeDaysLeft:placeDaysLeft,placeAdd:placeAdd,placeDel:placeDel,
-  MOVE_TARGET:MOVE_TARGET,MOVE_WALK:MOVE_WALK,MOVE_DAY_MAX:MOVE_DAY_MAX,moveMinutes:moveMinutes,moveWeek:moveWeek,moveWeeksOk:moveWeeksOk,returns:returns,
+  MOVE_TARGET:MOVE_TARGET,MOVE_WALK:MOVE_WALK,MOVE_DAY_MAX:MOVE_DAY_MAX,moveMinutes:moveMinutes,moveWeek:moveWeek,walkIntervals:walkIntervals,moveWeeksOk:moveWeeksOk,returns:returns,
   FORM_BAL_AGE:FORM_BAL_AGE,FORM_PULSE:FORM_PULSE,FORM_WAIST:FORM_WAIST,formWaist:formWaist,formPulse:formPulse,formBalanceAsk:formBalanceAsk,formHistory:formHistory,formCheckDue:formCheckDue,
   SHORT_RATIO:SHORT_RATIO,shortPlanDue:shortPlanDue,energyByTraining:energyByTraining,
   weekStreak:weekStreak,returnInfo:returnInfo,RETURN_GAP:RETURN_GAP,RETURN_RESTART:RETURN_RESTART,cycleCompare:cycleCompare,usualStart:usualStart,personalMilestones:personalMilestones,
