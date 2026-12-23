@@ -1972,6 +1972,25 @@ function moveWeek(rows,ref){
   var total=days.reduce(function(a,b){return a+b;},0);
   return {mon:mon,days:days,total:total,target:MOVE_TARGET,left:Math.max(0,MOVE_TARGET-total),ok:total>=MOVE_TARGET};
 }
+// Săptămânile care au ajuns la MOVE_TARGET: ziua (număr) în care s-a adunat, în ordine (insignele, v214)
+function moveWeeksOk(rows){
+  var by={},out=[];
+  (rows||[]).forEach(function(r){if(!r||r.type!=='miscare')return;var n=dayNum(r.date);if(n!=null)by[n]=Math.min(MOVE_DAY_MAX,(by[n]||0)+moveMinutes(r.reps));});
+  var mon=null,t=0,ok=false;
+  Object.keys(by).map(Number).sort(function(a,b){return a-b;}).forEach(function(n){
+    var m=mondayOf(n);if(m!==mon){mon=m;t=0;ok=false;}
+    t+=by[n];if(!ok&&t>=MOVE_TARGET){ok=true;out.push(n);}
+  });
+  return out;
+}
+// Întoarcerile după o pauză de cel puțin RETURN_GAP zile: [{n: ziua întoarcerii, gap}], în ordine (insignele, v214)
+function returns(rows,isStrength){
+  var set={},out=[];
+  (rows||[]).forEach(function(r){if(!r||r.type!=='antrenament'||(isStrength&&!isStrength(r.exercise)))return;var n=dayNum(r.date);if(n!=null)set[n]=1;});
+  var ds=Object.keys(set).map(Number).sort(function(a,b){return a-b;});
+  for(var i=1;i<ds.length;i++)if(ds[i]-ds[i-1]>=RETURN_GAP)out.push({n:ds[i],gap:ds[i]-ds[i-1]});
+  return out;
+}
 // VERIFICAREA DE FORMĂ, la sfârșit de ciclu: trei repere de sănătate care nu țin de kilogramele ridicate.
 //  · talia sub jumătate din înălțime (NICE 2022: 0,5–0,59 = risc crescut, de la 0,6 = risc mare)
 //  · pulsul în repaus (Zhang 2016: fiecare 10 bătăi pe minut în plus ≈ 9 % risc în plus); peste 100 în repaus = de spus medicului
@@ -2079,7 +2098,7 @@ var API={
   chartGaps:chartGaps,rollingMean:rollingMean,weeklyPoints:weeklyPoints,chartTicks:chartTicks,chartRanges:chartRanges,
   PLATES_ALL:PLATES_ALL,PLATES_DEFAULT:PLATES_DEFAULT,plateLoad:plateLoad,loadableNear:loadableNear,loadStep:loadStep,plateSpec:plateSpec,plateShort:plateShort,loadMax:loadMax,PLATE_COUNT_MAX:PLATE_COUNT_MAX,findWeightNext:findWeightNext,gearClean:gearClean,barFor:barFor,
   GYM_GEAR:GYM_GEAR,DB_STEPS:DB_STEPS,gearDefault:gearDefault,placeNames:placeNames,isoPlus:isoPlus,placesClean:placesClean,placeNow:placeNow,placeById:placeById,placeChoose:placeChoose,placeDaysLeft:placeDaysLeft,placeAdd:placeAdd,placeDel:placeDel,
-  MOVE_TARGET:MOVE_TARGET,MOVE_WALK:MOVE_WALK,MOVE_DAY_MAX:MOVE_DAY_MAX,moveMinutes:moveMinutes,moveWeek:moveWeek,
+  MOVE_TARGET:MOVE_TARGET,MOVE_WALK:MOVE_WALK,MOVE_DAY_MAX:MOVE_DAY_MAX,moveMinutes:moveMinutes,moveWeek:moveWeek,moveWeeksOk:moveWeeksOk,returns:returns,
   FORM_BAL_AGE:FORM_BAL_AGE,FORM_PULSE:FORM_PULSE,FORM_WAIST:FORM_WAIST,formWaist:formWaist,formPulse:formPulse,formBalanceAsk:formBalanceAsk,formHistory:formHistory,formCheckDue:formCheckDue,
   SHORT_RATIO:SHORT_RATIO,shortPlanDue:shortPlanDue,energyByTraining:energyByTraining,
   weekStreak:weekStreak,returnInfo:returnInfo,RETURN_GAP:RETURN_GAP,RETURN_RESTART:RETURN_RESTART,cycleCompare:cycleCompare,usualStart:usualStart,personalMilestones:personalMilestones

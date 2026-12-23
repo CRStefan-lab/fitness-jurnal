@@ -69,6 +69,8 @@ var MARTI='2026-12-08T18:40:00+02:00',NOI=['02','03','05','09','10','12','16','1
   var T={
     async final(){
       var p=await open({now:'2026-12-08T21:40:00+02:00'});
+      // v214: în ziua cu insignă nouă, ea ține locul cerului (test-insigne.js); aici se verifică o zi obișnuită
+      await p.evaluate(function(){window.insDayHtml=function(){return '';};});
       await p.evaluate(function(){openSession(0);});await pana(p);
       var a=await p.evaluate(function(){mv=[];saveRIR(2);var b=[].slice.call(document.querySelectorAll('#lista-content .rb-stats b'));return {tab:curTabName,luna:mvAre('sky-orb'),stele:mvAre('sky-st'),rec:mvAre('rec'),b0:b.map(function(x){return x.textContent;}),btn:!!document.querySelector('#lista-content .rb-primary'),sec:mvAre('sec'),lant:!!document.querySelector('.rb-lant'),nrec:document.querySelectorAll('.rb-ex.rec').length};});
       assert(a.tab==='lista'&&a.btn,'finalul: ecranul și butonul sunt acolo din prima clipă',a);
