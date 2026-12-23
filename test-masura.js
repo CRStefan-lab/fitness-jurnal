@@ -38,7 +38,7 @@ var NOW='2026-12-14T18:00:00'; // luni
       localStorage.setItem('custom_program',JSON.stringify(prog));
       localStorage.setItem('program_cycle_start','2026-11-23');
       ['onboarding_done','installHintDismissed','kp_used'].forEach(function(k){localStorage.setItem(k,'1');});
-      localStorage.setItem('ask_rate','0');localStorage.setItem('coach_tips','0');
+      localStorage.setItem('first_tips','1');localStorage.setItem('ask_rate','0');localStorage.setItem('coach_tips','0');
       localStorage.setItem('app_lang',a.lang||'ro');localStorage.setItem('app_mode',a.mode||'light');
       if(a.swaps)localStorage.setItem('exercise_swaps',JSON.stringify(a.swaps));
       if(a.gear)localStorage.setItem('gear_load',JSON.stringify(a.gear));

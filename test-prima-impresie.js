@@ -98,7 +98,8 @@ var TYPES={js:'application/javascript',html:'text/html; charset=utf-8',json:'app
   assert(await p.evaluate(function(){return !!bootLa;}),'după „Încep” se vede iar dealul, apoi Planul');await p.clock.runFor(1000);
   a=await p.evaluate(function(){showTab('azi');return {c:document.querySelectorAll('#azi-content .pz-t').length,n:!!document.querySelector('.pz-c1')};});
   assert(a.c===0&&!a.n,'înainte de primul antrenament: niciun copac, nicio promisiune',a);
-  await p.evaluate(function(){showTab('lista');openSession(0);});
+  // v224: înainte de primul antrenament, o singură dată, ce e un set și încălzirea
+  await p.evaluate(function(){showTab('lista');openSession(0);document.querySelector('#aziSheet.show .rb-primary').click();});
   for(var g=0;g<90;g++){
     s=await p.evaluate(function(){var l=sessList();return {rest:sessResting(),rir:!!rirPromptEx,left:l.reduce(function(n,e,i){return n+Math.max(0,effectiveSets(e,i)-exDoneCount(e,i));},0)};});
     if(s.rir)await p.evaluate(function(){saveRIR(2);});else if(!s.left)break;else if(s.rest)await p.evaluate(function(){sessRestGo();});
