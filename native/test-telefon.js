@@ -18,6 +18,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 64e6 });
 const sh = c => { try { return adb('shell', c); } catch (e) { return String(e.stdout || '') + String(e.stderr || ''); } };
 const shot = n => fs.writeFileSync(path.join(OUT, n + '.png'), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64e6 }));
+const pixel = (x, y) => {
+  const b = execFileSync('adb', ['exec-out', 'screencap'], { maxBuffer: 64e6 }), w = b.readUInt32LE(0), h = b.readUInt32LE(4), o = b.length - w * h * 4 + ((y * h | 0) * w + (x * w | 0)) * 4;
+  return [b[o], b[o + 1], b[o + 2]];
+};
 const log = tag => sh('logcat -d -v time -s ' + tag);
 const until = async (f, ms) => { const t = Date.now(); let v; do { v = await f(); if (v) return v; await sleep(400); } while (Date.now() - t < ms); return v; };
 // Apasă pe ce scrie pe ecranul telefonului (notificări, fereastra de fișiere, întrebările Android)
@@ -30,7 +34,7 @@ const find = rx => {
   }
   return null;
 };
-// La o notificare cu ceas, uiautomator de pe Android 14 nu apucă o clipă de liniște: atunci `loc` = [x, y] din ecran
+// La o notificare cu ceas, uiautomator nu apucă o clipă de liniște: atunci `loc` = [x, y] din ecran
 const tap = async (rx, ms, loc) => {
   let p = await until(() => find(rx), ms || 10000);
   if (!p && loc) { const [w, h] = sh('wm size').match(/(\d+)x(\d+)/).slice(1).map(Number); p = [w * loc[0] | 0, h * loc[1] | 0]; }
@@ -117,8 +121,8 @@ const top = () => sh('dumpsys activity activities | grep -m1 -E "topResumedActiv
   sh('dumpsys deviceidle force-idle');
   assert(/Asleep|Dozing/.test(sh('dumpsys power | grep mWakefulness=')), 'ecranul e stins');
   const lockT = Date.now(); sh('input keyevent 224'); await sleep(1500); shot('4-ecran-blocat');
-  // pe Android 14 uiautomator nu poate citi un ecran cu un ceas care merge: acolo rămâne captura
-  if (+sh('getprop ro.build.version.sdk') >= 36) assert(await until(() => find(/^Pauză$/), 9000), 'ceasul pauzei se vede pe ecranul blocat');
+  // uiautomator nu poate citi un ecran cu un ceas care merge: mă uit dacă în locul fondului închis stă notificarea deschisă la culoare
+  const px = pixel(0.82, 0.25); assert(px.every(c => c > 200), 'ceasul pauzei se vede pe ecranul blocat', px);
   sh('input keyevent 223'); await sleep(Math.max(0, 31500 - (Date.now() - lockT)));
   let l = log('FjRest');
   const late = +((/întârziere=(-?\d+) ms/.exec(l) || [])[1] || 1e9);
@@ -133,10 +137,10 @@ const top = () => sh('dumpsys activity activities | grep -m1 -E "topResumedActiv
   section('„+15 s” din notificare');
   await page.evaluate(() => startRestTimer(false, 120)); const d0 = await page.evaluate(() => restTimerState.deadline);
   sh('input keyevent 3'); await sleep(1000); shot('5-pauza-in-alta-aplicatie'); sh('cmd statusbar expand-notifications'); await sleep(1500); shot('6-notificarea-pauzei');
-  const plus = await tap(/^\+15 s$/i, 4000, [0.206, 0.432]); await sleep(1200);
+  const plus = await tap(/^\+15 s$/i, 4000, [0.206, 0.377]); await sleep(1200);
   const d1 = await page.evaluate(() => restTimerState.deadline);
   assert(plus && d1 === d0 + 15000, 'ceasul din aplicație se mută la fel', { plus, dif: d1 - d0 });
-  const gata = await tap(/^Sunt gata$/i, 4000, [0.388, 0.432]); await sleep(1200);
+  const gata = await tap(/^Sunt gata$/i, 4000, [0.388, 0.377]); await sleep(1200);
   assert(gata && await page.evaluate(() => !restTimerState.deadline), '„Sunt gata” oprește pauza');
   sh('cmd statusbar collapse');
 
