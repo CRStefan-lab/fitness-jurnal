@@ -101,18 +101,26 @@ var TYPES={js:'application/javascript',html:'text/html; charset=utf-8',json:'app
           assert(a.hdr.b-a.hdr.t<=45,t+': antetul rămâne la fel de înalt',a.hdr);
         }
         assert(a.rec[0]==='w:50','cea mai importantă e prima',a.rec);
+        a=await p.evaluate(function(){return insAzi().map(function(x){return x.id;});});
+        assert(a.length===2&&a[1]==='w:50'&&a[0]!=='w:50','cea mai rară stă lângă rotiță, cea nouă în stânga ei',a);
         await p.shot('azi-'+n);await p.gata('azi '+n);
       }
       p=await open({zile:50});
       a=await p.evaluate(function(){mv=[];localStorage.removeItem('anim_seen');_anT={};renderToday();var x=mvAre('fr');mv=[];renderToday();return [x,mvAre('fr')];});
       assert(a[0]>0&&a[1]===0,'laurii se aprind doar prima dată când o vezi',a);
       a=await p.evaluate(function(){document.querySelector('.hdr-ins button').click();return document.getElementById('aziSheetBody').innerText;});
-      assert(/Ai venit de 50 de ori/.test(a)&&/Stă aici până pe 21 decembrie/.test(a)&&/mai ai 50/.test(a),'atinsă, își spune povestea și până când stă',a);
+      assert(/Stă aici până pe \d+ decembrie/.test(a)&&!/cea mai rară/.test(a),'cea nouă, atinsă: până când stă',a);
+      a=await p.evaluate(function(){closeAziSheet(true);document.querySelectorAll('.hdr-ins button')[1].click();return document.getElementById('aziSheetBody').innerText;});
+      assert(/Ai venit de 50 de ori/.test(a)&&/cea mai rară insignă a ta/.test(a)&&!/Stă aici până/.test(a)&&/mai ai 50/.test(a),'cea mai rară, atinsă: povestea ei și că rămâne',a);
       a=await p.evaluate(function(){[].filter.call(document.querySelectorAll('#aziSheetBody button'),function(b){return /toate insignele/.test(b.textContent);})[0].click();return {tab:curTabName,v:progSt.view,foaie:document.getElementById('aziSheet').classList.contains('show')};});
       assert(a.tab==='progres'&&a.v==='repere'&&!a.foaie,'de acolo ajungi la Repere',a);
       // două săptămâni, apoi pleacă singure
       a=await p.evaluate(function(){var w=buildAchievements().filter(function(x){return x.id==='w:50';})[0],r=[];[14,15].forEach(function(z){w.date=new Date(2026,11,8-z);r.push(insRecent().some(function(x){return x.id==='w:50';}));});return r;});
-      assert(a[0]&&!a[1],'stă două săptămâni, apoi pleacă',a);
+      assert(a[0]&&!a[1],'cea nouă stă două săptămâni, apoi pleacă',a);
+      a=await p.evaluate(function(){var o=[],L=buildAchievements();L.forEach(function(x){if(x.unlocked&&x.date)x.date=new Date(2026,9,1);});o.push(insAzi().map(function(x){return x.id;}));
+        L.forEach(function(x){if(x.w>=8)x.unlocked=false;});o.push(insAzi().length);return o;});
+      assert(a[0].join()==='w:50','fără nimic nou, sus rămâne doar cea mai rară',a);
+      assert(a[1]===0,'la început, cât n-ai niciuna rară, nu rămâne nimic',a);
       await p.gata('azi');
       p=await open({zile:0});a=await p.evaluate(sus);assert(a.ins.length===0,'fără nimic câștigat, sus nu apare nimic',a);await p.gata('azi gol');
     },

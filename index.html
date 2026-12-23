@@ -16446,8 +16446,9 @@ function insSvg(a,px,o){
   return '<svg class="ins" width="'+px+'" height="'+px+'" viewBox="0 0 120 120" font-family="inherit" aria-hidden="true">'+h+'</svg>';
 }
 function insById(id){return buildAchievements().filter(function(a){return a.id===id;})[0]||null;}
-// Pe Azi: insignele din ultimele două săptămâni, cel mult două, întâi cea mai importantă (una din fiecare fel)
-var INS_ZILE=14;
+// Pe Azi (v227, ownerul: „cele foarte rare sau greu de obținut să rămână, pentru motivare”): lângă rotiță stă mereu cea mai rară
+// (cel puțin INS_RARA săptămâni de muncă), iar în stânga ei, două săptămâni, cea mai importantă dintre cele noi. Cel mult două.
+var INS_ZILE=14,INS_RARA=8;
 function insRecent(){
   var t=Analytics.dayNum(new Date()),by={};
   buildAchievements().forEach(function(a){
@@ -16456,9 +16457,17 @@ function insRecent(){
   });
   return Object.keys(by).map(function(k){return by[k];}).sort(function(a,b){return b.w-a.w||b.date-a.date;});
 }
+function insRara(){
+  var b=null;buildAchievements().forEach(function(a){if(a.unlocked&&a.date&&!a.old&&a.w>=INS_RARA&&(!b||a.w>b.w||(a.w===b.w&&a.date>b.date)))b=a;});
+  return b;
+}
+function insAzi(){
+  var r=insRara(),n=insRecent().filter(function(a){return !r||a.id!==r.id;});
+  return r?n.slice(0,1).concat(r):n.slice(0,2);
+}
 function insAziSync(mare){
   var el=document.getElementById('hdrIns');if(!el)return;
-  var l=insRecent().slice(0,2),k=l.map(function(a){return a.id;}).join('|')+'|'+(localStorage.getItem('app_theme')||''),hdr=el.parentNode;
+  var l=insAzi(),k=l.map(function(a){return a.id;}).join('|')+'|'+(localStorage.getItem('app_theme')||''),hdr=el.parentNode;
   hdr.classList.toggle('cu-ins',l.length>0);hdr.classList.toggle('una',l.length===1);
   if(el.getAttribute('data-k')!==k){
     el.setAttribute('data-k',k);
@@ -16488,8 +16497,9 @@ function insSheet(enc,azi){
   else if(a.date)h+='<p><span>luată pe</span> '+progDate(a.date)+'</p>';
   if(a.q<1&&a.full&&!azi)h+='<p class="t"><span>Frunzele arată cât ai din drum. Cununa e plină la</span> <span>'+a.full+'</span>.</p>';
   if(azi){
-    var u=new Date(a.date);u.setDate(u.getDate()+INS_ZILE);
-    h+='<p class="t"><span>Stă aici până pe</span> '+progDate(u)+'. <span>Apoi rămâne în Progres, la Repere.</span></p>';
+    var u=new Date(a.date),rar=insRara();u.setDate(u.getDate()+INS_ZILE);
+    if(rar&&rar.id===a.id)h+='<p class="t"><span>E cea mai rară insignă a ta, așa că rămâne aici.</span> <span>Când iei una și mai grea, îi ia locul.</span></p>';
+    else h+='<p class="t"><span>Stă aici până pe</span> '+progDate(u)+'. <span>Apoi rămâne în Progres, la Repere.</span></p>';
   }
   if(!a.ex&&fam.length>1){
     var p=got.slice(-3).concat(nx&&!nx.hid?[nx]:[]);
