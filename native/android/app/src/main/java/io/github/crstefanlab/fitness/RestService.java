@@ -12,6 +12,7 @@ import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
+import android.os.Bundle;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -282,7 +283,12 @@ public class RestService extends Service {
     }
 
     private Notification running() {
+        // Android 16+: ceasul stă și sus, lângă oră, și pe ecranul blocat
+        // (Notification.EXTRA_REQUEST_PROMOTED_ONGOING)
+        Bundle live = new Bundle();
+        live.putBoolean("android.requestPromotedOngoing", true);
         return base(CH_RUN)
+            .addExtras(live)
             .setContentTitle(txt("title", "Pauză"))
             .setContentText(txt("next", ""))
             .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
@@ -294,8 +300,6 @@ public class RestService extends Service {
             .setUsesChronometer(true)
             .setChronometerCountDown(true)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-            // Android 16+: ceasul stă și sus, lângă oră, și pe ecranul blocat
-            .setRequestPromotedOngoing(true)
             .addAction(0, "+15 s", act(PLUS))
             .addAction(0, txt("skip", "Sunt gata"), act(SKIP))
             .build();

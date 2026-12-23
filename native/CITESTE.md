@@ -1,0 +1,39 @@
+# Aplicația de Android
+
+Aceleași pagini ca în browser, împachetate cu [Capacitor](https://capacitorjs.com) și legate de telefon. Versiunea din browser nu se schimbă cu nimic: **`index.html` nu știe de aplicația de Android**, legătura se face la construcție.
+
+## Cum e făcută
+
+| Unde | Ce face |
+|---|---|
+| `build-web.js` | copiază fișierele aplicației (lista `PRECACHE` din `sw.js`) în `www/`, adaugă în copie cele trei scripturi din `web/`, face melodiile pauzei din notele aplicației și ia iconița din `icons/` |
+| `web/1-telefon.js` | înaintea oricărui rând din aplicație: `localStorage`, notificările, fereastra de fișiere, trimiterea, descărcările și ecranul aprins primesc în spate telefonul |
+| `web/2-engleza.js` | engleza textelor care există doar aici |
+| `web/3-aplicatia.js` | după scriptul aplicației: îmbracă funcțiile pauzei, ale mementourilor, ale copiei automate, versiunea și textele care diferă |
+| `android/…/RestService.java` | pauza: serviciu în prim-plan (felul `health`), ceasul pe ecranul blocat, melodia peste muzica omului |
+| `android/…/Reminders.java` | mementourile, și cu aplicația închisă; se pun la loc după repornire și după o actualizare |
+| `android/…/Store.java` | jurnalul și setările: un fișier pe cheie, în dosarul privat al aplicației |
+| `android/…/FjPlugin.java` | puntea: fișierul ales, Descărcări, trimiterea, culorile barelor |
+
+Cheile `nativ_*` sunt ale telefonului: aplicația nu le vede și nu intră în copii.
+
+## Când schimbi aplicația din browser
+
+Rulează `node native/test-legaturi.js` (cere `npm ci` în `native/`). Dacă redenumești sau scoți o funcție pe care o îmbracă `web/3-aplicatia.js`, pică aici, nu pe telefonul omului. Un fișier nou al aplicației pus în `PRECACHE` ajunge singur și în aplicația de Android.
+
+## Construcția
+
+GitHub Actions (`.github/workflows/android.yml`), la fiecare push pe `claude/android*` sau de mână: verificările, varianta de probă (`.apk`), fișierul pentru Google Play (`.aab`, nesemnat) și `test-telefon.js` pe telefoane simulate. Rezultatele și capturile ajung la o versiune nepublicată a depozitului, „android-proba”.
+
+Local (cere Node 24, JDK 21 și Android SDK): `npm ci && npm run sync && cd android && ./gradlew assembleProba`.
+
+- **Versiunea** vine din `sw.js` (`fitness-vN-…`): `versionName` = N, `versionCode` = N × 100 + `-PfjRev`. Google Play cere un `versionCode` mai mare la fiecare fișier urcat.
+- **Cheia** cu care se semnează fișierul pentru Google Play nu intră niciodată în depozit (e public).
+- **Numele pachetului**, `io.github.crstefanlab.fitness`, nu se mai poate schimba după primul fișier urcat.
+- **Iconița**: dacă se schimbă fondul lui `icons/icon-maskable-512.png`, pune aceeași culoare la `iconita_fond` din `res/values/colors.xml`.
+
+## Hotărâri
+
+- **Pauza cu serviciu în prim-plan, nu cu alarmă exactă.** Voia pentru alarme exacte e refuzată din start pe Android 14+, iar cea care nu întreabă e permisă pe Google Play doar ceasurilor deșteptătoare. Android 17 oprește sunetul pornit din fundal fără un serviciu pornit de om cu aplicația pe ecran.
+- **Mementourile cu alarmă aproximativă** (`setAndAllowWhileIdle`): pot întârzia câteva minute, dar nu cer nicio voie în plus.
+- **Fără plugin-uri gata făcute**: cel de notificări cere voia pentru alarme exacte, iar cele de fișiere nu țin minte fișierul ales.
