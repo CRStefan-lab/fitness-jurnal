@@ -136,14 +136,15 @@ public class FjPlugin extends Plugin {
 
     @PluginMethod
     public void restStart(PluginCall call) {
-        Double d = call.getDouble("deadline");
-        if (d == null) {
+        // optLong, nu call.getDouble: Capacitor întoarce null la un număr întreg atât de mare
+        long d = call.getData().optLong("deadline");
+        if (d <= 0) {
             call.reject("deadline");
             return;
         }
         Intent i = new Intent()
-            .putExtra("deadline", d.longValue())
-            .putExtra("total", call.getDouble("total", 0.0).longValue())
+            .putExtra("deadline", d)
+            .putExtra("total", call.getData().optLong("total"))
             .putExtra("sound", call.getBoolean("sound", true))
             .putExtra("melody", call.getString("melody", ""));
         JSObject t = call.getObject("text", new JSObject());

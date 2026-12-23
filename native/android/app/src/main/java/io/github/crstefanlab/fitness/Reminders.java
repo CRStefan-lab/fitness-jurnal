@@ -34,9 +34,9 @@ public class Reminders extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context c, Intent it) {
-        String a = it.getAction();
-        if (FIRE.equals(a)) fire(c);
-        // repornirea telefonului, alt fus orar, versiune nouă: treptele se pun din nou
+        // FIRE, dar și repornirea telefonului, alt ceas, alt fus orar, versiune nouă: întâi ce a rămas nespus (trezirea
+        // veche se pierde când o pun pe următoarea), apoi trezirea pentru următorul
+        fire(c);
         schedule(c);
     }
 

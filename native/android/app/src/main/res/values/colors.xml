@@ -5,6 +5,4 @@
     <color name="fond_inchis">#0F1B2F</color>
     <!-- semnul mic din notificări -->
     <color name="accent">#24406F</color>
-    <!-- fondul iconiței: aceeași culoare ca marginea lui icons/icon-maskable-512.png -->
-    <color name="iconita_fond">#0B0D10</color>
 </resources>
