@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- fondul temei Bleumarin, până se încarcă aplicația -->
+    <color name="fond">#EEF1F6</color>
+    <color name="fond_inchis">#0F1B2F</color>
+    <!-- semnul mic din notificări -->
+    <color name="accent">#24406F</color>
+    <!-- fondul iconiței: aceeași culoare ca marginea lui icons/icon-maskable-512.png -->
+    <color name="iconita_fond">#0B0D10</color>
+</resources>

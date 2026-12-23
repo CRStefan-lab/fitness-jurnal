@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- @drawable/ic_app = icons/icon-maskable-512.png, copiată de native/build-web.js. O șesime de margine: iconița
+     „maskable” umple exact partea care se vede dintr-o iconiță Android (72 din 108). -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_app"
+    android:inset="16.67%" />

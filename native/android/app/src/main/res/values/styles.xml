@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/fond</item>
+        <item name="colorAccent">@color/accent</item>
+    </style>
+
+    <style name="AppTheme.Launch" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/fond</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_app_fata</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/iconita_fond</item>
+        <item name="postSplashScreenTheme">@style/AppTheme</item>
+    </style>
+
+    <!-- aspectul închis ales în aplicație (nu al telefonului): îl pune FjPlugin.paint, pentru pornirea următoare -->
+    <style name="AppTheme.Launch.Dark">
+        <item name="windowSplashScreenBackground">@color/fond_inchis</item>
+    </style>
+</resources>

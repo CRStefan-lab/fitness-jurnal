@@ -1,0 +1,20 @@
+{
+  "name": "fitness-jurnal-android",
+  "private": true,
+  "description": "Aplicația de Android: aceleași pagini ca în browser, împachetate cu Capacitor. Vezi CITESTE.md.",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "web": "node build-web.js",
+    "sync": "node build-web.js && cap sync android && node build-web.js --proba",
+    "test": "node test-legaturi.js",
+    "telefon": "node test-telefon.js"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/core": "9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1",
+    "playwright": "1.66.1"
+  }
+}
