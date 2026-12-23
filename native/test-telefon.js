@@ -116,8 +116,10 @@ const top = () => sh('dumpsys activity activities | grep -m1 -E "topResumedActiv
   sh('input keyevent 223'); await sleep(1500); // ecranul stins
   sh('dumpsys deviceidle force-idle');
   assert(/Asleep|Dozing/.test(sh('dumpsys power | grep mWakefulness=')), 'ecranul e stins');
-  sh('input keyevent 224'); await sleep(1200); shot('4-ecran-blocat'); sh('input keyevent 223');
-  await sleep(29000);
+  const lockT = Date.now(); sh('input keyevent 224'); await sleep(1500); shot('4-ecran-blocat');
+  // pe Android 14 uiautomator nu poate citi un ecran cu un ceas care merge: acolo rămâne captura
+  if (+sh('getprop ro.build.version.sdk') >= 36) assert(await until(() => find(/^Pauză$/), 9000), 'ceasul pauzei se vede pe ecranul blocat');
+  sh('input keyevent 223'); await sleep(Math.max(0, 31500 - (Date.now() - lockT)));
   let l = log('FjRest');
   const late = +((/întârziere=(-?\d+) ms/.exec(l) || [])[1] || 1e9);
   assert(/final de pauză, vizibilă=false/.test(l) && late < 1000, 'finalul vine la timp cu ecranul stins și telefonul adormit (întârziere ' + late + ' ms)', l);
