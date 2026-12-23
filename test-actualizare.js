@@ -240,6 +240,8 @@ function historyFn(d){
       sessAfterFelt();
     });
     await settle();
+    // butonul intră de jos (0,4 s): măsurat pe drum, ar părea peste file
+    await page.evaluate(function(){return Promise.all(document.getElementById('updateBanner').getAnimations().map(function(a){return a.finished;}));});
     var d=await page.evaluate(function(){
       var b=document.getElementById('updateBanner'),br=b.getBoundingClientRect(),n=document.querySelector('.bnav'),nr=n.getBoundingClientRect();
       var back=[].slice.call(document.querySelectorAll('#lista-content .rb-primary'))[0];
