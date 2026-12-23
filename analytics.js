@@ -1369,9 +1369,47 @@ function summaryList(rows,ref,isStrength,cycles){
     var it={key:'c'+c.n,kind:'cycle',n:c.n,from:fromDayNum(f),to:fromDayNum(t),due:fromDayNum(t)};
     if(t<=rn)out.ready.push(it);
   });
-  out.ready.sort(function(a,b){return (dayNum(b.due)-dayNum(a.due))||((b.kind==='period')-(a.kind==='period'));});
+  // v218: „Anul tău”: fiecare an cu cel puțin YEAR_MIN zile de antrenament, gata de la 1 ianuarie; în listă „vine” doar în decembrie
+  yearList(rows,rn,isStrength).forEach(function(o){
+    var it={key:'a'+o,kind:'year',y:o,from:new Date(o,0,1),to:new Date(o+1,0,1),due:new Date(o+1,0,1)};
+    if(dayNum(it.due)<=rn)out.ready.push(it);else if(rd.getMonth()===11)out.next.push(it);
+  });
+  var rank={year:2,period:1};
+  out.ready.sort(function(a,b){return (dayNum(b.due)-dayNum(a.due))||((rank[b.kind]||0)-(rank[a.kind]||0));});
   out.next.sort(function(a,b){return (dayNum(a.due)-dayNum(b.due))||((a.kind==='period')-(b.kind==='period'));});
   return out;
+}
+// ── v218: „ANUL TĂU” ──
+var YEAR_MIN=8,YEAR_WEEKS=3; // sub 8 zile de antrenament nu e o poveste; un an cu cel mult 3 luni se derulează pe săptămâni
+function yearDays(rows,rn,isStrength){
+  var by={};
+  (rows||[]).forEach(function(r){
+    if(!r||r.type!=='antrenament'||(isStrength&&!isStrength(r.exercise)))return;
+    var d=parseRo(r.date),n=dayNum(d);if(n==null||n>rn)return;
+    (by[d.getFullYear()]=by[d.getFullYear()]||{})[n]=1;
+  });
+  return by;
+}
+function yearList(rows,rn,isStrength){
+  var by=yearDays(rows,rn,isStrength);
+  return Object.keys(by).map(Number).filter(function(y){return Object.keys(by[y]).length>=YEAR_MIN;}).sort();
+}
+// Povestea unui an: {y, days (zile de antrenament), first (prima zi din an), start (true = primul antrenament din viață e în anul ăsta),
+// records (seturile cu record, numărate ca la insigna „Recorduri”), steps:[{t (ziua la care e privit peisajul), m (luna), n (câte
+// antrenamente până atunci, în an)}]}. Pașii: sfârșitul fiecărei luni, de la prima cu antrenament (sau de la începutul anului, dacă ai mai
+// multe luni în urmă) până în decembrie; pe săptămâni, dacă ar fi cel mult YEAR_WEEKS luni.
+function yearStory(rows,y,isStrength){
+  var by=yearDays(rows,dayNum(new Date(y,11,31)),isStrength),L=Object.keys(by[y]||{}).map(Number).sort(function(a,b){return a-b;});
+  if(!L.length)return null;
+  var start=!Object.keys(by).some(function(k){return +k<y;}),first=fromDayNum(L[0]),m0=start?first.getMonth():0,ends=[],rec=0,m,n;
+  if(12-m0>YEAR_WEEKS)for(m=m0;m<12;m++)ends.push(dayNum(new Date(y,m+1,0)));
+  else{n=L[0]-weekdayOf(L[0])+6;for(;n<dayNum(new Date(y,11,31));n+=7)ends.push(n);ends.push(dayNum(new Date(y,11,31)));}
+  (rows||[]).forEach(function(r){
+    if(r&&r.type==='antrenament'&&r.note&&String(r.note).indexOf('PR:')===0){var d=parseRo(r.date);if(d&&d.getFullYear()===y)rec++;}
+  });
+  return {y:y,days:L.length,first:first,start:start,records:rec,steps:ends.map(function(e){
+    var t=fromDayNum(e);return {t:t,m:t.getMonth(),n:L.filter(function(d){return d<=e;}).length};
+  })};
 }
 // Rezumatul de anunțat: cel mai nou necitit, venit în ultimele 14 zile
 function summaryFresh(list,read,ref,days){
@@ -2116,7 +2154,7 @@ var API={
   careClean:careClean,careNew:careNew,careEndNum:careEndNum,careGearDays:careGearDays,careGearExtend:careGearExtend,careDue:careDue,careDefer:careDefer,
   careWhen:careWhen,careSinceDays:careSinceDays,careList:careList,
   exScore:exScore,exTrend:exTrend,progressOverview:progressOverview,monthDays:monthDays,
-  addMonths:addMonths,summaryList:summaryList,summaryFresh:summaryFresh,periodSummary:periodSummary,summaryVerdict:summaryVerdict,
+  addMonths:addMonths,summaryList:summaryList,yearStory:yearStory,summaryFresh:summaryFresh,periodSummary:periodSummary,summaryVerdict:summaryVerdict,
   liftComparisons:liftComparisons,liftSeq:liftSeq,LIFT_COMPS:LIFT_COMPS,SUM_FRESH_DAYS:SUM_FRESH_DAYS,
   protPortions:protPortions,waterGlasses:waterGlasses,scaleDays:scaleDays,scaleNext:scaleNext,weightPath:weightPath,weightVerdict:weightVerdict,
   startProfile:startProfile,startDaysCheck:startDaysCheck,

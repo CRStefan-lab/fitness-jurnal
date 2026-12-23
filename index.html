@@ -2076,6 +2076,45 @@ html[data-mode="dark"],html[data-theme="contrast"]{--an-ink:var(--bg)}
 .rb-sky.pz-pag,.rb-sky.pz-pag svg.pz{height:min(330px,48vh)}
 .rb-sky .rb-back svg{width:18px;height:18px}
 .rb-sky.pz-pag{position:relative}
+/* v218: „Anul tău”: un singur desen pe tot ecranul, cu textul pe cer și butonul pe deal (blocul ANUL TĂU din script) */
+.an-p{position:relative;overflow:hidden;height:100vh;height:100dvh;min-height:0;transition:background .7s}
+.an-p>:not(.an-st){position:relative;z-index:1}
+.an-st{position:absolute;inset:0;overflow:hidden}
+.an-cam,.an-l.rb-sky,.an-stele,.an-stele svg{position:absolute;inset:0;margin:0}
+.an-l.rb-sky{left:-60px;height:auto;padding:0}
+.an-svg{position:absolute;left:60px}
+.an-l.rb-sky .an-svg svg{width:100%;height:100%}
+.an-l>i{position:absolute;left:0;right:0;bottom:0}
+.an-p[data-k="rec"] .pz-l[data-l^="ninge"],.an-merge .pz-go,.an-p[data-k="start"] .pz-go,.an-p[data-k="rec"] .sky-st,.an-p[data-k="noapte"] .sky-st{visibility:hidden}
+.an-stele{pointer-events:none}
+.an-foc g>g{transform-origin:0 0}
+.an-stele circle{fill:#F3E7C4;transform-box:fill-box;transform-origin:center}
+.an-p{--muted:color-mix(in srgb,var(--text) 82%,transparent)}
+.an-seg{flex:1;display:flex}
+.an-seg span{flex:1;display:flex;gap:4px}
+.an-p .rz-seg i{background:color-mix(in srgb,var(--text) 24%,transparent)}
+.an-p .rz-seg i.on{background:var(--text)}
+.an-p .rz-close{color:var(--text)}
+.an-p .rz-body{justify-content:flex-start;min-height:0;padding-top:clamp(16px,7vh,64px);padding-bottom:0}
+.an-p .rz-x{font-size:96px;letter-spacing:-.02em}
+.an-p .rz-s{max-width:340px}
+.an-merge .an-fin{display:none}
+.an-t{font-size:40px!important}
+.an-nota{margin:6px 0 0;font-size:16px;line-height:1.45;color:var(--text)}
+.an-ins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 6px;margin-top:22px;max-width:380px}
+.an-ins div{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.an-ins small{margin-top:6px;font-size:14px;line-height:1.2;color:var(--text)}
+.an-p .rz-bar{height:var(--jos);box-sizing:border-box;padding-top:0;padding-bottom:env(safe-area-inset-bottom,0px)}
+.an-p .rb-primary{background:#E2B540;color:#0B1A36}
+.an-p .rz-back{border:1.5px solid var(--acc);background:var(--bg);color:var(--acc)}
+.an-p.rz-night .rz-back{background:#0B1A36;border-color:#0B1A36;color:#fff}
+.an-p.rz-night .rb-pill{color:#F3F5FA;border-color:rgba(255,255,255,.5);background:none}
+html[data-theme="contrast"] .an-p .rb-primary{background:#fff;color:#000;border:2px solid #000}
+html[data-theme="contrast"] .an-p.rz-night .rz-back{background:#000;border-color:#fff}
+html[data-theme="contrast"] .an-stele circle{fill:#fff}
+.an-p:not([data-k="start"]) .rz-s span{display:inline-block}
+@media(max-height:720px){.an-ins{margin-top:12px;gap:9px 6px}.an-ins .ins{width:66px;height:66px}.an-ins small{margin-top:3px}}
+@media(max-height:620px){.an-p .rz-x{font-size:72px}.an-p .rz-num{font-size:84px}.an-p .rz-s{font-size:19px;margin:6px 0 8px}.an-t{font-size:32px!important}.an-ins{margin-top:12px;gap:8px 6px}.an-ins .ins{width:62px;height:62px}.an-ins small{margin-top:3px;font-size:13px}.an-nota{font-size:15px}}
 .pz-pag .rb-back{position:absolute;left:var(--gut);top:calc(env(safe-area-inset-top) + 12px);background:var(--bg)}
 .pz-txt{margin:18px 0 0;font-size:17px;line-height:1.5}
 /* seria de săptămâni, pe ecranul de final */
@@ -4031,14 +4070,14 @@ var SKY=(function(){
   }
   // v213: land = {st, now, rest, orto, nou, tall}: ce a crescut în peisaj (peisaj.js), pus între dealuri; fără el, desenul e cel simplu
   function scene(id,dark,bg,time,md,way,land){
-    var t=T[id]||T[''],con=id==='contrast',ly=null,tall=!!(land&&land.tall);
+    var t=T[id]||T[''],con=id==='contrast',ly=null,tall=land&&land.tall?(land.tall===true?213:land.tall):0; // cât cer se vede deasupra (v218: oricât)
     var sky=t.sky,hor=t.horizon,sun=t.sun,h=t.hills.slice(),s='';
     var cloud=dark?(con?'#5A5A5A':mix(bg,W,0.32)):'#FFFFFF',ink=dark?'#FFFFFF':'#000000';
     if(time==='seara')sky=mix(sky,t.acc,0.22);
     if(time==='noapte'){sky=con?'#111111':mix(t.acc,K,0.35);h=nightHills(t,con);}
     if(dark){sky=mix(sky,bg,0.62);hor=mix(hor,bg,0.5);sun=mix(sun,bg,0.22);h=[mix(h[0],bg,0.55),mix(h[1],bg,0.6),mix(h[2],bg,0.7)];}
     if(land){ly=Peisaj.layers({h:h,dark:dark,con:con,time:time,way:way,tall:tall,st:land.st,now:land.now,md:md,rest:land.rest,orto:land.orto,cutie:land.cutie,nou:land.nou});h=ly.hills;}
-    s+='<rect'+(tall?' y="-213" width="390" height="343"':' width="390" height="130"')+' fill="'+sky+'"/>';
+    s+='<rect'+(tall?' y="'+-tall+'" width="390" height="'+(tall+130)+'"':' width="390" height="130"')+' fill="'+sky+'"/>';
     if(time==='dimineata'||time==='seara')s+='<rect y="62" width="390" height="44" fill="'+hor+'" opacity=".8"/>';
     var sp=null;
     if(time==='noapte'){
@@ -4066,7 +4105,7 @@ var SKY=(function(){
     if(md==='usor')s+='<g opacity="'+(time==='noapte'?'.3':'1')+'"><rect width="390" height="130" fill="'+cloud+'" opacity=".4"/><rect x="-20" y="70" width="270" height="12" rx="6" fill="'+cloud+'" opacity=".8"/><rect x="170" y="88" width="260" height="10" rx="5" fill="'+cloud+'" opacity=".75"/><rect x="30" y="106" width="230" height="8" rx="4" fill="'+cloud+'" opacity=".7"/></g>';
     if(!ly&&md==='normal'&&time!=='noapte'&&!way)s+='<path class="sky-birds" d="M150 30l7-5l7 5M176 22l6-4l6 4" fill="none" stroke="'+h[2]+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
     if(way)s+=waySvg(way,h[0]);
-    return '<svg '+(ly?'class="pz" ':'')+'viewBox="'+(tall?'0 -213 390 343':'0 0 390 130')+'" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+s+'</svg>';
+    return '<svg '+(ly?'class="pz" ':'')+(tall?'data-cer="'+sky+'" data-sol="'+h[2]+'" ':'')+'viewBox="'+(tall?'0 '+-tall+' 390 '+(tall+130):'0 0 390 130')+'" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+s+'</svg>';
   }
   return {scene:scene,night:night};
 })();
@@ -4945,7 +4984,7 @@ function aziMemItems(c){
   var ih=document.getElementById('installHint');
   if(ih&&ih.classList.contains('show'))out.push({a:'Aplicația pe ecranul telefonului',b:'cum o pui acolo',f:'openInstallTip()'});
   var rzf=rzFresh();
-  if(rzf&&!c.dateOverride&&!c.dayOverride){var rza=rzAnn(rzf);out.push({a:rza[0],b:rza[1],f:'rzOpen(\''+rzf.key+'\')'});}
+  if(rzf&&rzf.kind!=='year'&&!c.dateOverride&&!c.dayOverride){var rza=rzAnn(rzf);out.push({a:rza[0],b:rza[1],f:'rzOpen(\''+rzf.key+'\')'});}
   var wkc=(!c.dateOverride&&!c.dayOverride)?weekCardItem():null;if(wkc)out.push(wkc);
   careNow().forEach(function(e){
     var b;
@@ -5000,6 +5039,7 @@ function openInstallTip(){
 })();
 // Un singur card de antrenor pe ecran (cele existente: pauză de recuperat, stagnare, tras/împins, calorii, săptămână ușoară)
 function aziCardHtml(c){
+  var an=currentWorkoutDate||currentWorkoutDay!==null?null:anulFresh();if(an)return anulCardHtml(an); // o dată pe an, până îl deschizi sau spui „Nu acum”
   var deloadSuggest=coachTipsOn()?checkAutoDeloadSuggest():null,h='';
   if(deloadSuggest){
     h='<div class="note"><strong>Corpul cere o pauză.</strong> Stagnezi la '+deloadSuggest.stagnant+' exerciții de bază'+deloadWhyTxt(deloadSuggest)+'. O săptămână ușoară acum înseamnă progres mai rapid după.';
@@ -7032,7 +7072,7 @@ function animIntors(cont,way){
 
 // 5. Rezumatul: zilele în care ai venit se fac aurii pe rând, iar cifra mare numără odată cu ele. O dată pentru fiecare rezumat.
 function animRezumat(cont){
-  if(rzSt.mode==='lung'||!rzSt.key)return;
+  if(rzSt.mode==='lung'||!rzSt.key||cont.querySelector('.an-p'))return;
   if(rzSt.pg!==1){
     var m=anQ('.rz-p.gold .rb-rec svg',cont),tot=cont.querySelector('.rz-p.warm .rz-num');
     if(!m.length&&!tot){if(cont.querySelector('.rb-bigchart')&&anOnce('rez',rzSt.key+':g',0)===0)animGrafic('#progres-content');return;}
@@ -12270,8 +12310,8 @@ function initProgres(){
   if(progSt.view!==v){v=progSt.view;document.body.classList.toggle('prog-sub',curTabName==='progres'&&v!=='main');}
   document.body.classList.toggle('rz-on',curTabName==='progres'&&v==='rezumat');
   c.innerHTML=h;
-  if(v==='rezumat'){rzCmpSync();animRezumat(c);}
-  peisajSync(c);
+  if(v==='rezumat'){rzCmpSync();animRezumat(c);}else anulStop();
+  peisajSync(c);anulGata(c);
   var on=PROG_OLD[v]||[];
   tab.querySelectorAll('.sgroup').forEach(function(g){
     var show=on.indexOf(g.id)>=0;
@@ -12453,10 +12493,11 @@ function rzCap1(s){return s.charAt(0).toUpperCase()+s.slice(1);}
 function rzTitle(it,plain){
   if(it.kind==='month')return rzCap1(new Date(it.y,it.m,1).toLocaleDateString('ro-RO',(!plain&&it.y!==new Date().getFullYear())?{month:'long',year:'numeric'}:{month:'long'}));
   if(it.kind==='cycle')return 'Ciclul '+it.n;
+  if(it.kind==='year')return '<span>Anul tău</span> <span data-noi18n>'+it.y+'</span>';
   return it.months===3?'Primele trei luni':(it.months===6?'Șase luni':(RZ_YEARS[it.months/12]||(it.months/12+' ani')));
 }
 // Anunțul: [titlul, rândul mic]
-function rzAnn(it){return it.kind==='month'?['Rezumatul lunii '+RZ_MON[it.m],'gata de citit']:(it.kind==='cycle'?['Ciclul '+it.n+' s-a încheiat','opt săptămâni · rezumatul lor']:[rzTitle(it),'rezumat · gata de citit']);}
+function rzAnn(it){return it.kind==='year'?[rzTitle(it),'cum a crescut dealul tău']:it.kind==='month'?['Rezumatul lunii '+RZ_MON[it.m],'gata de citit']:(it.kind==='cycle'?['Ciclul '+it.n+' s-a încheiat','opt săptămâni · rezumatul lor']:[rzTitle(it),'rezumat · gata de citit']);}
 function rzData(it){
   var k=it.key+'|'+_storeVer+'|'+(_progPhoto?_progPhoto.n:0);
   if(rzSt.data&&rzSt.dataK===k)return rzSt.data;
@@ -12670,6 +12711,7 @@ function rzLongHtml(it,s){
 function rzHtml(){
   var it=rzSt.key?rzItem(rzSt.key):null;
   if(!it){progSt.view='main';return progMainHtml();}
+  if(it.kind==='year')return anulHtml(it);
   var s=rzData(it);
   return rzSt.mode==='lung'?rzLongHtml(it,s):rzPagedHtml(it,s);
 }
@@ -12678,12 +12720,12 @@ function rzOpen(key){
   if(!rzItem(key))return;
   rzMarkRead(key);
   var m='pagini';try{if(localStorage.getItem('rez_mode')==='lung')m='lung';}catch(e){}
-  rzSt.key=key;rzSt.pg=0;rzSt.cmp=0;rzSt.mode=m;rzSt.data=null;
+  _anulNou=true;rzSt.key=key;rzSt.pg=0;rzSt.cmp=0;rzSt.mode=m;rzSt.data=null;
   if(typeof closeAziSheet==='function')closeAziSheet(true);
   if(curTabName!=='progres')showTab('progres');
   progGo('rezumat');
 }
-function rzPg(d){rzSt.pg+=d;animDir(d);initProgres();window.scrollTo(0,0);var x=document.querySelector('#progres-content .rz-body');if(x){x.setAttribute('tabindex','-1');try{x.focus({preventScroll:true});}catch(e){}}}
+function rzPg(d){if(/^a\d/.test(rzSt.key||''))return anulPg(d);rzSt.pg+=d;animDir(d);initProgres();window.scrollTo(0,0);var x=document.querySelector('#progres-content .rz-body');if(x){x.setAttribute('tabindex','-1');try{x.focus({preventScroll:true});}catch(e){}}}
 function rzCmp(){rzCmpGo(rzSt.cmp+1);}
 function rzMode(m){rzSt.mode=m==='lung'?'lung':'pagini';rzSt.pg=0;try{localStorage.setItem('rez_mode',rzSt.mode);}catch(e){}initProgres();window.scrollTo(0,0);}
 function rzClose(){progGo('main');}
@@ -12698,7 +12740,7 @@ function rzSectionHtml(){
   var l=rzList(),read=rzReadMap();if(!l.ready.length&&!l.next.length)return '';
   var show=rzAllShown?l.ready:l.ready.slice(0,3);
   var h='<div class="rb-lab" style="padding-top:18px"><span>Rezumate</span><span>vin singure, la termen</span></div><div class="rb-prows">';
-  show.forEach(function(it){h+=planRow('rzOpen(\''+it.key+'\')',rzTitle(it),(it.kind==='month'?'rezumatul lunii':(it.kind==='cycle'?'opt săptămâni':'rezumat'))+' · '+(read[it.key]?'citit':'gata de citit'));});
+  show.forEach(function(it){h+=planRow('rzOpen(\''+it.key+'\')',rzTitle(it),(it.kind==='month'?'rezumatul lunii':(it.kind==='cycle'?'opt săptămâni':(it.kind==='year'?'dealul tău, tot anul':'rezumat')))+' · '+(read[it.key]?'citit':'gata de citit'));});
   h+='</div>';
   if(l.ready.length>show.length)h+='<button class="rb-textbtn" onclick="rzShowAll()">Toate cele '+l.ready.length+'</button>';
   l.next.forEach(function(it,i){h+='<div class="rb-prw rz-next'+(i===l.next.length-1?' last':'')+'"><span>'+rzTitle(it)+'</span><span><span>vine pe</span> '+progDate(it.due)+'</span></div>';});
@@ -12796,6 +12838,220 @@ function rzImage(){
   setTimeout(go,1500);
   imgs.forEach(function(o){o.im.src=o.src;});
 }
+// ═══════════════════════════════════════════════════════════════
+// v218: ANUL TĂU (ownerul, 23 dec 2026: „Da toate”). De Anul Nou, dealul tău crește din nou, de la primul copac până pe 31 decembrie, cu
+// trei momente: de câte ori ai venit, insignele, recordurile. Anul trece ca o zi: pornești dimineața, te uiți ziua, insignele vin seara,
+// recordurile sunt stelele nopții, iar la miezul nopții sunt artificiile.
+// E un rezumat ca oricare altul (rzSt, cheia 'aNNNN', kind 'year'; regulile: Analytics.summaryList / yearStory), dar pe un singur desen care
+// nu se reîncarcă de la o pagină la alta. Vine o singură dată: cartonașul de pe Azi, de la 1 ianuarie, 14 zile sau până îl deschizi
+// (`rez_read`); apoi rămâne în Progres, la Rezumate. Nimic nu se salvează: totul se socotește din jurnal.
+// Ecranul e mereu în starea lui finală (anulHtml); derularea (anulCreste) o arată venind, câte o dată la fiecare deschidere (_anulNou).
+// ═══════════════════════════════════════════════════════════════
+var _anul=null,_anulK='',_anulNou=false,_anulT=[],ANUL_X0=30,ANUL_W=330,ANUL_STELE=160;
+function anulData(it){
+  var k=it.key+'|'+_storeVer+'|'+todayISO();if(_anul&&_anulK===k)return _anul;
+  var s=Analytics.yearStory(loadStore().rows,it.y,isRIRRelevant),by={};
+  var p=Analytics.periodSummary(loadStore().rows,it.from,it.to,{isStrength:isRIRRelevant,defMin:planMin()||45,sessions:anulSess(),first:rzList().first});
+  s.minutes=p.minutes;s.jump=p.jump;
+  buildAchievements().forEach(function(a){if(a.unlocked&&a.date&&!a.old&&a.date>=it.from&&a.date<it.to&&(!by[a.fam]||a.w>by[a.fam].w))by[a.fam]=a;});
+  s.ins=Object.keys(by).map(function(f){return by[f];}).sort(function(a,b){return b.w-a.w||b.date-a.date;});
+  s.pag=['start','venit'].concat(s.ins.length?['ins']:[],s.records?['rec']:[],['noapte']);
+  _anul=s;_anulK=k;return s;
+}
+function anulSess(){var o={},m=progMap();Object.keys(m).forEach(function(n){if(isRIRRelevant(n))o[n]=progSess(n);});return o;}
+// Mărimile, din ecran: desenul e puțin mai lat decât telefonul (ce crește stă între 30 și 360), dealul din față ține și butonul
+function anulDim(){
+  var W=Math.min(document.documentElement.clientWidth||innerWidth,518),k=W/ANUL_W,jos=innerHeight<620?72:92;
+  return {W:W,k:k,jos:jos,sus:Math.max(60,Math.ceil((innerHeight-jos)/k-130)+8)};
+}
+// Un strat = cerul, dealurile și pământul de sub ele, la o zi și o oră
+function anulStrat(z,time,o){
+  var D=anulDim(),l=peisajLa(z,Object.assign({tall:D.sus},o||{}));
+  if(time==='noapte')l.st=Object.assign({},l.st,{months:0}); // Carul Mare lasă cerul recordurilor
+  var h=skyHtml(time,'normal','',l),c=/data-cer="(#\w+)" data-sol="(#\w+)"/.exec(h)||['','#1C4286','#1C4286'];
+  return {cer:c[1],sol:c[2],h:'<div class="an-l rb-sky" style="background:'+c[1]+'"><div class="an-svg" style="bottom:'+(D.jos-1)+'px;width:'+Math.round(390*D.k)+'px;height:'+Math.round((D.sus+130)*D.k)+'px;margin-left:'+-Math.round(ANUL_X0*D.k)+'px">'+h+'</div><i style="height:'+D.jos+'px;background:'+c[2]+'"></i></div>'};
+}
+function anulZi(s,k){return k==='start'?(s.start?s.first:new Date(s.y,0,1)):(k==='venit'?s.steps[s.steps.length-1].t:new Date(s.y,11,k==='noapte'?31:28));}
+function anulOra(k){return {start:'dimineata',venit:'zi',ins:'seara',rec:'noapte',noapte:'noapte'}[k];}
+function anulScena(s,k){return anulStrat(anulZi(s,k),anulOra(k),{nou:k==='start'&&s.start});}
+// La început ești lângă primul copac (x = 46 în desen); de acolo te depărtezi până vezi tot dealul
+function anulCam(s,k){
+  if(k!=='start'||!s.start)return 'none';
+  var D=anulDim(),z=innerHeight<620?2.4:3.2;
+  return 'translate('+Math.round(Math.min(D.W/2-(46-ANUL_X0)*D.k*z,ANUL_X0*D.k*z))+'px,0) scale('+z+')'; // cel mult până la marginea desenului
+}
+function anulTxt(it,s,k){
+  var P=function(c,t){return '<div class="rz-cap">'+c+'</div>'+t;};
+  if(k==='start')return P('Anul tău','<h1 class="rz-x" data-noi18n>'+s.y+'</h1><p class="rz-s">'+(s.start?'<span>Primul tău copac, pe</span> '+s.first.toLocaleDateString('ro-RO',{day:'numeric',month:'long'})+'.':'Așa arăta dealul tău pe 1 ianuarie.')+'</p>');
+  if(k==='venit'){
+    var hr=rzHours(s.minutes),r=s.days%100,tail=(r>=20||r===0)?'de ori,':'ori,';
+    return P('Ai venit de','<b class="rz-num" data-noi18n>'+s.days+'</b><p class="rz-s an-fin"><span>'+tail+'</span> <span>'+hr.say+'</span></p>');
+  }
+  if(k==='ins'){
+    var l=s.ins.slice(0,6),rest=s.ins.length-l.length;
+    return P('Ai luat','<h2 class="rz-t an-t">'+progInsNr(s.ins.length)+'</h2><div class="an-ins n'+l.length+'">'+l.map(function(a){return '<div role="img" aria-label="'+escHtml(a.name)+'">'+insSvg(a,84)+'<small aria-hidden="true">'+escHtml(a.lbl)+'</small></div>';}).join('')+'</div>'+(rest>0?'<p class="an-nota">'+(rest===1?'Și încă una, în Repere.':'Și încă '+rest+', în Repere.')+'</p>':''));
+  }
+  if(k==='rec'){
+    var r2=s.records%100,un=s.records===1?'record personal.':((r2>=20||r2===0)?'de recorduri personale.':'recorduri personale.');
+    return P('Ai doborât','<b class="rz-num" data-noi18n>'+s.records+'</b><p class="rz-s"><span>'+un+'</span>'+(s.records>1&&s.records<=ANUL_STELE?' <span>Fiecare stea e unul.</span>':'')+'</p>'+(s.jump?'<p class="an-nota"><span>Cel mai mare salt:</span> <b>'+escHtml(s.jump.name)+'</b><br>'+rzJumpLead(s.jump)+'</p>':''));
+  }
+  var nou=Analytics.dayNum(new Date())-Analytics.dayNum(it.to)<14;
+  return P('<span>31 decembrie</span> <span data-noi18n>'+s.y+'</span>','<h2 class="rz-t an-t">'+(nou?'La mulți ani!':'Așa s-a încheiat anul.')+'</h2><p class="rz-s"><span>Dealul ăsta l-ai crescut</span> <span>tu, venind.</span></p><button class="rb-pill rz-pill0" onclick="anulImage()">Păstrez ca imagine</button>');
+}
+function anulBara(s,pg){
+  var N=s.pag.length;
+  return (pg>0?'<button class="rz-back" onclick="rzPg(-1)" aria-label="Pagina dinainte">'+RB_BACK+'</button>':'')+'<button class="rb-primary c" onclick="'+(pg===N-1?'rzClose()':'rzPg(1)')+'">'+(pg===N-1?'Gata':(pg===0?'Pornesc':'Mai departe'))+'</button>';
+}
+function anulSeg(s,pg){var h='<span role="img" aria-label="Pagina '+(pg+1)+' din '+s.pag.length+'">';s.pag.forEach(function(x,i){h+='<i'+(i<=pg?' class="on"':'')+'></i>';});return h+'</span>';}
+function anulHtml(it){
+  var s=anulData(it),pg=rzSt.pg=Math.max(0,Math.min(s.pag.length-1,rzSt.pg)),k=s.pag[pg],L=anulScena(s,k),D=anulDim(),n=k==='rec'||k==='noapte';
+  anulStop();
+  return '<div class="rz-p an-p rb-bleed'+(n?' rz-night':'')+'" data-k="'+k+'" style="background:'+L.cer+';--jos:'+D.jos+'px;--deal:'+Math.round(130*D.k+D.jos)+'px"><div class="an-st" aria-hidden="true"><div class="an-cam" style="transform-origin:0 calc(100% - '+D.jos+'px);transform:'+anulCam(s,k)+'">'+L.h+'</div><div class="an-stele"></div></div>'
+    +'<div class="rz-seg"><div class="an-seg">'+anulSeg(s,pg)+'</div><button class="rz-close" onclick="rzClose()">Închid</button></div><section class="rz-body">'+anulTxt(it,s,k)+'</section>'
+    +'<div class="rz-bar'+(pg>0?'':' one')+'">'+anulBara(s,pg)+'</div></div>';
+}
+// După ce ecranul e în pagină: stelele au nevoie de locul textului
+function anulGata(cont){
+  var p=cont.querySelector('.an-p');if(!p)return;
+  anulStele(p);
+  if(_anulNou){_anulNou=false;misca(p.querySelector('.pz-nou'),[{transform:'scale(.05)'},{transform:'scale(1.12)',offset:.7},{transform:'none'}],1100,500);misca(p.querySelector('.sky-orb'),[{transform:'translateY(46px)'},{transform:'none'}],1500,0,'cubic-bezier(.16,.8,.3,1)');}
+}
+function anulStop(){_anulT.forEach(clearTimeout);_anulT=[];}
+function anulDupa(ms,f){_anulT.push(setTimeout(f,ms));}
+// Mersul între pagini: desenul rămâne, peste el vine stratul nou; textul și bara se schimbă
+function anulPg(d){
+  var p=document.querySelector('#progres-content .an-p'),it=rzItem(rzSt.key);if(!p||!it)return;
+  var s=anulData(it),pg=rzSt.pg=Math.max(0,Math.min(s.pag.length-1,rzSt.pg+d)),k=s.pag[pg],n=k==='rec'||k==='noapte',cam=p.querySelector('.an-cam'),vechi=getComputedStyle(cam).transform,b=p.querySelector('.rz-body');
+  anulStop();p.classList.remove('an-merge');cam.getAnimations().forEach(function(a){a.cancel();});
+  var urca=k==='venit'&&d>0&&!anOff();
+  p.setAttribute('data-k',k);p.classList.toggle('rz-night',n);
+  p.querySelector('.an-seg').innerHTML=anulSeg(s,pg);b.innerHTML=anulTxt(it,s,k);
+  var bar=p.querySelector('.rz-bar');bar.classList.toggle('one',!pg);bar.innerHTML=anulBara(s,pg);
+  cam.style.transform=anulCam(s,k);
+  if(urca)anulCreste(p,s,vechi);
+  else{
+    anulPune(p,anulScena(s,k),700);
+    if(vechi!==getComputedStyle(cam).transform)misca(cam,[{transform:vechi},{transform:getComputedStyle(cam).transform}],900);
+    misca(b,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],420,160);
+    anulStele(p,d>0);if(d>0&&k==='noapte')anulArtificii(p);
+    if(d>0&&k==='ins')anQ('.an-ins>div',b).forEach(function(e,i){misca(e,[{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'scale(1.08)',offset:.65},{opacity:1,transform:'none'}],480,420+i*170);animLauri(e.firstChild,520+i*170,110);});
+  }
+  b.setAttribute('tabindex','-1');try{b.focus({preventScroll:true});}catch(e){}
+}
+// Stratul nou vine peste cel de dinainte; cel vechi pleacă abia când e acoperit
+function anulPune(p,L,ms){
+  var cam=p.querySelector('.an-cam'),v=[].slice.call(cam.children),t=document.createElement('div'),e;
+  t.innerHTML=L.h;e=t.firstChild;cam.appendChild(e);p.style.background=L.cer;
+  var gata=function(){v.forEach(function(x){x.remove();});if(!p.classList.contains('an-merge'))peisajSync(p);};
+  if(misca(e,[{opacity:0},{opacity:1}],ms,0,'ease-in-out'))anulDupa(ms+30,gata);else gata();
+  return e;
+}
+// Derularea: câte un strat pe lună, copacii noi cresc, cifra urcă, iar privirea se depărtează de primul copac până se vede tot dealul
+function anulCreste(p,s,vechi){
+  var S=s.steps,N=S.length,ms=Math.max(620,Math.min(1150,Math.round(10000/N))),b=p.querySelector('.rz-body'),nr=b.querySelector('.rz-num'),fin=b.querySelector('.an-fin'),cam=p.querySelector('.an-cam'),st=p.querySelector('.an-stele'),tot=ms*N;
+  var luna=document.createElement('p');luna.className='rz-s an-luna';luna.setAttribute('aria-hidden','true');b.insertBefore(luna,fin);
+  p.classList.add('an-merge');st.innerHTML='';b.setAttribute('aria-busy','true');
+  misca(cam,[{transform:vechi},{transform:'none'}],tot,0,'cubic-bezier(.45,.05,.35,1)');
+  misca(b,[{opacity:0},{opacity:1}],300);
+  nr.textContent='0';
+  var copaci={},arePe=function(e,nou){anQ('.pz-t',e).forEach(function(g){var x=g.getAttribute('data-x');if(nou&&!copaci[x])misca(g,[{transform:'scale(.05)'},{transform:'scale(1.1)',offset:.7},{transform:'none'}],Math.round(ms*.9),Math.round(ms*.15));copaci[x]=1;});};
+  arePe(cam,false);
+  var pas=function(i){
+    var x=S[i],de=i?S[i-1].n:0;
+    arePe(anulPune(p,anulStrat(x.t,'zi'),Math.round(ms*.7)),true);
+    luna.textContent=rzCap1(x.t.toLocaleDateString('ro-RO',{month:'long'}));
+    if(!i||S[i-1].m!==x.m)misca(luna,[{opacity:0},{opacity:1}],Math.round(ms*.4));
+    if(x.n>de){var t0=performance.now(),D=ms*.8,f=function(){if(!nr.isConnected||!luna.isConnected)return;var q=Math.min(1,(performance.now()-t0)/D);nr.textContent=Math.round(de+(x.n-de)*q);if(q<1)requestAnimationFrame(f);};f();}
+    if(i<N-1)anulDupa(ms,function(){pas(i+1);});
+    else anulDupa(ms,function(){
+      luna.remove();nr.textContent=s.days;p.classList.remove('an-merge');b.removeAttribute('aria-busy');peisajSync(p);
+      misca(fin,[{opacity:0},{opacity:1}],500);
+      misca(nr,[{transform:'none'},{transform:'scale(1.07)',offset:.4},{transform:'none'}],420);
+    });
+  };
+  pas(0);
+}
+// Stelele: câte recorduri, atâtea stele, în locurile libere de pe cer (nu peste text, butoane, lună sau dealuri)
+function anulStele(p,anim){
+  var c=p.querySelector('.an-stele'),k=p.getAttribute('data-k');c.innerHTML='';if(k!=='rec'&&k!=='noapte')return;
+  var it=rzItem(rzSt.key),s=anulData(it),n=Math.min(s.records,ANUL_STELE),R=p.getBoundingClientRect(),D=anulDim(),jos=R.height-D.jos-130*D.k+30*D.k;
+  var ocup=[];anQ('.rz-seg,.rz-body>*,.sky-orb',p).forEach(function(e){
+    if(e.classList.contains('sky-orb')||e.closest('.rz-seg')){ocup.push(e.getBoundingClientRect());return;}
+    var g=document.createRange();g.selectNodeContents(e);[].forEach.call(g.getClientRects(),function(q){if(q.width)ocup.push(q);});if(e.tagName==='BUTTON')ocup.push(e.getBoundingClientRect());
+  });
+  var liber=function(x,y,r){return ocup.every(function(q){return x<q.left-R.left-r||x>q.right-R.left+r||y<q.top-R.top-r||y>q.bottom-R.top+r;});};
+  var h='',m=0,i=0,X,Y,z=k==='noapte'?.62:1;
+  // același loc pentru aceeași stea: șirul nu ține de întâmplare
+  for(;m<n&&i<4000;i++){
+    X=((i*.7548776662+.31)%1)*(R.width-16)+8;Y=((i*.5698402910+.17)%1)*(jos-52)+46;
+    if(!liber(X,Y,9))continue;
+    h+='<circle cx="'+X.toFixed(1)+'" cy="'+Y.toFixed(1)+'" r="'+(m%9===0?2.7:(m%3===0?1.9:1.3))*(n>90?.85:1)+'" opacity="'+(m%9===0?1:(m%3===0?.9:.75))*z+'"/>';m++;
+  }
+  c.innerHTML='<svg width="'+R.width+'" height="'+R.height+'" viewBox="0 0 '+R.width+' '+R.height+'">'+h+'</svg>';
+  if(anim&&k==='rec'){
+    var tot=Math.min(2600,500+n*60),ce=anQ('circle',c);
+    ce.forEach(function(e,j){misca(e,[{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'scale(2.2)',offset:.5},{transform:'none'}],520,500+j/Math.max(1,n)*tot);});
+    anNumara(p.querySelector('.rz-num'),s.records,tot,500);
+  }
+}
+// La miezul nopții, cinci artificii mari, o singură dată; cele mici de peste deal rămân ale peisajului
+function anulArtificii(p){
+  if(anOff())return;
+  var R=p.getBoundingClientRect(),j=p.querySelector('.rz-body').lastElementChild.getBoundingClientRect().bottom-R.top,sus=j+50,jos=R.height-anulDim().jos-130*anulDim().k,c=p.querySelector('.an-stele'),con=document.documentElement.getAttribute('data-theme')==='contrast',h='',i,a;
+  if(jos-sus<40)sus=jos-40;
+  [[.26,.55,58,'#E2B540'],[.72,.15,72,'#F3E7C4'],[.5,.8,46,'#8FA9DA'],[.14,.05,44,'#F3E7C4'],[.84,.7,56,'#E2B540']].forEach(function(b){
+    var s='';for(i=0;i<20;i++){a=i*Math.PI/10;var o=i%2?.78:1,x=Math.cos(a),y=Math.sin(a);s+='<path d="M'+(x*b[2]*.34).toFixed(1)+' '+(y*b[2]*.34).toFixed(1)+'L'+(x*b[2]*o).toFixed(1)+' '+(y*b[2]*o).toFixed(1)+'"/>';}
+    h+='<g transform="translate('+Math.round(b[0]*R.width)+' '+Math.round(sus+b[1]*(jos-sus))+')"><g stroke="'+(con?'#fff':b[3])+'" stroke-width="2" stroke-linecap="round" opacity="0">'+s+'</g></g>';
+  });
+  c.insertAdjacentHTML('beforeend','<svg class="an-foc">'+h+'</svg>');
+  anQ('.an-foc g>g',c).forEach(function(g,i){misca(g,[{transform:'scale(.05)',opacity:0},{transform:'scale(.75)',opacity:1,offset:.28},{transform:'scale(1)',opacity:.9,offset:.55},{transform:'scale(1.08)',opacity:0}],1700,700+i*520);});
+  anulDupa(5200,function(){var f=c.querySelector('.an-foc');if(f)f.remove();});
+}
+window.addEventListener('resize',function(){var p=document.querySelector('#progres-content .an-p');if(p&&p.offsetWidth&&!p.classList.contains('an-merge')&&curTabName==='progres')initProgres();});
+// ── Cartonașul de pe Azi: o singură dată ──
+function anulFresh(){var it=rzFresh();return it&&it.kind==='year'?it:null;}
+function anulCardHtml(it){
+  return '<div class="note coach-card an-card"><strong><span>Anul tău</span> <span data-noi18n>'+it.y+'</span></strong> <span>Cum a crescut dealul tău, de la început până pe 31 decembrie. Durează un minut.</span><div class="btn-row note-btns"><button class="btn btn-acc" onclick="rzOpen(\''+it.key+'\')">Îl văd</button><button class="btn btn-ghost" onclick="anulNu(\''+it.key+'\')">Nu acum</button></div></div>';
+}
+function anulNu(key){rzMarkRead(key);showToast('Îl găsești oricând în Progres, la Rezumate.',null,true);renderToday();}
+// ── „Păstrez ca imagine”: ultima noapte, cu stelele și cele trei cifre (fără kilograme, fără nume de exerciții) ──
+function anulImage(){
+  var it=rzSt.key?rzItem(rzSt.key):null;if(!it||it.kind!=='year')return;
+  var s=anulData(it),W=1080,H=1620,sol=150,k=W/ANUL_W,T=function(x){return I18N.T(x);},F='"Atkinson Hyperlegible Next",sans-serif',con=document.documentElement.getAttribute('data-theme')==='contrast';
+  var l=peisajLa(new Date(s.y,11,31),{tall:Math.ceil((H-sol)/k-130)});l.st=Object.assign({},l.st,{months:0});
+  var w=Math.round(390*k),h=Math.round((Math.ceil((H-sol)/k-130)+130)*k),sv=skyHtml('noapte','normal','',l),c=/data-cer="(#\w+)" data-sol="(#\w+)"/.exec(sv);
+  // fără stelele de decor și fără fulgi: aici fiecare punct luminos e un record
+  var tmp=document.createElement('div');tmp.innerHTML=sv;anQ('.sky-st,[data-l^="ninge"]',tmp).forEach(function(e){e.remove();});
+  var svg=tmp.querySelector('svg');svg.setAttribute('width',w);svg.setAttribute('height',h);sv=new XMLSerializer().serializeToString(svg);
+  var im=new Image(),gata=false,draw=function(ok){
+    if(gata)return;gata=true;
+    var cv=document.createElement('canvas');cv.width=W;cv.height=H;var x=cv.getContext('2d'),ocup=[[0,120,820,900],[850,H-sol-120*k,W,H]];
+    x.fillStyle=c[1];x.fillRect(0,0,W,H);
+    if(ok)x.drawImage(im,-ANUL_X0*k,H-sol-h,w,h);
+    x.fillStyle=c[2];x.fillRect(0,H-sol-1,W,sol+1);
+    x.fillStyle=con?'#FFFFFF':'#F3E7C4';
+    for(var i=0,m=0;m<Math.min(s.records,ANUL_STELE)&&i<4000;i++){
+      var X=((i*.7548776662+.31)%1)*(W-60)+30,Y=((i*.5698402910+.17)%1)*(H-sol-100*k-60)+40;
+      if(ocup.some(function(q){return X>q[0]&&X<q[2]&&Y>q[1]&&Y<q[3];}))continue;
+      x.globalAlpha=m%3?.75:1;x.beginPath();x.arc(X,Y,m%9===0?7:(m%3===0?5:3.6),0,7);x.fill();m++;
+    }
+    x.globalAlpha=1;x.textBaseline='alphabetic';
+    var tx=function(t,y,g,px,col){x.fillStyle=col;x.font=g+' '+px+'px '+F;x.fillText(t,84,y);},alb='#F3F5FA',gri=con?'#E6E6E6':'#C3CBDA';
+    tx(T('Anul meu'),200,400,44,gri);tx(String(s.y),350,700,168,alb);
+    var y=490,r=[[s.days,s.days===1?'antrenament':(s.days%100>=20||s.days%100===0?'de antrenamente':'antrenamente')],[s.records,s.records===1?'record personal':(s.records%100>=20||s.records%100===0?'de recorduri personale':'recorduri personale')],[s.ins.length,s.ins.length===1?'insignă':(s.ins.length>=20?'de insigne':'insigne')]].filter(function(a){return a[0]>0;});
+    r.forEach(function(a){tx(String(a[0]),y+80,700,92,alb);var dx=x.measureText(String(a[0])).width;x.font='400 42px '+F;x.fillStyle=gri;x.fillText(T(a[1]),84+dx+22,y+80);y+=126;});
+    tx('Fitness Jurnal',H-60,400,34,anulLum(c[2])>.35?'#0B1A36':gri);
+    cv.toBlob(function(b){
+      if(!b){showToast('Nu am putut face imaginea.',null,true);return;}
+      var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='anul-meu-'+s.y+'.png';document.body.appendChild(a);a.click();document.body.removeChild(a);
+      setTimeout(function(){URL.revokeObjectURL(u);},1500);showToast('Imaginea e păstrată. O găsești la descărcări.',null,true);
+    },'image/png');
+  };
+  im.onload=function(){draw(true);};im.onerror=function(){draw(false);};setTimeout(function(){draw(false);},1500);
+  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sv);
+}
+function anulLum(h){var v=[1,3,5].map(function(i){return parseInt(h.substr(i,2),16)/255;});return .3*v[0]+.59*v[1]+.11*v[2];}
+
 // v136: energia și somnul în zilele antrenate față de zilele plănuite în care nu te-ai antrenat (ultimele 8 săptămâni)
 function energyVsTrainingData(){
   return Analytics.energyVsTraining(loadStore().rows.filter(function(r){return r.type!=='antrenament'||isRIRRelevant(r.exercise);}),{active:activeWeekdays(),ref:new Date(),weeks:8});

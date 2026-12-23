@@ -429,7 +429,7 @@ function layers(o){
   var night=o.time==='noapte',t=things(o.st,o),con=o.con,h1=o.h,h=t.cal.look==='iarna'&&!con?snowHills(o.h,o.dark,night):o.h;
   var grey=function(k){var v=rgb(k);v=Math.round(v[0]*.3+v[1]*.59+v[2]*.11);v=(v<16?'0':'')+v.toString(16);return '#'+v+v+v;};
   var q=con?grey:(o.dark?function(k){return mix(k,o.h[0],.22);}:function(k){return k;});
-  var c={h:h,h1:h1,n:night||o.dark||false,noapte:night,q:q,aur:con?W:q('#E2B540'),lum:con?W:'#F3E7C4',x:t.x,look:t.cal.look,month:t.cal.month,weeks:o.st.weeks,early:o.st.early,way:o.way,top:o.tall?-213:0};
+  var c={h:h,h1:h1,n:night||o.dark||false,noapte:night,q:q,aur:con?W:q('#E2B540'),lum:con?W:'#F3E7C4',x:t.x,look:t.cal.look,month:t.cal.month,weeks:o.st.weeks,early:o.st.early,way:o.way,top:o.tall?-(o.tall===true?213:o.tall):0};
   c.mid=!!(t.x.iepuras||t.x.omat||t.x.plaja||t.x.cort);
   var pre=['','','',''],back=['','','',''],put=function(r){if(r[2])back[r[0]]+=r[1];else pre[r[0]]+=r[1];};
   // copacii, de la stânga la dreapta; unul nou e auriu cât e pe ecranul de final
