@@ -270,7 +270,7 @@ assert(combos>1000,'combinații generate: '+combos);
   assert(f.stepsTarget==='8.000–10.000','fit sub 60 de ani: 8–10 mii de pași ('+f.stepsTarget+')');
   assert(G.calcNutrition(Object.assign({},base,{goal:'fit',age:60})).stepsTarget==='6.000–8.000','fit de la 60 de ani: 6–8 mii de pași');
   assert(/Menținere/.test(f.principles[0])&&!f.principles.some(function(x){return /Cântărește mâncarea|Deficit|Surplus/.test(x);}),'fit: principiile vorbesc de menținere, fără cântărit și fără deficit');
-  assert(/1\.6 g\/kg/.test(f.principles[1]),'fit: proteina din principii e 1,6 g/kg');
+  assert(/1,6 g\/kg/.test(f.principles[1]),'fit: proteina din principii e 1,6 g/kg');
   var prof={sex:'F',age:34,height:166,weight:63,experience:'incepator',equipment:'home_min',hasBara:false,days:3,morningRoutine:true};
   var pf=G.generateProgram(Object.assign({},prof,{goal:'fit'})),pr=G.generateProgram(Object.assign({},prof,{goal:'recomp'}));
   assert(pf&&!pf.errors,'fit: programul se generează');
@@ -281,6 +281,41 @@ assert(combos>1000,'combinații generate: '+combos);
   assert(bad.errors&&bad.errors.indexOf('obiectiv invalid')>=0,'obiectiv necunoscut: respins');
   var low=G.calcNutrition({sex:'F',age:75,height:150,weight:42,days:2,goal:'fit'});
   assert(low.kcal>=1200,'fit: pragul minim rămâne ('+low.kcal+')');
+})();
+// ── v232: proteina 1,6 g/kg (1,8 la „Masă musculară"), și la programele făcute înainte ──
+(function(){
+  console.log('▸ v232 — ținta de proteină');
+  var base={sex:'M',age:30,height:178,weight:78,days:3},N=function(g,o){return G.calcNutrition(Object.assign({},base,{goal:g},o||{}));};
+  assert(N('fit').protein===125&&N('slabit').protein===125&&N('recomp').protein===125,'78 kg: 125 g la formă, slăbit și tonifiere');
+  assert(N('masa').protein===140,'78 kg: 140 g la masă musculară ('+N('masa').protein+')');
+  var old={bmr:1,tdee:2350,kcal:1900,protein:172,fat:70,carbs:146,waterL:2.7,principles:['Deficit ~20% — pierdere.','Proteine la fiecare masă — 2.2 g/kg corp = 172 g/zi.','Zero calorii lichide.']},copy=JSON.stringify(old);
+  var now=G.nutritionProtNow(old,'slabit');
+  assert(now.protein===125&&now.kcal===1900&&now.carbs===146+47&&now.protKg===1.6,'program vechi: proteina coboară, caloriile rămân, diferența trece la carbohidrați ('+JSON.stringify(now)+')');
+  assert(now.principles[1]==='Proteine la fiecare masă — 1,6 g/kg corp = 125 g/zi.','principiul spune cifra nouă ('+now.principles[1]+')');
+  assert(JSON.stringify(old)===copy,'programul păstrat nu se atinge');
+  assert(G.nutritionProtNow(now,'slabit')===now,'a doua oară nu mai coboară');
+  assert(G.nutritionProtNow(N('slabit'),'slabit').protein===125,'un program nou rămâne cum e');
+  assert(G.nutritionProtNow({protein:140,carbs:200,kcal:2500},'masa').protein===140&&G.nutritionProtNow({protein:125,carbs:200,kcal:2300},'fit').protein===125,'masă și formă: neschimbate');
+  assert(G.nutritionProtNow(null,'fit')===null,'fără nutriție: nimic');
+  var ref=G.nutritionProtNow({protein:209,carbs:90,kcal:2000,principles:['x','Proteine la fiecare masă — 2.2 g/kg (pe greutatea de referință 95 kg) = 209 g/zi.']},'slabit');
+  assert(ref.principles[1]==='Proteine la fiecare masă — 1,6 g/kg (pe greutatea de referință 95 kg) = 152 g/zi.','și cu greutate de referință ('+ref.principles[1]+')');
+  var T=G.targetsProtNow,a={kcalMin:1750,kcalMax:1750,meals:4,regime:'none',protMin:172,protMax:172};
+  assert(T(a,'slabit',178,[80,78]).protMax===125&&T(a,'slabit',178,[80,78]).kcalMin===1750,'„Așa fac": proteina veche a aplicației coboară, caloriile nu');
+  assert(T({protMin:170,protMax:170},'slabit',178,[80,78]).protMin===170,'cifra pusă de om rămâne');
+  assert(T({protMin:140,protMax:172},'slabit',178,[78]).protMax===172,'intervalul pus de om rămâne');
+  assert(T({protMin:172,protMax:172,pk:1},'slabit',178,[78]).protMin===172,'salvată după v232: rămâne chiar dacă e aceeași cifră');
+  var bad=[];['M','F'].forEach(function(s){[45,60,78,95,120].forEach(function(w){[2,3,4,6].forEach(function(d){G.GOALS.forEach(function(g){
+    var n=N(g,{sex:s,weight:w,days:d});if(Math.abs(n.protein*4+n.carbs*4+n.fat*9-n.kcal)>10||n.carbs<50)bad.push([s,w,d,g].join());
+  });});});});
+  assert(!bad.length,'macro-urile = caloriile pe toate combinațiile ('+bad.slice(0,3)+')');
+  // cine e deja prea slab sau are sub 18 ani nu primește mâncare mai puțină
+  var cnt=0,cut=[];['M','F','N'].forEach(function(s){[16,17,18,30,50,65,80].forEach(function(a){for(var h=145;h<=205;h+=10)for(var w=35;w<=200;w+=5)[2,3,4,5,6].forEach(function(d){G.GOALS.forEach(function(g){
+    var n=N(g,{sex:s,age:a,height:h,weight:w,days:d}),bmi=w/(h*h/1e4),safe=bmi<18.5||a<18;cnt++;
+    if(safe&&n.kcal<n.tdee-10)cut.push([s,a,h,w,d,g].join());
+    if((safe&&(g==='slabit'||g==='recomp'))!==!!n.foodWhy)cut.push('why '+[s,a,h,w,d,g].join());
+  });});});});
+  assert(!cut.length,'nimeni prea slab sau sub 18 ani nu primește mai puțină mâncare, '+cnt+' de combinații ('+cut.slice(0,3)+')');
+  var fg=G.foodGoal;assert(fg('slabit',30,170,53).why==='sub'&&fg('slabit',30,170,54).why===''&&fg('recomp',17,170,70).why==='minor'&&fg('masa',17,170,70).goal==='masa'&&fg('masa',17,170,70).noLess,'pragurile: IMC 18,5 și 18 ani');
 })();
 // Obezitate: macro-urile nu mai explodează, rămân consecvente cu caloriile
 var ob=G.calcNutrition({sex:'M',age:40,height:175,weight:150,days:3,goal:'slabit'});

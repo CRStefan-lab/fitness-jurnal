@@ -954,9 +954,48 @@ var GOALS=['fit','slabit','recomp','masa'];
 // 2 (v175, auditul după studii): felul tragerilor, niciun exercițiu de două ori pe săptămână, spatele coapsei la 4 zile,
 // ordinea zilelor la 5 zile, intervale proprii la exercițiile fără greutate și la tracțiuni.
 var GEN=2;
+// v232: proteina pe kilogram, după obiectiv (hotărârea ownerului, 25 dec 2026). Peste ~1,6 g studiile nu mai văd câștig
+// de mușchi (Morton 2018, Nunes 2022), iar la slăbit, cu kilograme în plus, peste 1,3 g ajunge ca mușchii să se păstreze
+// (meta-analiza din 2024, Clinical Nutrition ESPEN). „Masă musculară" păstrează o mică rezervă.
+var PROT_KG={fit:1.6,slabit:1.6,recomp:1.6,masa:1.8};
+var PROT_KG_OLD={fit:1.6,slabit:2.2,recomp:2.0,masa:1.8}; // până la v231
+function protPerKg(goal){return PROT_KG.hasOwnProperty(goal)?PROT_KG[goal]:1.6;}
+function protOldPerKg(goal){return PROT_KG_OLD.hasOwnProperty(goal)?PROT_KG_OLD[goal]:2;}
+// Un program făcut înainte de v232 are în el cifra veche: proteina coboară, caloriile rămân, diferența trece la carbohidrați
+// (amândouă au 4 kcal pe gram). Întoarce o copie; programul păstrat nu se rescrie.
+function nutritionProtNow(n,goal){
+  if(!n||n.protKg||!(n.protein>0))return n;
+  var o={},k,rate=protPerKg(goal),p=Math.round(n.protein*rate/protOldPerKg(goal));
+  for(k in n)if(n.hasOwnProperty(k))o[k]=n[k];
+  o.protKg=rate;o.protein=p;o.carbs=(n.carbs||0)+n.protein-p;
+  if(Array.isArray(n.principles))o.principles=n.principles.map(function(t){
+    return String(t).replace(/^(Proteine la fiecare masă — )[\d.,]+( g\/kg.* = )\d+( g\/zi\.)$/,'$1'+String(rate).replace('.',',')+'$2'+p+'$3');
+  });
+  return o;
+}
+// Țintele puse de „Așa fac" (doar caloriile schimbate) țin și proteina socotită atunci de aplicație. Dacă cifra e chiar cea
+// veche pentru una dintre greutățile omului, coboară și ea; o cifră pusă de mână rămâne. `pk` = deja trecut prin regulă.
+function targetsProtNow(t,goal,height,weights){
+  if(!t||t.pk||t.protMin!==t.protMax)return t;
+  var h=(parseFloat(height)||0)/100,cap=h>0?Math.round(30*h*h):1e9,rate=protPerKg(goal),old=protOldPerKg(goal),hit=null;
+  if(rate===old)return t;
+  (weights||[]).forEach(function(w){w=Math.min(parseFloat(w)||0,cap);if(w>0&&Math.round(w*old)===t.protMin)hit=Math.round(w*rate);});
+  if(hit==null)return t;
+  var o={},k;for(k in t)if(t.hasOwnProperty(k))o[k]=t[k];
+  o.protMin=o.protMax=hit;o.pk=1;return o;
+}
 var GOAL_KCAL={fit:0,slabit:-0.20,recomp:-0.12,masa:0.10};
+// v232 (auditul pe toate felurile de oameni): cine e deja sub greutatea sănătoasă (IMC sub 18,5, pragul OMS) sau are sub
+// 18 ani nu primește mâncare mai puțină, orice obiectiv ar fi ales. why: 'sub' | 'minor' = obiectivul cerea deficit;
+// noLess = nici antrenorul nu propune „scoate o gustare" (contează și la menținere sau la masă).
+function foodGoal(goal,age,height,weight){
+  var h=(parseFloat(height)||0)/100,w=parseFloat(weight)||0,a=parseInt(age,10)||0;
+  var low=h>0&&w>0&&w/(h*h)<18.5,young=a>0&&a<18,cut=goal!=='fit'&&goal!=='masa';
+  return {goal:cut&&(low||young)?'fit':goal,why:cut?(low?'sub':(young?'minor':'')):'',noLess:low||young};
+}
 function calcNutrition(profile){
-  var bmr;
+  var bmr,fg=foodGoal(profile.goal,profile.age,profile.height,profile.weight);
+  if(fg.why){var pc={};Object.keys(profile).forEach(function(k){pc[k]=profile[k];});pc.goal=fg.goal;profile=pc;}
   if(profile.sex==='F'){
     bmr=10*profile.weight+6.25*profile.height-5*profile.age-161;
   }else if(profile.sex==='N'){
@@ -975,8 +1014,7 @@ function calcNutrition(profile){
   var minKcal=profile.sex==='F'?1200:(profile.sex==='N'?1350:1500);
   if(kcal<minKcal)kcal=minKcal;
   var kcalAtFloor=kcal===minKcal;
-  // la menținere ajung ~1,6 g/kg: de aici în sus proteina nu mai aduce forță sau mușchi în plus (Morton 2018)
-  var proteinPerKg={fit:1.6,slabit:2.2,recomp:2.0,masa:1.8}[profile.goal]||2.0;
+  var proteinPerKg=protPerKg(profile.goal);
   // Peste IMC 30, proteinele/grăsimile pe kg de corp total ar ieși absurde (ex. 286 g la 130 kg):
   // folosim greutatea corespunzătoare IMC 30 ca referință (masa slabă nu crește cu grăsimea)
   var hM=profile.height/100;
@@ -991,7 +1029,7 @@ function calcNutrition(profile){
   var isFit=profile.goal==='fit';
   return {
     bmr:Math.round(bmr),tdee:Math.round(tdee),kcal:kcal,
-    protein:protein,fat:fat,carbs:carbs,
+    protein:protein,fat:fat,carbs:carbs,protKg:proteinPerKg,foodWhy:fg.why,
     waterL:Math.min(4.5,Math.round(profile.weight*0.035*10)/10),
     stepsTarget:steps,
     principles:[
@@ -1000,7 +1038,7 @@ function calcNutrition(profile){
       profile.goal==='slabit'?'Deficit ~20% — pierdere ~0.5-0.8 kg/săpt. Mai rapid = pierzi mușchi.':
       profile.goal==='masa'?'Surplus ~10% — creștere lentă și curată. Mai mult = grăsime.':
       'Deficit moderat ~12% — recompoziție: pierzi grăsime, menții/crești mușchiul.',
-      'Proteine la fiecare masă — '+proteinPerKg+' g/kg'+(refW<profile.weight?' (pe greutatea de referință '+refW+' kg)':' corp')+' = '+protein+' g/zi.'
+      'Proteine la fiecare masă — '+String(proteinPerKg).replace('.',',')+' g/kg'+(refW<profile.weight?' (pe greutatea de referință '+refW+' kg)':' corp')+' = '+protein+' g/zi.'
     ].concat(isFit?[
       'Fără cântărit mâncarea: farfuria împărțită (jumătate legume, un sfert proteină, un sfert garnitură) ține echilibrul.',
       'Mersul pe jos ține inima în formă: pașii de mai sus sunt ținta ta zilnică.'
@@ -1267,7 +1305,7 @@ var API={
   targetFor:targetFor,
   byName:byName,
   NAME_ALIAS:NAME_ALIAS,
-  calcNutrition:calcNutrition,
+  calcNutrition:calcNutrition,foodGoal:foodGoal,protPerKg:protPerKg,nutritionProtNow:nutritionProtNow,targetsProtNow:targetsProtNow,
   GOALS:GOALS,
   allowedDays:allowedDays
 };

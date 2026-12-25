@@ -7,6 +7,7 @@
 //   • bilanțul săptămânii urmează aceeași măsură;
 //   • programul standard al ownerului: schimbarea obiectivului din Plan schimbă măsura, iar „M-am răzgândit” o întoarce;
 //   • greutatea la menținere: scade limpede → „adaugă o gustare”, cu cuvintele menținerii;
+//   • v232: ținta de proteină (1,6 g/kg) și la programele făcute înainte; țintele puse de mână rămân;
 //   • totul și în engleză.
 //   node test-obiectiv.js            (are nevoie de Playwright cu Chromium; SHOTS=dosar salvează și capturi)
 var fs=require('fs'),path=require('path');
@@ -143,7 +144,8 @@ function ownerRows(now){
 
     section('['+lang+'] Nutriția și Planul vorbesc despre obiectivul ales');
     // datele de corp se cer o dată, în Nutriție: le punem ca omul care le-a completat
-    await page.evaluate(function(){var p=JSON.parse(localStorage.getItem('user_profile'));p.sex='F';p.age=41;p.height=166;p.weight=64;p.bodySet=1;localStorage.setItem('user_profile',JSON.stringify(p));});
+    await page.evaluate(function(){var p=JSON.parse(localStorage.getItem('user_profile'));p.sex='F';p.age=41;p.height=166;p.weight=64;p.bodySet=1;localStorage.setItem('user_profile',JSON.stringify(p));
+      var c=JSON.parse(localStorage.getItem('custom_program'));c.nutrition=ProgramGenerator.calcNutrition({sex:'F',age:41,height:166,weight:64,days:3,goal:'fit'});localStorage.setItem('custom_program',JSON.stringify(c));});
     await reload(page);
     await page.evaluate(function(){showTab('nutritie');initNutritie();});
     var nut=await txt(page,'#nut-content');
@@ -356,6 +358,42 @@ function ownerRows(now){
     assert(wv&&wv.ask==='less'&&wv.t.indexOf(L('Ca să rămâi la greutatea de acum, scoate o gustare pe zi.','To stay at your current weight, drop one snack a day.'))>=0,'urci limpede: „scoate o gustare”',wv);
     wv=await weights(-0.01);
     assert(wv&&wv.ask===null&&wv.t.indexOf(L('Pentru ce ți-ai propus, e în regulă.',"For what you set out to do, that's fine."))>=0,'aproape pe loc: e în regulă, nu propun nimic',wv);
+
+    section('['+lang+'] v232: programul făcut înainte primește ținta de proteină de acum');
+    await page.evaluate(function(){
+      var c=JSON.parse(localStorage.getItem('custom_program')),n=c.nutrition,st=loadStore();
+      c.meta.goal='slabit';delete n.protKg;n.kcal=1900;n.protein=172;n.fat=70;n.carbs=146;n.principles[1]='Proteine la fiecare masă — 2.2 g/kg corp = 172 g/zi.';
+      c.checklist.forEach(function(x){if(x.id==='proteine')x.lbl='172g proteine';});
+      localStorage.setItem('custom_program',JSON.stringify(c));
+      var p=JSON.parse(localStorage.getItem('user_profile'));p.goal='slabit';p.sex='M';p.age=30;p.height=178;p.weight=78;p.bodySet=1;localStorage.setItem('user_profile',JSON.stringify(p));
+      st.rows=st.rows.filter(function(r){return r.type!=='masuratoare';});saveStore(st);localStorage.removeItem('nutrition_targets');
+    });
+    await reload(page);
+    var prot=function(){return page.evaluate(function(){var n=nutNums(),c=checkItems.filter(function(x){return x.id==='proteine';})[0];return {p:n.prot,k:n.kmin,por:n.por,c:c&&c.lbl,sum:n.prot*4+n.carb*4+n.fat*9};});};
+    var pr=await prot();
+    assert(pr.p===125&&pr.por===4&&pr.k===1900&&Math.abs(pr.sum-1900)<=10&&/125/.test(pr.c),'78 kg la slăbit: 125 g, 4 porții, aceleași calorii',pr);
+    await page.evaluate(function(){showTab('nutritie');initNutritie();});
+    assert(new RegExp(L('4 porții','4 portions')).test(await txt(page,'#nut-content')),'Nutriția arată 4 porții');
+    await shot(page,lang+'-9-proteina');
+    await page.evaluate(function(){nutWhySheet();});
+    why=await txt(page,'#aziSheet');
+    assert(/1[,.]6 g.*125 g/.test(why)&&why.indexOf(L('Mai multă proteină de atât nu mai aduce mușchi în plus.','More protein than that adds no extra muscle.'))>=0,'„De ce așa?”: cifra și de ce ajunge',why);
+    if(en)assert(!/[ăâîșț]/i.test(why),'în engleză fără text românesc',why);
+    await shot(page,lang+'-10-proteina-de-ce');
+    await page.evaluate(function(){closeAziSheet(true);localStorage.setItem('adv_mode','1');nutGo('vechi');});
+    await page.evaluate(function(){var d=document.getElementById('nutScienceCard');if(d)d.open=true;});
+    var sci=await txt(page,'#nutScienceCard');
+    assert(new RegExp(L('cam 1,6 g/kg corp','about 1.6 g/kg body weight')).test(sci)&&!/2[.,]2/.test(sci)&&(!en||!/[ăâîșț]/i.test(sci)),'„Știința din spatele țintelor” spune la fel',sci.slice(0,700));
+    // țintele luate cu „Așa fac" (doar caloriile) coboară și ele, cele puse de mână nu
+    await page.evaluate(function(){localStorage.removeItem('adv_mode');localStorage.setItem('nutrition_targets',JSON.stringify({kcalMin:1750,kcalMax:1750,meals:4,regime:'none',protMin:172,protMax:172}));});
+    await reload(page);pr=await prot();assert(pr.p===125&&pr.k===1750,'după „Așa fac”: 125 g, caloriile alese rămân',pr);
+    await page.evaluate(function(){localStorage.setItem('nutrition_targets',JSON.stringify({kcalMin:1750,kcalMax:1750,meals:4,regime:'none',protMin:160,protMax:180}));});
+    await reload(page);pr=await prot();assert(pr.p===170,'țintele puse de mână rămân',pr);
+    // peste IMC 30 nu mai spune „pe kilogram de corp": cifra e pe o greutate de referință
+    await page.evaluate(function(){localStorage.removeItem('nutrition_targets');nutSt.body={sex:'M',age:30,cm:178,kg:120,edit:true};});
+    await page.evaluate(function(){var c=JSON.parse(localStorage.getItem('custom_program')),p=JSON.parse(localStorage.getItem('user_profile'));p.weight=120;c.nutrition=ProgramGenerator.calcNutrition({sex:'M',age:30,height:178,weight:120,days:3,goal:'slabit'});localStorage.setItem('user_profile',JSON.stringify(p));localStorage.setItem('custom_program',JSON.stringify(c));});
+    await reload(page);await page.evaluate(function(){nutWhySheet();});why=await txt(page,'#aziSheet');
+    assert(/152 g/.test(why)&&!/kilogram/i.test(why),'120 kg: „cam 152 g pe zi”, fără o socoteală care nu iese',why);
     assert(page._errors.length===0,'fără erori în pagină',page._errors);
     await page._ctx.close();
   }

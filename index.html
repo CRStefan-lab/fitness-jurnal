@@ -2365,8 +2365,8 @@ b.innerHTML='<div class="b-land"><svg viewBox="0 -213 390 343"><path fill="'+c[0
 
   <div class="ag-st">De ce aceste numere?</div>
   <details class="ss-more nt-sci" id="nutScienceCard"><summary>Știința din spatele țintelor</summary>
-    <p><b>Proteine (1.8-2.2 g/kg corp)</b><br>
-    Meta-analiza pe 49 de studii: creșterea musculară urcă odată cu proteina până la ~1.6 g/kg, cu marjă de siguranță până la 2.2 la cei antrenați <em>(Morton 2018, Br J Sports Med)</em>. În deficit caloric ai nevoie de MAI multă — proteina e scutul mușchiului când slăbești <em>(Helms 2014)</em>. Bonus: e cel mai sățios macronutrient — ~25% din caloriile ei se ard doar digerând-o.</p>
+    <p><b>Proteine (cam 1,6 g/kg corp)</b><br>
+    Meta-analiza pe 49 de studii: mușchii și forța cresc odată cu proteina până la ~1,6 g/kg; peste, câștigul nu se mai vede <em>(Morton 2018, Br J Sports Med)</em>. La slăbit, la oamenii cu kilograme în plus, peste 1,3 g/kg ajunge ca mușchii să se păstreze <em>(meta-analiza din 2024, 47 de studii, Clinical Nutrition ESPEN)</em>. La „Masă musculară” lăsăm o mică rezervă: 1,8 g/kg. Bonus: e cel mai sățios macronutrient — ~25% din caloriile ei se ard doar digerând-o.</p>
     <p><b>Grăsimi (~0.9 g/kg — nu mai puțin)</b><br>
     Dietele foarte sărace în grăsimi (sub ~20% din calorii) scad testosteronul — hormonul care construiește mușchi, la ambele sexe <em>(Whittaker 2021, meta-analiză)</em>. Grăsimile transportă și vitaminele A, D, E, K. De-asta nu-ți dăm niciodată sub acest prag.</p>
     <p><b>Carbohidrați (restul caloriilor)</b><br>
@@ -3147,8 +3147,10 @@ var customMeta=null;
     schedule=p.schedule.map(function(exDay,i){
       return {day:DAY_NAMES[i],nutType:'auto',exDay:exDay};
     });
-    customNutrition=p.nutrition||null;
     customMeta=p.meta||null;
+    // v232: proteina după regula de acum, și la programele făcute înainte (programul păstrat nu se rescrie)
+    customNutrition=(window.ProgramGenerator&&ProgramGenerator.nutritionProtNow)?ProgramGenerator.nutritionProtNow(p.nutrition,customMeta&&customMeta.goal)||null:(p.nutrition||null);
+    if(customNutrition&&p.nutrition&&customNutrition.protein!==p.nutrition.protein)checkItems.forEach(function(c){if(c.id==='proteine')c.lbl=''+customNutrition.protein+'g proteine';});
     isCustomProgram=true;
   }catch(e){console.error('applyCustomProgram failed',e);}
 })();
@@ -10254,6 +10256,12 @@ function missedDismiss(date){
 // v135: TRENDUL GREUTĂȚII → CALORII. Analytics.kcalAdvice pe 21 de zile față de zona obiectivului; „Aplică" schimbă
 // țintele (nutrition_targets), „Nu acum" amână; ambele: o nouă propunere abia după 14 zile (kcal_advice_until).
 function nutGoal(){var p=getProfile();return isCustomProgram?((customMeta&&customMeta.goal)||p.goal||'recomp'):((p.goalPicked&&p.goal)||'recomp');}
+// v232: obiectivul după care se socotește MÂNCAREA: deficitul nu se dă sub greutatea sănătoasă sau sub 18 ani (ProgramGenerator.foodGoal)
+function nutFood(){
+  var g=nutGoal(),p=getProfile(),lw=nutLastW();
+  if(!window.ProgramGenerator||!ProgramGenerator.foodGoal||!nutBodyOk())return {goal:g,why:'',noLess:false};
+  return ProgramGenerator.foodGoal(g,p.age,p.height,(lw&&lw.w)||p.weight);
+}
 function nutKcalRange(){
   var own=localStorage.getItem('nutrition_targets'),t=getNutTargets();
   if(t&&(own||!isCustomProgram))return {min:t.kcalMin,max:t.kcalMax};
@@ -10264,13 +10272,15 @@ function kcalAdviceNow(ignorePause){
   if(!ignorePause){try{var u=localStorage.getItem('kcal_advice_until');if(u&&u>=todayISO())return null;}catch(e){}}
   if(isCustomProgram&&customNutrition)refreshNutritionFromWeight();
   var k=nutKcalRange();if(!k)return null;
-  return Analytics.kcalAdvice({points:nutWeights(),ref:new Date(),goal:nutGoal(),sex:getProfile().sex,kcalMin:k.min,kcalMax:k.max});
+  var fd=nutFood();
+  return Analytics.kcalAdvice({points:nutWeights(),ref:new Date(),goal:fd.goal,noLess:fd.noLess,sex:getProfile().sex,kcalMin:k.min,kcalMax:k.max});
 }
 function kcalPause(){try{localStorage.setItem('kcal_advice_until',isoPlus(14));}catch(e){}}
 function kcalApply(min,max,quiet){
   var t=getNutTargets(),own=localStorage.getItem('nutrition_targets');
   var base=(t&&(own||!isCustomProgram))?JSON.parse(JSON.stringify(t)):{meals:4,regime:'none',protMin:(customNutrition&&customNutrition.protein)||140,protMax:(customNutrition&&customNutrition.protein)||160};
   base.kcalMin=min;base.kcalMax=max;
+  base.pk=1; // proteina e deja pe regula din v232 (vezi nutTargetsProtInit)
   localStorage.setItem('nutrition_targets',JSON.stringify(base));
   applyNutTargetsToChecklist();kcalPause();
   if(!quiet)showToast('Ținte noi: '+min.toLocaleString('ro-RO')+'–'+max.toLocaleString('ro-RO')+' kcal/zi','var(--green)');
@@ -10973,12 +10983,12 @@ function renderNutritionAuto(){
   }
   html+=nutWeightTile();
   document.getElementById('nutMeals').innerHTML=html;
-  document.getElementById('nutNote').innerHTML=(customMeta&&customMeta.goalNotes)?'<div class="note-box">'+String(customMeta.goalNotes).replace(EMO_EDGE_RE,'')+'</div>':'';
+  document.getElementById('nutNote').innerHTML=(customMeta&&customMeta.goalNotes&&!nutFood().why)?'<div class="note-box">'+String(customMeta.goalNotes).replace(EMO_EDGE_RE,'')+'</div>':'';
   // Sincronizez regulile cu țintele calculate (o singură sursă de adevăr)
   var ruleApa=document.getElementById('ruleApa');
   if(ruleApa)ruleApa.textContent='Apă: '+n.waterL+'L pe zi (calculat pe corpul tău)';
   // v174: la „Formă și sănătate" (menținere) regulile de slăbit, postul și cântăritul mâncării, nu se arată
-  var cutOff=nutGoal()==='fit';
+  var cutOff=nutFood().goal==='fit';
   Array.prototype.forEach.call(document.querySelectorAll('.nt-rules [data-cut]'),function(r){r.hidden=cutOff;});
 }
 
@@ -10992,11 +11002,12 @@ function refreshNutritionFromWeight(){
     .sort(function(a,b){return parseRoDate(b.date)-parseRoDate(a.date);});
   var latest=ms[0];
   customNutrition=_nutBase;
-  if(!latest||!prof.goal||!prof.height||!prof.age)return;
-  var w=parseFloat(latest.weight);
-  if(!(w>=35&&w<=300)||Math.abs(w-(parseFloat(prof.weight)||0))<0.5)return;
-  var n=ProgramGenerator.calcNutrition(Object.assign({},prof,{weight:w,days:prof.days||dayPlanCount()||4}));
-  n.basedOn={weight:w,date:latest.date};
+  if(!prof.goal||!prof.height||!prof.age)return;
+  var w=latest?parseFloat(latest.weight):0,pw=parseFloat(prof.weight)||0,moved=w>=35&&w<=300&&Math.abs(w-pw)>=0.5;
+  // un plan făcut înainte de v232 poate avea încă mâncare mai puțină pentru cine n-ar trebui s-o primească
+  if(!moved&&(!pw||!nutBodyOk()||(_nutBase.foodWhy||'')===ProgramGenerator.foodGoal(prof.goal,prof.age,prof.height,pw).why))return;
+  var n=ProgramGenerator.calcNutrition(Object.assign({},prof,{weight:moved?w:pw,days:prof.days||dayPlanCount()||4}));
+  if(moved)n.basedOn={weight:w,date:latest.date};
   customNutrition=n;
   (checkItems||[]).forEach(function(c){
     if(c.id==='proteine'&&!localStorage.getItem('nutrition_targets'))c.lbl=''+n.protein+'g proteine';
@@ -11013,6 +11024,16 @@ var nutShowOldMeals=false;
 function getNutTargets(){
   try{var t=JSON.parse(localStorage.getItem('nutrition_targets')||'null');if(t&&t.kcalMin)return t;}catch(e){}
   return isCustomProgram?null:NUT_LEGACY_DEFAULT;
+}
+// v232: țintele luate din „Așa fac" țineau proteina veche; o coborâm o singură dată, la pornire (cele puse de mână rămân)
+function nutTargetsProtInit(){
+  if(!isCustomProgram||!window.ProgramGenerator)return;
+  try{
+    var t=JSON.parse(localStorage.getItem('nutrition_targets')||'null');if(!t||t.pk)return;
+    var p=getProfile(),ws=[p.weight].concat(getMeasurements().map(function(m){return m.weight;}));
+    var n=ProgramGenerator.targetsProtNow(t,nutGoal(),p.height,ws);
+    if(n!==t)localStorage.setItem('nutrition_targets',JSON.stringify(n));
+  }catch(e){}
 }
 function nutTargetsText(t){
   return t.kcalMin.toLocaleString('ro-RO')+'–'+t.kcalMax.toLocaleString('ro-RO')+' kcal/zi · '+t.meals+' mese · '+(NUT_REGIMES[t.regime]||t.regime)+' · proteină '+t.protMin+'–'+t.protMax+' g';
@@ -11060,7 +11081,7 @@ function saveNutTargets(){
   if(!(t.kcalMin>=1000&&t.kcalMax<=5000&&t.kcalMin<=t.kcalMax)){showToast('Caloriile: între 1.000 și 5.000, minimul ≤ maximul','var(--amber)');return;}
   if(!(t.protMin>=40&&t.protMax<=400&&t.protMin<=t.protMax)){showToast('Proteinele: între 40 și 400 g, minimul ≤ maximul','var(--amber)');return;}
   if(!(t.meals>=1&&t.meals<=8)){showToast('Numărul de mese: între 1 și 8','var(--amber)');return;}
-  t.kcalMin=Math.round(t.kcalMin);t.kcalMax=Math.round(t.kcalMax);t.protMin=Math.round(t.protMin);t.protMax=Math.round(t.protMax);
+  t.pk=1;t.kcalMin=Math.round(t.kcalMin);t.kcalMax=Math.round(t.kcalMax);t.protMin=Math.round(t.protMin);t.protMax=Math.round(t.protMax);
   localStorage.setItem('nutrition_targets',JSON.stringify(t));
   applyNutTargetsToChecklist();initNutTargetsUI();aziDirty=true;
   showToast('Țintele de nutriție salvate','var(--green)');
@@ -11150,7 +11171,9 @@ function nutNums(){
   var o={goal:g,own:own,calc:false,t:null,kmin:0,kmax:0,prot:0,pmin:0,pmax:0,fat:null,carb:null,gkg:null,waterL:n?n.waterL:(w?Math.min(4.5,Math.round(w*0.035*10)/10):null)};
   if(t&&(own||!isCustomProgram)){o.t=t;o.kmin=t.kcalMin;o.kmax=t.kcalMax;o.pmin=t.protMin;o.pmax=t.protMax;o.prot=Math.round((t.protMin+t.protMax)/2);}
   if(o.t&&n){o.fat=n.fat;o.carb=Math.max(0,Math.round(((o.kmin+o.kmax)/2-o.prot*4-n.fat*9)/4));}
-  else if(n){o.calc=true;o.kmin=o.kmax=n.kcal;o.prot=o.pmin=o.pmax=n.protein;o.fat=n.fat;o.carb=n.carbs;o.gkg={fit:1.6,slabit:2.2,recomp:2.0,masa:1.8}[g]||2.0;}
+  else if(n){o.calc=true;o.kmin=o.kmax=n.kcal;o.prot=o.pmin=o.pmax=n.protein;o.fat=n.fat;o.carb=n.carbs;
+    // peste IMC 30 cifra se ia pe o greutate de referință: atunci „pe kilogram de corp" n-ar mai ieși la socoteală
+    var gk=ProgramGenerator.protPerKg(g);o.gkg=Math.abs(w*gk-n.protein)<=2?gk:null;}
   o.por=Analytics.protPortions(o.prot)||4;o.glasses=Analytics.waterGlasses(o.waterL);
   return o;
 }
@@ -11245,7 +11268,7 @@ function nutWSave(){
 // ── Drumul greutății și vorba antrenorului ──
 function nutAdvLast(){try{var u=localStorage.getItem('kcal_advice_until'),o=JSON.parse(localStorage.getItem('kcal_advice_last')||'null');return (u&&u>=todayISO()&&o&&o.a)?o:null;}catch(e){return null;}}
 function nutVerdict(){
-  var path=Analytics.weightPath(nutWeights(),new Date()),g=nutGoal(),last=nutAdvLast();
+  var path=Analytics.weightPath(nutWeights(),new Date()),g=nutFood().goal,last=nutAdvLast();
   if(!path.n)return nutLastW()?{t:'N-ai mai urcat pe cântar de ceva vreme. După câteva cântăriri îți spun încotro merge.',ask:null}:null;
   if(last)return {t:last.a==='da'?(last.dir>0?'Țin minte: o gustare în plus pe zi. Mă uit din nou peste două săptămâni.':'Țin minte: o gustare mai puțin pe zi. Mă uit din nou peste două săptămâni.'):'Rămâne cum e. Nu mai întreb două săptămâni.',ask:null};
   var adv=coachTipsOn()?kcalAdviceNow():null,v=Analytics.weightVerdict(path,g,adv);
@@ -11284,9 +11307,10 @@ function nutPathHtml(){
 // ── Foile „De ce așa?" și „Cifrele mele" ──
 function nutWhySheet(){
   var n=nutNums(),gl=planLc(planGoalLbl(n.goal));
-  var t=n.calc?'Pentru '+gl+', proteina contează cel mai mult: cam '+rbNum(n.gkg)+' g pe kilogram de corp, adică '+n.prot+' g pe zi.':'Pentru '+gl+', proteina contează cel mai mult: cam '+n.prot+' g pe zi.';
+  var t=n.gkg?'Pentru '+gl+', proteina contează cel mai mult: cam '+rbNum(n.gkg)+' g pe kilogram de corp, adică '+n.prot+' g pe zi.':'Pentru '+gl+', proteina contează cel mai mult: cam '+n.prot+' g pe zi.';
   var h=careAnswerHtml(t,roCount(n.por,'porție','porții')+' cât palma ajung. Farfuria ține restul în echilibru, fără numărat. Cântarul îmi spune dacă mănânci destul; dacă nu, schimb eu reperele.');
-  h+='<p class="rb-pnote">'+(n.calc?'Cifrele vin din studii publicate: Morton 2018 pentru proteină, formula Mifflin-St Jeor pentru energie.':'Cifra de proteină se sprijină pe studii publicate (Morton 2018).')+'</p><button class="btn btn-ghost sh-done1" onclick="closeAziSheet(true)">Am înțeles</button>';
+  var fw=NUT_WHY[nutFood().why];if(fw)h+='<p class="rb-pnote">'+fw[1]+'</p>';
+  h+='<p class="rb-pnote">'+(n.calc?'Cifrele vin din studii publicate: Morton 2018 pentru proteină, formula Mifflin-St Jeor pentru energie.</p><p class="rb-pnote">Mai multă proteină de atât nu mai aduce mușchi în plus.':'Cifra de proteină se sprijină pe studii publicate (Morton 2018).')+'</p><button class="btn btn-ghost sh-done1" onclick="closeAziSheet(true)">Am înțeles</button>';
   nutSheet('De ce aceste repere?',h);
 }
 function nutKcalTxt(n){var f=function(v){return Number(v).toLocaleString('ro-RO');};return n.kmin===n.kmax?'cam '+f(n.kmin)+' kcal pe zi':f(n.kmin)+'–'+f(n.kmax)+' kcal pe zi';}
@@ -11371,9 +11395,14 @@ function nutBodyLine(){
   if(!a||!c)return 'încă nespuse';
   return (sx==='F'?'femeie, ':(sx==='M'?'bărbat, ':''))+roCount(a,'an','ani')+', '+c+' cm';
 }
+// De ce nu urmează mâncarea obiectivul ales (v232): spus pe ecranul Nutriției și în „De ce așa?"
+var NUT_WHY={
+  sub:['Greutatea ta e deja mică pentru înălțimea ta, așa că nu-ți propun să slăbești. Vorbește și cu medicul de familie.','Caloriile te țin la greutatea de acum. Sub un indice de masă corporală de 18,5, slăbitul nu mai ajută sănătatea.'],
+  minor:['Până la 18 ani nu-ți propun să mănânci mai puțin, fiindcă încă crești. Cele trei repere ajung.','Caloriile te țin la greutatea de acum. Înainte de 18 ani, o dietă se face doar cu medicul.']
+};
 function nutMainHtml(){
-  var n=nutNums(),i,d=nutDots(),days=nutScaleDays(),ti=todayIdx(),wt=nutWToday(),isDay=days.indexOf(ti)>=0,nx=Analytics.scaleNext(days,ti),adv=advOn();
-  var h='<section class="rb-coach"><div class="rb-cap"><span>Antrenorul propune</span><span>pentru '+planLc(planGoalLbl(n.goal))+'</span></div><p class="rb-say rb-say0">'+(n.goal==='slabit'?'Trei repere pe zi. Cu farfuria împărțită așa mănânci mai puțin, fără să numeri nimic.':'Trei repere pe zi. Atât ai de ținut minte.')+'</p></section>';
+  var fw=NUT_WHY[nutFood().why],n=nutNums(),i,d=nutDots(),days=nutScaleDays(),ti=todayIdx(),wt=nutWToday(),isDay=days.indexOf(ti)>=0,nx=Analytics.scaleNext(days,ti),adv=advOn();
+  var h='<section class="rb-coach"><div class="rb-cap"><span>Antrenorul propune</span><span>pentru '+planLc(planGoalLbl(n.goal))+'</span></div><p class="rb-say rb-say0">'+(fw?fw[0]:n.goal==='slabit'?'Trei repere pe zi. Cu farfuria împărțită așa mănânci mai puțin, fără să numeri nimic.':'Trei repere pe zi. Atât ai de ținut minte.')+'</p></section>';
   h+='<div class="rb-lab"><span>Reperele de azi</span><span>nimic de numărat</span></div>';
   h+='<div class="rb-nrow">'+NUT_EGG+'<span><b>Proteină</b><small>'+(n.por>=5?'cât palma: carne, pește, ouă; cam două la o masă':'cât palma: carne, pește, ouă, brânză')+'</small></span><strong>'+roCount(n.por,'porție','porții')+'</strong></div>';
   h+='<div class="rb-pdots" id="nutDots" role="group" aria-label="Porții de proteină mâncate azi">';
@@ -18681,6 +18710,7 @@ window.addEventListener('load',function(){
   setTimeout(function(){safeRun(photoBackupRefresh);},2000); // pozele, pregătite pentru backup
   safeRun(function(){applyMode(localStorage.getItem('app_mode')||'');}); // sincronizează meta theme-color cu aspectul salvat
   safeRun(applyMorningExtra); // v176: minutul de echilibru adăugat de antrenor (morning_extra)
+  safeRun(nutTargetsProtInit); // v232: proteina veche din țintele luate de la antrenor
   safeRun(applyMorningSwaps); // înlocuirile de dimineață, peste rutina activă
   safeRun(function(){checkTempPlanExpired();buildSynthWorkouts();applyDayPlan();}); // zilele temporare expirate + antrenamentele antrenorului (scurt, fără echipament) + săptămâna schimbată
   safeRun(initHeader);

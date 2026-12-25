@@ -550,6 +550,7 @@ function kcalAdvice(opts){
   if(!den)return null;
   var perWeek=num/den*7,w=pts[pts.length-1].w,rate=perWeek/w*100;
   var dir=rate<zone[0]?1:(rate>zone[1]?-1:0);
+  if(dir<0&&opts.noLess)dir=0; // sub greutatea sănătoasă sau sub 18 ani: nu propunem niciodată mâncare mai puțină (v232)
   var out={perWeek:Math.round(perWeek*100)/100,ratePct:Math.round(rate*100)/100,zone:zone,
     zoneKg:[Math.round(zone[0]*w)/100,Math.round(zone[1]*w)/100],dir:dir,delta:0,kcalMin:opts.kcalMin,kcalMax:opts.kcalMax};
   if(!dir)return out;
