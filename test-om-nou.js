@@ -105,7 +105,7 @@ var PROF={sex:'F',age:40,height:168,weight:70,experience:'incepator',equipment:'
     assert(!p.errs.length,'fără erori',p.errs);
     if(k===0){
       t=await lista(p);assert(L==='ro'?/Ai nevoie doar de lucruri din casă: .*o canapea sau un scaun solid.*un prosop/.test(t)&&/12–25/.test(t)&&!/Nu ai nevoie de echipament|—/.test(t):/You only need things from around the house: .*a sofa or a sturdy chair/.test(t)&&!/canapea|prosop|masă/.test(t),L+': ce-ți trebuie din casă și câte repetări',t);
-      await shot(p,L+'-corp-lista');await p.evaluate(function(){aziChoose=false;showTab('azi');renderToday();});await shot(p,L+'-corp-azi');
+      await p.clock.runFor(6000);await p.evaluate(function(){window.scrollTo(0,9999);});await shot(p,L+'-corp-lista');await p.evaluate(function(){aziChoose=false;showTab('azi');renderToday();});await shot(p,L+'-corp-azi');
     }
     await p.context().close();
   }
@@ -127,7 +127,7 @@ var PROF={sex:'F',age:40,height:168,weight:70,experience:'incepator',equipment:'
     p=await open({nou:1,now:z[0]});await p.clock.runFor(1000);
     await p.evaluate("obNext();obSet('goal','fit');obSet('gear','bodyweight');obNext();obNext();obNext();obSet('exp','incepator');obSet('time',0);window.vechi=1;");
     t=await p.evaluate(function(){return document.getElementById('onboarding').innerText.replace(/\s+/g,' ');});
-    assert(z[2].test(t),z[0]+': butonul spune unde duce',t.slice(-260));await shot(p,'gata-'+z[1]);
+    assert(z[2].test(t),z[0]+': butonul spune unde duce',t.slice(-260));await p.clock.runFor(2500);await shot(p,'gata-'+z[1]);
     r=await p.evaluate(function(){return document.documentElement.scrollWidth-innerWidth;});assert(r<=0,'încape pe lățime',r);
     await p.evaluate(function(){obDone();});await p.waitForFunction(function(){return !window.vechi&&typeof openSession==='function'&&document.querySelector('#azi-content .rb-say');});await p.clock.runFor(800);
     r=await p.evaluate(function(){return {t:curTabName,s:sessionStorage.getItem('rb_tab')};});assert(r.t===z[1]&&!r.s,z[0]+': ajunge în '+z[1],r);await shot(p,'dupa-'+z[1]);
