@@ -95,7 +95,7 @@ function layout(){
   }
 
 
-  var IT={A:'Step-back lunges',B:'Ridicări pe vârfuri'};
+  var IT={A:'Step-back lunges',B:'Ridicări pe vârfuri'}; IT.RO='Fandări în spate';
   async function run(lang,mode){
     var en=lang==='en',assert=function(c,m,g){assertAll(c,'['+lang+'] '+m,g);},tag='['+lang+', '+mode+'] ',o,page;
     var ev=async function(fn,arg){var r=await page.evaluate(fn,arg);await page.waitForTimeout(170);return r;};
@@ -173,7 +173,7 @@ function layout(){
     await shot('6-set-al-doilea');
     await save();a=await st();
     assert(a.rest&&a.secs>=88&&a.secs<=90,'după al doilea vine pauza (90 s, cea din Setări)',a.secs);
-    assert((en||a.next.indexOf(IT.A)>=0)&&/2/.test(a.next),'„Urmează” = setul 2 la primul',a.next);
+    assert((en||a.next.indexOf(IT.RO)>=0)&&/2/.test(a.next),'„Urmează” = setul 2 la primul',a.next);
     assert(a.nx2.indexOf(en?'then straight to':'apoi direct')>=0&&/18 kg/.test(a.nx2),'și ce faci imediat după, cu greutatea lui',a.nx2);
     await shot('7-pauza');
     // foaia „Seturile de azi" duce și la pereche
@@ -184,7 +184,7 @@ function layout(){
     // reîncărcarea în pauză: aceeași pauză, aceeași pereche
     await page.reload();await page.waitForFunction(function(){return typeof sessList==='function'&&sessList().length>0;});await page.waitForTimeout(400);
     a=await st();
-    assert(a.rest&&a.open&&(en||a.next.indexOf(IT.A)>=0),'după reîncărcare pauza și perechea continuă',a);
+    assert(a.rest&&a.open&&(en||a.next.indexOf(IT.RO)>=0),'după reîncărcare pauza și perechea continuă',a);
     await go();a=await st();
     assert(a.ex===IT.A&&!a.rest&&a.done==='4,3,4,1,1','„Sunt gata” te duce la primul, setul 2',a);
     await save();await save();a=await st();

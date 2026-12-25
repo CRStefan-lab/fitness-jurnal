@@ -124,7 +124,7 @@ var HT='Hip thrust cu bara pe bancă plată',BP='Împins cu bara la bancă (benc
     await page.waitForTimeout(100);
     var nxt=await page.evaluate(function(){return {next:(document.querySelector('.rb-next')||{}).innerText||'',row:(document.querySelector('.rb-restpl')||{}).innerText||'',resting:sessResting()};});
     assert(nxt.resting,'după ultimul set e pauză',nxt);
-    if(nxt.next.indexOf(en?'Barbell bench press':BP)>=0||nxt.next.indexOf('bench press')>=0){
+    if(nxt.next.indexOf(en?'Barbell bench press':BP)>=0||nxt.next.indexOf('Împins cu bara la bancă')>=0){
       assert(nxt.row.indexOf(en?'one 20 kg plate and one 1.25 kg plate':'un disc de 20 kg și un disc de 1,25 kg')>=0,'rândul din pauză e pentru exercițiul următor (62,5 kg = 20 + 1,25)',nxt.row);
       await page.click('.rb-restpl');
       var s3=await sheet();

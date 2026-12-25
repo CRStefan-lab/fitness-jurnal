@@ -81,7 +81,7 @@ var RO_LEFT=/[ăâîșțĂÂÎȘȚ]/;
     assert(sh.indexOf(L('Bicepsul lucrează întins, deci crește mai mult. Ridici mai puțin; nu e bun dacă te doare umărul în față.','The biceps works stretched, so it grows more. You lift less; not good if the front of your shoulder hurts.'))>=0,'bancă înclinată: ce câștigi și ce dai',sh.slice(0,900));
     assert(sh.indexOf(L('Lucrează și antebrațul. Bicepsul lucrează mai puțin.','Works the forearm too. The biceps works less.'))>=0,'hammer curl: ce câștigi și ce dai',sh.slice(0,900));
     var chips=await page.evaluate(function(){return [].slice.call(document.querySelectorAll('#aziSheetBody .rb-opt')).map(function(b){var n=b.querySelector('b');return (n?n.innerText:'')+'|'+[].slice.call(b.querySelectorAll('.rb-chip')).map(function(c){return c.innerText;}).join(',');});});
-    var inc=chips.filter(function(c){return /înclinată|Incline/.test(c);})[0]||'',row=chips.filter(function(c){return /supinat|underhand/i.test(c);})[0]||'';
+    var inc=chips.filter(function(c){return /înclinată|Incline/.test(c);})[0]||'',row=chips.filter(function(c){return /palmele spre tine|underhand/i.test(c);})[0]||'';
     assert(inc.indexOf(L('cea mai bună pentru biceps','the best for biceps'))>=0,'bancă înclinată: „cea mai bună pentru biceps”',chips);
     assert(chips.filter(function(c){return /cea mai bună|the best/.test(c);}).length===1,'doar ea are eticheta (ceilalți nu)',chips);
     assert(row.indexOf(L('după ce prinzi tehnica','once you have the technique'))>=0,'ramatul sub masă (nivel 2): „după ce prinzi tehnica”',chips);

@@ -55,7 +55,7 @@ var NOW='2026-12-14T18:00:00'; // luni
   // 1. Omul nou: foaia, o singură dată, pe toate mărimile
   for(var o of [{w:375,h:667,n:'1-foaia'},{w:320,h:568},{w:360,h:640,lang:'en',mode:'dark',n:'en-foaia'}]){
     var p=await open(Object.assign({gear:G},o)),t=await lista(p),en=!!o.lang;
-    assert(en?/Warm-up, two minutes/.test(t):/genuflexiune cu o ganteră la piept/.test(t)&&/Încălzirea, două minute/.test(t),'pe listă: ce înseamnă numele și încălzirea',t);
+    assert(en?/Warm-up, two minutes/.test(t):/Genuflexiuni cu ganteră 4 seturi · prima dată/.test(t)&&/Încălzirea, două minute/.test(t),'pe listă: ce înseamnă numele și încălzirea',t);
     if(!en&&o.n)await shot(p,'0-lista');
     await p.evaluate(function(){startWorkout();});await p.clock.runFor(500);t=await sheet(p);
     assert(en?/Your first workout One rep .* A set .* How hard .* Warm-up, two minutes .* I'm ready, start$/.test(t)&&!/[ăâîșț]/.test(t):/^Primul tău antrenament O repetare .* Un set .* Cât de greu .* Încălzirea, două minute .* Sunt gata, încep$/.test(t),'foaia de la început',t);
@@ -70,7 +70,7 @@ var NOW='2026-12-14T18:00:00'; // luni
     assert((await sess(p)).open&&!(await sheet(p)),'a doua oară pornește direct');
     r=await go(p,'Goblet squat');if(o.n)await shot(p,en?'en-prima':'2-prima');
     assert(r.kg==='6'&&(en?/^First time: start with 6 kg, light on purpose\. After each set I'll ask how it went\./.test(r.lead):/^Prima dată: începi cu 6 kg, ușor intenționat\. După fiecare set te întreb cum a fost\./.test(r.lead)),'femeie, 40 de ani: 6 kg, scrise și puse',r);
-    if(!en)assert(r.sm==='genuflexiune cu o ganteră la piept','numele pe românește sub titlu',r);else assert(!/genufl/.test(r.sm),'în engleză nu apare',r);
+    if(!en)assert(r.h==='Genuflexiuni cu ganteră'&&r.sm==='goblet squat · 4 seturi','numele pe românește, cel englezesc mic, cu câte seturi sunt',r);else assert(!/genufl/.test(r.sm),'în engleză nu apare',r);
     f=await p.evaluate(function(){var a=document.querySelector('#sesiune-content .rb-two').getBoundingClientRect(),b=document.querySelector('#sesiune-content .rb-dock,#sesiune-content .rb-panel,#ssKg').getBoundingClientRect();return a.bottom<b.top;});assert(f,'butoanele nu stau sub panou');
     await p.evaluate(function(){sessSave();});await p.clock.runFor(500);await p.evaluate(function(){sessRestGo();});await p.clock.runFor(500);r=await sess(p);
     assert(en?/adjust the weight/.test(r.lead):/după fiecare set îți potrivesc greutatea/.test(r.lead),'după primul set, fraza nu mai spune greutatea de pornire',r);
@@ -82,13 +82,13 @@ var NOW='2026-12-14T18:00:00'; // luni
   await p.evaluate(function(){document.querySelector('.rb-warml').click();});await p.clock.runFor(300);t=await sheet(p);assert(/^Încălzirea și cuvintele/.test(t)&&/Gata$/.test(t)&&!/încep/.test(t),'foaia, fără „încep”',t);
   await p.evaluate(function(){closeAziSheet(true);});r=await go(p,'Goblet squat');assert(!/genuflexiune/.test(r.sm)&&/^Azi:/.test(r.lead),'cunoscut deja: fără nume pe românește, ținta obișnuită',r);
   await p.evaluate(function(){openGuideByName(encodeURIComponent('Goblet squat'),todayExDay(),1);});t=await p.evaluate(function(){return document.getElementById('guideBody').innerText.replace(/\s+/g,' ');});
-  assert(/^Genuflexiune cu o ganteră la piept\./.test(t),'în fișă rămâne mereu',t.slice(0,200));await p.context().close();
+  assert(/^În engleză: goblet squat/.test(t),'în fișă numele englezesc rămâne mereu',t.slice(0,200));await p.context().close();
   p=await open({gear:G,hist:['12.10','19.10','26.10','02.11','09.11','16.11','23.11','30.11'].map(function(d){return [d+'.2026','Goblet squat',12,6];}),cyc:'2026-10-12'});t=await lista(p);assert(!/Încălzirea, două/.test(t),'din al doilea ciclu nu mai apare');await p.context().close();
 
   // 3. Cu experiență: nimic din toate astea
   p=await open({gear:G,prof:{experience:'intermediar'}});t=await lista(p);assert(!/Încălzirea, două/.test(t),'intermediar: fără rândul încălzirii');
   await p.evaluate(function(){startWorkout();});await p.clock.runFor(500);r=await sess(p);assert(r.open&&!(await sheet(p)),'intermediar: pornește direct');
-  r=await go(p,'Goblet squat');assert(r.kg!=='6'&&/Pune o greutate ușoară/.test(r.lead),'intermediar: își alege greutatea',r);await p.context().close();
+  r=await go(p,'Goblet squat');assert(r.kg!=='6'&&/Pune o greutate pe care ai ridica-o lejer de 8 ori/.test(r.lead),'intermediar: își alege greutatea',r);await p.context().close();
 
   // 4. Greutatea de pornire după ce are omul
   var W=async function(o,n){var p=await open(Object.assign({tips:1},o));if(n==null)n=await p.evaluate(function(rx){return sessList().filter(function(e){return new RegExp(rx).test(exDbOf(e.name).equipment.join());})[0].name;},o.rx);var r=await go(p,n);await p.context().close();return r;};

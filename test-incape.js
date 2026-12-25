@@ -185,7 +185,7 @@ function layout(){
     assert(p2.rest&&p2.saved===1&&p2.t.indexOf(en?'set 4 saved':'setul 4 salvat')>=0,'un singur rând sus și în pauza dintre exerciții',p2);
     assert(p2.rc2&&p2.rc2.indexOf(en?'Personal record':'Record personal')>=0&&p2.rc2.indexOf(en?'2 left':'mai puteai 2')>=0,'recordul și „mai puteai 2” în același rând',p2.rc2);
     assert(p2.btn.length===1&&p2.btn[0]===(en?'Sets':'Seturile'),'un singur buton: tot rândul, cu „Seturile”',p2.btn);
-    assert(p2.next.indexOf('Sumo squat')>=0&&p2.pl&&p2.pl.indexOf(en?'One dumbbell: handle 2 kg + plates':'O ganteră: mânerul 2 kg + discurile')>=0,'pentru exercițiul care urmează (greutate nouă) discurile vin cu socoteala',p2.pl);
+    assert(p2.next.indexOf(en?'Sumo squat':'Genuflexiuni sumo')>=0&&p2.pl&&p2.pl.indexOf(en?'One dumbbell: handle 2 kg + plates':'O ganteră: mânerul 2 kg + discurile')>=0,'pentru exercițiul care urmează (greutate nouă) discurile vin cu socoteala',p2.pl);
     assert(/(3 seturi de|3 sets of)\s*24 kg × \d+/.test(p2.next),'v193: pauza spune și câte seturi are exercițiul care urmează („3 seturi de 24 kg × …”)',p2.next);
     await shot('4-pauza-intre-exercitii');
     await onSizes('pauza dintre exerciții',restOk);
@@ -218,7 +218,7 @@ function layout(){
     await step(function(){sessSave();});
     await step(function(){if(rirPromptEx)saveRIR(2);});
     var p3=await page.evaluate(function(){var c=document.getElementById('sesiune-content');return {rest:sessResting(),next:(c.querySelector('.rb-next')||{}).innerText};});
-    assert(p3.rest&&p3.next&&p3.next.indexOf('Sumo squat')>=0&&/(încă 2 seturi de|2 more sets of)\s*24 kg/.test(p3.next),'din exercițiul început rămân două seturi și pauza o spune',p3);
+    assert(p3.rest&&p3.next&&/Sumo squat|Genuflexiuni sumo/.test(p3.next)&&/(încă 2 seturi de|2 more sets of)\s*24 kg/.test(p3.next),'din exercițiul început rămân două seturi și pauza o spune',p3);
     await onSizes('pauza înaintea unui exercițiu început',restOk);
     await step(function(){sessRestGo();});
 

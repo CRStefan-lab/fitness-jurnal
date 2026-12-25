@@ -143,7 +143,7 @@ function rowsFor(p,days,now,weeks,reps){
     assert(sw.elsewhere.indexOf('Ramat la cablu șezând (seated row)@vineri')>=0,'… și știu unde e fiecare',sw.elsewhere);
     await page.evaluate(function(){planSt.swapAll=false;planExSheet('joi',encodeURIComponent('Ramat gantere sprijinit pe bancă înclinată'),1);});
     var sh=await txt(page,'#aziSheet');
-    assert(sh.indexOf(L('Nu apar aici:','Not shown here:'))>=0&&sh.indexOf(L('Ramat la cablu șezând (seated row) (îl ai vineri)','(you have it on Friday)'))>=0,'foaia spune ce lipsește și în ce zi e',sh.slice(-500));
+    assert(sh.indexOf(L('Nu apar aici:','Not shown here:'))>=0&&sh.indexOf(L('Ramat la cablu, așezat (îl ai vineri)','(you have it on Friday)'))>=0,'foaia spune ce lipsește și în ce zi e',sh.slice(-500));
     assert(sh.indexOf(L('Un exercițiu stă într-o singură zi pe săptămână, ca antrenorul să-i poată urmări creșterea fără să amestece două ținte.','An exercise sits on a single day of the week, so the coach can track its progress without mixing two targets.'))>=0,'… și de ce',sh.slice(-400));
     noRo(sh,'foaia cu variante',en);
     await page.evaluate(function(){var n=document.querySelectorAll('#aziSheetBody .rb-pnote');if(n.length)n[n.length-1].scrollIntoView({block:'end'});});
@@ -210,9 +210,9 @@ function rowsFor(p,days,now,weeks,reps){
     await page.evaluate(function(){progUpdOpen();});
     sh=await txt(page,'#aziSheet');
     var up=sh.toUpperCase();
-    assert(up.indexOf(L('MARȚI · PICIOARE','TUESDAY · LEGS'))>=0&&up.indexOf(L('JOI · SPATE / BICEPS','THURSDAY · BACK / BICEPS'))>=0&&up.indexOf(L('VINERI · FULL BODY','FRIDAY · FULL BODY'))>=0,'foaia: cele trei zile care se schimbă',sh.slice(0,500));
+    assert(up.indexOf(L('MARȚI · PICIOARE','TUESDAY · LEGS'))>=0&&up.indexOf(L('JOI · SPATE / BICEPS','THURSDAY · BACK / BICEPS'))>=0&&up.indexOf(L('VINERI · TOT CORPUL','FRIDAY · FULL BODY'))>=0,'foaia: cele trei zile care se schimbă',sh.slice(0,500));
     assert(up.indexOf(L('LUNI ·','MONDAY ·'))<0,'… fără ziua care rămâne la fel',sh.slice(0,300));
-    assert(sh.replace(/\s+/g,' ').indexOf(L('în locul lui Goblet squat · pentru spatele coapsei','instead of Goblet squat · for the back of the thigh'))>=0,'marți: leg curl în locul celei de-a doua genuflexiuni, cu motivul',sh.slice(0,600));
+    assert(sh.replace(/\s+/g,' ').indexOf(L('în locul lui Genuflexiuni cu ganteră · pentru spatele coapsei','instead of Goblet squat · for the back of the thigh'))>=0,'marți: leg curl în locul celei de-a doua genuflexiuni, cu motivul',sh.slice(0,600));
     assert(sh.replace(/\s+/g,' ').indexOf(L('în locul lui Tracțiuni la bară · alt fel de tragere','instead of Pull-ups · a different kind of pull'))>=0,'joi: ramat în locul tracțiunilor, cu motivul',sh.slice(0,900));
     assert(sh.replace(/\s+/g,' ').indexOf(L('(pe care îl ai joi)','(which you have on Thursday)'))>=0,'vineri: alt ramat, fiindcă cel vechi e acum joi',sh.slice(0,1200));
     assert(sh.indexOf(L('Spatele primește în fiecare săptămână și o tragere de sus, și una spre tine: lucrează părți diferite ale lui.','Every week your back gets both a pull from above and a pull toward you: they work different parts of it.'))>=0&&
@@ -362,7 +362,7 @@ function rowsFor(p,days,now,weeks,reps){
     // raportul tras / împins rămâne cum era (pulloverul = o tragere întreagă): programul ownerului nu ajunge „sub 1:1” din senin
     assert(ow.pull===12&&ow.push===12,'tras / împins neschimbat: 12 la 12',{pull:ow.pull,push:ow.push});
     var vp=await txt(page,'#volumePanel');
-    assert(vp.replace(/\s+/g,' ').indexOf(L('Pullover cu ganteră pe bancă plată: jumătate de set la spate, jumătate la piept. Le lucrează pe amândouă.','half a set for back, half for chest. It works both.'))>=0,'Jurnalul spune că pulloverul se împarte',vp.slice(-700));
+    assert(vp.replace(/\s+/g,' ').indexOf(L('Gantera peste cap, din culcat: jumătate de set la spate, jumătate la piept. Le lucrează pe amândouă.','half a set for back, half for chest. It works both.'))>=0,'Jurnalul spune că pulloverul se împarte',vp.slice(-700));
     noRo(vp,'panoul de volum',en);
     await page.evaluate(function(){var e=document.querySelector('#volumePanel');if(e)e.scrollIntoView({block:'end'});});
     await shot(page,lang+'-11-jurnal-pullover');
