@@ -104,7 +104,7 @@ var NOW='2026-12-14T18:00:00'; // luni
   // 5. De la 60 de ani: ridicări de pe scaun, cu fișa lor
   p=await open({prof:{age:66}});r=await ex(p,'Ridicări de pe scaun');assert(r.h==='Ridicări de pe scaun','66 de ani: ridicări de pe scaun',r);
   r=await p.evaluate(function(){openGuideByName(encKey('Ridicări de pe scaun'),todayExDay(),1);return document.getElementById('guideModal').innerText;});
-  assert(/Te ridici|te ridici fără mâini/.test(r)&&/Genuflexiuni bodyweight/.test(r),'fișa spune cum se face și care e varianta mai grea');await p.context().close();
+  assert(/Te ridici|te ridici în picioare, fără mâini/.test(r)&&/Genuflexiuni bodyweight/.test(r),'fișa spune cum se face și care e varianta mai grea');await p.context().close();
 
   // 6. Goblet squat cu gantere din 2 în 2 kg: 8 kg × 12 → 10 kg
   p=await open({prof:{equipment:'home_min'},gear:{bars:[{id:'b1',name:'Bara mare',kg:20}],handle:0,plates:[10,5,2.5,1.25],dbStep:2},hist:[['07.12.2026','Goblet squat',12,8]]});

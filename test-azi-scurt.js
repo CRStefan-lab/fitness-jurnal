@@ -102,7 +102,7 @@ var FULL_EN='On your main exercises you progress based on how last time went: re
     return {show:m.classList.contains('show'),labs:labs,inBtn:vis(ib),inHref:ib?ib.getAttribute('href'):'',inCue:vis(body.querySelector('.video-cue')),inNote:vis(body.querySelector('.video-note')),
       stBtn:vis(document.getElementById('guideVideoBtn')),stCue:vis(document.getElementById('guideVideoCue')),stNote:vis(m.querySelector('.modal-content>.video-note')),
       btnCount:[].filter.call(m.querySelectorAll('.video-btn'),vis).length,howTop:how?Math.round(how.getBoundingClientRect().top-sc.getBoundingClientRect().top):-1,
-      btnBottom:ib?Math.round(ib.getBoundingClientRect().bottom):0,vh:window.innerHeight,steps:body.innerText.indexOf('Start:')>=0};
+      btnBottom:ib?Math.round(ib.getBoundingClientRect().bottom):0,vh:window.innerHeight,steps:!!body.querySelector('.rb-pasi li')||body.innerText.indexOf('Start:')>=0};
   };
   await page.evaluate(function(){startWorkout();});await page.waitForTimeout(250);
   await page.evaluate(function(){var b=[].filter.call(document.querySelectorAll('#sesiune-content .rb-two button'),function(x){return /Cum se face/.test(x.innerText);})[0];b.click();});await page.waitForTimeout(350);

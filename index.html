@@ -1752,6 +1752,20 @@ body.on-azi .hdr-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #guideBody .rb-fisa{font-size:15px}
 .rb-bwnote{padding:8px 0 12px}
 .rb-inl{border:0;background:none;padding:0;color:var(--acc);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+/* v229: OMULEȚUL (desene.js): două poziții una lângă alta, cu ce începi și unde ajungi */
+.rb-om{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px;align-items:end}
+.rb-om.una{grid-template-columns:minmax(0,260px);justify-content:center}
+.rb-om figure{margin:0;min-width:0}
+.rb-om figcaption{margin-top:4px;text-align:center;font-size:14px;color:var(--muted)}
+.rb-om svg{display:block;width:100%;height:auto;--om:var(--acc);--ob:var(--line);--ob:color-mix(in srgb,var(--acc) 30%,var(--bg))}
+.rb-om path,.rb-om circle,.rb-om rect{stroke-linecap:round;stroke-linejoin:round}
+.rb-om .l{stroke:var(--om);fill:none}.rb-om .f{fill:var(--om)}.rb-om .z{stroke:var(--bg);fill:none}.rb-om .zf,.rb-om .q{fill:var(--bg)}
+.rb-om .far{opacity:.45}.rb-om .w{fill:#E2B540}.rb-om .w0{stroke:#E2B540;fill:none}.rb-om .p{fill:var(--ob)}.rb-om .pl,.rb-om .o,.rb-om .t{stroke:var(--ob);fill:none}
+.rb-om .s,.rb-om path.c{stroke:var(--muted);fill:none}
+.rb-omt{margin:12px 0 0;font-size:15.5px;font-weight:700}
+.rb-pasi{margin:8px 0 10px;padding:0;list-style:none;counter-reset:p}
+.rb-pasi li{counter-increment:p;position:relative;margin:0 0 8px;padding-left:28px;font-size:15.5px;line-height:1.45;color:var(--text)}
+.rb-pasi li::before{content:counter(p);position:absolute;left:0;top:0;font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums}
 /* v176: FORMĂ ȘI SĂNĂTATE — mișcarea săptămânii (rândul de pe Azi, foaia), verificarea de formă */
 .rb-move{margin-top:8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .rb-move .rb-rowlink{min-height:58px}
@@ -2834,6 +2848,7 @@ b.innerHTML='<div class="b-land"><svg viewBox="0 -213 390 343"><path fill="'+c[0
 <script src="./analytics.js"></script>
 <script src="./coach.js"></script>
 <script src="./peisaj.js"></script>
+<script src="./desene.js"></script>
 <script>
 // ═══════════════════════════════════════════════════════════════
 // i18n — traducere la AFIȘARE (DOM). Datele (jurnal, chei, nume de exerciții
@@ -9408,6 +9423,15 @@ function exPlanWhy(db,it){
 }
 // FIȘA EXERCIȚIULUI: aceeași pentru orice exercițiu (din plan, din antrenament, din Progres) și pentru o variantă propusă.
 // o: {dk, prev:{cur (numele de acum), slot (exercițiul din plan)}}
+// v229: omulețul desenat și pașii (desene.js). „Plank + Dead bug” sunt două mișcări, deci două desene, fiecare cu pașii lui.
+var OM_DOUA={'Plank + Dead bug':['bw_plank','bw_dead_bug']};
+function omIds(name){if(OM_DOUA[name])return OM_DOUA[name];var db=exDbOf(name);return db?[db.id]:[];}
+function omHtml(id){
+  var d=window.Desene?Desene.desen(id):null;if(!d)return '';
+  var f=function(s,t){return '<figure>'+s+'<figcaption>'+t+'</figcaption></figure>';};
+  return '<div class="rb-om'+(d.b?'':' una')+'">'+(d.b?f(d.a,'Începi așa')+f(d.b,'Ajungi aici'):f(d.a,'Stai așa'))+'</div>'+(d.sus?'<p class="rb-pnote" style="text-align:center;padding:0">Văzut de sus</p>':'');
+}
+function omPasi(id){var p=window.Desene?Desene.pasi(id):null;return p?'<ol class="rb-pasi">'+p.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol>':'';}
 function exFisaHtml(name,o){
   o=o||{};
   var db=exDbOf(name),g=null,prev=o.prev||null;
@@ -9447,12 +9471,15 @@ function exFisaHtml(name,o){
   if(db)h+=sec('Ce îți trebuie',exEqTxt(db)+(db.equipment.indexOf('banca')>=0&&db.ghid&&db.ghid.banca?' <span>Banca:</span> <span>'+db.ghid.banca+'</span>.':''));
   if(rr)h+=sec('Cum crește',exGrowTxt(db,name,star,slot?(prev?altTargetOf(slot,db):slot.target):''));
   if(rr)h+=sec('Ce notezi',exLogTxt(db,name));
-  var hHow;
-  if(g){
-    hHow='<div class="rb-lab rb-fl2"><span>Cum se face</span></div><p class="rb-ftxt"><b>Start:</b> <span>'+g.start+'</span></p><p class="rb-ftxt"><b>Mișcarea:</b> <span>'+g.move+'</span></p>'+
+  // v229: desenul stă primul (în fișa din Plan sus, în antrenament chiar sub „Cum se face”), pașii iau locul lui „Start / Mișcarea”
+  var hHow,oi=omIds(name),om=oi.length===1?omHtml(oi[0]):'',pasi=oi.length===1?omPasi(oi[0]):'',clipIn=false,omSus=o.howFirst?'':om,omHow=o.howFirst?om:'';
+  if(oi.length>1)hHow='<div class="rb-lab rb-fl2"><span>Cum se face</span></div>'+oi.map(function(id,k){return '<p class="rb-omt"><span>'+(k?'A doua mișcare':'Prima mișcare')+'</span></p>'+omHtml(id)+omPasi(id);}).join('');
+  else if(g){
+    clipIn=!!(o.howFirst&&o.clipHtml); // clipul stă imediat sub pași, greșeala și sfatul după el: desenul nu împinge butonul sub margine
+    hHow='<div class="rb-lab rb-fl2"><span>Cum se face</span></div>'+omHow+(pasi||'<p class="rb-ftxt"><b>Start:</b> <span>'+g.start+'</span></p><p class="rb-ftxt"><b>Mișcarea:</b> <span>'+g.move+'</span></p>')+(o.howFirst&&o.clipHtml||'')+
       (g.err?'<p class="rb-ftxt"><b>Greșeala des întâlnită:</b> <span>'+g.err+'</span></p>':'')+(g.tip?'<p class="rb-ftxt"><b>Sfat:</b> <span>'+g.tip+'</span></p>':'');
   }else hHow=sec('Cum se face','Controlat, rar (2 secunde la coborâre), fără durere. Uită-te la un clip.');
-  h=o.howFirst?hTop+hHow+(o.clipHtml||'')+h:hTop+h+hHow;
+  h=o.howFirst?hTop+hHow+(clipIn?'':o.clipHtml||'')+h:hTop+omSus+h+hHow;
   if(prev&&isRIRRelevant(prev.cur)){
     var lp=getLastPerformance(prev.cur,getEffectiveDateRo());
     h+=sec(escHtml(prev.cur),'<span>Ce ai notat rămâne.</span>'+(lp?' <span>Dacă revii la el, continui de la</span> '+rbTgt(lp.kg,lp.reps)+'.':''));
@@ -9500,7 +9527,7 @@ function openGuideByName(nameEnc,exDay,howFirst){
   var gdk=guideDay||((daysWithExercise(name).indexOf(todayExDay())>=0)?todayExDay():daysWithExercise(name)[0])||null;
   // v195: din antrenament, pașii și clipul stau sus (în fișă); rândurile cu clipul de la capătul foii se ascund, ca să nu apară de două ori
   var gq=g&&g.yt?g.yt:name+' exercise form',gv=g&&g.vezi;
-  var clipTop=howFirst?(gv?'<p class="video-cue"><b>În clip, verifică:</b> <span>'+escHtml(gv)+'</span></p>':'')+'<a class="video-btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent(gq)+'&amp;sp=EgIYBA%3D%3D">Vezi demonstrație video (YouTube)</a><p class="video-note">Clipurile de pe YouTube diferă între ele (unghiuri, variante, păreri). Reperul sunt pașii de mai sus: dacă un clip arată altfel, urmează pașii din aplicație.</p>':'';
+  var clipTop=howFirst?'<a class="video-btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent(gq)+'&amp;sp=EgIYBA%3D%3D">Vezi demonstrație video (YouTube)</a>'+(gv?'<p class="video-cue"><b>În clip, verifică:</b> <span>'+escHtml(gv)+'</span></p>':'')+'<p class="video-note">Clipurile de pe YouTube diferă între ele (unghiuri, variante, păreri). Reperul sunt pașii de mai sus: dacă un clip arată altfel, urmează pașii din aplicație.</p>':'';
   document.getElementById('guideModal').classList.toggle('how-first',!!howFirst);
   body.innerHTML='<div class="rb-fisa">'+exFisaHtml(name,{dk:gdk,howFirst:!!howFirst,clipHtml:clipTop})+(gdk&&canSwapEx(name,gdk)?'<div class="rb-opts" style="margin-top:14px"><button class="rb-opt last" onclick="closeGuide();planSt.swapAll=true;planExSheet(\''+gdk+'\',\''+encKey(name)+'\')"><span><b>Vreau alt exercițiu în locul lui</b><small>variante pentru aceiași mușchi, cu ce înseamnă fiecare</small></span>'+RB_CHEV+'</button></div>':'')+'</div>';
   setGuideVideo(g&&g.yt?g.yt:name+' exercise form',g&&g.vezi);
