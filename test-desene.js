@@ -63,6 +63,10 @@ var PROF={sex:'F',age:40,height:168,weight:70,experience:'incepator',equipment:'
     var q=G.generateProgram({sex:sex,age:age,height:170,weight:75,experience:'incepator',equipment:eq,hasBara:eq==='gym',days:d,goal:goal,morningRoutine:false,emphasis:em,flatBench:fb});
     if(!q.errors)Object.keys(q.exercises).forEach(function(k){q.exercises[k].list.forEach(function(e){nume[e.name]=1;});});
   });});});});});});});
+  [['kettlebell'],['bara'],['gantere'],['gantere','banca'],['kettlebell','gantere'],['bara','gantere','kettlebell']].forEach(function(home){['M','F'].forEach(function(sex){[2,3,4].forEach(function(d){[30,65].forEach(function(age){['echilibrat','glute'].forEach(function(em){
+    var q=G.generateProgram({sex:sex,age:age,height:170,weight:75,experience:'incepator',equipment:G.homeProfile(home).equipment,hasBara:home.indexOf('bara')>=0,home:home,days:d,goal:'fit',morningRoutine:false,emphasis:em});
+    assert(!q.errors,home.join(' + ')+': program făcut',q.errors);if(!q.errors)Object.keys(q.exercises).forEach(function(k){q.exercises[k].list.forEach(function(e){nume[e.name]=1;});});
+  });});});});});
   var fp=Object.keys(nume).filter(function(n){var x=G.byName(n);return n!=='Plank + Dead bug'&&!(x&&D.pasi(x.id));});assert(!fp.length,'începător: exerciții fără pași',fp);
   Object.keys(D.PASI).forEach(function(k){assert(D.PASI[k].length===3,k+': trei pași');D.PASI[k].forEach(function(s){assert(T[s]&&s.length<=170&&!/—|bodyweight|core\b|tempo|flex(ezi|ie)|evazat|excentric/i.test(s),k+': pas scurt, simplu și tradus',s);});});
 

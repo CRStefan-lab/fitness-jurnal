@@ -6,7 +6,8 @@
           90 = spre dreapta, −90 = spre stânga)   h capul (unghi, implicit ca trunchiul)
           m [x,y,cot] mâna din față, n [x,y,cot] cealaltă (fără n: ca m)   g [x,y,vârfx,vârfy] talpa din față, k cealaltă   K genunchiul, dacă nu iese singur
           f:1 = văzut din față, u:1 = văzut de sus: m, g sunt [distanța de mijloc, y, cot], în oglindă
-   Obiecte (o): vezi OB. Mâna ține (w): g gantera culcată, v gantera în picioare, d gantera văzută din capăt, b bara cu discuri, i mânerul.
+   Obiecte (o): vezi OB. Mâna ține (w): g gantera culcată, v gantera în picioare, d gantera văzută din capăt, b bara cu discuri, i mânerul,
+          k kettlebellul care atârnă din mână (k180 = cu bila în sus, k90 / k-90 = pe o parte).
    Podeaua e la y = 150. Săgeata (s): [x1,y1,x2,y2,arcuire], în prima poziție. */
 (function(root){
 'use strict';
@@ -26,9 +27,12 @@ function atinge(a,b,l){var x=b[0]-a[0],y=b[1]-a[1],d=Math.sqrt(x*x+y*y);if(d-l>D
 function lin(p,w,c){return '<path d="M'+p.map(function(q){return n(q[0])+' '+n(q[1]);}).join('L')+'" class="'+c+'" stroke-width="'+w+'"/>';}
 function gol(p,w){return lin(p,w,'z');}
 function drept(x,y,w,h,r,c,t){return '<rect x="'+n(x)+'" y="'+n(y)+'" width="'+n(w)+'" height="'+n(h)+'" rx="'+r+'" class="'+c+'"'+(t?' transform="rotate('+t+')"':'')+'/>';}
+// Kettlebellul, cu mâna pe mâner
+var KB='<path d="M-5 8L-6 1Q-6 -2 -3 -2H3Q6 -2 6 1L5 8" class="w0" stroke-width="3.4"/><circle cy="13" r="8.6" class="w"/>';
 // Ce ține în mână, desenat în punctul p
 function greu(k,p){
   var x=n(p[0]),y=n(p[1]),h='';
+  if(k.charAt(0)==='k')return '<g transform="translate('+x+' '+y+') rotate('+(k.slice(1)||0)+')">'+KB+'</g>';
   if(k==='g'||k==='v')h=drept(-12,-2,24,4,1,'w')+drept(-14,-7.5,7,15,2.5,'w')+drept(7,-7.5,7,15,2.5,'w');
   else if(k==='d')h='<circle r="8" class="w"/><circle r="2.4" class="q"/>';
   else if(k==='b')h='<circle r="17" class="w"/><circle r="3" class="q"/>';
@@ -55,7 +59,7 @@ var OB={
   bara:function(x,y){return '<circle cx="'+x+'" cy="'+y+'" r="4" class="p"/>';},
   baraL:function(y){return drept(30,y-2.5,140,5,2.5,'p');},
   treapta:function(x1,x2,y){return drept(x1,y,x2-x1,150-y,2,'p');},
-  gantera:function(x,y){return greu('g',[x,y]);},discuri:function(x,y){return greu('b',[x,y]);}
+  gantera:function(x,y){return greu('g',[x,y]);},discuri:function(x,y){return greu('b',[x,y]);},kettlebell:function(x,y){return greu('k',[x,y-12]);}
 };
 function lateral(P,obj){
   var H=P.H,t=P.t||0,d=dir(t),S,fa=P.g,fb=P.k||P.g;
@@ -114,6 +118,9 @@ var BURTA={H:[104,140],t:-90,g:[169,144,181,147]};                         // cu
 var BP=['banca',56,132,112],BI=['spatar',112,112,58,-60,-1,1],BS=['spatar',92,108,56,-6,-1,1],BQ=['spatar',62,98,58,52,1];
 var POD={S:[60,139],t:-118,h:-90,g:[134,146],m:[104,143]};                 // podul: șoldurile sus
 var HT0={S:[62,104],t:-48,h:-62,g:[132,146]},HT1={S:[62,104],t:-90,h:-84,g:[132,146]},HB=['banca',24,68,113];
+var PO0=X(SOL,{S:[60,139],g:[134,146],m:[98,122]}),PO1=X(POD,{m:[90,107]});                       // podul, cu o greutate pe șolduri
+var RA={H:[72,86],t:72,g:[84,146],k:[52,144],n:[128,106]},RS=['scaun',134,110,-1];                 // aplecat, cu o mână pe scaun
+var RD={H:[72,86],t:62,g:[92,146]};                                        // aplecat, fără sprijin
 var FATA={f:1,m:[22,81]};
 var FL={f:1,la:1,w:'d'},FB=[['scandura',84,116,6,92]],DS={u:1,w:'i'};
 var CAB=['stalp',164,-6];
@@ -205,7 +212,32 @@ var D={
   bw_plank:{a:{L:[34,142,79,44,147],m:[166,146]},una:1},
   bw_dead_bug:{a:{H:[108,139],t:-90,g:[142,106],K:[110,106],m:[66,95]},b:{H:[108,139],t:-90,g:[173,134,177,124],k:[142,106],K2:[110,106],m:[22,132],n:[66,95]},s:[154,104,172,120,-6]},
   bw_ridicari_picioare:{a:{H:[104,139],t:-90,g:[169,142,173,132],m:[100,147]},b:{H:[104,139],t:-90,g:[108,74,98,70],m:[100,147]},s:[160,126,128,82,14]},
-  db_suitcase_carry:{a:X(ST,{m:[92,81],w:'g',wt:1}),b:{H:[92,81],g:[112,144],k:[70,142,80,148],m:[92,82],w:'g',wt:1},s:[126,112,154,112,0]}
+  db_suitcase_carry:{a:X(ST,{m:[92,81],w:'g',wt:1}),b:{H:[92,81],g:[112,144],k:[70,142,80,148],m:[92,82],w:'g',wt:1},s:[126,112,154,112,0]},
+  // ce ai în casă: gantere fără bancă
+  db_impins_podea:{a:X(SOL,{m:[66,95],w:'d',wt:1}),b:X(SOL,{m:[76,121],w:'d',wt:1}),s:[94,94,97,118,0]},
+  db_ramat_scaun:{o:[RS],a:X(RA,{m:[112,116],w:'d',wt:1}),b:X(RA,{m:[92,92],w:'d',wt:1}),s:[52,112,52,86,0]},
+  db_ramat_aplecat:{a:X(RD,{m:[110,110],w:'d',wt:1}),b:X(RD,{m:[94,88],w:'d',wt:1}),s:[140,110,132,86,0]},
+  db_pullover_podea:{a:X(SOL,{m:[66,95],w:'v',wt:1}),b:X(SOL,{m:[24,121],w:'v',wt:1}),s:[50,86,26,102,-8]},
+  db_glute_bridge:{a:X(PO0,{}),b:X(PO1,{}),pe:'gantera',s:[122,112,122,90,0]},
+  // doar bara
+  bara_rdl:{a:X(ST,{m:[99,80],w:'b'}),b:{H:[72,86],t:78,g:[92,146],m:[110,116],w:'b'},s:[136,78,142,106,4]},
+  bara_glute_bridge:{a:X(PO0,{m:[92,124]}),b:X(PO1,{}),pe:'discuri',s:[128,112,128,90,0]},
+  bara_biceps:{a:X(ST,{m:[100,80],w:'b'}),b:X(ST,{m:[111,48],w:'b'}),s:[130,84,138,56,8]},
+  // kettlebell
+  kb_impins_podea:{a:X(SOL,{m:[66,95],w:'k',wt:1}),b:X(SOL,{m:[76,117],w:'k',wt:1}),s:[94,92,97,116,0]},
+  kb_impins_sus:{f:1,a:X(FATA,{m:[26,24,1],q:[22,81],w:'k'}),b:X(FATA,{m:[16,-8,1],q:[22,81],w:'k'}),s:[150,26,146,-6,0]},
+  kb_goblet:{a:X(ST,{m:[108,46],w:'k',wt:1}),b:X(JOS,{m:[108,80],w:'k',wt:1}),s:[134,58,134,92,0]},
+  kb_rdl:{a:X(ST,{m:[101,80],w:'k',wt:1}),b:{H:[72,86],t:78,g:[92,146],m:[110,114],w:'k',wt:1},s:[126,74,132,106,4]},
+  kb_swing:{a:{H:[70,90],t:66,g:[92,146],m:[82,106],w:'k40',wt:1},b:X(ST,{m:[134,50],w:'k-90',wt:1}),s:[128,112,150,76,-10]},
+  kb_glute_bridge:{a:X(PO0,{}),b:X(PO1,{}),pe:'kettlebell',s:[122,112,122,90,0]},
+  kb_fandari:{a:X(ST,{m:[108,46],w:'k',wt:1}),b:X(FA,{m:[112,74],w:'k',wt:1}),s:[72,132,44,132,8]},
+  kb_ramat:{o:[RS],a:X(RA,{m:[112,114],w:'k',wt:1}),b:X(RA,{m:[92,90],w:'k',wt:1}),s:[52,112,52,86,0]},
+  kb_ramat_doua:{a:X(RD,{m:[110,108],w:'k',wt:1}),b:X(RD,{m:[94,86],w:'k',wt:1}),s:[140,110,132,86,0]},
+  kb_pullover:{a:X(SOL,{m:[66,95],w:'k180',wt:1}),b:X(SOL,{m:[24,121],w:'k90',wt:1}),s:[48,78,20,98,-8]},
+  kb_biceps:{a:X(ST,{m:[100,80],w:'k',wt:1}),b:X(ST,{m:[110,46],w:'k',wt:1}),s:[126,84,134,56,8]},
+  kb_triceps:{a:X(ST,{m:[92,-4],w:'k180',wt:1}),b:X(ST,{m:[73,20,1],w:'k',wt:1}),s:[72,-12,54,10,-6]},
+  kb_calf:{o:[['treapta',94,124,136],['stalp',134,40]],a:{H:[92,72],g:[91,138,104,132],m:[90,73],n:[126,50],w:'k',wt:1},b:{H:[96,56],g:[95,122,106,132],m:[94,57],n:[128,38],w:'k',wt:1},s:[158,120,158,94,0]},
+  kb_carry:{a:X(ST,{m:[92,81],w:'k',wt:1}),b:{H:[92,81],g:[112,144],k:[70,142,80,148],m:[92,82],w:'k',wt:1},s:[126,112,154,112,0]}
 };
 
 // ── Pașii, pe înțelesul cuiva care n-a făcut niciodată mișcarea: cum te așezi, ce faci, cum te întorci. Traducerea e în i18n-en.js ──
@@ -266,7 +298,29 @@ var PASI={
   gym_leg_press:["Stai pe aparat cu spatele lipit de spătar și tălpile pe platformă, cât umerii de depărtate.","Cobori platforma încet, până genunchii sunt îndoiți cât la un scaun.","Împingi înapoi, fără să întinzi genunchii de tot."],
   gym_calf:["Stai la aparat cu vârfurile pe platformă și călcâiele în aer.","Te ridici pe vârfuri cât poți de sus și stai o secundă.","Cobori călcâiele încet, sub nivelul platformei."],
   gym_preacher_curl:["Stai pe scaun, cu brațele întinse pe perna înclinată și pieptul lipit de ea.","Îndoi coatele și ridici greutatea spre umeri.","Cobori încet, până brațele sunt aproape întinse."],
-  gym_shoulder_press:["Reglezi scaunul ca mânerele să fie la nivelul umerilor și stai cu spatele lipit de spătar.","Împingi mânerele în sus, până brațele sunt aproape întinse.","Le lași în jos încet, până la umeri."]
+  gym_shoulder_press:["Reglezi scaunul ca mânerele să fie la nivelul umerilor și stai cu spatele lipit de spătar.","Împingi mânerele în sus, până brațele sunt aproape întinse.","Le lași în jos încet, până la umeri."],
+  db_impins_podea:["Te culci pe podea, cu genunchii îndoiți. Ții ganterele deasupra pieptului, cu brațele întinse.","Îndoi coatele și cobori încet, până brațele ating ușor podeaua.","Te oprești o clipă, apoi împingi ganterele înapoi sus."],
+  db_ramat_scaun:["Pui o mână pe un scaun lipit de perete și te apleci, cu spatele drept. Gantera atârnă în cealaltă mână.","Tragi gantera spre șold, cu cotul pe lângă corp.","O lași în jos încet. Faci toate repetările, apoi schimbi mâna."],
+  db_ramat_aplecat:["Stai cu genunchii puțin îndoiți și împingi fesele în spate, până te apleci pe jumătate. Spatele e drept, ganterele atârnă.","Tragi ganterele spre șolduri și apropii omoplații.","Le lași în jos încet. Trunchiul rămâne nemișcat."],
+  db_pullover_podea:["Te culci pe podea, cu genunchii îndoiți. Ții o ganteră cu amândouă mâinile deasupra pieptului.","Duci gantera în arc peste cap, cu coatele puțin îndoite, până aproape de podea.","O aduci înapoi deasupra pieptului, pe același drum."],
+  db_glute_bridge:["Te culci pe spate, cu genunchii îndoiți și tălpile pe podea. Gantera stă pe șolduri, pe un prosop, și o ții cu mâinile.","Împingi în călcâie și ridici bazinul, până corpul e drept de la umeri la genunchi.","Strângi fesele o secundă, apoi cobori încet."],
+  bara_rdl:["Stai în picioare, cu bara în fața coapselor și genunchii puțin îndoiți.","Împingi fesele în spate, ca și cum ai închide o ușă cu ele. Bara coboară lipită de picioare, spatele rămâne drept.","Când simți că te trage în spatele coapselor, te ridici strângând fesele."],
+  bara_glute_bridge:["Stai pe podea și rulezi bara până pe șolduri, cu un prosop gros sub ea. Te culci pe spate, cu genunchii îndoiți.","Împingi în călcâie și ridici bazinul, până corpul e drept de la umeri la genunchi. Ții bara cu mâinile.","Strângi fesele o secundă, apoi cobori încet."],
+  bara_biceps:["Stai drept și ții bara cu palmele în față, cât umerii de depărtate.","Îndoi coatele și ridici bara spre umeri. Coatele stau lângă corp.","O cobori încet, până brațele sunt întinse. Dacă trebuie să te legeni, e prea grea."],
+  kb_impins_podea:["Te culci pe podea și ții kettlebellul cu o mână deasupra pieptului. Bila stă pe antebraț, încheietura e dreaptă.","Îndoi cotul și cobori încet, până brațul atinge ușor podeaua.","Împingi înapoi sus. Faci toate repetările, apoi schimbi mâna."],
+  kb_impins_sus:["Stai în picioare și aduci kettlebellul la umăr cu amândouă mâinile. Apoi îl ții cu una, cu bila pe antebraț.","Strângi abdomenul și fesele și împingi brațul în sus, lângă ureche.","Cobori încet la umăr. Faci toate repetările, apoi schimbi mâna."],
+  kb_goblet:["Ții kettlebellul la piept, cu amândouă mâinile. Tălpile stau cât umerii de depărtate.","Cobori ca și cum te-ai așeza pe un scaun. Genunchii merg în direcția vârfurilor, călcâiele rămân pe podea.","Împingi în călcâie și te ridici drept."],
+  kb_rdl:["Stai în picioare, cu kettlebellul ținut în fața coapselor cu amândouă mâinile și genunchii puțin îndoiți.","Împingi fesele în spate, ca și cum ai închide o ușă cu ele. Kettlebellul coboară drept, spatele rămâne drept.","Când simți că te trage în spatele coapselor, te ridici strângând fesele."],
+  kb_swing:["Pui kettlebellul pe podea, la un pas în față. Împingi fesele în spate, cu spatele drept, și îl prinzi cu amândouă mâinile.","Îl tragi printre picioare, apoi te îndrepți repede din șolduri. El urcă singur până la piept; brațele doar îl țin.","Îl lași să cadă înapoi printre picioare și împingi iar fesele în spate."],
+  kb_glute_bridge:["Te culci pe spate, cu genunchii îndoiți și tălpile pe podea. Kettlebellul stă pe șolduri, pe un prosop, și îl ții de mâner.","Împingi în călcâie și ridici bazinul, până corpul e drept de la umeri la genunchi.","Strângi fesele o secundă, apoi cobori încet."],
+  kb_fandari:["Stai drept și ții kettlebellul la piept, cu amândouă mâinile.","Faci un pas mare în spate și cobori, până genunchiul din spate ajunge aproape de podea.","Împingi în călcâiul din față și te întorci în picioare. Apoi celălalt picior."],
+  kb_ramat:["Pui o mână pe un scaun lipit de perete și te apleci, cu spatele drept. Kettlebellul atârnă în cealaltă mână.","Tragi kettlebellul spre șold, cu cotul pe lângă corp.","Îl lași în jos încet. Faci toate repetările, apoi schimbi mâna."],
+  kb_ramat_doua:["Ții kettlebellul cu amândouă mâinile și împingi fesele în spate, până te apleci pe jumătate. Spatele e drept.","Tragi kettlebellul spre buric, cu coatele pe lângă corp, și apropii omoplații.","Îl lași în jos încet. Trunchiul rămâne nemișcat."],
+  kb_pullover:["Te culci pe podea, cu genunchii îndoiți. Ții kettlebellul cu amândouă mâinile deasupra pieptului.","Îl duci în arc peste cap, cu coatele puțin îndoite, până aproape de podea.","Îl aduci înapoi deasupra pieptului, pe același drum."],
+  kb_biceps:["Stai drept și ții kettlebellul cu amândouă mâinile, de părțile laterale ale mânerului.","Îndoi coatele și îl ridici spre piept. Coatele stau lângă corp.","Îl cobori încet, până brațele sunt întinse."],
+  kb_triceps:["Ții kettlebellul cu amândouă mâinile, deasupra capului.","Îndoi doar coatele și îl cobori în spatele capului. Coatele rămân lângă urechi.","Întinzi brațele și îl ridici înapoi."],
+  kb_calf:["Stai cu vârfurile pe o treaptă și călcâiele în aer. Ții kettlebellul într-o mână, cu cealaltă te ții de perete.","Te ridici pe vârfuri cât poți de sus și stai o secundă.","Cobori călcâiele încet, sub nivelul treptei."],
+  kb_carry:["Stai drept, cu kettlebellul într-o singură mână, pe lângă corp.","Mergi încet prin cameră, cu pași mici, fără să te apleci spre greutate.","La jumătatea timpului schimbi mâna. N-ai loc? Mergi pe loc."]
 };
 
 function cadru(e,P,sag){
@@ -276,7 +330,7 @@ function cadru(e,P,sag){
   if(e.fp)ob+=OB.placa(P.g[0]+5,P.g[1]-9,40,-32);
   if(e.fp2)ob+=OB.prosop(P.m[0],P.m[1],P.g[0]+5,P.g[1]+4);
   if(e.pr)ob+=OB.prosop(P.g[0]-10,148,P.g[0]+10,148);
-  if(e.pe){var d=dir(P.t),H=P.H||plus(P.S,d,-TR);pe=OB[e.pe](H[0]-2-d[1]*0,H[1]-(e.pe==='gantera'?17:14));}
+  if(e.pe){var d=dir(P.t),H=P.H||plus(P.S,d,-TR);pe=OB[e.pe](H[0]-2-d[1]*0,H[1]-(e.pe==='discuri'?14:17));}
   var om=P.f||P.u?fata(P):lateral(P,pe);
   if(P.w1)om+=greu(P.w1,[100,P.m[1]+8]);
   return h+ob+om+(sag?sageata(sag):'');
@@ -288,7 +342,7 @@ function sus(e){
   [e.a,e.b].forEach(function(P){if(!P)return;
     if(P.f)v((P.y==null?36:P.y)-28);
     else{var d=dir(P.L?P.L[2]:P.t||0),S=P.S||plus(P.L?plus([P.L[0],P.L[1]],d,CO+GA):P.H,d,TR);v(plus(S,dir(P.h==null?(P.L?P.L[2]:P.t||0):P.h),CP)[1]-11);}
-    if(P.m)v(P.m[1]-(P.w==='b'||P.w==='B'?18:P.w?15:5));
+    if(P.m)v(P.m[1]-(P.w==='b'||P.w==='B'?18:P.w==='k180'?22:P.w?15:5));
     if(P.k)v(P.k[1]-10);
     if(e.fp)v(P.g[1]-34); // placa de la talpă
   });

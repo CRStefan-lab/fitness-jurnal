@@ -65,6 +65,7 @@ eq(C.kgIncrement(GANT,equipOf(GANT)),1,'gantere: 1 kg');
 eq(C.kgIncrement(BARA,equipOf(BARA)),2.5,'bară: 2,5 kg');
 eq(C.kgIncrement(APARAT,equipOf(APARAT)),2.5,'aparat: 2,5 kg');
 eq(C.kgIncrement(CABLU,equipOf(CABLU)),2.5,'cablu: 2,5 kg');
+eq(C.kgIncrement('Goblet squat cu kettlebell',['kettlebell'])+'|'+C.accessoryIncrement('Flexii biceps cu kettlebell',12,['kettlebell']),'4|4','kettlebell: 4 kg');
 eq(C.kgIncrement('Presă la aparatul meu',null),2.5,'exercițiu adăugat de om, „aparat" în nume: 2,5 kg');
 eq(C.kgIncrement('Pulldown priză îngustă',null),2.5,'exercițiu adăugat de om, „pulldown" în nume: 2,5 kg');
 eq(C.kgIncrement('Împins gantere pe minge',null),1,'exercițiu adăugat de om, cu gantere: 1 kg');

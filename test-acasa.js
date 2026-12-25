@@ -105,7 +105,7 @@ var NOW='2026-12-14T18:00:00'; // luni
   await p.evaluate(function(){showTab('program');planGearSheet();});await p.clock.runFor(400);await shot(p,'4-banca');
   await Promise.all([p.waitForNavigation(),p.evaluate(function(){[].find.call(document.querySelectorAll('#aziSheet button'),function(x){return /Banca mea se înclină/.test(x.innerText);}).click();})]);await p.clock.runFor(900);await p.waitForFunction(function(){return typeof exercises==='object'&&document.querySelector('#tab-program .rb-wks');});
   var n1=await names();assert(!n1.some(function(x){return /înclinată|80–90/.test(x);})&&n1.length===n0.length,'după: niciunul, și tot atâtea exerciții',n1);
-  t=await p.evaluate(function(){return document.getElementById('tab-program').innerText;});assert(/Plan refăcut pentru: gantere și bancă dreaptă/.test(t)&&/M-am răzgândit/.test(t),'Planul spune ce a schimbat');
+  t=await p.evaluate(function(){return document.getElementById('tab-program').innerText;});assert(/Plan refăcut pentru: gantere, bancă dreaptă/.test(t)&&/M-am răzgândit/.test(t),'Planul spune ce a schimbat');
   t=await p.evaluate(function(){var bad=[];Object.keys(exercises).forEach(function(k){exercises[k].list.forEach(function(e){var o=swapOptions(e.name,k,99);(o?o.list||[]:[]).forEach(function(x){var d=x.ex||x;if(ProgramGenerator.needsIncline(d))bad.push(d.name);});});});return bad;});
   assert(!t.length,'nici la variante nu apare banca înclinată',t);
   await Promise.all([p.waitForNavigation(),p.evaluate(function(){planUndo();})]);await p.clock.runFor(900);await p.waitForFunction(function(){return typeof exercises==='object';});
@@ -114,9 +114,9 @@ var NOW='2026-12-14T18:00:00'; // luni
   // 5. Prima pornire: banca și ganterele, pe un singur ecran
   for(var o of [{w:375,h:780,n:'5-pornire'},{w:320,h:568,n:'en-pornire',lang:'en',mode:'dark'}]){
     p=await open(Object.assign({nou:1},o));
-    await p.evaluate(function(){obSt.goal='fit';obSt.step=2;obSt.gear='home_min';obSt.inGx=true;obRender();});await p.clock.runFor(400);
+    await p.evaluate(function(){obSt.goal='fit';obSt.step=2;obSt.gear='home_min';obSt.home=['gantere','banca'];obSt.inGx=true;obRender();});await p.clock.runFor(400);
     if(!o.lang){
-      t=await p.evaluate(function(){return document.getElementById('wizardContent').innerText.replace(/\s+/g,' ');});assert(/Ganterele și banca ta Banca Se înclină E dreaptă/.test(t),'prima pornire: banca și ganterele',t);
+      t=await p.evaluate(function(){return document.getElementById('wizardContent').innerText.replace(/\s+/g,' ');});assert(/Greutățile tale Banca Se înclină E dreaptă/.test(t),'prima pornire: banca și ganterele',t);
       await tap(p,'#wizardContent','E dreaptă');
       await p.evaluate(function(){obGx('handle',0);});for(k of ['5','10'])await tap(p,'#wizardContent',k);
       await tap(p,'#wizardContent','Alta');await shot(p,'6-alta');
@@ -127,7 +127,7 @@ var NOW='2026-12-14T18:00:00'; // luni
       assert(t.f&&t.f.join()==='5,10,17.5'&&t.flat===true&&!t.inc,'planul și ganterele ies din răspunsuri',t);
     }else{await p.evaluate(function(){obGx('handle',0);obGx('fixed',[4,8]);});await p.clock.runFor(300);
       t=await p.evaluate(function(){return document.getElementById('wizardContent').innerText.replace(/\s+/g,' ');});
-      assert(/Your dumbbells and bench The bench It inclines It's flat/.test(t)&&/Which dumbbells do you have\? A few Many, like at a gym Tick the weights you own, in kg/.test(t)&&!/[ăâîșț]/.test(t.replace(/Română/g,'')),'în engleză, fără nimic netradus',t);}
+      assert(/Your weights The bench It inclines It's flat/.test(t)&&/Which dumbbells do you have\? A few Many, like at a gym Tick the weights you own, in kg/.test(t)&&!/[ăâîșț]/.test(t.replace(/Română/g,'')),'în engleză, fără nimic netradus',t);}
     assert(await wide(p,'#wizardContent'),o.w+' px: nimic nu iese din ecran');await shot(p,o.n);assert(!p.errs.length,'fără erori',p.errs);await p.context().close();
   }
   p=await open({gear:F,w:320,h:568,lang:'en',mode:'dark',hist:[['07.12.2026','Goblet squat',17,8]]});

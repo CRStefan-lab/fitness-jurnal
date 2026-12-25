@@ -83,7 +83,7 @@ function ownerRows(now){
     return page;
   }
   async function finishStart(page,goal,gear,exp){
-    await page.evaluate(function(a){obSet('goal',a.goal);obSet('gear',a.gear);obNext();obNext();obSet('exp',a.exp);},{goal:goal,gear:gear,exp:exp});
+    await page.evaluate(function(a){obSet('goal',a.goal);obSet('gear',a.gear);if(a.gear==='home_min'){obNext();obKit('gantere');obKit('banca');obNext();}obNext();obNext();obSet('exp',a.exp);},{goal:goal,gear:gear,exp:exp});
     await page.clock.runFor(300);
     await page.evaluate(function(){obSet('time',0);});
     await page.clock.runFor(300);

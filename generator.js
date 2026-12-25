@@ -234,7 +234,58 @@ var EXERCISE_DB=[
   {id:'bw_ridicari_picioare',sub:'flex',swapNote:'Ridici picioarele: abdomenul lucrează prin mișcare.',name:'Ridicări de picioare',muscle:'Core inferior',pattern:'core',equipment:[],level:1,compound:false,starEligible:false,prio:6,
    yt:'lying leg raise form',ghid:{vezi:'culcat, picioarele întinse urcă la 90° și nu ating podeaua la coborâre',start:'Culcat, mâinile sub fesieri.',move:'Ridici picioarele întinse la 90°, cobori lent fără să atingi podeaua.',err:'Mijlocul se arcuiește la coborâre.',tip:'Dacă e prea greu, îndoi genunchii.'}},
   {id:'db_suitcase_carry',oneDb:true,sub:'stab',swapNote:'Ții corpul drept, nu îl îndoi: alt fel de lucru pentru abdomen.',name:'Suitcase carry (mers cu o ganteră)',muscle:'Oblici',pattern:'core',equipment:['gantere'],level:1,compound:false,starEligible:false,prio:7,
-   yt:'suitcase carry form',ghid:{vezi:'o singură ganteră într-o mână, corpul drept, fără înclinare',start:'O ganteră grea într-o singură mână, stând perfect drept.',move:'Mergi lent 20-30 pași, corpul NU se înclină spre greutate.',err:'Umărul cade spre ganteră. Pași grăbiți.',tip:'Bun pentru părțile laterale ale abdomenului; îți întărește și mâna.'}}
+   yt:'suitcase carry form',ghid:{vezi:'o singură ganteră într-o mână, corpul drept, fără înclinare',start:'O ganteră grea într-o singură mână, stând perfect drept.',move:'Mergi lent 20-30 pași, corpul NU se înclină spre greutate.',err:'Umărul cade spre ganteră. Pași grăbiți.',tip:'Bun pentru părțile laterale ale abdomenului; îți întărește și mâna.'}},
+  // ── CE AI ÎN CASĂ (ownerul, 25 dec 2026: „lucrezi cu ce ai în casă”) ──
+  // `noBench`: mișcări cu gantere pentru cine n-are bancă; nu se dau și nu se propun decât atunci (la fel ca `flatOnly`).
+  // `twin`: aceeași mișcare cu altă greutate în mână; una singură din pereche intră într-o săptămână.
+  {id:'db_impins_podea',noBench:true,name:'Împins gantere de pe podea',muscle:'Piept',pattern:'push_h',equipment:['gantere'],level:1,compound:true,starEligible:true,prio:1,
+   yt:'dumbbell floor press form',ghid:{vezi:'culcat pe podea, genunchii îndoiți; brațele ating ușor podeaua la fiecare repetare',start:'Culcat pe spate pe covor, genunchii îndoiți, tălpile pe podea. Ganterele deasupra pieptului, brațele întinse.',move:'Cobori încet până când brațele ating ușor podeaua, te oprești o clipă, împingi sus.',err:'Coatele deschise lateral, la 90°. Lovești podeaua cu coatele.',tip:'Ca să iei ganterele: le ții pe coapse stând jos, apoi te lași pe spate cu ele la piept.'}},
+  {id:'db_ramat_scaun',noBench:true,oneDb:true,sub:'h',swapNote:'Tragi spre tine: mai mult mijlocul spatelui, puțin și spatele lat.',unilateral:true,name:'Ramat cu o ganteră, cu mâna pe scaun',muscle:'Spate',pattern:'pull',equipment:['gantere'],level:1,compound:true,starEligible:true,prio:3,
+   yt:'single arm dumbbell row hand on chair form',ghid:{vezi:'o mână sprijinită pe scaun, spatele drept, cotul merge spre șold',start:'O mână pe un scaun lipit de perete, trunchiul aplecat, spatele drept. Gantera în cealaltă mână, brațul întins în jos.',move:'Tragi cotul spre șold, te oprești o clipă sus, cobori încet până se întinde brațul.',err:'Răsucești trunchiul ca să ridici. Tragi spre umăr, nu spre șold.',tip:'Merge și cu mâna pe masă sau pe canapea, dacă scaunul se mișcă.'}},
+  {id:'db_ramat_aplecat',noBench:true,sub:'h',swapNote:'Tragi spre tine: mai mult mijlocul spatelui, puțin și spatele lat.',name:'Ramat cu gantere, aplecat',muscle:'Spate',pattern:'pull',equipment:['gantere'],level:1,compound:true,starEligible:true,prio:5.5,
+   yt:'bent over dumbbell row form',ghid:{vezi:'trunchiul aplecat și nemișcat, spatele drept, ganterele urcă spre șold',start:'În picioare, genunchii puțin îndoiți. Împingi șoldurile în spate până trunchiul e aproape de 45°, spatele drept.',move:'Tragi ganterele spre șold, strângi omoplații, cobori încet.',err:'Spatele se rotunjește. Te ridici la fiecare repetare.',tip:'Dacă simți spatele de jos, iei o singură ganteră și te sprijini cu cealaltă mână.'}},
+  {id:'db_pullover_podea',noBench:true,oneDb:true,half:'piept',sub:'v',swapNote:'Lucrează și pieptul, nu doar spatele.',name:'Pullover cu ganteră, pe podea',muscle:'Spate + piept',pattern:'pull',equipment:['gantere'],level:1,compound:false,starEligible:false,prio:9.8,
+   yt:'dumbbell pullover on floor form',ghid:{vezi:'culcat pe podea, brațele aproape întinse duc gantera peste cap',start:'Culcat pe spate, genunchii îndoiți. Ții o ganteră cu ambele mâini deasupra pieptului, coatele puțin îndoite.',move:'Duci gantera încet peste cap până aproape de podea, apoi o aduci înapoi deasupra pieptului.',err:'Spatele de jos se ridică de pe podea. Îndoi coatele ca la triceps.',tip:'Strângi abdomenul: mijlocul stă lipit de podea.'}},
+  {id:'db_glute_bridge',noBench:true,oneDb:true,name:'Glute bridge cu ganteră',muscle:'Fesieri',pattern:'glute',equipment:['gantere'],level:1,compound:true,starEligible:true,prio:2,
+   yt:'dumbbell glute bridge form',ghid:{vezi:'culcat pe podea, gantera pe șolduri, bazinul urcă până corpul e drept',start:'Culcat pe spate, tălpile pe podea aproape de fesieri. Gantera pe șolduri, ținută cu mâinile, cu un prosop dedesubt.',move:'Împingi în călcâie și ridici bazinul până corpul e drept de la umeri la genunchi. O secundă sus, cobori încet.',err:'Arcuiești spatele ca să urci mai mult. Împingi în vârfuri.',tip:'Bărbia ușor spre piept și coastele jos: lucrează fesierii, nu spatele.'}},
+
+  // Doar bara cu discuri în casă (`onlyBar`: fără gantere și fără kettlebell): și un începător să lucreze cu ea, nu doar cu corpul
+  {id:'bara_rdl',onlyBar:true,twin:'bara_deadlift',sub:'hip',swapNote:'Spatele coapsei și fesierii, din șold.',name:'Îndreptări românești cu bara',muscle:'Ischio + fesieri',pattern:'hinge',equipment:['bara'],level:1,compound:true,starEligible:true,prio:1.6,
+   yt:'barbell romanian deadlift form',ghid:{vezi:'șoldurile merg în spate, bara coboară lipită de picioare, spatele drept',start:'În picioare, bara în fața coapselor, mâinile la lățimea umerilor. Genunchii puțin îndoiți.',move:'Împingi șoldurile în spate și cobori bara pe lângă picioare până sub genunchi. Revii strângând fesierii.',err:'Rotunjești spatele. Bara se depărtează de picioare.',tip:'Începi cu bara goală. Te oprești când simți întinderea în spatele coapsei.'}},
+  {id:'bara_glute_bridge',onlyBar:true,name:'Glute bridge cu bara',muscle:'Fesieri',pattern:'glute',equipment:['bara'],level:1,compound:true,starEligible:true,prio:1.6,
+   yt:'barbell glute bridge floor form',ghid:{vezi:'culcat pe podea, bara pe șolduri cu ceva moale sub ea, bazinul urcă până corpul e drept',start:'Așezat pe podea, rulezi bara peste picioare până la șolduri, cu un prosop gros sub ea. Te culci pe spate, tălpile aproape de fesieri.',move:'Împingi în călcâie și ridici bazinul până corpul e drept de la umeri la genunchi. O secundă sus, cobori încet.',err:'Arcuiești spatele ca să urci mai mult. Bara alunecă spre burtă.',tip:'Discurile mici nu lasă loc picioarelor pe sub bară: atunci te așezi întâi și o tragi peste tine.'}},
+  {id:'bara_biceps',onlyBar:true,name:'Flexii biceps cu bara',muscle:'Biceps',pattern:'biceps',equipment:['bara'],level:1,compound:false,starEligible:false,prio:3.6,
+   yt:'barbell biceps curl form',ghid:{vezi:'în picioare, coatele lipite de corp, fără balans',start:'În picioare, bara în mâini, palmele în față, la lățimea umerilor.',move:'Îndoi coatele și ridici bara spre piept, cobori încet până se întind brațele.',err:'Te legeni ca s-o ridici. Coatele pleacă în față.',tip:'Bara mare goală are 20 kg: dacă e prea grea, rămâi la varianta fără greutate.'}},
+
+  // ── KETTLEBELL ── (socotit unul singur: ajunge pentru tot programul)
+  {id:'kb_impins_podea',twin:'db_impins_podea',unilateral:true,name:'Împins cu kettlebell de pe podea',muscle:'Piept',pattern:'push_h',equipment:['kettlebell'],level:1,compound:true,starEligible:true,prio:3.4,
+   yt:'single arm kettlebell floor press form',ghid:{vezi:'culcat pe podea, bila sprijinită pe antebraț, încheietura dreaptă',start:'Culcat pe spate, genunchii îndoiți. Iei kettlebellul cu două mâini, îl aduci la piept, apoi îl ții cu o mână, bila pe antebraț.',move:'Împingi sus până se întinde brațul. Cobori încet până când brațul atinge ușor podeaua.',err:'Încheietura îndoită pe spate. Cotul deschis lateral.',tip:'Mâna liberă stă pe podea, în lateral, ca să nu te răsucești.'}},
+  {id:'kb_impins_sus',twin:'db_impins_picioare',unilateral:true,name:'Împins cu kettlebell deasupra capului',muscle:'Umeri',pattern:'push_v',equipment:['kettlebell'],level:1,compound:true,starEligible:true,prio:3.4,
+   yt:'single arm kettlebell overhead press form',ghid:{vezi:'în picioare, bila pe antebraț la umăr, brațul urcă drept lângă ureche',start:'În picioare. Aduci kettlebellul la umăr cu două mâini: bila stă pe antebraț, cotul lângă coaste, încheietura dreaptă.',move:'Strângi fesele și abdomenul, împingi sus până se întinde brațul. Cobori încet la umăr.',err:'Te apleci într-o parte. Îți iei avânt din genunchi.',tip:'E prea greu cu o mână? Îl ții de mâner cu amândouă și împingi așa.'}},
+  {id:'kb_goblet',twin:'db_goblet',sub:'sq',swapNote:'Coapsa din față, fesierii și interiorul coapsei, toate odată.',name:'Goblet squat cu kettlebell',muscle:'Cvadriceps',pattern:'squat',equipment:['kettlebell'],level:1,compound:true,starEligible:true,prio:1.9,
+   yt:'kettlebell goblet squat form',ghid:{vezi:'kettlebellul ținut la piept cu două mâini, coatele printre genunchi jos',start:'Ții kettlebellul la piept, de părțile laterale ale mânerului. Tălpile puțin mai late decât umerii.',move:'Cobori cu pieptul sus până coapsele sunt cel puțin paralele cu podeaua. Urci împingând în toată talpa.',err:'Călcâiele se ridică. Genunchii cad spre interior.',tip:'Dacă ți se ridică și așa călcâiele, pune sub ele două cărți subțiri.'}},
+  {id:'kb_rdl',twin:'db_rdl',sub:'hip',swapNote:'Spatele coapsei și fesierii, din șold.',name:'Îndreptări românești cu kettlebell',muscle:'Ischio + fesieri',pattern:'hinge',equipment:['kettlebell'],level:1,compound:true,starEligible:true,prio:1.4,
+   yt:'kettlebell romanian deadlift form',ghid:{vezi:'șoldurile merg în spate, spatele drept, kettlebellul coboară pe lângă picioare',start:'În picioare, ții kettlebellul cu două mâini în fața coapselor. Genunchii puțin îndoiți.',move:'Împingi șoldurile în spate și cobori kettlebellul până sub genunchi, cu spatele drept. Revii strângând fesierii.',err:'Rotunjești spatele. Îndoi prea mult genunchii și cobori drept în jos.',tip:'Te oprești când simți întinderea în spatele coapsei, nu când ajungi la podea.'}},
+  {id:'kb_swing',sub:'hip',swapNote:'Aceiași mușchi, dar în viteză: ridică și pulsul.',reps:'12–20',repsWhy:'fast',name:'Swing cu kettlebell',muscle:'Fesieri + ischio',pattern:'hinge',equipment:['kettlebell'],level:2,compound:true,starEligible:false,prio:3.5,
+   yt:'kettlebell swing russian style form',ghid:{vezi:'mișcarea vine din șolduri, brațele doar țin; kettlebellul urcă până la piept, nu peste cap',start:'Kettlebellul pe podea, la un pas în fața ta. Tălpile puțin mai late decât umerii, șoldurile în spate, spatele drept.',move:'Îl tragi printre picioare, apoi îndrepți șoldurile repede și îl lași să urce până la nivelul pieptului. Cade singur înapoi.',err:'Îl ridici din brațe. Cobori în genuflexiune în loc să împingi șoldurile în spate.',tip:'Ai loc liber în față și mâinile uscate. Dacă simți spatele de jos, te oprești.'}},
+  {id:'kb_glute_bridge',twin:'db_glute_bridge',name:'Glute bridge cu kettlebell',muscle:'Fesieri',pattern:'glute',equipment:['kettlebell'],level:1,compound:true,starEligible:true,prio:2.3,
+   yt:'kettlebell glute bridge form',ghid:{vezi:'culcat pe podea, kettlebellul pe șolduri, bazinul urcă până corpul e drept',start:'Culcat pe spate, tălpile pe podea aproape de fesieri. Kettlebellul pe șolduri, ținut de mâner, cu un prosop dedesubt.',move:'Împingi în călcâie și ridici bazinul până corpul e drept de la umeri la genunchi. O secundă sus, cobori încet.',err:'Arcuiești spatele ca să urci mai mult. Împingi în vârfuri.',tip:'E ușor? Ții 3 secunde sus la fiecare repetare.'}},
+  {id:'kb_fandari',twin:'db_step_back',unilateral:true,name:'Fandări în spate cu kettlebell',muscle:'Cvadriceps + fesieri',pattern:'lunge',equipment:['kettlebell'],level:1,compound:true,starEligible:false,prio:1.4,
+   yt:'kettlebell goblet reverse lunge form',ghid:{vezi:'kettlebellul la piept, pas în spate, genunchiul coboară spre podea',start:'În picioare, ții kettlebellul la piept cu două mâini.',move:'Faci un pas în spate și cobori până genunchiul aproape atinge podeaua. Revii împingând în piciorul din față.',err:'Pasul prea scurt. Trunchiul cade în față.',tip:'Dacă te dezechilibrezi, faci întâi toate repetările pe un picior, lângă un perete.'}},
+  {id:'kb_ramat',twin:'db_ramat_scaun',sub:'h',swapNote:'Tragi spre tine: mai mult mijlocul spatelui, puțin și spatele lat.',unilateral:true,name:'Ramat cu kettlebell, cu mâna pe scaun',muscle:'Spate',pattern:'pull',equipment:['kettlebell'],level:1,compound:true,starEligible:true,prio:5.8,
+   yt:'single arm kettlebell row hand on chair form',ghid:{vezi:'o mână sprijinită pe scaun, spatele drept, cotul merge spre șold',start:'O mână pe un scaun lipit de perete, trunchiul aplecat, spatele drept. Kettlebellul în cealaltă mână, brațul întins în jos.',move:'Tragi cotul spre șold, te oprești o clipă sus, cobori încet până se întinde brațul.',err:'Răsucești trunchiul ca să ridici. Tragi spre umăr, nu spre șold.',tip:'Merge și cu mâna pe masă sau pe canapea, dacă scaunul se mișcă.'}},
+  {id:'kb_ramat_doua',twin:'db_ramat_aplecat',sub:'h',swapNote:'Tragi spre tine: mai mult mijlocul spatelui, puțin și spatele lat.',name:'Ramat cu kettlebell cu două mâini, aplecat',muscle:'Spate',pattern:'pull',equipment:['kettlebell'],level:1,compound:true,starEligible:true,prio:6.1,
+   yt:'two hand kettlebell bent over row form',ghid:{vezi:'trunchiul aplecat și nemișcat, spatele drept, kettlebellul urcă spre buric',start:'Ții kettlebellul de mâner cu două mâini. Genunchii puțin îndoiți, șoldurile în spate, trunchiul aproape de 45°, spatele drept.',move:'Tragi kettlebellul spre buric cu coatele pe lângă corp, strângi omoplații, cobori încet.',err:'Spatele se rotunjește. Te ridici la fiecare repetare.',tip:'Dacă simți spatele de jos, te sprijini cu o mână pe scaun și tragi cu cealaltă.'}},
+  {id:'kb_pullover',twin:'db_pullover_podea',half:'piept',sub:'v',swapNote:'Lucrează și pieptul, nu doar spatele.',name:'Pullover cu kettlebell, pe podea',muscle:'Spate + piept',pattern:'pull',equipment:['kettlebell'],level:1,compound:false,starEligible:false,prio:9.9,
+   yt:'kettlebell pullover on floor form',ghid:{vezi:'culcat pe podea, brațele aproape întinse duc kettlebellul peste cap',start:'Culcat pe spate, genunchii îndoiți. Ții kettlebellul de mâner cu două mâini, deasupra pieptului.',move:'Îl duci încet peste cap până aproape de podea, apoi îl aduci înapoi deasupra pieptului.',err:'Spatele de jos se ridică de pe podea. Îndoi mult coatele.',tip:'Strângi abdomenul: mijlocul stă lipit de podea.'}},
+  {id:'kb_biceps',name:'Flexii biceps cu kettlebell',muscle:'Biceps',pattern:'biceps',equipment:['kettlebell'],level:1,compound:false,starEligible:false,prio:4.4,
+   yt:'two hand kettlebell curl form',ghid:{vezi:'două mâini pe mâner, coatele lipite de corp, fără balans',start:'În picioare, ții kettlebellul cu două mâini de părțile laterale ale mânerului, brațele întinse.',move:'Îndoi coatele și îl aduci spre piept, cobori încet până se întind brațele.',err:'Te legeni ca să-l ridici. Coatele pleacă în față.',tip:'E greu? Ridici mai puține repetări și cobori în 3 secunde.'}},
+  {id:'kb_triceps',twin:'db_extensii_triceps',sub:'oh',swapNote:'Brațul deasupra capului: capul lung al tricepsului lucrează întins, cel mai bine pentru creștere.',name:'Extensii triceps cu kettlebell',muscle:'Triceps (cap lung)',pattern:'triceps',equipment:['kettlebell'],level:1,compound:false,starEligible:false,prio:2.4,
+   yt:'kettlebell overhead triceps extension form',ghid:{vezi:'două mâini pe mâner, coatele sus lângă urechi, coboară doar antebrațele',start:'În picioare sau așezat, ții kettlebellul cu două mâini deasupra capului, brațele întinse.',move:'Îl cobori încet în spatele capului îndoind coatele, apoi întinzi brațele.',err:'Coatele se deschid mult. Spatele se arcuiește.',tip:'Kettlebellul e prea greu pentru triceps? Rămâi la mai puține repetări, fără grabă.'}},
+  {id:'kb_calf',twin:'db_calf',name:'Ridicări pe vârfuri cu kettlebell',muscle:'Gambe',pattern:'gambe',equipment:['kettlebell'],level:1,compound:false,starEligible:false,prio:1.4,
+   yt:'kettlebell standing calf raise form',ghid:{vezi:'vârfurile pe o treaptă, călcâiele coboară sub nivelul ei',start:'Vârfurile pe o treaptă sau pe o carte groasă, călcâiele în aer. Kettlebellul într-o mână, cu cealaltă te sprijini de perete.',move:'Cobori călcâiele cât poți, apoi urci pe vârfuri. O secundă sus.',err:'Cobori prea puțin. Sari de jos.',tip:'Schimbi mâna cu kettlebellul la fiecare set.'}},
+  {id:'kb_carry',twin:'db_suitcase_carry',sub:'stab',swapNote:'Ții corpul drept, nu îl îndoi: alt fel de lucru pentru abdomen.',name:'Mers cu kettlebell într-o mână',muscle:'Oblici',pattern:'core',equipment:['kettlebell'],level:1,compound:false,starEligible:false,timeBased:true,prio:3.4,
+   yt:'kettlebell suitcase carry form',ghid:{vezi:'kettlebellul într-o singură mână, corpul drept, fără înclinare',start:'Kettlebellul într-o mână, pe lângă corp. Stai drept, umerii la același nivel.',move:'Mergi încet prin cameră, cu pași mici, fără să te apleci spre el. Schimbi mâna la jumătatea timpului.',err:'Te înclini într-o parte. Umărul cu greutatea cade.',tip:'N-ai loc? Mergi pe loc, ridicând genunchii încet.'}}
 ];
 /* ───────────────────────────────────────────────────────────────
    v203 DE CE ACESTA, FAȚĂ DE AL TĂU (ownerul, 10 dec 2026: „de ce exercițiul acela,
@@ -326,7 +377,29 @@ var EX_WHY={
   bw_plank:['Oriunde; abdomenul ține corpul drept','Crești doar pe secunde'],
   bw_dead_bug:['Blând cu spatele; înveți controlul','Ușor: crești doar pe repetări'],
   bw_ridicari_picioare:['Abdomenul de jos, fără nimic','Spatele de jos se poate ridica de pe podea'],
-  db_suitcase_carry:['Lateralele abdomenului și priza','Îți trebuie loc să mergi']
+  db_suitcase_carry:['Lateralele abdomenului și priza','Îți trebuie loc să mergi'],
+  db_impins_podea:['Pieptul, fără bancă; blând cu umerii','Podeaua oprește mișcarea mai devreme decât banca'],
+  db_ramat_scaun:['Spatele, cu un simplu scaun în loc de bancă','Lucrezi pe rând fiecare parte: durează mai mult'],
+  db_ramat_aplecat:['Amândouă brațele odată: termini mai repede','Spatele de jos ține tot timpul poziția'],
+  db_pullover_podea:['Spatele și pieptul, fără bancă','Podeaua oprește întinderea brațelor'],
+  db_glute_bridge:['Fesierii, direct pe podea','Bazinul urcă mai puțin decât cu spatele pe bancă'],
+  bara_rdl:['Spatele coapsei și fesierii, cu greutate mare','Cere spatele drept: începi cu bara goală'],
+  bara_glute_bridge:['Fesierii, cu greutate mare, fără bancă','Îți trebuie ceva gros și moale sub bară'],
+  bara_biceps:['Amândouă brațele odată','Bara goală poate fi deja grea la început'],
+  kb_impins_podea:['Pieptul, cu un singur kettlebell','Lucrezi pe rând fiecare braț'],
+  kb_impins_sus:['Umerii; trunchiul te ține drept','Cu un kettlebell greu, faci puține repetări'],
+  kb_goblet:['Mânerul se ține ușor la piept','Brațele obosesc uneori înaintea picioarelor'],
+  kb_rdl:['Spatele coapsei; mânerul e ușor de ținut','Cu un singur kettlebell devine ușor repede'],
+  kb_swing:['Fesierii, plus pulsul ridicat, în puțin timp','Cere tehnică: întâi îndreptările românești'],
+  kb_glute_bridge:['Fesierii, direct pe podea','Cu un kettlebell ușor, ții sus câteva secunde'],
+  kb_fandari:['Picioarele și echilibrul, cu o singură greutate','Greu pentru genunchii care dor'],
+  kb_ramat:['Spatele, cu un kettlebell și un scaun','Lucrezi pe rând fiecare parte'],
+  kb_ramat_doua:['Amândouă brațele odată, cu un kettlebell','Spatele de jos ține tot timpul poziția'],
+  kb_pullover:['Spatele și pieptul, fără bancă','Podeaua oprește întinderea brațelor'],
+  kb_biceps:['Amândouă brațele odată','Greutatea kettlebellului nu se poate potrivi fin'],
+  kb_triceps:['Tricepsul lucrat întins, cu mânerul ușor de ținut','Prea greu cu un kettlebell mare'],
+  kb_calf:['Gambele, cu o singură greutate','Îți trebuie o treaptă sau o carte groasă'],
+  kb_carry:['Lateralele abdomenului și priza','Îți trebuie loc să mergi']
 };
 // v230: NUMELE PE ROMÂNEȘTE, doar la afișare (numele din bibliotecă rămâne cheia din jurnal, NU se schimbă). [ce vede omul, numele
 // englezesc, mic, dedesubt: prima dată și mereu în fișă]. Aici stau și numele din rutine, care n-au intrare în bibliotecă.
@@ -351,7 +424,16 @@ var EX_NUME={
   cable_face_pull:['Tras spre față la cablu','face pull'],bw_yt_raises:['Brațele în Y și T, pe burtă','Y-T raises'],
   bw_row_supinat:['Ramat sub masă, palmele spre tine','underhand row'],gym_preacher_curl:['Flexii biceps pe pernă','preacher curl'],
   db_hammer:['Flexii ciocan','hammer curl'],gym_cable_crunch:['Abdomene la cablu','cable crunch'],
-  bw_dead_bug:['Braț și picior opus','dead bug'],db_suitcase_carry:['Mers cu o ganteră în mână','suitcase carry']
+  bw_dead_bug:['Braț și picior opus','dead bug'],db_suitcase_carry:['Mers cu o ganteră în mână','suitcase carry'],
+  db_ramat_scaun:['Ramat cu ganteră, la scaun','one-arm row'],db_ramat_aplecat:['Ramat aplecat cu gantere','bent-over row'],db_pullover_podea:['Gantera peste cap, pe podea','pullover'],
+  db_glute_bridge:['Podul cu ganteră','glute bridge'],bara_glute_bridge:['Podul cu bara','glute bridge'],
+  kb_impins_podea:['Împins kettlebell pe podea','floor press'],kb_impins_sus:['Împins în sus cu kettlebell','overhead press'],
+  kb_goblet:['Genuflexiuni cu kettlebell','goblet squat'],kb_rdl:['Îndreptări cu kettlebell','romanian deadlift'],
+  kb_swing:['Balans cu kettlebell','kettlebell swing'],kb_glute_bridge:['Podul cu kettlebell','glute bridge'],
+  kb_fandari:['Fandări cu kettlebell','reverse lunge'],kb_ramat:['Ramat kettlebell, la scaun','one-arm row'],
+  kb_ramat_doua:['Ramat aplecat cu kettlebell','bent-over row'],kb_pullover:['Kettlebell peste cap','pullover'],
+  kb_triceps:['Extensii triceps kettlebell','overhead extension'],kb_calf:['Pe vârfuri cu kettlebell','calf raise'],
+  kb_carry:['Mers cu kettlebell','suitcase carry']
 };
 var NUME_ALT={
   'Pike push-up':['Flotări cu șoldurile sus','pike push-up'],
@@ -376,13 +458,17 @@ var START_KG={
   db_fluturari:4,db_fluturari_plat:4,db_extensii_triceps:6,db_skull_crusher:4,db_goblet:10,db_sumo:12,db_rdl:10,
   db_hip_thrust:14,db_step_back:5,db_calf:10,db_ramat_sprijinit:8,db_ramat_un_brat:10,db_pullover:8,
   db_reverse_fly:3,db_reverse_fly_banca:3,db_incline_curl:5,db_flexii_alternante:6,db_hammer:6,db_abdomene:4,
-  db_suitcase_carry:12
+  db_suitcase_carry:12,
+  db_impins_podea:8,db_ramat_scaun:10,db_ramat_aplecat:8,db_pullover_podea:7,db_glute_bridge:14,
+  // la kettlebell: greutatea întreagă (ținută cu o mână la împins și ramat, cu două la rest)
+  kb_impins_podea:8,kb_impins_sus:7,kb_goblet:12,kb_rdl:16,kb_swing:12,kb_glute_bridge:16,kb_fandari:8,kb_ramat:12,kb_ramat_doua:16,kb_pullover:8,
+  kb_biceps:10,kb_triceps:8,kb_calf:16,kb_carry:14
 };
 // v228: ce mai cere din casă un exercițiu „fără echipament” (scaun = canapea sau scaun solid; textele: CASA_TXT din index.html)
 var HOME_PROP={
   bw_flotari_banca:['scaun'],bw_flotari_declinate:['scaun'],bw_dips_banca:['scaun'],bw_squat_scaun:['scaun'],bw_bulgarian:['scaun'],
   bw_hip_thrust:['scaun'],bw_hip_thrust_un_picior:['scaun'],bw_row_masa:['masa'],bw_row_masa_genunchi:['masa'],bw_row_supinat:['masa'],
-  bw_prosop_row:['usa','prosop'],bw_prosop_curl:['prosop'],bw_sliding_leg_curl:['prosop']
+  bw_prosop_row:['usa','prosop'],db_ramat_scaun:['scaun'],kb_ramat:['scaun'],bw_prosop_curl:['prosop'],bw_sliding_leg_curl:['prosop']
 };
 EXERCISE_DB.forEach(function(x){if(HOME_PROP[x.id])x.casa=HOME_PROP[x.id];});
 EXERCISE_DB.forEach(function(x){if(EX_RO[x.id])x.ro=EX_RO[x.id];if(EX_NUME[x.id]){x.nume=EX_NUME[x.id][0];x.en=EX_NUME[x.id][1];}if(START_KG[x.id])x.startKg=START_KG[x.id];var w=EX_WHY[x.id];if(w){x.plus=w[0];x.minus=w[1];if(w[2])x.best=w[2];}});
@@ -392,6 +478,7 @@ EXERCISE_DB.forEach(function(x){if(EX_RO[x.id])x.ro=EX_RO[x.id];if(EX_NUME[x.id]
    ─────────────────────────────────────────────────────────────── */
 var EQUIPMENT_PROFILES={
   bodyweight:{label:'Doar corpul (acasă, fără echipament)',available:[]},
+  // `profile.home` (v228) = ce are omul acasă, bifat bucată cu bucată; atunci lista asta nu mai contează (availOf)
   home_min:{label:'Acasă: gantere + bancă',available:['gantere','banca']},
   gym:{label:'Sală completă',available:['gantere','banca','bara','tractiuni','cablu','aparate']}
 };
@@ -668,9 +755,41 @@ function morningFor(type,profile){
 /* ───────────────────────────────────────────────────────────────
    SELECȚIE EXERCIȚII
    ─────────────────────────────────────────────────────────────── */
+// CE AI ÎN CASĂ: greutățile și sprijinul pe care le poate bifa omul (`profile.home`). Fără `home` (programele făcute înainte)
+// rămâne regula veche: „Gantere și bancă”, plus bara. La sală lista nu contează.
+var HOME_KIT=['gantere','banca','kettlebell','bara','tractiuni'];
+function homeOf(profile){
+  if(!profile||profile.equipment==='gym'||!Array.isArray(profile.home))return null;
+  return HOME_KIT.filter(function(k){return profile.home.indexOf(k)>=0;});
+}
+// Tot ce are omul la îndemână, din profil; un singur loc, folosit și de aplicație (variantele din Plan, fișa exercițiului)
+function availOf(profile){
+  var h=homeOf(profile);if(h)return h;
+  var p=EQUIPMENT_PROFILES[profile&&profile.equipment];if(!p)return ['gantere','banca','bara']; // programul standard
+  var a=p.available.slice();
+  if(profile.equipment==='home_min'&&profile.hasBara)a.push('bara');
+  return a;
+}
+// `equipment` și `hasBara` potrivite cu lista bifată, pentru restul aplicației: ceva de ridicat = „acasă cu greutăți”, altfel doar corpul
+function homeProfile(list){
+  var h=HOME_KIT.filter(function(k){return (list||[]).indexOf(k)>=0;});
+  return {home:h,equipment:h.some(function(k){return k==='gantere'||k==='kettlebell'||k==='bara';})?'home_min':'bodyweight',hasBara:h.indexOf('bara')>=0};
+}
+// Are gantere, dar n-are bancă? (atunci intră mișcările `noBench`)
+function noBench(avail){return avail.indexOf('banca')<0&&avail.indexOf('gantere')>=0;}
+// Doar bara, fără gantere și fără kettlebell (mișcările `onlyBar`)
+function onlyBar(avail){return avail.indexOf('bara')>=0&&avail.indexOf('gantere')<0&&avail.indexOf('kettlebell')<0;}
+// Cel mai ușor kettlebell al omului (`profile.kbMin`, kg) e mult peste cât ar cere exercițiul? Atunci nu se dă: un kettlebell
+// de 24 kg e bun la îndreptări, nu la triceps. Pragul, față de greutatea de pornire a unui începător: de două ori la brațe, piept
+// și spate, de trei ori la picioare; cu o unitate mai mult la cine a mai făcut.
+function kbTooHeavy(ex,profile){
+  if(!(profile.kbMin>0)||!ex.startKg||ex.equipment.indexOf('kettlebell')<0)return false;
+  var w=ex.startKg*(profile.sex==='M'?1:(profile.sex==='F'?0.6:0.75))*(+profile.age>=60?0.75:1);
+  var legs=/^(squat|hinge|glute|lunge|gambe)$/.test(ex.pattern);
+  return profile.kbMin>w*((legs?3:2)+(profile.experience==='incepator'?0:1));
+}
 function poolFor(profile){
-  var avail=EQUIPMENT_PROFILES[profile.equipment].available.slice();
-  if(profile.equipment==='home_min'&&profile.hasBara)avail.push('bara');
+  var avail=availOf(profile),nb=noBench(avail);
   return EXERCISE_DB.filter(function(ex){
     // echipamentul exercițiului ⊆ echipamentul disponibil
     for(var i=0;i<ex.equipment.length;i++){
@@ -683,7 +802,11 @@ function poolFor(profile){
     // întreg (rămân goblet squat, presa, împinsul cu gantere, pike pe genunchi); din Plan le poate alege oricine
     if(+profile.age>=SENIOR_AGE&&(ex.risky||SENIOR_SKIP.indexOf(ex.id)>=0))return false;
     // v223: o bancă dreaptă, care nu se ridică: fără exercițiile pe banca înclinată sau aproape verticală
-    if(profile.flatBench?needsIncline(ex):ex.flatOnly)return false;
+    // la fel când n-are bancă deloc: împinsul deasupra capului din picioare
+    if(profile.flatBench||nb?needsIncline(ex):ex.flatOnly)return false;
+    if(ex.noBench&&!nb)return false;
+    if(ex.onlyBar&&!onlyBar(avail))return false;
+    if(kbTooHeavy(ex,profile))return false;
     if((ex.easyOnly||ex.from60)&&!easyFirst(profile))return false;
     if(ex.from60&&!(+profile.age>=SENIOR_AGE))return false;
     return true;
@@ -740,6 +863,10 @@ function isRegressionConflict(ex,usedIds){
   return false;
 }
 
+// Aceeași mișcare cu altă greutate în mână (goblet squat cu ganteră / cu kettlebell) e deja în săptămână?
+function twinUsed(ex,usedIds){
+  return usedIds.some(function(id){if(ex.twin===id)return true;for(var i=0;i<EXERCISE_DB.length;i++)if(EXERCISE_DB[i].id===id)return EXERCISE_DB[i].twin===ex.id||(!!ex.twin&&EXERCISE_DB[i].twin===ex.twin);return false;});
+}
 // usedIds = ce nu se mai poate alege (exercițiile din toată săptămâna); dayIds = exercițiile zilei (pentru perechile ușor / greu).
 // sub = felul mișcării cerut de loc (v175: la tras „v” de sus / „h” spre tine; „knee” la spatele coapsei): se preferă exercițiile
 // mari de felul acela; dacă omul n-are niciunul, rămâne ordinea obișnuită. only = locul cere DOAR felul acela (altfel rămâne gol).
@@ -748,13 +875,13 @@ function pickFromPattern(pool,pattern,starWanted,usedIds,dayIds,sub,only){
   var candidates=pool.filter(function(ex){
     if(ex.pattern!==pattern)return false;
     if(usedIds.indexOf(ex.id)>=0)return false;
-    if(isRegressionConflict(ex,dayIds))return false;
+    if(isRegressionConflict(ex,dayIds)||twinUsed(ex,usedIds))return false;
     if(starWanted&&!starOk(ex,pool.flat))return false;
     return true;
   });
   if(!candidates.length&&starWanted){
     candidates=pool.filter(function(ex){
-      return ex.pattern===pattern&&usedIds.indexOf(ex.id)<0&&!isRegressionConflict(ex,dayIds);
+      return ex.pattern===pattern&&usedIds.indexOf(ex.id)<0&&!isRegressionConflict(ex,dayIds)&&!twinUsed(ex,usedIds);
     });
   }
   if(sub){
@@ -809,7 +936,9 @@ function adjustVolume(sets,isStar,profile){
 
 // Bodyweight nu susține 5-6 zile: pool-ul e mic, ai repeta aceleași mișcări
 // fără câștig real. Limita e o decizie de programare, nu una arbitrară.
-function allowedDays(equipment){
+// La fel cu un singur fel de greutate în casă (doar kettlebell, doar bară): fără gantere, cel mult 4 zile.
+function allowedDays(equipment,home){
+  if(equipment!=='gym'&&Array.isArray(home))return home.indexOf('gantere')>=0?[2,3,4,5,6]:[2,3,4];
   return equipment==='bodyweight'?[2,3,4]:[2,3,4,5,6];
 }
 function maxExercisesPerDay(profile){
@@ -913,7 +1042,7 @@ function generateProgram(profile){
   if(!(profile.height>=120&&profile.height<=230))errors.push('înălțime invalidă');
   if(!(profile.weight>=35&&profile.weight<=250))errors.push('greutate invalidă');
   if(!EQUIPMENT_PROFILES[profile.equipment])errors.push('profil echipament invalid');
-  var okDays=EQUIPMENT_PROFILES[profile.equipment]?allowedDays(profile.equipment):[2,3,4,5,6];
+  var okDays=EQUIPMENT_PROFILES[profile.equipment]?allowedDays(profile.equipment,profile.home):[2,3,4,5,6];
   if(okDays.indexOf(profile.days)<0)errors.push('zile: '+okDays.join('/')+' pentru acest echipament');
   if(GOALS.indexOf(profile.goal)<0)errors.push('obiectiv invalid');
   if(['incepator','intermediar'].indexOf(profile.experience)<0)errors.push('experiență invalidă');
@@ -921,7 +1050,7 @@ function generateProgram(profile){
   if(errors.length)return {errors:errors};
 
   var split=buildSplit(profile);
-  var pool=poolFor(profile);pool.easy=easyFirst(profile);pool.flat=!!profile.flatBench;
+  var pool=poolFor(profile);pool.easy=easyFirst(profile);pool.flat=!!profile.flatBench||noBench(availOf(profile));
   var exercises={};
   var morningRoutines={};
   var maxEx=maxExercisesPerDay(profile);
@@ -1021,7 +1150,7 @@ function generateProgram(profile){
     exercises[k].list.forEach(function(e){if(e.exId)usedExIds[e.exId]=true;});
   });
   var ghid=EXERCISE_DB.filter(function(ex){return usedExIds[ex.id];}).map(function(ex){
-    var eqLabel=ex.equipment.length===0?'bodyweight':(ex.equipment.indexOf('bara')>=0||ex.equipment.indexOf('tractiuni')>=0?'bară':(ex.equipment.indexOf('cablu')>=0||ex.equipment.indexOf('aparate')>=0?'aparat':'gantere'));
+    var eqLabel=ex.equipment.length===0?'bodyweight':(ex.equipment.indexOf('bara')>=0||ex.equipment.indexOf('tractiuni')>=0?'bară':(ex.equipment.indexOf('cablu')>=0||ex.equipment.indexOf('aparate')>=0?'aparat':(ex.equipment.indexOf('kettlebell')>=0?'kettlebell':'gantere')));
     return {name:ex.name,tag:eqLabel,start:ex.ghid.start,move:ex.ghid.move,err:ex.ghid.err,tip:ex.ghid.tip};
   });
 
@@ -1082,7 +1211,12 @@ var LOAD_REL={
   // biceps
   db_flexii_alternante:1,db_incline_curl:0.85,gym_preacher_curl:2,db_hammer:1.1,cable_biceps:2,
   // abdomene
-  gym_cable_crunch:1,db_abdomene:0.4
+  gym_cable_crunch:1,db_abdomene:0.4,
+  // fără bancă și kettlebell (la două mâini pe un singur kettlebell, kg = tot ce ridici)
+  db_impins_podea:0.38,kb_impins_podea:0.34,kb_impins_sus:0.34,kb_goblet:0.35,kb_rdl:0.5,kb_swing:0.35,
+  bara_rdl:0.8,bara_glute_bridge:1.05,bara_biceps:1.9,
+  db_glute_bridge:0.35,kb_glute_bridge:0.35,kb_calf:1.2,db_ramat_scaun:0.5,db_ramat_aplecat:0.38,kb_ramat:0.48,kb_ramat_doua:0.7,
+  db_pullover_podea:0.32,kb_pullover:0.32,kb_triceps:0.75,kb_biceps:1.8
 };
 // Varianta mai grea a exercițiilor fără greutate care n-au o variantă proprie în bibliotecă (`regressionOf`)
 var BW_HARDER={
@@ -1124,6 +1258,7 @@ var API={
   BW_HARDER:BW_HARDER,
   STEP_UP:STEP_UP,
   needsIncline:needsIncline,
+  HOME_KIT:HOME_KIT,homeOf:homeOf,availOf:availOf,homeProfile:homeProfile,noBench:noBench,onlyBar:onlyBar,kbTooHeavy:kbTooHeavy,
   stepDown:stepDown,
   EQUIPMENT_PROFILES:EQUIPMENT_PROFILES,
   MORNING_TEMPLATES:MORNING_TEMPLATES,BALANCE_AGE:BALANCE_AGE,MORNING_BALANCE:MORNING_BALANCE,

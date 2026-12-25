@@ -237,7 +237,7 @@ var SHEETS=[
     if(hasDb){
       await page.evaluate(function(){var b=[].filter.call(document.querySelectorAll('#aziSheet .rb-opt'),function(b){return /gearDbSheet/.test(b.getAttribute('onclick')||'');})[0];b.scrollIntoView({block:'center'});});
       await settle();var eh1=await S();
-      await page.locator('#aziSheet .rb-opt').filter({hasText:T(['Cu discuri','With plates'],EN)}).first().click();await settle();
+      await page.locator('#aziSheet .rb-opt[onclick*="gearDbSheet"]').first().click();await settle();
       var eh2=await S(),ph=await PY();assert(eh2.depth===1&&eh2.y===0,'„Cu discuri” deschide mânerul ca foaie din Echipament',eh2);
       await page.locator('#aziSheet .rb-pill').filter({hasText:'2,5'}).or(page.locator('#aziSheet .rb-pill').filter({hasText:'2.5'})).first().click();await settle();
       var eh3=await S();assert(eh3.open&&eh3.ttl===e0.ttl&&eh3.depth===0&&ph>40&&near(eh3.y,ph),'mânerul ales: înapoi în Echipament, unde erai',[eh3,ph]);

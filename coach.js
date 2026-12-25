@@ -221,9 +221,12 @@ function isMachine(name,equip){
   return MACHINE_RE.test(name||'');
 }
 
+// Kettlebellurile cresc din 4 în 4 kg (8, 12, 16…); cine și le-a bifat pe ale lui merge oricum doar pe ele (gear.kb)
+var KB_STEP=4;
 // Pasul de greutate la exercițiile de bază: bară, aparat și cablu 2,5 kg; gantere 1 kg (pe ganteră)
 function kgIncrement(name,equip){
   var lower=name.toLowerCase();
+  if(lower.indexOf('kettlebell')>=0)return KB_STEP;
   if(lower.indexOf('bara')>=0||lower.indexOf('hip thrust')>=0||isMachine(name,equip))return 2.5;
   return 1;
 }
@@ -232,6 +235,7 @@ function kgIncrement(name,equip){
 function accessoryIncrement(name,maxRep,equip){
   if(isMachine(name,equip))return 2.5;
   var lower=name.toLowerCase();
+  if(lower.indexOf('kettlebell')>=0)return KB_STEP;
   if(lower.indexOf('bara')>=0||lower.indexOf('deadlift')>=0)return 2.5;
   if(lower.indexOf('squat')>=0||lower.indexOf('hinge')>=0||lower.indexOf('thrust')>=0)return maxRep<12?2:1;
   if(lower.indexOf('lunges')>=0||lower.indexOf('ramat un')>=0)return 1;

@@ -1866,5 +1866,50 @@ console.log('\n── Copia automată (v216): citirea fișierului și paza lui �
   eq(I(R(W),{no:1}),'true,false,false,false','refuzat: nu mai apare');eq(I(R(W),{wk:['a','b','c','d']}),'true,false,false,false','nefolosit patru săptămâni: nu mai insistă');eq(I(R(W),{wk:['a','b','c','2026-12-14']}),'true,false,false,true','rămâne toată săptămâna');
 })();
 
+(function(){
+  console.log('\n▸ Aparatele de mișcare: cum e aparatul, ce se notează, ce propune antrenorul');
+  var F=function(k,s){return A.cardioFields(k,s&&A.cardioSpec(k,s)).map(function(f){return f.k+(f.main?'*':'')+(f.words?'w':'');}).join();};
+  var max=function(k,s,f){return A.cardioFields(k,A.cardioSpec(k,s)).filter(function(x){return x.k===f;})[0].max;};
+  // fiecare combinație de răspunsuri dă un profil curat și cel puțin minutele, fără cifre pe care aparatul nu le are
+  var n=0,bad=[];
+  A.CARDIO_KINDS.forEach(function(k){
+    (function walk(s,done){
+      var q=A.cardioAsk(k,s).filter(function(x){return done.indexOf(x.k)<0;})[0];
+      if(q){(q.multi?[[],q.v]:q.v).forEach(function(v){var t=JSON.parse(JSON.stringify(s));t[q.k]=v;walk(t,done.concat(q.k));});return;}
+      n++;var c=A.cardioSpec(k,s),fs=A.cardioFields(k,c),ks=fs.map(function(f){return f.k;});
+      if(JSON.stringify(c)!==JSON.stringify(A.cardioSpec(k,c)))bad.push('nu e stabil '+k+JSON.stringify(s));
+      A.cardioAsk(k,c).forEach(function(x){if(JSON.stringify(c[x.k])!==JSON.stringify(s[x.k]))bad.push('răspuns schimbat '+k+' '+x.k+JSON.stringify(s));});
+      if(ks.some(function(x,i){return ks.indexOf(x)!==i;}))bad.push('cifră de două ori '+k+JSON.stringify(s));
+      if(ks.indexOf('i')>=0!==(!!c.incl&&c.incl!=='none'))bad.push('înclinare '+k+JSON.stringify(s));
+      if(c.fel==='afara'&&ks.indexOf('r')>=0)bad.push('rezistență pe afară');
+      // antrenorul: din orice stare rămâne în limitele aparatului, schimbă un singur lucru, cu o treaptă
+      ['usor','ok','greu',null].forEach(function(f){[10,30,45].forEach(function(m){
+        var c0={};fs.forEach(function(x){c0[x.k]=x.max;});var last={min:m,c:c0,f:f},r=A.cardioNext(k,c,last,{}),dif=Object.keys(r.c).filter(function(x){return r.c[x]!==c0[x];}).length+(r.min!==m?1:0);
+        fs.forEach(function(x){if(r.c[x.k]!=null&&(r.c[x.k]<x.min||r.c[x.k]>x.max))bad.push('peste limită '+k+x.k);});
+        if(dif>1||(!!r.ch!==!!dif))bad.push('mai multe schimbări '+k+f+m);if(f==='greu'&&r.ch&&r.ch.d>0)bad.push('crește după greu '+k);if(f!=='greu'&&r.ch&&r.ch.d<0)bad.push('scade fără motiv '+k);if(r.min>45||r.min<10)bad.push('durata '+r.min);
+      });});
+    })({},[]);
+  });
+  eq(bad.slice(0,4).join(' / '),'',n+' de feluri de aparate, toate în regulă');assert(n>900,'gamă largă de aparate ('+n+')');
+  eq(F('bicicleta',{fel:'fixa',rez:'mag',trepte:8,arata:['dist']}),'r*,d','bicicletă magnetică');eq(F('bicicleta',{fel:'afara',arata:['dist']}),'d*','pe afară: doar distanța');
+  eq(F('bicicleta',{fel:'spinning',rez:'mec',trepte:0,arata:[]}),'r*w','mecanică fără cifre: ușoară / medie / grea');
+  eq(F('banda',{motor:'motor',vmax:14,incl:'proc',imax:12,arata:['puls']}),'v*,i*,p','bandă cu motor și înclinare');eq(F('banda',{motor:'motor',vmax:8,incl:'none',arata:[]}),'v*','bandă simplă');
+  eq(F('banda',{motor:'manual',trepte:0,incl:'none',arata:['viteza']}),'v','fără motor: viteza doar dacă o arată');
+  eq(F('eliptica',{rez:'electro',trepte:16,incl:'proc',imax:20,arata:['ritm','watt']}),'r*,i*,rm,w','eliptică cu motor electric');eq(F('vaslit',{rez:'apa',arata:['ritm','dist']}),'rm,d','vâslit cu apă: fără trepte');
+  eq(max('bicicleta',{fel:'fixa',rez:'mag',trepte:24,arata:[]},'r')+'|'+max('banda',{motor:'motor',vmax:16,incl:'none',arata:[]},'v'),'24|16','limitele sunt ale aparatului');
+  eq(F('banda'),'v*,i*,d,p','la sală: toate cifrele obișnuite');
+  eq(JSON.stringify(A.cardioClean({banda:{own:1,ok:1,s:{motor:'x',vmax:99}},scari:{own:1},foo:{own:1},eliptica:5,stepper:{own:1}})),JSON.stringify({banda:{own:1,ok:1,s:A.cardioSpec('banda',{})},stepper:{own:1}}),'cheia se curăță la citire');
+  eq(JSON.stringify(A.cardioVals({v:'6,5',i:'x',r:999,p:120,zz:3,d:2.456})),JSON.stringify({v:6.5,d:2.46,p:120}),'cifrele rândului se curăță');
+  var N=function(k,s,last,o){var r=A.cardioNext(k,s?A.cardioSpec(k,s):null,last,o);return r.min+' '+JSON.stringify(r.c)+(r.ch?' '+r.ch.k+(r.ch.d>0?'+':'')+r.ch.d:'');},B={motor:'motor',vmax:14,incl:'proc',imax:12,arata:[]};
+  eq(N('banda',B,null,{beginner:true}),'15 {"v":4.5,"i":0}','prima dată: 15 minute, la pas');eq(N('banda',B,null,{}),'20 {"v":4.5,"i":0}','cu experiență: 20');
+  eq(N('banda',B,{min:20,c:{v:5,i:0},f:'ok'}),'25 {"v":5,"i":0} min+5','întâi durata');eq(N('banda',B,{min:30,c:{v:5,i:0},f:'ok'}),'30 {"v":5,"i":0}','potrivit la 30: rămâne');
+  eq(N('banda',B,{min:30,c:{v:5,i:0},f:'usor'}),'30 {"v":5,"i":1} i+1','ușor, la pas: înclinarea, nu alergatul');eq(N('banda',{motor:'motor',vmax:14,incl:'none',arata:[]},{min:30,c:{v:6.5},f:'usor'}),'35 {"v":6.5} min+5','la limita mersului: durata, nu alergatul');
+  eq(N('banda',B,{min:30,c:{v:9,i:0},f:'usor'}),'30 {"v":9.5,"i":0} v+0.5','cine aleargă deja: puțin mai repede');eq(N('banda',B,{min:30,c:{v:5,i:2},f:'greu'}),'30 {"v":5,"i":1} i-1','greu: o treaptă mai jos');
+  eq(N('bicicleta',{fel:'fixa',rez:'mag',trepte:8,arata:[]},{min:30,c:{r:8},f:'usor'}),'35 {"r":8} min+5','ultima treaptă: durata');eq(N('bicicleta',{fel:'fixa',rez:'mag',trepte:8,arata:[]},{min:45,c:{r:8},f:'usor'}),'45 {"r":8}','nimic peste 45 de minute');
+  eq(JSON.stringify(A.cardioPace('vaslit',20,5000))+JSON.stringify(A.cardioPace('banda',30,2.5)),'{"split":120}{"v":5}','ritmul la 500 m și viteza medie');eq(A.cardioPace('banda',30,0),null,'fără distanță');
+  var R=[{type:'miscare',date:'14.12.2026',exercise:'min',reps:30},{type:'miscare',date:'14.12.2026',exercise:'bicicleta',reps:20,c:{r:4},f:'ok'},{type:'miscare',date:'15.12.2026',exercise:'banda',reps:25}];
+  eq(A.moveWeek(R,new Date(2026,11,15)).total,75,'minutele de pe aparat intră în cele 150');eq(A.cardioList(R).map(function(x){return x.kind+x.min;}).join(),'banda25,bicicleta20','cele mai noi întâi, fără mers');
+})();
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);

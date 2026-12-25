@@ -62,7 +62,7 @@ var GREU=/\b(squats?|hip thrust|thrust|lunges?|bridge|deadlift|curls?|press|fly|
   var rau={},ecrane=0;
   async function verific(page,unde){ecrane++;var en=/^engleză/.test(unde);(await vis(page)).forEach(function(t){if((en?/[ăâîșțĂÂÎȘȚ]/:GREU).test(t)&&!rau[t])rau[t]=unde;});
     var over=await page.evaluate(function(){return document.documentElement.scrollWidth-innerWidth;});assert(over<=0,unde+': nimic nu iese din ecran',over);}
-  var pr=[['acasă',{}],['sală',{equipment:'gym',days:5,goal:'masa'}],['corpul',{equipment:'bodyweight',hasBara:false,days:3,goal:'slabit',experience:'incepator'}],['engleză',{equipment:'gym',days:5,goal:'masa'},'en'],['engleză, corpul',{equipment:'bodyweight',hasBara:false,days:3,goal:'slabit',experience:'incepator'},'en']];
+  var pr=[['acasă',{}],['sală',{equipment:'gym',days:5,goal:'masa'}],['corpul',{equipment:'bodyweight',hasBara:false,days:3,goal:'slabit',experience:'incepator'}],['kettlebell',{hasBara:false,home:['kettlebell'],kbKg:[12,16],days:3}],['doar bara',{hasBara:true,home:['bara'],days:3}],['gantere, fără bancă',{hasBara:false,home:['gantere'],days:3,experience:'incepator'}],['engleză, kettlebell',{hasBara:false,home:['kettlebell'],kbKg:[12,16],days:3},'en'],['engleză, fără bancă',{hasBara:false,home:['gantere'],days:4},'en'],['engleză',{equipment:'gym',days:5,goal:'masa'},'en'],['engleză, corpul',{equipment:'bodyweight',hasBara:false,days:3,goal:'slabit',experience:'incepator'},'en']];
   await Promise.all(pr.map(async function(q){
     var p=await open({prof:q[1],w:320,h:640,lang:q[2]||'ro'}),u=q[0];
     var run=async function(n,f,a){await p.evaluate(f,a);await p.clock.runFor(700);await verific(p,u+' / '+n);};

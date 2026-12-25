@@ -120,7 +120,11 @@ var PROF={sex:'F',age:40,height:168,weight:70,experience:'incepator',equipment:'
 
   // 4. Biblioteca: orice exercițiu „fără echipament” cu un obiect în nume spune ce obiect
   var DB=require('./generator.js').EXERCISE_DB,nu=DB.filter(function(x){return !x.equipment.length&&/banc|scaun|mas[ăa]|prosop|ușă|ridicate|bulgarian|pe un picior/i.test(x.name)&&!x.casa&&x.id!=='bw_single_bridge';}).map(function(x){return x.name;});
-  assert(!nu.length,'lucrurile din casă sunt scrise',nu);assert(!DB.some(function(x){return x.equipment.length&&x.casa;}),'doar la cele fără echipament');
+  assert(!nu.length,'lucrurile din casă sunt scrise',nu);
+  // v231: la cele cu echipament, doar unde numele chiar cere scaunul; atunci fișa spune și greutatea, și scaunul
+  nu=DB.filter(function(x){return x.equipment.length&&!!x.casa!==/scaun/i.test(x.name);}).map(function(x){return x.name;});assert(!nu.length,'cu echipament: lucrul din casă apare doar dacă e în nume',nu);
+  p=await open({gear:G,tips:1,cyc:'2026-12-07'});t=await p.evaluate(function(){var d=document.createElement('div');return ['Ramat cu kettlebell, cu mâna pe scaun','Ramat cu o ganteră, cu mâna pe scaun'].map(function(n){d.innerHTML=exEqTxt(exDbOf(n));return d.textContent;});});
+  assert(/^Un kettlebell\. Din casă: .*scaun solid\.$/.test(t[0])&&/^Gantere\. Din casă: .*scaun solid\.$/.test(t[1]),'fișa spune și greutatea, și scaunul',t);await p.context().close();
 
   // 6. „Încep” duce la antrenament
   for(var z of [['2026-12-14T18:00:00','lista',/Încep antrenamentul de azi/],['2026-12-15T18:00:00','azi',/Primul antrenament: miercuri\. .* Gata Mai/],['2026-12-18T18:00:00','lista',/Încep antrenamentul de azi/],['2026-12-19T18:00:00','azi',/Primul antrenament: luni\. .* Gata Mai/]]){
