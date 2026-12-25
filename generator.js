@@ -362,6 +362,13 @@ var START_KG={
   db_reverse_fly:3,db_reverse_fly_banca:3,db_incline_curl:5,db_flexii_alternante:6,db_hammer:6,db_abdomene:4,
   db_suitcase_carry:12
 };
+// v228: ce mai cere din casă un exercițiu „fără echipament” (scaun = canapea sau scaun solid; textele: CASA_TXT din index.html)
+var HOME_PROP={
+  bw_flotari_banca:['scaun'],bw_flotari_declinate:['scaun'],bw_dips_banca:['scaun'],bw_squat_scaun:['scaun'],bw_bulgarian:['scaun'],
+  bw_hip_thrust:['scaun'],bw_hip_thrust_un_picior:['scaun'],bw_row_masa:['masa'],bw_row_masa_genunchi:['masa'],bw_row_supinat:['masa'],
+  bw_prosop_row:['usa','prosop'],bw_prosop_curl:['prosop'],bw_sliding_leg_curl:['prosop']
+};
+EXERCISE_DB.forEach(function(x){if(HOME_PROP[x.id])x.casa=HOME_PROP[x.id];});
 EXERCISE_DB.forEach(function(x){if(EX_RO[x.id])x.ro=EX_RO[x.id];if(START_KG[x.id])x.startKg=START_KG[x.id];var w=EX_WHY[x.id];if(w){x.plus=w[0];x.minus=w[1];if(w[2])x.best=w[2];}});
 
 /* ───────────────────────────────────────────────────────────────

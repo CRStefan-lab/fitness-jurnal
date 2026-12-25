@@ -269,7 +269,7 @@ function bwRec(o){
   if(week<=2&&!later){
     if(reps>=maxRep+3)return harder;
     if(rv!=null&&rv>=4){var up=repStep(rv,2);return {action:'add_rep',tag:'+'+up+' REP',last:last,target:(reps+up)+' rep',tip:'Data trecută mai puteai cel puțin 4. Fără greutate, un set atât de departe de limită contează puțin: urci de pe acum cu '+up+' repetări.'};}
-    return {action:'stabilize',tag:'BASELINE',last:last,target:reps+' rep (consolidează)',tip:'Săpt. '+week+': fixează tiparul — tempo 2-1-2, amplitudine completă.'};
+    return {action:'stabilize',tag:'BASELINE',last:last,target:reps+' rep (consolidează)',tip:'Săpt. '+week+': aceleași repetări, ca să înveți bine mișcarea. Cobori în 2 secunde, stai o clipă, urci în 2 secunde.'};
   }
   if(week===7){
     if(plannedSets)return {action:'add_set',tag:'+1 SET',last:last,target:'se adaugă 1 set → '+reps+' rep × '+(plannedSets+1)+' seturi',tip:'Săpt. 7: volum — aceleași repetări, un set în plus.'};
@@ -332,7 +332,7 @@ function starRec(o){
     return {
       action:'stabilize',tag:'BASELINE',last:last,
       target:last.kg+' kg × '+last.reps+' rep (consolidează)',
-      tip:'Săpt. '+week+': fixează tiparul. Aceeași greutate, tempo 2-1-2 strict.'
+      tip:'Săpt. '+week+': aceeași greutate, ca să înveți bine mișcarea. Cobori în 2 secunde, stai o clipă, urci în 2 secunde.'
     };
   }
 

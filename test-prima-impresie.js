@@ -94,8 +94,8 @@ var TYPES={js:'application/javascript',html:'text/html; charset=utf-8',json:'app
   // ── 3. Primul copac ──
   p=await open();await p.clock.runFor(1000);
   await p.evaluate("obNext();obSet('goal','fit');obSet('gear','home_min');obNext();obNext();obNext();obSet('exp','incepator');obSet('time',0);window.vechi=1;obDone();");
-  await p.waitForFunction(function(){return !window.vechi&&typeof openSession==='function'&&curTabName==='program';});
-  assert(await p.evaluate(function(){return !!bootLa;}),'după „Încep” se vede iar dealul, apoi Planul');await p.clock.runFor(1000);
+  await p.waitForFunction(function(){return !window.vechi&&typeof openSession==='function'&&(curTabName==='lista'||curTabName==='azi')&&document.querySelector('#azi-content .rb-say');});
+  assert(await p.evaluate(function(){return !!bootLa;}),'după „Încep” se vede iar dealul, apoi antrenamentul de azi sau Azi (v228)');await p.clock.runFor(1000);
   a=await p.evaluate(function(){showTab('azi');return {c:document.querySelectorAll('#azi-content .pz-t').length,n:!!document.querySelector('.pz-c1')};});
   assert(a.c===0&&!a.n,'înainte de primul antrenament: niciun copac, nicio promisiune',a);
   // v224: înainte de primul antrenament, o singură dată, ce e un set și încălzirea
