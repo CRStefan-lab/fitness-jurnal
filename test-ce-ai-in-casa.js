@@ -96,7 +96,7 @@ var NOW='2026-12-10T14:00:00'; // joi, zi fără antrenament la planul de luni /
     await p.evaluate(function(){obNext();obSet('goal','fit');obSet('gear','home_min');obNext();});
     var t=await txt(p,'#wizardContent');
     assert(t.indexOf(L('Ce ai acasă?','What do you have at home?'))>=0,'întreabă ce ai acasă',t);
-    assert(await p.evaluate(function(){return document.querySelectorAll('.rb-kitb').length===10&&document.querySelector('#wizardContent .rb-primary').disabled;}),'zece lucruri de bifat; fără nimic bifat nu trece mai departe');
+    assert(await p.evaluate(function(){return document.querySelectorAll('.rb-kitc').length===5&&document.querySelectorAll('.rb-kitb').length===4&&document.querySelector('#wizardContent .rb-primary').disabled;}),'cinci categorii, prima deschisă; fără nimic bifat nu trece mai departe');
     await p.evaluate(function(){obKit('kettlebell');obKit('bicicleta');});await tidy(p,'grila încape','#wizardContent',en);await shot(p,lang+'-1-ce-ai');
     await p.evaluate(function(){obNext();});t=await txt(p,'#wizardContent');
     assert(t.indexOf(L('Kettlebellul tău, în kg','Your kettlebell, in kg'))>=0&&!/discuri|plates/i.test(t),'întreabă doar de kettlebell',t);
@@ -117,7 +117,7 @@ var NOW='2026-12-10T14:00:00'; // joi, zi fără antrenament la planul de luni /
     section('['+lang+'] doar o bicicletă: forța cu greutatea corpului, bicicleta în zilele dintre antrenamente');
     p=await open({lang:lang,h:740});
     await p.evaluate(function(){obNext();obSet('goal','fit');obSet('gear','home_min');obNext();obKit('bicicleta');});
-    t=await txt(p,'#wizardContent');assert(t.indexOf(L('Forța o faci cu greutatea corpului','You do strength with your body weight'))>=0,'spune cum faci forța',t);
+    t=await txt(p,'#wizardContent');assert(t.indexOf(L('Forța o faci cu greutatea corpului','Strength is done with your body weight'))>=0,'spune cum faci forța',t);
     await p.evaluate(function(){obNext();});t=await txt(p,'#wizardContent');assert(t.indexOf(L('Kettlebellul','kettlebell'))<0&&await p.evaluate(function(){return obSt.step;})>=3,'nu întreabă de greutăți',t);
     await p.evaluate(function(){obNext();obSet('exp','incepator');});await p.clock.runFor(400);await p.evaluate(function(){obSet('time',0);});await p.clock.runFor(2500);
     await reloads(p,function(){obDone();});
@@ -172,7 +172,7 @@ var NOW='2026-12-10T14:00:00'; // joi, zi fără antrenament la planul de luni /
     await tidy(p,'banda, 320 px','#aziSheet',en);
     await p.evaluate(function(){cdProf&&aziSub(cdReopen,'cd');cdProfSheet('banda');});await tidy(p,'cum e banda, 320 px','#aziSheet',en);
     await p.evaluate(function(){cdProf('incl','none');cdProfSave();});assert(await p.evaluate(function(){return !!document.getElementById('cd_v')&&!document.getElementById('cd_i')&&cdS.c.i===undefined;}),'fără înclinare: câmpul dispare, înapoi la notat');
-    await p.evaluate(function(){closeAziSheet(true);showTab('progres');});t=await txt(p,'#progres-content');assert(t.indexOf(L('Pe aparate','On machines'))>=0,'rândul din Progres',t);
+    await p.evaluate(function(){closeAziSheet(true);showTab('progres');});t=await txt(p,'#progres-content');assert(t.indexOf(L('Aparate și sport','Machines and sports'))>=0,'rândul din Progres',t);
     await p.evaluate(function(){cdProg('banda');cdProgM('v');});t=await txt(p,'#progres-content');assert(t.indexOf(L('4 dăți · 105 minute cu totul','4 times · 105 minutes in total'))>=0,'pagina aparatului',t);
     assert(await p.evaluate(function(){return document.querySelectorAll('#progres-content .cd-prw').length===4&&!!document.querySelector('#progres-content .rb-bigchart');}),'graficul și toate dățile');await tidy(p,'pagina aparatului, 320 px','#progres-content',en,1);await shot(p,lang+'-8-progres');
     await p.evaluate(function(){moveSheet();cdPick(today());});await tidy(p,'pe ce aparat, 320 px','#aziSheet',en);
@@ -203,7 +203,7 @@ var NOW='2026-12-10T14:00:00'; // joi, zi fără antrenament la planul de luni /
   var p=await open({ls:{legacy_program:'1',fitness_jurnal_v1:{version:1,rows:[{type:'antrenament',date:'08.12.2026',day:'MARȚI',exercise:'Goblet squat',set:1,reps:10,kg:24,note:'',ts:1}]}}});
   var s=await p.evaluate(function(){showTab('azi');return {cd:cardioOwn().length,t:document.getElementById('azi-content').innerText,list:exercises.luni.list.map(function(e){return e.name;}).join()};});
   assert(s.cd===0&&s.t.indexOf('bicicletă')<0,'fără aparate: Azi ca înainte',s);
-  await p.evaluate(function(){showTab('progres');});assert((await txt(p,'#progres-content')).indexOf('Pe aparate')<0,'Progres ca înainte');
+  await p.evaluate(function(){showTab('progres');});assert((await txt(p,'#progres-content')).indexOf('Aparate și sport')<0,'Progres ca înainte');
   await p.evaluate(function(){planGearSheet();cdOwnFlip('eliptica');});assert(await p.evaluate(function(){return cardioOwn().join()==='eliptica'&&!localStorage.custom_program&&exercises.luni.list.length>0;}),'poate bifa un aparat fără să i se schimbe programul');
   var after=await p.evaluate(function(){return exercises.luni.list.map(function(e){return e.name;}).join();});assert(after===s.list,'exercițiile lui sunt aceleași');await done(p,'programul de la început');
   p=await open();await plan(p,['gantere','banca','bara'],{noHome:true,cg:{banda:BANDA},rows:[R('08.12.2026','banda',30,{v:5,i:1},'usor')]});

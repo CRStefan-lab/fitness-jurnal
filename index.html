@@ -2262,6 +2262,26 @@ body:not(.rz-on) :is(#tab-program,#tab-progres,#tab-nutritie,#tab-setari,#tab-is
 .rb-kitb{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 10px;border:1.5px solid var(--line);border-radius:12px;background:none;color:var(--text);font-size:15px;font-weight:600;line-height:1.2;text-align:left}
 .rb-kitb svg{flex:none}
 .rb-kitb.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.rb-step.rb-band{grid-template-columns:1fr auto}
+.rb-bands{display:flex;gap:5px}
+.rb-bands button{width:42px;height:46px;padding:0;border:1.5px solid var(--line);border-radius:10px;background:none;color:var(--text);font-size:19px;font-weight:600}
+.rb-bands button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+@media(max-width:359px){.rb-bands{gap:4px}.rb-bands button{width:36px}}
+.rb-kitq{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;margin-bottom:6px;border:1.5px solid var(--line);border-radius:12px;background:var(--s2);color:var(--muted)}
+.rb-kitq:focus-within{border-color:var(--acc)}
+.rb-kitq svg{flex:none}
+.rb-kitq input{flex:1;min-width:0;height:100%;padding:0;border:0;outline:none;background:none;color:var(--text);font:inherit;font-size:17px;-webkit-appearance:none;appearance:none}
+.rb-kitq input::placeholder{color:var(--muted);opacity:1}
+#kitList>.rb-kit{margin:8px 0}
+.rb-kitc{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--text);text-align:left}
+.rb-kitc>span{flex:1;min-width:0}
+.rb-kitc b{display:block;font-size:17px;font-weight:600}
+.rb-kitc small{display:block;font-size:14px;line-height:1.35;color:var(--muted)}
+.rb-kitc small.ok{color:var(--acc)}
+.rb-kitc small svg{width:14px;height:14px;margin-right:6px;vertical-align:-2px}
+.rb-kitc>svg{flex:none;transition:transform .15s}
+.rb-kitc.on{border-bottom:0;min-height:44px;padding-bottom:0}
+.rb-kitc.on>svg{transform:rotate(90deg)}
 .cd-num{width:74px;height:44px;box-sizing:border-box;padding:0;border:1.5px solid var(--line);border-radius:10px;background:var(--s2);color:var(--acc);font:inherit;font-size:20px;font-weight:700;text-align:center}
 .cd-num:focus{outline:none;border-color:var(--acc)}
 .cd-row{min-height:60px}
@@ -3196,7 +3216,7 @@ function swapForSlot(swaps,dk,origName){var k=dk+'|'+origName;if(Object.prototyp
         item.exId=db.id;
         item.name=db.name;
         if(ghidEx&&!ghidEx.some(function(g){return g.name===db.name;})){
-          var eqLabel=db.equipment.length===0?'bodyweight':(db.equipment.indexOf('bara')>=0||db.equipment.indexOf('tractiuni')>=0?'bară':(db.equipment.indexOf('cablu')>=0||db.equipment.indexOf('aparate')>=0?'aparat':(db.equipment.indexOf('kettlebell')>=0?'kettlebell':'gantere')));
+          var eqLabel=ProgramGenerator.isBand(db)?'bandă':ProgramGenerator.noKg(db)&&db.equipment[0]!=='tractiuni'?'bodyweight':(db.equipment.indexOf('bara')>=0||db.equipment.indexOf('tractiuni')>=0?'bară':(db.equipment.indexOf('cablu')>=0||db.equipment.indexOf('aparate')>=0?'aparat':(db.equipment.indexOf('kettlebell')>=0?'kettlebell':'gantere')));
           ghidEx.push({name:db.name,tag:eqLabel,start:db.ghid.start,move:db.ghid.move,err:db.ghid.err,tip:db.ghid.tip});
         }
       });
@@ -5368,10 +5388,15 @@ function moveSheetRefresh(){var b=document.getElementById('aziSheetBody');if(b)b
 // caracteristicile care poate să le aibă un aparat”; „lucrezi cu ce ai în casă”). Omul spune o singură dată cum e aparatul lui
 // (cdProfSheet), iar la notat (cdSheet) apar doar cifrele pe care aparatul le are. Regulile: Analytics.cardio*. Cheia `cardio_gear`;
 // notarea = rândul `miscare` {exercise: felul, reps: minutele, c: {cifrele}, f: cum a fost}. Minutele intră în cele 150 pe săptămână.
-var CD_NM={bicicleta:'Bicicleta',banda:'Banda de alergat',eliptica:'Eliptica',vaslit:'Aparatul de vâslit',stepper:'Stepperul',scari:'Scara rulantă'};
-var CD_LC={bicicleta:'bicicletă',banda:'bandă de alergat',eliptica:'bicicletă eliptică',vaslit:'aparat de vâslit',stepper:'stepper',scari:'scară rulantă'};
-var CD_ON={bicicleta:'pe bicicletă',banda:'pe bandă',eliptica:'pe eliptică',vaslit:'la vâslit',stepper:'pe stepper',scari:'pe scara rulantă'};
-var CD_HOW={bicicleta:'Cum e bicicleta ta?',banda:'Cum e banda ta?',eliptica:'Cum e eliptica ta?',vaslit:'Cum e aparatul tău de vâslit?',stepper:'Cum e stepperul tău?'};
+var CD_NM={bicicleta:'Bicicleta',banda:'Banda de alergat',eliptica:'Eliptica',vaslit:'Aparatul de vâslit',stepper:'Stepperul',scari:'Scara rulantă',schi:'Aparatul de schi',coarda:'Săritul corzii',box:'Boxul la sac',trambulina:'Trambulina',inot:'Înotul',sport:'Sportul cu mingea'};
+var CD_LC={bicicleta:'bicicletă',banda:'bandă de alergat',eliptica:'bicicletă eliptică',vaslit:'aparat de vâslit',stepper:'stepper',scari:'scară rulantă',schi:'aparat de schi fond',coarda:'coardă de sărit',box:'sac de box',trambulina:'trambulină mică',inot:'înot',sport:'sport cu mingea'};
+var CD_ON={bicicleta:'pe bicicletă',banda:'pe bandă',eliptica:'pe eliptică',vaslit:'la vâslit',stepper:'pe stepper',scari:'pe scara rulantă',schi:'la aparatul de schi',coarda:'cu coarda',box:'box la sac',trambulina:'pe trambulină',inot:'înot',sport:'sport cu mingea'};
+var CD_HOW={bicicleta:'Cum e bicicleta ta?',banda:'Cum e banda ta?',eliptica:'Cum e eliptica ta?',vaslit:'Cum e aparatul tău de vâslit?',stepper:'Cum e stepperul tău?',schi:'Cum e aparatul tău de schi?'};
+// La ce se face fără nimic de reglat: cum se notează, pe scurt
+var CD_TIP={coarda:'Sari puțin, cât să treacă firul, și aterizezi moale. Notezi minutele cu tot cu pauzele scurte. Te doare genunchiul sau glezna? Azi alege mersul.',box:'Lovești cu mănuși sau cu mâinile înfășate. De obicei: 3 minute, apoi unul de pauză; notezi toată durata.',trambulina:'Sărituri mici, cu genunchii moi. Ține-te de bară sau de un perete dacă nu ești sigur pe echilibru.',inot:'Notezi toată durata, cu pauzele scurte de la margine.',sport:'Fotbal, baschet, volei, tenis: notezi cât te-ai mișcat, nu cât a durat meciul cu tot cu stat.'};
+function cdAsks(k){return !!Analytics.cardioAsk(k,{}).length;} // are ceva de spus despre el (trepte, înclinare)
+function cdMet(k){return Analytics.CARDIO_M.indexOf(k)>=0;} // distanța în metri
+function cdElice(k){return k==='vaslit'||k==='schi';}
 // Întrebările și variantele, pe înțeles: [numele, ce înseamnă]
 var CD_REZ={mag:['Magnetică','O schimbi dintr-o rotiță sau o manetă. Merge aproape fără zgomot.'],electro:['Cu motor electric','O schimbi din butoane, iar aparatul e în priză.'],mec:['Mecanică','O rotiță care strânge o curea sau o frână, de obicei fără cifre.'],aer:['Cu aer','Are o elice: cu cât tragi mai tare, cu atât e mai greu.'],apa:['Cu apă','Are un rezervor cu apă: cu cât tragi mai tare, cu atât e mai greu.'],hid:['Cu pistoane','Ca niște amortizoare, sub brațe sau sub pedale.']};
 var CD_ASK={
@@ -5399,7 +5424,7 @@ function cdMinOn(d){return loadStore().rows.reduce(function(t,r){return t+(r.typ
 function cdRowOf(k,d){return cdRows(k).filter(function(x){return x.date===d;})[0]||null;}
 function cdToday(){return cdRows().filter(function(x){return x.date===today();})[0]||null;}
 // Aparatul de pe Azi: cel de acasă pe care l-ai folosit ultimul, altfel primul din listă
-function cdMain(){var own=cardioOwn();if(own.length<2)return own[0]||null;var l=cdRows().filter(function(x){return own.indexOf(x.kind)>=0;})[0];return l?l.kind:own[0];}
+function cdMain(){var own=cardioOwn().filter(function(k){return Analytics.CARDIO_MAIN.indexOf(k)>=0;});if(own.length<2)return own[0]||null;var l=cdRows().filter(function(x){return own.indexOf(x.kind)>=0;})[0];return l?l.kind:own[0];}
 // Ce propune antrenorul într-o zi, din ultima dată de dinainte
 function cdPlan(k,d){
   var n=Analytics.dayNum(d),last=cdRows(k).filter(function(x){return x.n<n;})[0]||null,p=Analytics.cardioNext(k,cdSpec(k),last,{beginner:beginnerNow()});
@@ -5410,8 +5435,10 @@ function cdUnitTxt(k,f,v){
   var n='<span data-noi18n>'+rbNum(v)+'</span>';
   if(f==='v')return n+' km/h';
   if(f==='i'){var s=cdSpec(k);return v?'<span>înclinare</span> '+n+(!s||s.incl!=='trepte'?'%':''):'<span>fără înclinare</span>';}
-  if(f==='r'){var sp=cdSpec(k);return sp&&sp.trepte===0?'<span>rezistență '+cdWord(v)+'</span>':'<span>'+(k==='scari'?'treapta':(k==='vaslit'&&(!sp||sp.rez==='aer')?'clapeta':'rezistența'))+'</span> '+n;}
-  if(f==='d')return n+(k==='vaslit'?' m':' km');
+  if(f==='r'){var sp=cdSpec(k);return sp&&sp.trepte===0?'<span>rezistență '+cdWord(v)+'</span>':'<span>'+(k==='scari'?'treapta':(cdElice(k)&&(!sp||sp.rez==='aer')?'clapeta':'rezistența'))+'</span> '+n;}
+  if(f==='d')return n+(cdMet(k)?' m':' km');
+  if(f==='j')return '<span>'+roCount(v,'săritură','sărituri')+'</span>';
+  if(f==='x')return '<span>'+roCount(v,'repriză','reprize')+'</span>';
   if(f==='rm')return n+' <span>pe minut</span>';
   if(f==='w')return n+' W';
   if(f==='e')return '<span>'+roCount(v,'etaj','etaje')+'</span>';
@@ -5419,7 +5446,7 @@ function cdUnitTxt(k,f,v){
 }
 function cdSumTxt(k,min,c,all){
   var a=['<span>'+roCount(min,'minut','minute')+'</span>'];
-  (all?['v','i','r','d','rm','w','e','p']:['v','i','r']).forEach(function(f){if(c[f]!=null)a.push(cdUnitTxt(k,f,c[f]));});
+  (all?['v','i','r','d','rm','w','e','j','x','p']:(k==='inot'?['d']:['v','i','r'])).forEach(function(f){if(c[f]!=null)a.push(cdUnitTxt(k,f,c[f]));});
   return a.map(function(x,i){return '<span class="nw">'+x+(i<a.length-1?' ·':'')+'</span>';}).join(' ');
 }
 // Cum e aparatul, pe scurt: „fixă, magnetică, 8 trepte”
@@ -5440,24 +5467,23 @@ function cdAziHtml(k,w){
 // ── În „Mișcarea săptămânii”: aparatele tale (și cele pe care ai mai notat), apoi oricare altul ──
 function cdMoveHtml(d){
   var ks=cardioOwn();cdRows().forEach(function(x){if(ks.indexOf(x.kind)<0)ks.push(x.kind);});
-  var h='<div class="rb-lab"><span>Pe un aparat</span></div>';
+  var h='<div class="rb-lab"><span>Pe un aparat sau la un sport</span></div>';
   ks.forEach(function(k){
     var r=cdRowOf(k,d),l=r?null:cdRows(k)[0];
     h+='<button class="rb-rowlink cd-lnk" onclick="cdOpen(\''+k+'\',\''+d+'\',1)">'+RB_EQ[k]+'<span>'+CD_NM[k]+'<small>'+(r?cdSumTxt(k,r.min,r.c):(l?'<span>ultima dată:</span> '+cdSumTxt(k,l.min,l.c):'nimic notat încă'))+'</small></span>'+RB_CHEV+'</button>';
   });
-  return h+rbRow(ks.length?'Alt aparat':'Notez pe un aparat','bicicletă, bandă, eliptică, vâslit, stepper, scară','cdPick(\''+d+'\')');
+  return h+rbRow(ks.length?'Altceva':'Notez altceva decât mersul','bicicletă, bandă, coardă, înot, box…','cdPick(\''+d+'\')');
 }
 function cdPick(d){
   aziSub(moveSheetBack,'mv');
-  var h='<p class="sh-help">La sală sau la altcineva acasă. Notezi doar ce vezi pe el.</p>';
-  Analytics.CARDIO_KINDS.forEach(function(k){h+='<button class="rb-rowlink cd-lnk" onclick="cdSheet(\''+k+'\',\''+d+'\')">'+RB_EQ[k]+'<span>'+CD_NM[k]+'</span>'+RB_CHEV+'</button>';});
-  openAziSheet('Pe ce aparat?',h);document.getElementById('aziSheet').classList.add('noact');
+  var row=function(k){return '<button class="rb-rowlink cd-lnk" onclick="cdSheet(\''+k+'\',\''+d+'\')">'+RB_EQ[k]+'<span>'+CD_NM[k]+'</span>'+RB_CHEV+'</button>';},ap=Analytics.CARDIO_KINDS.filter(cdAsks);
+  openAziSheet('Ce ai făcut?','<p class="sh-help">Notezi doar ce știi: minutele ajung.</p>'+Analytics.CARDIO_KINDS.filter(function(k){return ap.indexOf(k)<0;}).map(row).join('')+'<div class="rb-lab"><span>Pe un aparat</span></div>'+ap.map(row).join(''));document.getElementById('aziSheet').classList.add('noact');
 }
 function moveSheetBack(){openAziSheet('Mișcarea săptămânii',moveSheetHtml());document.getElementById('aziSheet').classList.add('noact');}
 // Prima dată la un aparat de acasă: întâi cum e el, apoi notarea
 function cdOpen(k,d,sub){
   d=d||today();if(sub)aziSub(moveSheetBack,'mv');
-  if(cardioOwn().indexOf(k)>=0&&!cdSpec(k))cdProfSheet(k,d);else cdSheet(k,d);
+  if(cardioOwn().indexOf(k)>=0&&!cdSpec(k)&&cdAsks(k))cdProfSheet(k,d);else cdSheet(k,d);
 }
 // ── CUM E APARATUL ──
 var cdP=null;
@@ -5474,7 +5500,7 @@ function cdOptTxt(q,v){
   if(v==='ritm')return cdRmLbl(cdP.k);
   return {dist:'Distanța',viteza:'Viteza',watt:'Wați',puls:'Pulsul',etaje:'Etajele'}[v];
 }
-function cdRmLbl(k){return k==='bicicleta'?'Rotații pe minut':(k==='vaslit'?'Trageri pe minut':'Pași pe minut');}
+function cdRmLbl(k){return k==='bicicleta'?'Rotații pe minut':(cdElice(k)?'Trageri pe minut':'Pași pe minut');}
 function cdProfHtml(){
   var k=cdP.k,s=cdP.s,out=s.fel==='afara',h='<p class="sh-help">Îmi spui asta o singură dată. La notat îți cer apoi doar cifrele pe care le are aparatul tău.</p>';
   Analytics.cardioAsk(k,s).forEach(function(q){
@@ -5494,7 +5520,7 @@ function cdProfHtml(){
 }
 var CD_FN={v:'viteza',i:'înclinarea',r:'rezistența',rm:'ritmul',d:'distanța',w:'wații',e:'etajele',p:'pulsul'};
 function cdAskedTxt(k,s){
-  var f=Analytics.cardioFields(k,s),nm=function(x){return '<span>'+(x.k==='r'&&k==='vaslit'&&s.rez==='aer'?'clapeta':CD_FN[x.k])+'</span>';};
+  var f=Analytics.cardioFields(k,s),nm=function(x){return '<span>'+(x.k==='r'&&cdElice(k)&&s.rez==='aer'?'clapeta':CD_FN[x.k])+'</span>';};
   var a=['<span>minutele</span>'].concat(f.filter(function(x){return x.main;}).map(nm)),b=f.filter(function(x){return !x.main;}).map(nm);
   return a.join(', ')+(b.length?' <span>și, dacă vrei,</span> '+b.join(', '):'');
 }
@@ -5517,9 +5543,9 @@ function cdSheet(k,d){
 function cdLbl(f){
   var k=cdS.k;
   if(f.k==='v')return ['Viteza','km/h'];if(f.k==='i')return ['Înclinarea',f.pct?'în procente':'treapta, 0 = drept'];
-  if(f.k==='r')return k==='scari'?['Treapta de viteză','']:(k==='vaslit'&&f.max===10?['Clapeta de aer','de la 1 la 10']:['Rezistența',f.max<40?'<span>de la 1 la</span> <span data-noi18n>'+f.max+'</span>':'']);
+  if(f.k==='r')return k==='scari'?['Treapta de viteză','']:(cdElice(k)&&f.max===10?['Clapeta de aer','de la 1 la 10']:['Rezistența',f.max<40?'<span>de la 1 la</span> <span data-noi18n>'+f.max+'</span>':'']);
   if(f.k==='rm')return [cdRmLbl(k),''];if(f.k==='d')return ['Distanța',f.unit==='m'?'în metri':'în kilometri'];
-  if(f.k==='w')return ['Wați','în medie'];if(f.k==='e')return ['Etaje',''];return ['Pulsul','în medie'];
+  if(f.k==='w')return ['Wați','în medie'];if(f.k==='e')return ['Etaje',''];if(f.k==='j')return ['Sărituri','cu totul'];if(f.k==='x')return ['Reprize',''];return ['Pulsul','în medie'];
 }
 function cdRowHtml(id,t,sub,v){
   return '<div class="rb-cntrow cd-row"><span>'+t+(sub?'<small>'+sub+'</small>':'')+'</span><span class="rb-cnt"><button class="rb-rnd" onclick="cdStep(\''+id+'\',-1)" aria-label="'+t+', mai puțin">−</button><input class="cd-num" id="cd_'+id+'" data-noi18n inputmode="decimal" autocomplete="off" aria-label="'+t+'" value="'+(v==null?'':rbNum(v))+'" onfocus="this.select()" oninput="cdIn(\''+id+'\')"><button class="rb-rnd" onclick="cdStep(\''+id+'\',1)" aria-label="'+t+', mai mult">+</button></span></div>';
@@ -5532,7 +5558,8 @@ function cdFieldHtml(f){
 // Propoziția antrenorului: ce faci azi față de data trecută, din cifre
 function cdSayTxt(){
   var p=cdS.p,ch=p.ch,up=ch&&ch.d>0;
-  if(p.first)return 'Prima dată ia-o ușor: să poți vorbi cât te miști.';
+  if(p.free)return 'Cât te-ai mișcat?';
+  if(p.first)return cdS.k==='coarda'?'Prima dată, cinci minute ajung: sari puțin, stai, apoi iar.':'Prima dată ia-o ușor: să poți vorbi cât te miști.';
   if(!ch)return 'La fel ca data trecută.';
   if(ch.k==='min')return up?'<span>Cu '+roCount(ch.d,'minut','minute')+' mai mult decât data trecută.</span>':'<span>Cu '+roCount(-ch.d,'minut','minute')+' mai puțin: data trecută a fost greu.</span>';
   if(ch.k==='v')return up?'<span>Cu '+rbNum(ch.d)+' km/h mai repede decât data trecută.</span>':'<span>Cu '+rbNum(-ch.d)+' km/h mai încet: data trecută a fost greu.</span>';
@@ -5544,6 +5571,7 @@ function cdHtml(){
   if(cdS.d!==today())h+='<div class="rb-cap"><span>'+cdDate(cdS.d)+'</span></div>';
   if(l)h+='<p class="cd-last"><span>Ultima dată</span> ('+cdDate(l.date,true)+'): '+cdSumTxt(k,l.min,l.c)+(l.f?' · <span>'+{usor:'ușor',ok:'potrivit',greu:'greu'}[l.f]+'</span>':'')+'</p>';
   if(!cdS.was)h+='<p class="cd-say">'+cdSayTxt()+'</p>';
+  if(CD_TIP[k])h+='<p class="rb-pnote" style="padding-top:0">'+CD_TIP[k]+'</p>';
   h+=cdRowHtml('min','Durata','minute',cdS.min)+main.map(cdFieldHtml).join('');
   if(opt.length){
     var open=opt.some(function(f){return cdS.c[f.k]!=null||(l&&l.c[f.k]!=null);});
@@ -5551,12 +5579,12 @@ function cdHtml(){
   }
   h+='<p class="rb-pnote cd-calc" id="cdCalc" aria-live="polite"></p>';
   h+='<p class="rb-plh">Cum a fost?</p><div class="cd-3" id="cdFeel">'+[['usor','Ușor'],['ok','Potrivit'],['greu','Greu']].map(function(x){var on=cdS.f===x[0];return '<button class="rb-pill'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="cdFeel(\''+x[0]+'\')">'+x[1]+'</button>';}).join('')+'</div>';
-  h+='<p class="rb-pnote">După răspuns, data viitoare îți propun mai mult, la fel sau mai puțin.</p>';
+  if(!p.free)h+='<p class="rb-pnote">După răspuns, data viitoare îți propun mai mult, la fel sau mai puțin.</p>';
   if(p.first&&!cdS.was)h+='<p class="rb-pbox rb-pflow" style="margin-top:14px">Dacă ai o boală de inimă sau tensiune mare, ori revii după o pauză lungă, întreabă întâi medicul. Te oprești dacă te doare pieptul sau amețești.</p>';
   h+='<button class="rb-primary c" style="margin-top:14px" onclick="cdSave()">Salvează</button>';
   if(cdS.was)h+='<button class="rb-textbtn rb-delbtn" onclick="cdDel()">'+RB_TRASH+'<span>Șterg ce am notat aici</span></button>';
-  h+='<details class="ss-more"><summary>De ce așa?</summary><p class="rb-pnote">Întâi crești durata, până la 30 de minute. Abia apoi rezistența, înclinarea sau viteza, câte puțin și doar când ți-a fost ușor. Ritmul bun e cel la care poți vorbi, dar nu poți cânta.</p><p class="rb-pnote">Caloriile de pe ecran nu ți le cer: aparatul doar le ghicește. Minutele intră în cele 150 pe săptămână.</p></details>';
-  if(cardioOwn().indexOf(k)>=0)h+='<button class="rb-textbtn" onclick="aziSub(cdReopen,\'cd\');cdProfSheet(\''+k+'\')">Schimb cum e aparatul</button>';
+  h+='<details class="ss-more"><summary>De ce așa?</summary><p class="rb-pnote">'+(p.free?'La sport nu-ți propun eu cât: joci cât îți place.':k==='coarda'?'Coarda obosește mai repede decât mersul: crești câte două minute, până la 15, doar când nu ți-a fost greu.':cdAsks(k)?'Întâi crești durata, până la 30 de minute. Abia apoi rezistența, înclinarea sau viteza, câte puțin și doar când ți-a fost ușor.':'Crești doar durata, câte cinci minute, când nu ți-a fost greu.')+' Ritmul bun e cel la care poți vorbi, dar nu poți cânta.</p><p class="rb-pnote">Caloriile de pe ecran nu ți le cer: aparatul doar le ghicește. Minutele intră în cele 150 pe săptămână.</p></details>';
+  if(cardioOwn().indexOf(k)>=0&&cdAsks(k))h+='<button class="rb-textbtn" onclick="aziSub(cdReopen,\'cd\');cdProfSheet(\''+k+'\')">Schimb cum e aparatul</button>';
   return h;
 }
 // Înapoi din „cum e aparatul”: cifrele deja puse rămân, câmpurile se refac după aparat
@@ -5564,14 +5592,14 @@ function cdReopen(){
   var s=cdS;s.fs=Analytics.cardioFields(s.k,cdSpec(s.k));var ok=s.fs.map(function(f){return f.k;});Object.keys(s.c).forEach(function(x){if(ok.indexOf(x)<0)delete s.c[x];});
   openAziSheet(CD_NM[s.k],cdHtml());document.getElementById('aziSheet').classList.add('noact');cdCalc();
 }
-function cdF(id){return id==='min'?{k:'min',min:1,max:Analytics.MOVE_DAY_MAX,step:5}:cdS.fs.filter(function(f){return f.k===id;})[0];}
+function cdF(id){return id==='min'?{k:'min',min:1,max:Analytics.MOVE_DAY_MAX,step:cdS.k==='coarda'?1:5}:cdS.fs.filter(function(f){return f.k===id;})[0];}
 function cdPut(id,v){if(id==='min')cdS.min=v;else if(v==null)delete cdS.c[id];else cdS.c[id]=v;}
 function cdGet(id){return id==='min'?cdS.min:cdS.c[id];}
 function cdIn(id){var v=parseFloat(String(document.getElementById('cd_'+id).value).replace(',','.'));cdPut(id,isFinite(v)&&v>=0?v:null);cdCalc();}
 // − / + merg pe pasul cifrei; de la gol pornesc de la ultima dată sau de la o valoare obișnuită
 function cdStep(id,dir){
   var f=cdF(id),v=cdGet(id),l=cdS.p.last;
-  if(v==null){v=l&&l.c[id]!=null?l.c[id]:({rm:cdS.k==='vaslit'?22:(cdS.k==='bicicleta'?60:50),d:cdS.k==='vaslit'?2000:5,w:60,p:110,e:20,v:cdS.k==='bicicleta'?18:4}[id]||f.min);}
+  if(v==null){v=l&&l.c[id]!=null?l.c[id]:({rm:cdElice(cdS.k)?(cdS.k==='schi'?35:22):(cdS.k==='bicicleta'?60:50),d:cdS.k==='inot'?400:(cdMet(cdS.k)?2000:5),w:60,p:110,e:20,j:200,x:3,v:cdS.k==='bicicleta'?18:4}[id]||f.min);}
   else{var t=v/f.step,near=Math.abs(t-Math.round(t))<1e-6;v=(near?Math.round(t)+dir:(dir>0?Math.ceil(t):Math.floor(t)))*f.step;}
   v=Math.round(Math.max(f.min,Math.min(f.max,v))*100)/100;cdPut(id,v);
   document.getElementById('cd_'+id).value=rbNum(v);cdCalc();
@@ -5579,7 +5607,7 @@ function cdStep(id,dir){
 function cdWordSet(v){cdS.c.r=v;cdOn('cdWords',v-1);}
 function cdFeel(v){cdS.f=cdS.f===v?null:v;cdOn('cdFeel',cdS.f?['usor','ok','greu'].indexOf(v):-1);}
 function cdOn(id,i){var b=document.getElementById(id).children;for(var j=0;j<b.length;j++){b[j].classList.toggle('on',j===i);b[j].setAttribute('aria-pressed',j===i);}}
-function cdPaceTxt(k,min,d){var p=Analytics.cardioPace(k,min,d);if(!p)return '';return p.split?'<span>Ritm:</span> <span data-noi18n>'+Math.floor(p.split/60)+':'+String(p.split%60).padStart(2,'0')+'</span> <span>la 500 de metri</span>':'<span>Viteza medie:</span> <span data-noi18n>'+rbNum(p.v)+'</span> km/h';}
+function cdPaceTxt(k,min,d){var p=Analytics.cardioPace(k,min,d);if(!p)return '';return p.split?'<span>Ritm:</span> <span data-noi18n>'+Math.floor(p.split/60)+':'+String(p.split%60).padStart(2,'0')+'</span> <span>la '+p.per+' de metri</span>':'<span>Viteza medie:</span> <span data-noi18n>'+rbNum(p.v)+'</span> km/h';}
 function cdCalc(){var e=document.getElementById('cdCalc');if(e)e.innerHTML=cdPaceTxt(cdS.k,cdS.min,cdS.c.d);}
 function cdSave(){
   var k=cdS.k,min=Analytics.moveMinutes(cdS.min),c={},d=parseRoDate(cdS.d),bad=null;
@@ -5604,8 +5632,8 @@ function cdAfter(de){
 }
 // ── Plan → „Echipament”: aparatele de acasă (nu refac planul; la orice program, și la cel de la început) ──
 function cardioGearHtml(){
-  var own=cardioOwn(),h='<h3 class="rb-gearh">Aparatele tale de mișcare</h3><p class="sh-help rb-gearhp">Nu schimbă exercițiile. În zilele fără antrenament îți propun aparatul tău în locul mersului.</p>'+'<div style="height:10px"></div>'+kitGrid(KIT_M,own,'cdOwnFlip');
-  own.forEach(function(k){h+='<button class="rb-rowlink cd-lnk" onclick="gearSub();cdProfSheet(\''+k+'\')">'+RB_EQ[k]+'<span>'+CD_NM[k]+'<small>'+cdSpecTxt(k)+'</small></span>'+RB_CHEV+'</button>';});
+  var own=cardioOwn(),h='<h3 class="rb-gearh">Aparatele tale de mișcare</h3><p class="sh-help rb-gearhp">Nu schimbă exercițiile. În zilele fără antrenament îți propun aparatul tău în locul mersului; coarda, sacul și trambulina le alegi tu, când ai chef.</p>'+'<div style="height:10px"></div>'+kitGrid(KIT_M,own,'cdOwnFlip');
+  own.filter(cdAsks).forEach(function(k){h+='<button class="rb-rowlink cd-lnk" onclick="gearSub();cdProfSheet(\''+k+'\')">'+RB_EQ[k]+'<span>'+CD_NM[k]+'<small>'+cdSpecTxt(k)+'</small></span>'+RB_CHEV+'</button>';});
   return h;
 }
 function cdOwnFlip(k){cardioOwnSet(kitFlip(cardioOwn(),k));aziDirty=true;gearKeepY(gearRedraw);}
@@ -5613,7 +5641,7 @@ function cdOwnFlip(k){cardioOwnSet(kitFlip(cardioOwn(),k));aziDirty=true;gearKee
 function cdUsed(){var a=[];cdRows().forEach(function(x){if(a.indexOf(x.kind)<0)a.push(x.kind);});return a;}
 function cdProgRowsHtml(){
   var ks=cdUsed();if(!ks.length)return '';
-  var h='<div class="rb-lab"><span>Pe aparate</span></div>';
+  var h='<div class="rb-lab"><span>Aparate și sport</span></div>';
   ks.forEach(function(k){var l=cdRows(k);h+='<button class="rb-rowlink cd-lnk" onclick="cdProg(\''+k+'\')">'+RB_EQ[k]+'<span>'+CD_NM[k]+'<small>'+cdSumTxt(k,l[0].min,l[0].c)+'</small></span>'+RB_CHEV+'</button>';});
   return h;
 }
@@ -5622,8 +5650,8 @@ function cdProgM(m){progSt.cdm=m;initProgres();}
 function cdProgHtml(){
   var k=progSt.cd,l=k?cdRows(k):[];if(!l.length){progSt.view='main';return progMainHtml();}
   var h=progHead(CD_NM[k],'<span>'+roCount(l.length,'dată','dăți')+'</span> · <span>'+roCount(l.reduce(function(t,x){return t+x.min;},0),'minut','minute')+'</span> <span>cu totul</span>',RB_EQ[k]);
-  var val=function(x,m){return m==='min'?x.min:x.c[m];},ms=['min','v','i','r','d','w'].filter(function(m){return l.filter(function(x){return val(x,m)!=null;}).length>1;});
-  var nm={min:'Minute',v:'Viteza',i:'Înclinarea',r:k==='vaslit'?'Clapeta':(k==='scari'?'Treapta':'Rezistența'),d:'Distanța',w:'Wați'},m=ms.indexOf(progSt.cdm)>=0?progSt.cdm:'min';
+  var val=function(x,m){return m==='min'?x.min:x.c[m];},ms=['min','v','i','r','d','w','j'].filter(function(m){return l.filter(function(x){return val(x,m)!=null;}).length>1;});
+  var nm={min:'Minute',v:'Viteza',i:'Înclinarea',r:cdElice(k)?'Clapeta':(k==='scari'?'Treapta':'Rezistența'),d:'Distanța',w:'Wați',j:'Sărituri'},m=ms.indexOf(progSt.cdm)>=0?progSt.cdm:'min';
   var a=l[l.length-1],z=l[0];
   h+='<p class="rb-lead cd-lead">'+(l.length>1?'<span>Prima dată:</span> '+cdSumTxt(k,a.min,a.c)+'.<br><span>Ultima dată:</span> '+cdSumTxt(k,z.min,z.c)+'.':'<span>Prima dată:</span> '+cdSumTxt(k,a.min,a.c)+'.')+'</p>';
   if(ms.length>1)h+='<div class="rb-plchips" role="group" aria-label="Ce arată graficul" style="margin-top:12px">'+ms.map(function(x){return '<button class="rb-pill'+(x===m?' on':'')+'" aria-pressed="'+(x===m)+'" onclick="cdProgM(\''+x+'\')">'+nm[x]+'</button>';}).join('')+'</div>';
@@ -5636,10 +5664,10 @@ function cdProgHtml(){
   return h+'<div style="height:16px"></div>';
 }
 function cdExportTxt(m){
-  var c=Analytics.cardioVals(m.c),a=['v','i','r','d','rm','w','e','p'].filter(function(f){return c[f]!=null;}).map(function(f){return {v:'viteză',i:'înclinare',r:'rezistență',d:'distanță',rm:'ritm',w:'wați',e:'etaje',p:'puls'}[f]+' '+cdPlain(m.exercise,f,c[f]);});
+  var c=Analytics.cardioVals(m.c),a=['v','i','r','d','rm','w','e','j','x','p'].filter(function(f){return c[f]!=null;}).map(function(f){return {v:'viteză',i:'înclinare',r:'rezistență',d:'distanță',rm:'ritm',w:'wați',e:'etaje',j:'sărituri',x:'reprize',p:'puls'}[f]+' '+cdPlain(m.exercise,f,c[f]);});
   return (CD_ON[m.exercise]||m.exercise)+(a.length?' ('+a.join(', ')+')':'')+(m.f?', a fost '+{usor:'ușor',ok:'potrivit',greu:'greu'}[m.f]:'');
 }
-function cdPlain(k,f,v){return rbNum(v)+({v:' km/h',i:cdSpec(k)&&cdSpec(k).incl==='trepte'?'':'%',d:k==='vaslit'?' m':' km',w:' W'}[f]||'');}
+function cdPlain(k,f,v){return rbNum(v)+({v:' km/h',i:cdSpec(k)&&cdSpec(k).incl==='trepte'?'':'%',d:cdMet(k)?' m':' km',w:' W'}[f]||'');}
 // Jurnal („Ce ai lucrat”) și bilanțul săptămânii: minutele săptămânii privite
 function moveWeekAt(off){var d=new Date();d.setDate(d.getDate()+(off||0)*7);return Analytics.moveWeek(loadStore().rows,d);}
 
@@ -6264,7 +6292,7 @@ function sessPickSet(n){
   if(sessionEdit&&sessionEdit.n===n){sessionEdit=null;renderSession(sessionExIdx);return;}
   var d=setData[e.name]&&setData[e.name][n];
   if(!d||!d.savedOnServer)return;
-  sessionEdit={n:n,reps:d.reps,kg:d.kg};
+  sessionEdit={n:n,reps:d.reps,kg:d.kg,b:d.b};
   renderSession(sessionExIdx);
 }
 function sessSave(kgOk){
@@ -6276,7 +6304,7 @@ function sessSave(kgOk){
   var n,orig=null;
   if(sessionEdit){
     n=sessionEdit.n;
-    var od=setData[key][n];orig=od?{reps:od.reps,kg:od.kg,savedOnServer:od.savedOnServer}:null;
+    var od=setData[key][n];orig=od?{reps:od.reps,kg:od.kg,b:od.b,savedOnServer:od.savedOnServer}:null;
     setData[key][n]={reps:sessionEdit.reps,kg:sessionEdit.kg,savedOnServer:false};
   }else{
     n=firstOpenSetOf(e,ei);if(!n)return;
@@ -6320,6 +6348,21 @@ var RB_EQ={
   vaslit:rbIc('<path d="M3 22h22M7 22v-3h4v3M9 19l2-6 5 3M11 13l9-3M20 6v12"/>',28),
   stepper:rbIc('<path d="M4 23h5v-5h5v-5h5V8h5"/>',28),
   scari:rbIc('<path d="M4 23h5v-5h5v-5h5V8h5"/>',28),
+  elastic:rbIc('<rect x="9.5" y="3" width="9" height="22" rx="4.5"/><path d="M14 8v12"/>',28),
+  mini:rbIc('<ellipse cx="14" cy="14" rx="10.5" ry="6.5"/><ellipse cx="14" cy="14" rx="6.5" ry="2.8"/>',28),
+  chingi:rbIc('<path d="M10 3L8 17M18 3l2 14"/><circle cx="7.5" cy="21" r="3.6"/><circle cx="20.5" cy="21" r="3.6"/>',28),
+  paralele:rbIc('<path d="M3 9h10M15 9h10M5 9v14M11 9v14M17 9v14M23 9v14"/>',28),
+  cablu:rbIc('<path d="M5 24V4h15v7"/><path d="M20 11l-3.5 5h7z"/><rect x="8" y="13" width="6" height="11" rx="1"/>',28),
+  minge:rbIc('<circle cx="14" cy="14" r="10.5"/><path d="M4.5 10c5.5 3 13.5 3 19 0M5.5 20c5-2.6 12-2.6 17 0"/>',28),
+  medicinala:rbIc('<circle cx="14" cy="15" r="8.5"/><path d="M8.5 8.8c2.6 4 2.6 8.4 0 12.4M19.5 8.8c-2.6 4-2.6 8.4 0 12.4"/>',28),
+  roata:rbIc('<circle cx="14" cy="14" r="8"/><circle cx="14" cy="14" r="2.5"/><path d="M2 14h9.5M16.5 14H26"/>',28),
+  vesta:rbIc('<path d="M9 4L5 8l2 4v12h14V12l2-4-4-4c-1 4-9 4-10 0z"/><path d="M10.5 16H13M15 16h2.5M10.5 20H13M15 20h2.5"/>',28),
+  coarda:rbIc('<path d="M7 9C2 25 26 25 21 9"/><path d="M7 4v5M21 4v5" stroke-width="3.4"/>',28),
+  box:rbIc('<path d="M14 2v4M10 6h8l1 4v13a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V10z"/><path d="M9 11h10"/>',28),
+  trambulina:rbIc('<ellipse cx="14" cy="13" rx="11" ry="4.2"/><path d="M5 16v7M23 16v7M14 17.5V24"/>',28),
+  schi:rbIc('<circle cx="11" cy="5" r="2"/><path d="M11 9l2 6-4 7M13 15l4 7M11 10l8 3M19 6v10M3 24h22"/>',28),
+  inot:rbIc('<circle cx="20.5" cy="9.5" r="2.3"/><path d="M4 14l6-5 6.5 5M3 20c2-2 4-2 5.5 0s3.500 2 5.500 0 4-2 5.500 0 3.500 2 5.500 0"/>',28),
+  sport:rbIc('<circle cx="14" cy="14" r="10.5"/><path d="M14 9l4.800 3.500-1.800 5.600h-6l-1.800-5.600zM14 9V3.500M18.800 12.500l5.200-1.700M17 18.100l3.200 4.400M11 18.100l-3.200 4.400M9.200 12.500L4 10.800"/>',28),
   aparat:rbIc('<rect x="7" y="4" width="14" height="20" rx="2"/><path d="M11 9h6M11 13h6M11 17h6"/>',28),
   saltea:rbIc('<rect x="3" y="16" width="22" height="6" rx="3"/><path d="M6 12h16"/>',28),
   corp:rbIc('<circle cx="14" cy="7" r="3"/><path d="M7 24c0-7 3-10 7-10s7 3 7 10"/>',28)
@@ -6367,7 +6410,7 @@ function rbGuideOf(name){
 function rbEqIcon(name){
   var g=rbGuideOf(name),n=String(name).toLowerCase(),k;
   if(g&&g.eq){
-    k=g.eq.indexOf('bara')>=0?'bara':(g.eq.indexOf('tractiuni')>=0?'tractiuni':((g.eq.indexOf('cablu')>=0||g.eq.indexOf('aparate')>=0)?'aparat':(g.eq.indexOf('kettlebell')>=0?'kettlebell':(g.eq.indexOf('gantere')>=0?'gantere':'corp'))));
+    k=g.eq.indexOf('bara')>=0?'bara':(g.eq.indexOf('tractiuni')>=0?'tractiuni':((g.eq.indexOf('cablu')>=0||g.eq.indexOf('aparate')>=0)?'aparat':(['kettlebell','elastic','mini','chingi','paralele','minge','medicinala','roata','gantere'].filter(function(x){return g.eq.indexOf(x)>=0;})[0]||'corp')));
   }else if(/kettlebell/.test(n))k='kettlebell';
   else if(/\bbar[aă]\b|barbell/.test(n))k='bara';
   else if(/ganter|dumbbell|goblet/.test(n))k='gantere';
@@ -6412,7 +6455,7 @@ function rbPlanOf(e,ei){
   // ținta se socotește tot din ultima ședință obișnuită (lp0), iar atunci fraza de sub spune de care
   var la=lp0&&!o.first?rbLastAny(key):null,ref=null;
   if(la){
-    o.lastTxt='<span>Ultima dată</span> <span data-noi18n>('+rbShortDate(la.t)+'):</span> <span>'+roCount(la.n,'set','seturi')+'</span>, '+rbTgt(la.kg,la.reps)+(la.repsMax>la.repsMin?' <span>în medie</span>':'');
+    o.lastTxt='<span>Ultima dată</span> <span data-noi18n>('+rbShortDate(la.t)+'):</span> <span>'+roCount(la.n,'set','seturi')+'</span>, '+(+la.kg>0?rbTgt(la.kg,la.reps):'<span>'+rbTgt(la.kg,la.reps)+'</span>')+(la.repsMax>la.repsMin?' <span>în medie</span>':'');
     // felul zilei de atunci (zi ușoară, după pauză) explică de ce au fost alte seturi; săptămâna ușoară o spune fraza țintei
     if(la.kind&&la.kind!=='săptămâna ușoară')o.lastTxt+=' · <span>'+la.kind+'</span>';
     if(la.date!==lp0.date)ref={t:parseRoDate(lp0.date),easy:la.kind==='săptămâna ușoară'};
@@ -6421,7 +6464,7 @@ function rbPlanOf(e,ei){
   var sst=o.first?swapStartFor(e):null;
   if(sst&&!o.nums)o.nums={kg:sst.how==='kg'?sst.kg:'',reps:sst.reps};
   var fw=o.first&&!sst?firstWeightFor(e):null;if(fw&&!o.nums&&firstWeightKg(fw))o.nums={kg:fw.kg,reps:sessRepsLow(e)};
-  if(o.first)o.lead=fw?(rbLastSavedSet(key)&&!fw.stiut?'Prima dată la acest exercițiu: după fiecare set îți potrivesc greutatea.':firstLeadHtml(e,fw)):isBodyweightEx(key)?'Prima dată la acest exercițiu. Lucrează rar și oprește-te când mai poți 2.':(sst&&sst.how==='kg'?'<span>Prima dată la acest exercițiu.</span> <span>Pornești de la '+rbNum(sst.kg)+' kg, socotit din</span> <span>'+escHtml(exNm(sst.from))+'</span>.':'<span>Prima dată la acest exercițiu.</span> <span>Pune o greutate pe care ai ridica-o lejer de '+(sessRepsLow(e)||10)+' ori.</span>');
+  if(o.first)o.lead=fw?(rbLastSavedSet(key)&&!fw.stiut?'Prima dată la acest exercițiu: după fiecare set îți potrivesc greutatea.':firstLeadHtml(e,fw)):isBodyweightEx(key)?(isBandEx(key)&&loadStore().rows.some(function(x){return x.type==='antrenament'&&x.exercise===key;})?'Prima dată cu banda asta.':'Prima dată la acest exercițiu.')+' Lucrează rar și oprește-te când mai poți 2.':(sst&&sst.how==='kg'?'<span>Prima dată la acest exercițiu.</span> <span>Pornești de la '+rbNum(sst.kg)+' kg, socotit din</span> <span>'+escHtml(exNm(sst.from))+'</span>.':'<span>Prima dată la acest exercițiu.</span> <span>Pune o greutate pe care ai ridica-o lejer de '+(sessRepsLow(e)||10)+' ori.</span>');
   else if(act==='harder'&&isBodyweightEx(key))o.lead='<span>Faci ușor mai mult decât cere ținta. E timpul pentru varianta mai grea:</span> <span>'+escHtml(exNm(bwHarderOf(exDbOf(key)))||'mai rar, cu 3 secunde la coborâre')+'</span>.';
   // v193 (ownerul, 8 dec 2026: numărul de seturi „la subtitlu se pierde”; să stea lângă ținta de azi, iar dedesubt ce se face în plus
   // sau în minus): ținta e întreagă pe un rând, „Azi: 4 seturi de 22 kg × 11”, iar schimbarea față de ultima dată pe rândul de sub ea
@@ -6459,14 +6502,14 @@ function rbShortDate(d){return d.toLocaleDateString('ro-RO',{day:'numeric',month
 // v191: chiar ultima ședință a exercițiului dinainte de ziua afișată, oricum a fost (și săptămâna ușoară, ziua ușoară,
 // revenirea după pauză): câte seturi, cel mai greu set (ca la ținte) și ce fel de zi a fost
 function rbLastAny(key){
-  var ref=getEffectiveDateRo(),t0=parseRoDate(ref),last=null,lt=null;
-  loadStore().rows.forEach(function(r){
+  var rows=exRows(key),ref=getEffectiveDateRo(),t0=parseRoDate(ref),last=null,lt=null;
+  rows.forEach(function(r){
     if(r.type!=='antrenament'||r.exercise!==key||r.date===ref)return;
     var t=parseRoDate(r.date);if(!t||(t0&&t>t0))return;
     if(!lt||t>lt){lt=t;last=r.date;}
   });
   if(!last)return null;
-  var rs=loadStore().rows.filter(function(r){return r.type==='antrenament'&&r.exercise===key&&r.date===last;});
+  var rs=rows.filter(function(r){return r.type==='antrenament'&&r.exercise===key&&r.date===last;});
   var lp=Coach.lastPerformance(rs,key,null);if(!lp)return null;
   var nums={};rs.forEach(function(r){nums[r.set]=1;});
   var dl=rs.some(function(r){return r.dl===1||r.dl===true;}),lt2=rs.some(function(r){return r.lt===1||r.lt===true;}),rv=rs.some(function(r){return r.rv===1||r.rv===true;});
@@ -6587,8 +6630,8 @@ function rbNeedTxt(list){
     var xd=exDbOf(e.name);if(xd&&xd.casa)xd.casa.forEach(function(q){casa[q]=1;});
   });
   if(unknown||!n)return '';
-  var L={gantere:'gantere',kettlebell:'un kettlebell',bara:'bară cu discuri',banca:'o bancă',tractiuni:'bară de tracțiuni',cablu:'aparat cu cablu',aparate:'aparate'},o=[];
-  ['gantere','kettlebell','bara','banca','tractiuni','cablu','aparate'].forEach(function(k){if(set[k])o.push(L[k]);});
+  var L=Object.assign({},EQ_TXT,{tractiuni:'bară de tracțiuni',aparate:'aparate'}),o=[];
+  ['gantere','kettlebell','bara','banca','tractiuni','elastic','mini','chingi','paralele','minge','medicinala','roata','cablu','aparate'].forEach(function(k){if(set[k])o.push(L[k]);});
   // v228: exercițiile „fără echipament” care cer totuși un scaun, o masă, un prosop (x.casa din generator.js); banca ține loc de scaun
   if(set.banca)delete casa.scaun;
   var cs=Object.keys(CASA_TXT).filter(function(k){return casa[k];}).map(function(k){return CASA_TXT[k];});
@@ -6975,6 +7018,7 @@ function renderSession(ei){
     // superset: în pauză pregătești greutățile pentru amândouă
     var nxD2=upN>=0?ssDue(list,upN,1):-1;
     if(nxD2>=0){var q2=list[nxD2],q2v=sessPrefill(q2,firstOpenSetOf(q2,nxD2));nx2='<p class="rb-nx2"><span>apoi direct</span> '+(q2v&&isRIRRelevant(q2.name)&&(q2v.reps||q2v.kg)?'<b>'+rbTgt(q2v.kg,q2v.reps)+'</b> · ':'')+ssNm(q2)+'</p>';}
+    if(nxK&&nxK!==key&&isBandEx(nxK))nx2='<p class="rb-nx2"><span>Pregătești</span> <b>banda '+bandCur(nxK)+'</b></p>'+nx2;
     var canUndo=!!(undoCtx&&ls&&undoCtx.key===key&&undoCtx.setNum===ls.n&&undoCtx.date===getEffectiveDateRo());
     var fwq=sessFwHtml(e,ei,ls,skipped);
     // v191: sus e un singur rând, „chitanța” setului: ce ai salvat și, dedesubt, în același rând, recordul și „câte mai puteai”
@@ -7043,7 +7087,7 @@ function renderSession(ei){
     var sd=setData[key][s],isS=!!(sd&&sd.savedOnServer),ed=!!(sessionEdit&&sessionEdit.n===s);
     if(isS||ed){
       var hasKg=isS&&parseFloat(sd.kg)>0;
-      html+='<button class="'+(ed?'cur':'ok')+'" onclick="sessPickSet('+s+')" aria-label="Setul '+s+(isS?': '+(isRIRRelevant(key)?rbTgt(sd.kg,sd.reps):rbNum(sd.reps)):'')+'. Atinge ca să corectezi sau să ștergi."><small>Set '+s+'</small>'+(ed?'<b class="w">corectezi</b><i>&nbsp;</i>':(hasKg?'<b>'+rbNum(sd.kg)+'</b><i>× '+rbNum(sd.reps)+'</i>':'<b>'+rbNum(sd.reps)+'</b><i>'+(isRIRRelevant(key)?'repetări':'&nbsp;')+'</i>'))+'</button>';
+      html+='<button class="'+(ed?'cur':'ok')+'" onclick="sessPickSet('+s+')" aria-label="Setul '+s+(isS?': '+(isRIRRelevant(key)?rbTgt(sd.kg,sd.reps):rbNum(sd.reps)):'')+'. Atinge ca să corectezi sau să ștergi."><small>Set '+s+'</small>'+(ed?'<b class="w">corectezi</b><i>&nbsp;</i>':(hasKg?'<b>'+rbNum(sd.kg)+'</b><i>× '+rbNum(sd.reps)+'</i>':'<b>'+rbNum(sd.reps)+'</b><i>'+(isBandEx(key)?'banda '+bandOf(sd):(isRIRRelevant(key)?'repetări':'&nbsp;'))+'</i>'))+'</button>';
     }else html+='<div class="'+(s===act&&!sessionEdit?'cur':'')+'"><small>Set '+s+'</small>'+(s===act&&!sessionEdit?'<b class="w">acum</b>':'<b>—</b>')+'<i>&nbsp;</i></div>';
   }
   if(showSets)html+='</div>';
@@ -7054,7 +7098,8 @@ function renderSession(ei){
     var c=sessCtx(),v=c?c.v:{reps:'',kg:''},rr=isRIRRelevant(key);
     var lb=rr?loadBaseOf(e):null;if(lb&&lb.kind==='fix')lb=null;
     var bwMode=rr&&isBodyweightEx(key)&&!sessBwKg[key]&&!(parseFloat(v.kg)>0)&&!((getLastPerformance(key,getEffectiveDateRo())||{}).kg>0);
-    if(bwMode)html+='<p class="rb-pnote rb-bwnote"><span>Fără greutate: notezi doar repetările.</span> <button class="rb-inl" onclick="sessBwKgOn()">Am folosit greutate în plus</button></p>';
+    if(rr&&isBandEx(key))html+=bandRowHtml(key);
+    else if(bwMode)html+='<p class="rb-pnote rb-bwnote"><span>Fără greutate: notezi doar repetările.</span> <button class="rb-inl" onclick="sessBwKgOn()">'+(homeHas('vesta')?'Am pus vesta':'Am folosit greutate în plus')+'</button></p>';
     else if(rr){
       var sub='<small>'+kgUnitShort(e)+'</small>';
       var kpHint=!kpUsed()&&rows.filter(function(r){return r.type==='antrenament';}).length<3; // v230: sfatul se vede la primele trei seturi, nu până atingi cifra
@@ -7297,7 +7342,7 @@ var sessDelUndo=null;
 function sessSetRowsToday(st,key,dateRo){return st.rows.filter(function(r){return r.type==='antrenament'&&r.date===dateRo&&r.exercise===key;});}
 function sessReloadSets(key,dateRo){
   var d=setData[key]={};
-  sessSetRowsToday(loadStore(),key,dateRo).forEach(function(r){d[r.set]={reps:r.reps,kg:r.kg,savedOnServer:true};});
+  sessSetRowsToday(loadStore(),key,dateRo).forEach(function(r){d[r.set]={reps:r.reps,kg:r.kg,b:r.b,savedOnServer:true};});
 }
 function sessDelSet(n){
   var ei=sessionExIdx,e=sessList()[ei];if(!e)return;
@@ -7836,11 +7881,12 @@ function resetWorkoutDay(){
   showToast('Revenit la azi ('+schedule[todayIdx()].day+')');
 }
 
-function checkPR(exerciseName,kg,reps,dateRo){
+function checkPR(exerciseName,kg,reps,dateRo,band){
   var todayRo=dateRo||getEffectiveDateRo();
   var ref=parseRoDate(todayRo);
+  var bx=isBandEx(exerciseName),bn=band||(bx?bandCur(exerciseName):0); // la benzi, recordul e pe banda setului
   var rows=loadStore().rows.filter(function(r){
-    if(r.type!=='antrenament'||r.exercise!==exerciseName||r.date===todayRo)return false;
+    if(r.type!=='antrenament'||r.exercise!==exerciseName||r.date===todayRo||(bx&&bandOf(r)!==bn))return false;
     var d=parseRoDate(r.date);
     return !ref||!d||d<ref; // la editare retroactivă nu comparăm cu sesiunile de după
   });
@@ -7867,7 +7913,7 @@ function checkPR(exerciseName,kg,reps,dateRo){
 function isBodyweightEx(name){
   // v172: întâi biblioteca (fără echipament, sau tracțiuni = greutatea adăugată), apoi numele (programele vechi)
   var db=exDbOf(name);
-  if(db)return !db.equipment.length||db.equipment.join()==='tractiuni';
+  if(db)return ProgramGenerator.noKg(db); // fără nimic, bară de tracțiuni, benzi, mingi, chingi, paralele, roată
   var msg=kgConventionFor({name:name});
   if(msg)return msg.indexOf('greutatea adăugată')>=0;
   return /flotăr|tracțiuni|dips|pike|genuflexiuni bodyweight|plank|superman|scapular|hip thrust bodyweight|prosop|sub masă/i.test(name);
@@ -7898,7 +7944,8 @@ function saveSet(keyEnc,setNum,ei,isEdit,kgOk){
   var kg=parseFloat(d.kg)||0;
   var reps=parseFloat(d.reps)||0;
   // Recordul se detectează ÎNAINTE de salvare (comparăm cu istoricul anterior)
-  var pr=checkPR(key,kg,reps);
+  var bnd=isBandEx(key)?(isEdit&&sessionEdit&&sessionEdit.b||bandCur(key)):0;
+  var pr=checkPR(key,kg,reps,null,bnd);
   var dateRo=getEffectiveDateRo();
   // Pentru Anulează: dacă re-salvezi un set existent, addRow îl suprascrie — păstrăm rândul vechi
   var prevRow=null;
@@ -7907,6 +7954,7 @@ function saveSet(keyEnc,setNum,ei,isEdit,kgOk){
     return false;
   });
   var newRow={date:dateRo,day:schedule[idx].day,type:'antrenament',exercise:key,set:setNum,reps:reps,kg:kg,note:pr?'PR:'+pr.type:'',sts:prevRow?(prevRow.sts||prevRow.ts||Date.now()):Date.now()};
+  if(bnd){newRow.b=bnd;d.b=bnd;}
   if(aziDeloadDay||(prevRow&&(prevRow.dl===1||prevRow.dl===true)))newRow.dl=1; // v139: ședință de deload, nu intră în calculele antrenorului
   else if(aziLightDay||(prevRow&&prevRow.lt))newRow.lt=1; // v140: zi ușoară, la fel
   else if(prevRow&&prevRow.rv)newRow.rv=prevRow.rv;
@@ -8601,7 +8649,7 @@ function undoLastSet(){
   if(c.prevRow){c.prevRow.ts=Date.now()+1;s.rows.push(c.prevRow);} // re-salvare anulată → rândul vechi revine (mai nou decât ștergerea)
   if(saveStore(s))scheduleDriveSync();
   if(c.date===getEffectiveDateRo()&&setData[c.key]&&setData[c.key][c.setNum]){
-    if(c.prevRow){setData[c.key][c.setNum]={reps:c.prevRow.reps,kg:c.prevRow.kg,savedOnServer:true};}
+    if(c.prevRow){setData[c.key][c.setNum]={reps:c.prevRow.reps,kg:c.prevRow.kg,b:c.prevRow.b,savedOnServer:true};}
     else{setData[c.key][c.setNum].savedOnServer=false;}
   }
   // Închide RIR-ul apărut pentru exercițiul ăsta (fără toast-ul de „sărit peste")
@@ -9164,7 +9212,7 @@ function sessSnapSave(){
     for(k in extraSets){if(k.indexOf(dr+'|')===0)extra[k]=extraSets[k];}
     for(k in sessFwAns){if(k.indexOf(dr+'|')===0)fw[k]=sessFwAns[k];}
     localStorage.setItem(SESS_RUN,JSON.stringify({ts:Date.now(),date:dr,wd:currentWorkoutDate,wday:currentWorkoutDay,wauto:workoutDateAuto,
-      open:sessionOpen,i:sessionExIdx,rir:rirPromptEx,re:(rirEdit&&rirEdit.key===rirPromptEx)?rirEdit:null,drafts:drafts,extra:extra,fw:fw,bw:sessBwKg,y:sessionOpen?Math.round(window.scrollY||0):0}));
+      open:sessionOpen,i:sessionExIdx,rir:rirPromptEx,re:(rirEdit&&rirEdit.key===rirPromptEx)?rirEdit:null,drafts:drafts,extra:extra,fw:fw,bw:sessBwKg,bn:sessBand,y:sessionOpen?Math.round(window.scrollY||0):0}));
   }catch(e){}
 }
 // Datele se înlocuiesc (import, întoarcerea la o copie, „Iau totul de la capăt”, program nou): nu ne mai întoarcem
@@ -9191,6 +9239,7 @@ function sessResume(){
   for(k in (r.extra||{})){if(k.indexOf(dr+'|')===0)extraSets[k]=r.extra[k];}
   for(k in (r.fw||{})){if(k.indexOf(dr+'|')===0)sessFwAns[k]=r.fw[k];}
   for(k in (r.bw||{}))sessBwKg[k]=r.bw[k];
+  for(k in (r.bn||{}))if(k.indexOf(dr+'|')===0)sessBand[k]=r.bn[k];
   sessionKey=sessDayKey();sessionExIdx=r.i|0;
   if(r.rir){var has=false;try{has=sessList().some(function(e){return e.name===r.rir;});}catch(e){}if(has){rirPromptEx=r.rir;rirEdit=(r.re&&r.re.key===r.rir)?{key:r.re.key,prev:r.re.prev}:null;}}
   _sessResume=r;
@@ -9591,7 +9640,7 @@ function kgConventionFor(e){
     if(eq.indexOf('kettlebell')>=0)return 'kg = greutatea kettlebellului';
     if(eq.indexOf('bara')>=0)return 'kg = totalul barei, cu discuri incluse';
     if(eq.indexOf('cablu')>=0||eq.indexOf('aparate')>=0)return 'kg = cifra de pe plăcuțele aparatului';
-    if(eq.length===0)return 'kg = doar greutatea adăugată (vestă/disc) — gol dacă lucrezi cu corpul';
+    if(ProgramGenerator.noKg(db))return 'kg = doar greutatea adăugată (vestă/disc) — gol dacă lucrezi cu corpul';
   }
   var nm=((e&&e.name)||'').toLowerCase();
   if(/ganter|goblet/.test(nm))return 'kg = greutatea UNEI gantere (nu suma celor două)';
@@ -9624,6 +9673,8 @@ function genGear(p){
 // Ce echipament are omul acum (profilul; programul standard = gantere, bancă, bară)
 function exAvail(){
   var prof=getProfile(),av=homeAvail(prof);
+  // la sală se găsesc de obicei și mingi, benzi, chingi: nu intră singure în plan, dar se pot alege ca variante
+  if(prof.equipment==='gym')av=av.concat(['elastic','chingi','paralele','minge','medicinala','roata'].filter(function(k){return av.indexOf(k)<0;}));
   return {avail:av,gym:prof.equipment==='gym',beginner:prof.experience==='incepator',flat:benchFlat(prof)||ProgramGenerator.noBench(av)?ProgramGenerator.needsIncline:null};
 }
 // Alternativele unui exercițiu dintr-o zi a programului: aceeași mișcare și aceiași mușchi (Analytics.swapAlternatives),
@@ -9636,7 +9687,7 @@ function swapOptions(name,day,max){
   (exercises[day].list||[]).forEach(function(it){used[it.name]=1;if(it.name===name)itemStar=!!it.star;});
   // v175: un exercițiu apare o singură dată pe săptămână: ce e deja în altă zi nu se mai oferă (week = nume → ziua)
   Object.keys(exercises).forEach(function(dk){if(dk===day)return;(exercises[dk].list||[]).forEach(function(it){if(!week[it.name])week[it.name]=dk;});});
-  var av=exAvail(),r=Analytics.swapAlternatives(ProgramGenerator.EXERCISE_DB,cur,{avail:av.avail,gym:av.gym,flat:av.flat,beginner:av.beginner,star:itemStar,used:used,week:week,max:max||3});
+  var av=exAvail(),r=Analytics.swapAlternatives(ProgramGenerator.EXERCISE_DB,cur,{avail:av.avail,gym:av.gym,flat:av.flat,beginner:av.beginner,star:itemStar,used:used,week:week,max:max||3,noKg:ProgramGenerator.noKg});
   return {alts:r.list.map(function(x){return x.ex;}),more:r.more,origName:origName,isSwapped:!!(swapOriginalByDay[day]||{})[name],cur:cur,
     elsewhere:(r.elsewhere||[]).map(function(x){return {ex:x.ex,dk:x.where};})};
 }
@@ -9657,7 +9708,7 @@ function exDaysTxt(name,cap){
 }
 // Ce lucrează o mișcare, pe înțelesul oricui (pentru „Variante pentru …”)
 var PATTERN_MUSCLE={push_h:'piept',push_v:'umeri',izo_umeri:'umeri, partea laterală',izo_piept:'piept',triceps:'triceps',squat:'coapse',hinge:'partea din spate a coapsei și fesieri',glute:'fesieri',lunge:'picioare și fesieri',gambe:'gambe',pull:'spate',spate_post:'umărul din spate',biceps:'biceps',core:'abdomen',lombar:'spatele de jos'};
-var EQ_TXT={gantere:'gantere',kettlebell:'un kettlebell',banca:'o bancă',bara:'bară cu discuri',tractiuni:'o bară de tracțiuni',cablu:'aparat cu cablu',aparate:'aparatul de la sală'};
+var EQ_TXT={gantere:'gantere',kettlebell:'un kettlebell',banca:'o bancă',bara:'bară cu discuri',tractiuni:'o bară de tracțiuni',cablu:'aparat cu cablu',aparate:'aparatul de la sală',elastic:'o bandă elastică lungă',mini:'o bandă mică, în formă de cerc',chingi:'chingi sau inele',paralele:'bare paralele',minge:'o minge mare de gimnastică',medicinala:'o minge medicinală sau un sac cu nisip',roata:'roata pentru abdomene'};
 var CASA_TXT={scaun:'o canapea sau un scaun solid',masa:'o masă solidă',usa:'o ușă închisă',prosop:'un prosop'};
 function exEqTxt(db){
   if(!db)return '';
@@ -9666,7 +9717,7 @@ function exEqTxt(db){
   var a=db.equipment.map(function(k,i){var t=EQ_TXT[k]||k;return '<span>'+(i?t:t.charAt(0).toUpperCase()+t.slice(1))+'</span>';});
   return (a.length>1?a.slice(0,-1).join(', ')+' <span>și</span> '+a[a.length-1]:a[0])+'.'+(cs?' '+cs:''); // un ramat cu mâna pe scaun cere și greutatea, și scaunul
 }
-function exEqShort(db){return db&&db.equipment.length?db.equipment.map(function(k){return '<span>'+({gantere:'gantere',kettlebell:'kettlebell',banca:'bancă',bara:'bară',tractiuni:'bară de tracțiuni',cablu:'cablu',aparate:'aparat'}[k]||k)+'</span>';}).join(' + '):'<span>fără nimic</span>';}
+function exEqShort(db){return db&&db.equipment.length?db.equipment.map(function(k){return '<span>'+({gantere:'gantere',kettlebell:'kettlebell',banca:'bancă',bara:'bară',tractiuni:'bară de tracțiuni',cablu:'cablu',aparate:'aparat',elastic:'bandă elastică',mini:'bandă mică',chingi:'chingi',paralele:'bare paralele',minge:'minge mare',medicinala:'minge medicinală',roata:'roată'}[k]||k)+'</span>';}).join(' + '):'<span>fără nimic</span>';}
 // Ținta unui exercițiu pus în locul altuia (același număr de seturi, intervalul potrivit felului lui)
 // v175: exercițiile cu interval propriu în bibliotecă (`reps`: tracțiunile 5–10, cele ușoare fără greutate 12–25) îl iau cu ele;
 // la celelalte rămâne intervalul locului din program (`slotTarget`, când exercițiul de dinainte avea unul propriu).
@@ -9706,7 +9757,9 @@ function bwHarderOf(db){
   if(!db)return '';
   var h=exById((ProgramGenerator.STEP_UP||{})[db.id]);
   if(h)return h.name;
-  return (ProgramGenerator.BW_HARDER||{})[db.id]||'mai rar, cu 3 secunde la coborâre';
+  if(ProgramGenerator.isBand(db))return 'o bandă mai tare, sau aceeași prinsă mai scurt';
+  var t=(ProgramGenerator.BW_HARDER||{})[db.id]||'mai rar, cu 3 secunde la coborâre';
+  return homeHas('vesta')?t.replace('un rucsac cu cărți','vesta cu greutăți').replace('rucsac cu cărți','vesta cu greutăți'):t;
 }
 function exById(id){return id&&window.ProgramGenerator?ProgramGenerator.EXERCISE_DB.find(function(x){return x.id===id;})||null:null;}
 
@@ -9734,7 +9787,7 @@ function bwStepFor(e,p){
   var ids=ProgramGenerator.stepDown(d.id),dn=null;
   for(var i=0;i<ids.length&&!dn;i++)dn=free(ids[i]);
   if(!dn)return null;
-  var w=Coach.easierDue({rows:loadStore().rows,name:e.name,target:e.target,today:getEffectiveDateRo(),todayReps:best,easier:ids.map(function(x){return exById(x).name;})});
+  var w=Coach.easierDue({rows:exRows(e.name),name:e.name,target:e.target,today:getEffectiveDateRo(),todayReps:best,easier:ids.map(function(x){return exById(x).name;})});
   return w?{dir:'down',db:dn,why:w}:null;
 }
 function bwStepHtml(st){
@@ -9760,6 +9813,7 @@ function exLogTxt(db,name){
   var uni=(db&&db.unilateral)||exSidesMatter(name);
   var t;
   if(db&&db.timeBased)t='Câte secunde ai ținut.';
+  else if(isBandEx(name))t='Repetările și banda folosită: 1 e cea mai ușoară a ta, 5 cea mai tare. Ai una singură? Lasă 1.';
   else if(isBodyweightEx(name))t='Doar repetările. Nu-ți cer greutate și nu apare calculatorul de discuri. Dacă ții totuși ceva în mâini, notezi și greutatea.';
   else{
     var eq=db?db.equipment:[];
@@ -9775,7 +9829,7 @@ function exLogTxt(db,name){
 function exGrowTxt(db,name,star,target){
   if(isBodyweightEx(name)&&!(db&&db.timeBased)){
     var m=String(target||'').match(/(\d+)\s*[–-]\s*(\d+)/),top=m?parseInt(m[2],10)+3:18;
-    return '<span>Fără greutate crești pe repetări: una sau două în plus la fiecare antrenament.</span> <span>Când treci de '+top+' repetări, treci la varianta mai grea:</span> <span>'+escHtml(exNm(bwHarderOf(db)))+'</span>. <span>Dacă ținta iese ușor, mergi mai departe până când mai puteai două sau trei: fără greutate, de acolo vine efortul.</span>';
+    return '<span>'+(isBandEx(name)?'Cu banda':'Fără greutate')+' crești pe repetări: una sau două în plus la fiecare antrenament.</span> <span>Când treci de '+top+' repetări, treci la varianta mai grea:</span> <span>'+escHtml(exNm(bwHarderOf(db)))+'</span>. <span>Dacă ținta iese ușor, mergi mai departe până când mai puteai două sau trei: '+(isBandEx(name)?'':'fără greutate, ')+'de acolo vine efortul.</span>';
   }
   if(db&&db.timeBased)return 'Ții câteva secunde mai mult la fiecare antrenament.';
   return star?'Exercițiu de bază: în primele două săptămâni înveți mișcarea. Apoi crești: întâi faci mai multe repetări, apoi pui mai multă greutate.':'Accesoriu: o repetare în plus la fiecare antrenament; când ajungi la capătul de sus, puțin mai greu.';
@@ -9815,14 +9869,14 @@ function exFisaHtml(name,o){
   var it=null,dk=o.dk;
   if(!prev&&dk&&exercises[dk])(exercises[dk].list||[]).forEach(function(e){if(e.name===name)it=e;});
   var slot=prev?prev.slot:it,star=!!(slot&&slot.star),rr=isRIRRelevant(name)||!!db;
-  var bw=db?!db.equipment.length:isBodyweightEx(name),h='';
+  var bw=isBodyweightEx(name),band=isBandEx(name),h='';
   function sec(t,b){return '<div class="rb-lab rb-fl2"><span>'+t+'</span></div><p class="rb-ftxt">'+b+'</p>';}
   var pdb=prev?exDbOf(prev.cur):null,pnote=exMoveDiff(pdb,db)?' <span>'+db.swapNote+'</span>':'';
   if(prev)h+='<p class="rb-pnote" style="padding-top:0"><span>În locul lui</span> <b class="rb-ink">'+escHtml(exNm(prev.cur))+'</b>'+(exDaysTxt(prev.cur)?', '+exDaysHtml(prev.cur):'')+'.'+pnote+'</p>';
   if(exEnOf(name))h+='<p class="rb-exro"><span>În engleză:</span> <span data-noi18n lang="en">'+escHtml(exEnOf(name))+'</span></p>';
   else if(exRoOf(name))h+='<p class="rb-exro">'+exRoOf(name).replace(/^./,function(c){return c.toUpperCase();})+'.</p>';
   if(rr){
-    h+='<div class="rb-chips">'+exChip(bw?'fără greutate':'cu greutate',1)+(db?exMuscleChip(db):'')+(slot&&isRIRRelevant(slot.name)?exChip(star?'de bază':'accesoriu'):'')+exBestChip(db)+'</div>';
+    h+='<div class="rb-chips">'+exChip(band?'cu banda':(bw?'fără greutate':'cu greutate'),1)+(db?exMuscleChip(db):'')+(slot&&isRIRRelevant(slot.name)?exChip(star?'de bază':'accesoriu'):'')+exBestChip(db)+'</div>';
   }
   // v203: o variantă, înainte s-o alegi: ce câștigi și ce dai față de exercițiul de acum, și pentru cine e
   if(prev&&db&&db.plus)h+='<div class="rb-lab rb-fl2"><span><span>Față de</span> '+escHtml(exNm(prev.cur))+'</span></div>'+
@@ -9890,7 +9944,7 @@ function openGuideByName(nameEnc,exDay,howFirst){
   if(window.ProgramGenerator){
     var dbg=exDbOf(name);
     if(dbg&&dbg.ghid){
-      var eqLbl=dbg.equipment.length===0?'bodyweight':(dbg.equipment.indexOf('bara')>=0||dbg.equipment.indexOf('tractiuni')>=0?'bară':(dbg.equipment.indexOf('cablu')>=0||dbg.equipment.indexOf('aparate')>=0?'aparat':(dbg.equipment.indexOf('kettlebell')>=0?'kettlebell':'gantere')));
+      var eqLbl=ProgramGenerator.isBand(dbg)?'bandă':ProgramGenerator.noKg(dbg)&&dbg.equipment[0]!=='tractiuni'?'bodyweight':(dbg.equipment.indexOf('bara')>=0||dbg.equipment.indexOf('tractiuni')>=0?'bară':(dbg.equipment.indexOf('cablu')>=0||dbg.equipment.indexOf('aparate')>=0?'aparat':(dbg.equipment.indexOf('kettlebell')>=0?'kettlebell':'gantere')));
       g={name:dbg.name,tag:eqLbl,start:dbg.ghid.start,move:dbg.ghid.move,err:dbg.ghid.err,tip:dbg.ghid.tip,yt:dbg.yt,vezi:dbg.ghid.vezi};
     }
   }
@@ -10699,8 +10753,8 @@ function rotationNow(){
     (exercises[dk].list||[]).forEach(function(e){
       if(e.star||!isRIRRelevant(e.name))return;
       // un accesoriu cu greutate se propune doar dacă are o variantă tot cu greutate (nu-l coborâm la unul fără)
-      var o=swapOptions(e.name,dk,99),wt=o&&o.cur&&o.cur.equipment.length;
-      items.push({name:e.name,dk:dk,stag:longStagFor(e.name),dismissed:!!(dm[e.name]&&dm[e.name]>=t),alts:o?o.alts.filter(function(a){return !wt||a.equipment.length;}).length:0});
+      var o=swapOptions(e.name,dk,99),wt=o&&o.cur&&!ProgramGenerator.noKg(o.cur);
+      items.push({name:e.name,dk:dk,stag:longStagFor(e.name),dismissed:!!(dm[e.name]&&dm[e.name]>=t),alts:o?o.alts.filter(function(a){return !wt||!ProgramGenerator.noKg(a);}).length:0});
     });
   });
   var p=Analytics.rotationPlan(items,{week:w,later:later,cycle:ci.cycle,saved:sv});
@@ -11648,13 +11702,13 @@ function obGxHtml(){
 }
 // ── „Ce ai acasă?” (25 dec 2026): bifezi exact ce ai; greutățile se cer imediat după, aparatele când le folosești prima dată ──
 function obHas(k){return !!obSt&&obSt.gear==='home_min'&&obSt.home.indexOf(k)>=0;}
-function obKit(k){obSt.home=kitFlip(obSt.home,k);obRender();}
+function obKit(k){obSt.home=kitFlip(obSt.home,k);kitDraw();}
 function obNeedGx(){return obHas('gantere')||obHas('kettlebell')||obHas('bara');}
-function obHomeHtml(){
-  var o=obSt,n=o.home.length,cd=KIT_M.some(function(x){return obHas(x[0]);}),fo=KIT_F.some(function(x){return obHas(x[0]);});
-  var h=obHead(3)+'<p class="rb-say rb-say0 ob-q">Ce ai acasă?</p><p class="rb-plh" style="margin-top:0">Pentru forță</p>'+kitGrid(KIT_F,o.home,'obKit')+'<p class="rb-plh">Pentru mișcare</p>'+kitGrid(KIT_M,o.home,'obKit');
-  h+='<p class="rb-pnote">'+(!n?'Bifează măcar un lucru. Nu trebuie să cumperi nimic: planul se face din ce ai.':cd&&!fo?'Forța o faci cu greutatea corpului, iar aparatul e pentru zilele dintre antrenamente. Cum e el te întreb când îl folosești prima dată.':cd?'Aparatul e pentru zilele dintre antrenamente. Cum e el te întreb când îl folosești prima dată.':'Planul folosește doar ce bifezi și greutatea corpului.')+'</p>';
-  return h+'<button class="rb-primary c" style="margin-top:16px"'+(n?'':' disabled')+' onclick="obNext()">Mai departe</button>';
+function obHomeHtml(){return obHead(3)+'<p class="rb-say rb-say0 ob-q">Ce ai acasă?</p>'+kitPick({sel:function(){return obSt?obSt.home:[];},flip:'obKit',foot:obHomeFoot});}
+function obHomeFoot(){
+  var o=obSt;if(!o)return '';var n=o.home.length,cd=o.home.some(function(k){return CD_LC[k];}),fo=o.home.some(function(k){return KIT_LC[k];});
+  return '<p class="rb-pnote">'+(!n?'Bifează măcar un lucru. Nu trebuie să cumperi nimic: planul se face din ce ai.':cd&&!fo?'Forța o faci cu greutatea corpului, iar mișcarea e pentru zilele dintre antrenamente.':cd?'Planul folosește doar ce bifezi și greutatea corpului. Mișcarea e pentru zilele dintre antrenamente.':'Planul folosește doar ce bifezi și greutatea corpului.')+'</p>'+
+    '<button class="rb-primary c" style="margin-top:16px"'+(n?'':' disabled')+' onclick="obNext()">Mai departe</button>';
 }
 // Partea de echipament a răspunsurilor, pentru generator
 function obEq(){
@@ -11863,9 +11917,11 @@ SVI.medal='<circle cx="12" cy="15" r="5"/><path d="M8.6 11L6 3h4l2 4 2-4h4l-2.6 
 SVI.flame='<path d="M12 3c.5 3.5 4 5.5 4 9.5a4 4 0 0 1-8 0c0-1.6.6-2.7 1.3-3.6.4 1.1 1 1.6 1.7 1.6.3-2.5-.3-4.5 1-7.5z"/>';
 // Cel mai bun set al fiecărei ședințe, pe exercițiu: {exercițiu: {dată: {kg,reps}}}
 function exSessionsMap(rows){
-  var m={};
+  var m={},bd={};
   rows.forEach(function(r){
     if(r.type!=='antrenament'||isDlRow(r))return; // v139: fără ședințele de deload
+    if(bd[r.exercise]===undefined)bd[r.exercise]=isBandEx(r.exercise)?bandCur(r.exercise):0;
+    if(bd[r.exercise]&&bandOf(r)!==bd[r.exercise])return; // benzile: doar dățile cu banda de acum
     var e=m[r.exercise]||(m[r.exercise]={});
     var k=parseFloat(r.kg)||0,p=parseFloat(r.reps)||0,b=e[r.date];
     if(!b||k>b.kg||(k===b.kg&&p>b.reps))e[r.date]={kg:k,reps:p};
@@ -11890,12 +11946,64 @@ var PLAN_KEYS=['custom_program','user_profile','legacy_program','training_days',
 // v174: 'fit' = „Formă și sănătate" (mâncare de menținere), prima din listă: e scopul aplicației și alegerea pentru cine nu e sigur
 var PLAN_GOALS=[['fit','Formă și sănătate','te ții în formă, la greutatea de acum'],['slabit','Slăbit','păstrezi mușchiul cât dai jos'],['recomp','Tonifiere','mai puțină grăsime, mușchi la fel sau mai mult'],['masa','Masă musculară','mai mult mușchi, treptat']];
 // 25 dec 2026: „Gantere și bancă” a devenit „Ce am acasă”, bifat bucată cu bucată (valoarea rămâne 'home_min')
-var PLAN_GEAR=[['bodyweight','Doar corpul','fără niciun echipament'],['home_min','Ce am acasă','gantere, kettlebell, bară, bicicletă…'],['gym','Sală completă','aparate, cabluri, bară']];
-var KIT_F=[['gantere','Gantere'],['kettlebell','Kettlebell'],['bara','Bară cu discuri'],['banca','Bancă'],['tractiuni','Bară de tracțiuni']];
-var KIT_M=[['bicicleta','Bicicletă'],['banda','Bandă de alergat'],['eliptica','Bicicletă eliptică'],['vaslit','Aparat de vâslit'],['stepper','Stepper']];
-var KIT_LC={gantere:'gantere',kettlebell:'kettlebell',bara:'bară cu discuri',banca:'bancă',tractiuni:'bară de tracțiuni'};
-// „gantere, bancă dreaptă, bară cu discuri”
-function kitTxt(list,flat){var a=ProgramGenerator.HOME_KIT.filter(function(k){return (list||[]).indexOf(k)>=0;}).map(function(k){return k==='banca'&&flat?'bancă dreaptă':KIT_LC[k];});return a.length?a.join(', '):'doar corpul';}
+var PLAN_GEAR=[['bodyweight','Doar corpul','fără niciun echipament'],['home_min','Ce am acasă','gantere, benzi, minge, bicicletă…'],['gym','Sală completă','aparate, cabluri, bară']];
+// Tot ce poate avea omul acasă, pe categorii (ownerul, 25 dec 2026: „poate adăugăm un search sau pe categorii, făcute să fie ușor de
+// ales”). Un lucru nou = cheia lui aici, în KIT_NM, KIT_LC, KIT_SYN și RB_EQ; dacă aduce exerciții, și în ProgramGenerator.HOME_KIT.
+var KIT_CAT=[['greutati','Greutăți',['gantere','kettlebell','bara','vesta']],['benzi','Benzi și chingi',['elastic','mini','chingi']],['banci','Bănci, bare, cabluri',['banca','tractiuni','paralele','cablu']],['mingi','Mingi și roată',['minge','medicinala','roata']],['miscare','Pentru mișcare',Analytics.CARDIO_HOME]];
+var KIT_NM={gantere:'Gantere',kettlebell:'Kettlebell',bara:'Bară cu discuri',vesta:'Vestă cu greutăți',elastic:'Benzi elastice lungi',mini:'Benzi mici, în cerc',chingi:'Chingi sau inele',banca:'Bancă',tractiuni:'Bară de tracțiuni',paralele:'Bare paralele',cablu:'Aparat cu cabluri',minge:'Minge mare',medicinala:'Minge medicinală',roata:'Roată de abdomene',
+  bicicleta:'Bicicletă',banda:'Bandă de alergat',eliptica:'Bicicletă eliptică',vaslit:'Aparat de vâslit',stepper:'Stepper',schi:'Aparat de schi fond',coarda:'Coardă de sărit',box:'Sac de box',trambulina:'Trambulină mică'};
+var KIT_LC={gantere:'gantere',kettlebell:'kettlebell',bara:'bară cu discuri',vesta:'vestă cu greutăți',elastic:'benzi elastice',mini:'benzi mici',chingi:'chingi',banca:'bancă',tractiuni:'bară de tracțiuni',paralele:'bare paralele',cablu:'aparat cu cabluri',minge:'minge mare',medicinala:'minge medicinală',roata:'roată'};
+// Cum le mai zic oamenii, în română și în engleză, fără diacritice
+var KIT_SYN={gantere:'haltere dumbbells greutati de mana reglabile',kettlebell:'girya bila cu maner greutate rusa',bara:'haltera olimpica discuri barbell ez bar z plates weights trap',vesta:'weighted vest rucsac greutati glezne gleznere ankle',
+  elastic:'elastica banda de rezistenta cauciuc extensor expander resistance bands long pull up assist tubes maner thera theraband',mini:'elastica banda mini bands loop booty hip circle fesieri coapse rezistenta',chingi:'trx suspension trainer straps gimnastica rings gymnastic antrenor suspendat',
+  banca:'bench inclinata reglabila plata',tractiuni:'pull up bar chin usa helcometru fix spalier',paralele:'dips dip bars station parallettes stand scara',cablu:'multifunctional helcometru scripete home gym cable machine lat pulldown functional trainer aparat de forta',
+  minge:'fitball swiss ball gym pilates gimnastica yoga exercise elvetiana stability fitness',medicinala:'medicine slam ball wall sandbag saculet nisip bulgarian bag',roata:'ab wheel roller abs rola abdomen',
+  bicicleta:'bike stationara spinning exercise ergometrica pedalier cycle',banda:'treadmill alergare walking pad mers',eliptica:'elliptical cross trainer',vaslit:'rower rowing machine canotaj ramat',stepper:'mini climber trepte scari',schi:'ski erg skierg nordic',coarda:'jump rope skipping sarit frânghie',box:'boxing punching bag manusi kickbox',trambulina:'trampoline rebounder sarituri'};
+// Ce nu se bifează: îl folosim oricum, se face în altă parte sau ține de sală
+var KIT_SAY=[['scaun canapea masa prosop podea saltea covoras perete usa treapta scari step chair table towel mat wall door stairs sofa','Pe asta nu trebuie s-o bifezi: scaunul, masa, ușa, prosopul și podeaua le folosesc oricum.'],
+  ['inot piscina bazin fotbal baschet volei tenis sport alergare jogging mers dans swimming pool football soccer basketball tennis running walking dance','Asta nu se bifează: o notezi din „Mișcarea săptămânii”, în ziua în care ai făcut-o.'],
+  ['presa smith hack pec deck fluturas leg press extension machine','Pentru aparatele mari alege „Sală completă”.']];
+function kitCat(id){return KIT_CAT.filter(function(c){return c[0]===id;})[0];}
+function kitItems(ks){return ks.map(function(k){return [k,KIT_NM[k]];});}
+var KIT_M=kitItems(kitCat('miscare')[2]);
+// „gantere, bancă dreaptă, bară cu discuri”; max = câte să numească (restul: „și încă N”)
+function kitTxt(list,flat,max){
+  var a=ProgramGenerator.HOME_KIT.filter(function(k){return (list||[]).indexOf(k)>=0;}).map(function(k){return k==='banca'&&flat?'bancă dreaptă':KIT_LC[k];}),n=a.length;
+  if(max&&n>max+1)a=a.slice(0,max);
+  return n?a.join(', ')+(a.length<n?' <span>și încă '+(n-a.length)+'</span>':''):'doar corpul';
+}
+function kitNorm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
+// Fiecare cuvânt scris trebuie să înceapă un cuvânt din nume sau din celelalte nume ale lucrului
+function kitHit(q,txt){var w=(' '+kitNorm(txt));return q.split(' ').every(function(x){return /^(de|cu|la|in|pe|si|sau|pentru|un|o|a|of|the|for|with|and)$/.test(x)&&q.length>x.length||w.indexOf(' '+x)>=0;});}
+function kitFind(q){
+  q=kitNorm(q);if(!q)return null;var T=window.I18N&&window.APP_LANG==='en'?I18N.T:function(x){return x;},all=[];
+  KIT_CAT.forEach(function(c){c[2].forEach(function(k){if(kitHit(q,KIT_NM[k]+' '+T(KIT_NM[k])+' '+KIT_SYN[k]))all.push(k);});});
+  return {items:all,say:(KIT_SAY.filter(function(x){return kitHit(q,x[0]);})[0]||[])[1]||''};
+}
+// Alegerea: o căutare, apoi categoriile (una deschisă; închise, spun ce ai bifat sau ce e în ele). La bifat și la căutat se reface
+// doar lista, deci căsuța de căutare și derularea rămân. o = {sel: () => ce e bifat, flip: numele funcției, foot: () => ce e sub listă}
+var _kitUi=null;
+function kitPick(o){
+  _kitUi=Object.assign({q:'',open:'greutati'},o,_kitUi&&_kitUi.flip===o.flip&&o.keep?{q:_kitUi.q,open:_kitUi.open}:null);
+  return '<label class="rb-kitq">'+rbIc('<circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/>',20)+'<input id="kitQ" type="search" autocomplete="off" enterkeyhint="search" placeholder="Caută: gantere, minge…" aria-label="Caută un echipament" value="'+escHtml(_kitUi.q)+'" oninput="kitSearch(this.value)"></label><div id="kitList">'+kitListHtml()+'</div><div id="kitFoot">'+_kitUi.foot()+'</div>';
+}
+function kitListHtml(){
+  var u=_kitUi,sel=u.sel(),f=kitFind(u.q);
+  if(f){
+    if(f.items.length)return kitGrid(kitItems(f.items),sel,u.flip);
+    return '<p class="rb-pbox rb-pflow" role="status">'+(f.say||'<span>N-am găsit asta. Nu-i nimic: bifează ce găsești, iar restul exercițiilor le faci cu greutatea corpului.</span>')+'</p>';
+  }
+  return KIT_CAT.map(function(c){
+    var on=u.open===c[0],have=c[2].filter(function(k){return sel.indexOf(k)>=0;}),nm=function(k){return '<span>'+(KIT_LC[k]||CD_LC[k])+'</span>';};
+    return '<button class="rb-kitc'+(on?' on':'')+'" aria-expanded="'+on+'" onclick="kitOpen(\''+c[0]+'\')"><span><b>'+c[1]+'</b>'+(have.length?'<small class="ok">'+RB_CHECK+have.map(nm).join(', ')+'</small>':(on?'':'<small>'+c[2].slice(0,3).map(nm).join(', ')+(c[2].length>3?'…':'')+'</small>'))+'</span>'+RB_CHEV+'</button>'+(on?kitGrid(kitItems(c[2]),sel,u.flip):'');
+  }).join('');
+}
+function kitOpen(id){_kitUi.open=_kitUi.open===id?'':id;kitDraw();}
+function kitSearch(v){_kitUi.q=v;kitDraw();}
+function kitDraw(){
+  var l=document.getElementById('kitList'),f=document.getElementById('kitFoot');if(!l)return;
+  l.innerHTML=kitListHtml();f.innerHTML=_kitUi.foot();if(window.APP_LANG==='en'){i18nNow(l);i18nNow(f);}
+}
 // Căsuțele cu desen, două pe rând; sel = ce e bifat, fn = ce se cheamă cu cheia atinsă
 function kitGrid(items,sel,fn){
   return '<div class="rb-kit">'+items.map(function(x){var on=sel.indexOf(x[0])>=0;return '<button class="rb-kitb'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="'+fn+'(\''+x[0]+'\')">'+RB_EQ[x[0]]+'<span>'+x[1]+'</span></button>';}).join('')+'</div>';
@@ -11973,14 +12081,14 @@ function planGearTxt(){
   var p=getProfile();
   if(!isCustomProgram||!p.equipment)return 'gantere, bancă, bară';
   if(p.equipment==='gym')return 'sală completă';
-  if(Array.isArray(p.home))return kitTxt(p.home,benchFlat(p));
+  if(Array.isArray(p.home))return kitTxt(p.home,benchFlat(p),4);
   if(p.equipment==='bodyweight')return 'doar corpul';
   return 'gantere și bancă'+(benchFlat(p)?' dreaptă':'')+(p.hasBara?', bară cu discuri':'');
 }
 // Rândul „Echipament” din Plan: ce ai, greutățile, aparatele de mișcare
 function gearRowTxt(p){
   var g=gearHome(),a=[],kb=Array.isArray(p.home)&&p.equipment!=='gym'&&g.kb&&homeHas('kettlebell',p),rest=kb?p.home.filter(function(k){return k!=='kettlebell';}):null;
-  if(!kb)a.push('<span>'+planGearTxt()+'</span>');else if(rest.length)a.push('<span>'+kitTxt(rest,benchFlat(p))+'</span>'); // kettlebellul e spus cu greutatea lui
+  if(!kb)a.push('<span>'+planGearTxt()+'</span>');else if(rest.length)a.push('<span>'+kitTxt(rest,benchFlat(p),4)+'</span>'); // kettlebellul e spus cu greutatea lui
   if(p.equipment!=='bodyweight'){var s=gearSummaryHtml(g);if(s)a.push(s);}
   cardioOwn().forEach(function(k){a.push('<span>'+CD_LC[k]+'</span>');});
   if(p.equipment!=='bodyweight'&&gearCanLoad())a.push('<span>calculatorul de discuri</span>');
@@ -12304,14 +12412,14 @@ function planExSheet(dk,nameEnc,more){
     if(multi)h+='<div class="rb-two" style="margin:0 0 10px"><button class="rb-pill'+(planSt.swapAll?' on':'')+'" aria-pressed="'+planSt.swapAll+'" onclick="planSwapScope(true,\''+dk+'\',\''+nameEnc+'\','+(more?1:0)+')">În tot planul</button><button class="rb-pill'+(planSt.swapAll?'':' on')+'" aria-pressed="'+!planSt.swapAll+'" onclick="planSwapScope(false,\''+dk+'\',\''+nameEnc+'\','+(more?1:0)+')">Doar aici</button></div>';
     if(o.alts.length)h+='<p class="rb-pnote" style="padding-top:0">Diferențele sunt mici: contează mai mult să-l faci des, controlat, până jos.</p>';
     h+='<div class="rb-opts">';
-    var curBw=!cur.equipment.length;
+    var curBw=ProgramGenerator.noKg(cur);
     o.alts.forEach(function(a,k){
-      var bw=!a.equipment.length,last=k===o.alts.length-1&&!o.isSwapped&&!o.more;
+      var bw=ProgramGenerator.noKg(a),last=k===o.alts.length-1&&!o.isSwapped&&!o.more;
       var diff=exMoveDiff(cur,a)?' <span>'+a.swapNote+'</span>':'';
       var desc=bw?(curBw?'Tot fără greutate.':'Fără greutate: crești pe repetări, nu pe kilograme.'):(curBw?'<span>Cu greutate:</span> '+exEqShort(a)+'.':(a.equipment.join()===cur.equipment.join()?'<span>Același echipament, altă mișcare pentru aceiași mușchi.</span>':'<span>Cu</span> '+exEqShort(a)+'.'));
       // v203: ce câștigi și ce dai cu varianta (înainte: doar echipamentul), cea mai bună și „după ce prinzi tehnica” unde contează
       if(a.plus){desc=exProsHtml(a);diff='';}
-      var chips=exChip(bw?'fără greutate':'cu greutate',1)+(bw?'':exChip(exEqShort(a)))+(it?exChip(escHtml((parseInt(it.sets,10)||3)+' × '+altTargetOf(it,a))):'')+exBestChip(a)+(a.level>1?exChip('după ce prinzi tehnica'):'');
+      var chips=exChip(ProgramGenerator.isBand(a)?'cu banda':(bw?'fără greutate':'cu greutate'),1)+(a.equipment.length&&!ProgramGenerator.isBand(a)?exChip(exEqShort(a)):'')+(it?exChip(escHtml((parseInt(it.sets,10)||3)+' × '+altTargetOf(it,a))):'')+exBestChip(a)+(a.level>1?exChip('după ce prinzi tehnica'):'');
       h+='<button class="rb-opt'+(last?' last':'')+'" onclick="aziSub(null,\'ex\');planAltView(\''+dk+'\',\''+nameEnc+'\',\''+a.id+'\')"><span><b>'+escHtml(exNm(a.name))+'</b><small>'+desc+diff+'</small><span class="rb-chips">'+chips+'</span></span>'+RB_CHEV+'</button>';
     });
     if(o.isSwapped)h+=planOpt('planSwap(\''+dk+'\',\''+oe+'\',\'\')','<span>Înapoi la</span> '+planQ(o.origName),'cum era în plan',!o.more);
@@ -12438,19 +12546,26 @@ function gearKind(p){return p.equipment==='gym'?'gym':(homeAvail(p).length?'home
 // ── „CE AM ACASĂ”, din Plan: bifezi, apoi planul se reface o singură dată ──
 var _kit=null;
 function planKitSheet(){
-  var p=getProfile();_kit={list:p.equipment==='gym'?(p.homeWas||[]).slice():homeAvail(p).slice(),kb:gearHome().kb||null};
+  var p=getProfile();_kit={list:p.equipment==='gym'?(p.homeWas||[]).slice():homeAvail(p).slice(),kb:gearHome().kb||null};_kitUi=null;
   planKitShow();
 }
 function planKitShow(){openAziSheet('Ce am acasă',planKitHtml());document.getElementById('aziSheet').classList.add('noact');}
 function planKitHtml(){
-  var p=getProfile(),k=_kit,same=gearKind(p)==='home_min'&&homeAvail(p).slice().sort().join()===k.list.slice().sort().join()&&(gearHome().kb||[]).join()===(k.kb||[]).join();
-  var h='<p class="sh-help">Bifează exact ce ai. Planul folosește doar atât; restul exercițiilor se fac cu greutatea corpului.</p>'+kitGrid(KIT_F,k.list,'planKitFlip');
+  return '<p class="sh-help">Bifează exact ce ai. Planul folosește doar atât; restul exercițiilor se fac cu greutatea corpului.</p>'+kitPick({sel:function(){return (_kit?_kit.list:[]).concat(cardioOwn());},flip:'planKitFlip',foot:planKitFoot,keep:true});
+}
+function planKitFoot(){
+  var p=getProfile(),k=_kit;if(!k)return '';
+  var same=gearKind(p)==='home_min'&&homeAvail(p).slice().sort().join()===k.list.slice().sort().join()&&(gearHome().kb||[]).join()===(k.kb||[]).join(),h='';
   if(k.list.indexOf('kettlebell')>=0)h+=kbHtml(k.kb,'planKitKb');
+  if(_kitUi.open==='miscare'&&!_kitUi.q)h+='<p class="rb-pnote">Ce bifezi la mișcare se ține minte pe loc și nu schimbă exercițiile din plan.</p>';
   h+='<button class="rb-primary c" style="margin-top:16px"'+(k.list.length&&!same?'':' disabled')+' onclick="planKitSave()">Refac planul</button>';
   return h+'<p class="rb-pnote">'+(k.list.length?'Ce ai notat până acum rămâne. Te răzgândești? Îl pui la loc din Plan.':'N-ai nimic din astea? Alege „Doar corpul”.')+'</p>';
 }
-function planKitDraw(){gearKeepY(function(){document.getElementById('aziSheetBody').innerHTML=planKitHtml();});}
-function planKitFlip(k){_kit.list=kitFlip(_kit.list,k);planKitDraw();}
+function planKitDraw(){gearKeepY(kitDraw);}
+function planKitFlip(k){
+  if(CD_LC[k]){cardioOwnSet(kitFlip(cardioOwn(),k));aziDirty=true;}else _kit.list=kitFlip(_kit.list,k);
+  planKitDraw();
+}
 function planKitKb(v){
   if(v==='alta'){var k=_kit;aziSub(function(){_kit=k;planKitShow();},'kit');fixOther(function(x){k.kb=(k.kb||[]).concat([x]);aziSheetBack();},'Cât scrie pe kettlebell (kg)');return;}
   _kit.kb=kitFlip(_kit.kb,v).sort(function(a,b){return a-b;});planKitDraw();
@@ -12797,7 +12912,7 @@ function toggleAdv(on){
   showToast(on?'Modul avansat e pornit. Găsești cifrele în Progres și în Nutriție.':'Modul avansat e oprit.',null,true);
 }
 var _progMap=null,_progMapVer=-1;
-function progMap(){if(!_progMap||_progMapVer!==_storeVer){_progMap=exSessionsMap(loadStore().rows);_progMapVer=_storeVer;}return _progMap;}
+function progMap(){var v=_storeVer+'|'+_bandVer;if(!_progMap||_progMapVer!==v){_progMap=exSessionsMap(loadStore().rows);_progMapVer=v;}return _progMap;}
 // Toate dățile unui exercițiu (cel mai bun set din zi), cele mai vechi primele; fără deload și zile ușoare
 function progSess(name){
   var m=progMap()[name]||{};
@@ -14286,7 +14401,7 @@ function renderHistoric(){
     if(r.type==='antrenament'){
       if(!D.exercises[r.exercise]){D.exercises[r.exercise]=[];D.exOrder.push(r.exercise);}
       var isPr=!!(r.note&&r.note.indexOf('PR:')===0);
-      D.exercises[r.exercise].push({set:r.set,reps:r.reps,kg:r.kg,pr:isPr});
+      D.exercises[r.exercise].push({set:r.set,reps:r.reps,kg:r.kg,b:r.b,pr:isPr});
       D.tonnage+=(parseFloat(r.kg)||0)*(parseFloat(r.reps)||0);
       D.sets++;
       if(isPr)D.prCount++;
@@ -14355,7 +14470,7 @@ function renderHistoric(){
       var meta=findExerciseMeta(ex);
       var maxSaved=Math.max.apply(null,sets.map(function(s){return s.set;}));
       var tot=Math.max(meta?meta.ex.sets:0,maxSaved);
-      html+='<div class="hist-ex g-'+groupOf(ex)+'"><div class="hist-ex-nm">'+escHtml(exNm(ex))+' <span>'+sets.length+'/'+tot+'</span></div><div class="hist-sets">';
+      html+='<div class="hist-ex g-'+groupOf(ex)+'"><div class="hist-ex-nm">'+escHtml(exNm(ex))+' <span>'+sets.length+'/'+tot+(isBandEx(ex)?' · <span>'+bandsTxt(sets)+'</span>':'')+'</span></div><div class="hist-sets">';
       for(var setNum=1;setNum<=tot;setNum++){
         var found=null;for(var si=0;si<sets.length;si++){if(sets[si].set===setNum){found=sets[si];break;}}
         if(found)html+='<button class="hist-set'+(found.pr?' pr':'')+'" onclick="openEdit(\''+encKey(d)+'\',\''+exEnc+'\','+setNum+')" aria-label="Corectează setul '+setNum+'"><small data-noi18n>'+setNum+'</small> <span>'+rbTgt(found.kg,found.reps)+'</span>'+(found.pr?' '+svi('medal'):'')+'</button>';
@@ -14866,7 +14981,7 @@ function buildBodyCompTable(measurements,profile){
 // antrenor și deload („pe termen scurt"). Pentru alerte: 1RM estimat (Epley) pe 6 săptămâni față de tot ce a fost
 // înainte (+2% toleranță), plus „⭐ neexecutat de ≥ 2 săptămâni". Motorul: Analytics.longStagnation.
 function uniqueStars(){var seen={},out=[];getStarExercises().forEach(function(s){if(!seen[s.name]){seen[s.name]=1;out.push(s);}});return out;}
-function longStagFor(name){return Analytics.longStagnation(loadStore().rows,name,new Date());}
+function longStagFor(name){return Analytics.longStagnation(exRows(name),name,new Date());}
 function lsSet(x,weighted){return weighted?x.kg+' kg × '+x.reps+' ('+x.date+')':x.reps+' rep ('+x.date+')';}
 function lsScore(x,weighted){return weighted?x.score.toFixed(1)+' kg':x.reps+' rep';}
 function buildPainSection(){
@@ -15857,7 +15972,7 @@ function markDeleted(store,row){
 var RO_DATE_RX=/^\d{2}\.\d{2}\.\d{4}$/;
 function sanitizeRows(rows){
   return (Array.isArray(rows)?rows:[]).filter(function(r){return r&&typeof r==='object'&&typeof r.type==='string'&&RO_DATE_RX.test(String(r.date));}).map(function(r){
-    if(r.type==='antrenament'){r.set=parseInt(r.set)||1;r.reps=parseFloat(r.reps)||0;r.kg=parseFloat(r.kg)||0;r.exercise=String(r.exercise||'');}
+    if(r.type==='antrenament'){r.set=parseInt(r.set)||1;r.reps=parseFloat(r.reps)||0;r.kg=parseFloat(r.kg)||0;r.exercise=String(r.exercise||'');if(r.b!=null){r.b=parseInt(r.b,10);if(!(r.b>=1&&r.b<=BAND_MAX))delete r.b;}}
     else if(r.type==='masuratoare'){MEAS_FIELDS.forEach(function(f){var v=parseFloat(r[f.id]);r[f.id]=isFinite(v)?v:null;});r.note=r.note==null?'':String(r.note);}
     else if(r.type==='miscare'||r.type==='forma'){r.reps=parseFloat(r.reps)||0;r.exercise=String(r.exercise||'');if(r.c!=null)r.c=Analytics.cardioVals(r.c);if(r.f!=null&&['usor','ok','greu'].indexOf(r.f)<0)delete r.f;}
     else if(r.exercise!=null)r.exercise=String(r.exercise);
@@ -16356,7 +16471,7 @@ function preloadToday(){
   rows.forEach(function(r){
     if(r.type==='antrenament'&&r.exercise&&r.set){
       if(!setData[r.exercise])setData[r.exercise]={};
-      setData[r.exercise][r.set]={reps:r.reps,kg:r.kg,savedOnServer:true};
+      setData[r.exercise][r.set]={reps:r.reps,kg:r.kg,b:r.b,savedOnServer:true};
     }
     if(r.type==='checklist'&&r.exercise){
       checkData[r.exercise]=(r.note==='DA');
@@ -16488,7 +16603,7 @@ function migrateDeloadFlags(){
   if(ch){saveStore(st);scheduleDriveSync();console.log('Deload: '+ch+' seturi marcate');}
   return ch;
 }
-function getLastPerformance(exerciseName,excludeDate){return Coach.lastPerformance(loadStore().rows,exerciseName,excludeDate);}
+function getLastPerformance(exerciseName,excludeDate){return Coach.lastPerformance(exRows(exerciseName),exerciseName,excludeDate);}
 
 function findExerciseMeta(name){
   // v135: dacă exercițiul e în mai multe zile, are prioritate ziua de azi (sau ziua deschisă în ghid)
@@ -16501,8 +16616,49 @@ function findExerciseMeta(name){
   return meta;
 }
 
+// ═══ BENZILE ELASTICE: n-au kilograme, ci una mai ușoară și una mai tare. Omul spune cu ce bandă lucrează (1 = cea mai ușoară a lui,
+// 5 = cea mai tare), iar rândul din jurnal o ține minte în câmpul `b`. 12 repetări cu banda 3 nu sunt mai puțin decât 15 cu banda 2:
+// antrenorul, graficul și recordurile se uită doar la dățile făcute cu banda de acum (exRows). ═══
+var BAND_MAX=5,sessBand={},_bandVer=0,_bandC={k:null,v:{}};
+function isBandEx(name){return !!window.ProgramGenerator&&ProgramGenerator.isBand(exDbOf(name));}
+function bandOf(r){var b=parseInt(r&&r.b,10);return b>=1&&b<=BAND_MAX?b:1;}
+// Banda de acum: cea aleasă azi în antrenament, altfel cea de la ultimul set salvat
+function bandCur(name){
+  var k=getEffectiveDateRo()+'|'+name;if(sessBand[k])return sessBand[k];
+  var best=null,bt=0;
+  loadStore().rows.forEach(function(r){if(r.type!=='antrenament'||r.exercise!==name)return;var t=+(parseRoDate(r.date)||0)+(+r.set||0);if(!best||t>=bt){best=r;bt=t;}});
+  return best?bandOf(best):1;
+}
+// Jurnalul văzut de un exercițiu: la benzi, fără seturile făcute cu altă bandă (și fără „câte mai puteai” din zilele acelea)
+function exRows(name){
+  var rows=loadStore().rows;if(!isBandEx(name))return rows;
+  var k=_storeVer+'|'+_bandVer+'|'+getEffectiveDateRo();if(_bandC.k!==k)_bandC={k:k,v:{}};
+  if(_bandC.v[name])return _bandC.v[name];
+  var b=bandCur(name),days={};
+  rows.forEach(function(r){if(r.type==='antrenament'&&r.exercise===name&&bandOf(r)===b)days[r.date]=1;});
+  return _bandC.v[name]=rows.filter(function(r){return r.exercise!==name||(r.type==='antrenament'?bandOf(r)===b:(r.type!=='rir'||days[r.date]));});
+}
+// Rândul de pe ecranul setului: cinci butoane, în locul greutății
+function bandRowHtml(key){
+  var v=sessionEdit?sessionEdit.b||1:bandCur(key),h='<div class="rb-step rb-band" role="group" aria-label="Banda folosită"><span><b>Banda</b><small>1 = ușoară</small></span><span class="rb-bands">';
+  for(var i=1;i<=BAND_MAX;i++)h+='<button class="'+(i===v?'on':'')+'" aria-pressed="'+(i===v)+'" aria-label="Banda '+i+'" onclick="bandPick('+i+')"><span data-noi18n>'+i+'</span></button>';
+  return h+'</span></div>';
+}
+function bandPick(b){
+  var e=sessList()[sessionExIdx];if(!e)return;
+  if(sessionEdit)sessionEdit.b=b;
+  else{
+    sessBand[getEffectiveDateRo()+'|'+e.name]=b;_bandVer++;
+    var d=setData[e.name]||{};Object.keys(d).forEach(function(n){if(d[n]&&!d[n].savedOnServer)delete d[n];}); // ținta se socotește din nou, pentru banda asta
+  }
+  if(navigator.vibrate)navigator.vibrate(10);
+  renderSession(sessionExIdx);
+}
+// Benzile folosite într-o zi, pentru Jurnal: „banda 2” sau „banda 2, 3”
+function bandsTxt(sets){var a=[];sets.forEach(function(x){var b=bandOf(x);if(a.indexOf(b)<0)a.push(b);});return 'banda '+a.sort().join(', ');}
+
 function detectStagnation(exerciseName){
-  return Coach.stagnation(loadStore().rows,exerciseName,getEffectiveDateRo(),getProgramWeek,laterCycle);
+  return Coach.stagnation(exRows(exerciseName),exerciseName,getEffectiveDateRo(),getProgramWeek,laterCycle);
 }
 
 // v131: DUREREA ÎN ANTRENOR. Cât timp o durere e activă (Analytics.activePains), exercițiile care încarcă zona
@@ -16547,7 +16703,7 @@ function getKgIncrement(name){return Coach.kgIncrement(name,exEquip(name));}
 // RIR are sens doar la exerciții cu progresie — nu la recovery (pași, stretching, plank etc.)
 function isRIRRelevant(name){return Coach.isRIRRelevant(name);}
 
-function getLastRIR(exerciseName){return Coach.lastRIR(loadStore().rows,exerciseName,getEffectiveDateRo());}
+function getLastRIR(exerciseName){return Coach.lastRIR(exRows(exerciseName),exerciseName,getEffectiveDateRo());}
 
 // v131: durerea se aplică peste orice recomandare (Azi, antrenament, export)
 var _getRecBase=getRecommendation,_getAccBase=getAccessoryRec;
@@ -16590,7 +16746,7 @@ function returnNow(){
 }
 function returnFor(n){
   var ret=returnNow();if(!ret||!ret.restart)return ret;
-  return Object.assign({},ret,{prev:Coach.lastPerformance(loadStore().rows,n,ret.backRo)});
+  return Object.assign({},ret,{prev:Coach.lastPerformance(exRows(n),n,ret.backRo)});
 }
 function returnPcts(ret){var long=ret.gap>=28;return [long?80:90,long?90:95];}
 function returnWhy(ret){
@@ -17179,14 +17335,14 @@ function buildWarmupHint(exerciseName,e){
 
 // Exerciții fără greutate (kg=0): progresia se face pe repetări, nu pe kg
 function bwRecommendation(name,week,plannedSets,firstStar,last,minRep,maxRep){
-  return Coach.bwRec({week:week,plannedSets:plannedSets,last:last,minRep:minRep,maxRep:maxRep,later:laterCycle(effRefDate()),manualDeload:isManualDeload(),rv:week<=6?Coach.lastRIRNum(loadStore().rows,name,getEffectiveDateRo()):null,harder:bwHarderOf(exDbOf(name)),steppedDown:bwSteppedDown(name)});
+  return Coach.bwRec({week:week,plannedSets:plannedSets,last:last,minRep:minRep,maxRep:maxRep,later:laterCycle(effRefDate()),manualDeload:isManualDeload(),rv:week<=6?Coach.lastRIRNum(exRows(name),name,getEffectiveDateRo()):null,harder:bwHarderOf(exDbOf(name)),steppedDown:bwSteppedDown(name)});
 }
 
 // v157: regulile stau în coach.js (Coach.starRec); aici se adună starea: programul, jurnalul, ziua, ciclul, săptămâna ușoară
 function getRecommendation(exerciseName,week,plannedSets,firstStar){
   var meta=findExerciseMeta(exerciseName);
   if(!meta)return null;
-  return Coach.starRec({rows:loadStore().rows,name:exerciseName,target:meta.ex.target,week:week,plannedSets:plannedSets,
+  return Coach.starRec({rows:exRows(exerciseName),name:exerciseName,target:meta.ex.target,week:week,plannedSets:plannedSets,
     today:getEffectiveDateRo(),later:laterCycle(effRefDate()),manualDeload:isManualDeload(),equip:exEquip(exerciseName),nearOf:loadNearOf(exerciseName),harder:bwHarderOf(exDbOf(exerciseName)),steppedDown:bwSteppedDown(exerciseName),body:bodyLoadOf(exerciseName),catchSkip:catchSkipOf(exerciseName)});
 }
 
@@ -17217,7 +17373,7 @@ function bodyLoadOf(name){
 }
 // v157: progresia dublă stă în coach.js (Coach.accessoryRec)
 function getAccessoryRec(exerciseName,exMeta){
-  return Coach.accessoryRec({rows:loadStore().rows,name:exerciseName,target:exMeta.target,sets:exMeta.sets,today:getEffectiveDateRo(),
+  return Coach.accessoryRec({rows:exRows(exerciseName),name:exerciseName,target:exMeta.target,sets:exMeta.sets,today:getEffectiveDateRo(),
     week:getProgramWeek(currentWorkoutDate?parseRoDate(currentWorkoutDate):null),manualDeload:isManualDeload(),equip:exEquip(exerciseName),nearOf:loadNearOf(exerciseName),
     bw:isBodyweightEx(exerciseName),steppedDown:bwSteppedDown(exerciseName),body:bodyLoadOf(exerciseName),catchSkip:catchSkipOf(exerciseName)});
 }
@@ -17545,13 +17701,15 @@ function saveEdit(kgOk){
     return;
   }
   var wasNew=editCtx.isNew;
-  var editPr=checkPR(editCtx.exercise,kg,reps,editCtx.date);
   var oldR=null;loadStore().rows.some(function(r){if(r.type==='antrenament'&&r.date===editCtx.date&&r.exercise===editCtx.exercise&&String(r.set)===String(editCtx.set)){oldR=r;return true;}return false;});
+  // banda setului corectat; la un set adăugat, cea a seturilor din ziua aceea
+  var bnd=isBandEx(editCtx.exercise)?bandOf(oldR||getRowsForDate(editCtx.date).filter(function(r){return r.type==='antrenament'&&r.exercise===editCtx.exercise;})[0]):undefined;
+  var editPr=checkPR(editCtx.exercise,kg,reps,editCtx.date,bnd);
   addRow({
     date:editCtx.date,day:editCtx.day,type:'antrenament',
     exercise:editCtx.exercise,set:editCtx.set,reps:reps,kg:kg,note:editPr?'PR:'+editPr.type:'',
     sts:oldR?(oldR.sts||oldR.ts||Date.now()):Date.now(),
-    dl:editSibFlag(oldR,'dl'),lt:editSibFlag(oldR,'lt')
+    dl:editSibFlag(oldR,'dl'),lt:editSibFlag(oldR,'lt'),b:bnd
   });
   showToast(wasNew?'Set adăugat ✓':'Set actualizat ✓');
   var wasToday=editCtx.date===today();

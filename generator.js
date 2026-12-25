@@ -13,7 +13,8 @@
 
 /* ───────────────────────────────────────────────────────────────
    BIBLIOTECA DE EXERCIȚII
-   equipment: 'gantere','banca','bara','tractiuni','cablu','aparate'
+   equipment: 'gantere','banca','bara','tractiuni','cablu','aparate', 'kettlebell', 'elastic' (bandă lungă), 'mini' (bandă scurtă),
+              'chingi' (TRX sau inele), 'paralele', 'minge' (mare), 'medicinala' (sau sac de nisip), 'roata'
    pattern:  push_h, push_v, izo_umeri, izo_piept, triceps,
              squat, hinge, lunge, gambe, glute,
              pull, spate_post, biceps, core
@@ -285,7 +286,82 @@ var EXERCISE_DB=[
   {id:'kb_calf',twin:'db_calf',name:'Ridicări pe vârfuri cu kettlebell',muscle:'Gambe',pattern:'gambe',equipment:['kettlebell'],level:1,compound:false,starEligible:false,prio:1.4,
    yt:'kettlebell standing calf raise form',ghid:{vezi:'vârfurile pe o treaptă, călcâiele coboară sub nivelul ei',start:'Vârfurile pe o treaptă sau pe o carte groasă, călcâiele în aer. Kettlebellul într-o mână, cu cealaltă te sprijini de perete.',move:'Cobori călcâiele cât poți, apoi urci pe vârfuri. O secundă sus.',err:'Cobori prea puțin. Sari de jos.',tip:'Schimbi mâna cu kettlebellul la fiecare set.'}},
   {id:'kb_carry',twin:'db_suitcase_carry',sub:'stab',swapNote:'Ții corpul drept, nu îl îndoi: alt fel de lucru pentru abdomen.',name:'Mers cu kettlebell într-o mână',muscle:'Oblici',pattern:'core',equipment:['kettlebell'],level:1,compound:false,starEligible:false,timeBased:true,prio:3.4,
-   yt:'kettlebell suitcase carry form',ghid:{vezi:'kettlebellul într-o singură mână, corpul drept, fără înclinare',start:'Kettlebellul într-o mână, pe lângă corp. Stai drept, umerii la același nivel.',move:'Mergi încet prin cameră, cu pași mici, fără să te apleci spre el. Schimbi mâna la jumătatea timpului.',err:'Te înclini într-o parte. Umărul cu greutatea cade.',tip:'N-ai loc? Mergi pe loc, ridicând genunchii încet.'}}
+   yt:'kettlebell suitcase carry form',ghid:{vezi:'kettlebellul într-o singură mână, corpul drept, fără înclinare',start:'Kettlebellul într-o mână, pe lângă corp. Stai drept, umerii la același nivel.',move:'Mergi încet prin cameră, cu pași mici, fără să te apleci spre el. Schimbi mâna la jumătatea timpului.',err:'Te înclini într-o parte. Umărul cu greutatea cade.',tip:'N-ai loc? Mergi pe loc, ridicând genunchii încet.'}},
+  // ── O GAMĂ LARGĂ (ownerul, 25 dec 2026: „am văzut că mulți au și mingi… dacă vrem să ajungem global”). Fără kilograme: notezi
+  // repetările, iar la benzi și care bandă a fost (`b` pe rândul din jurnal, 1 = cea mai ușoară a omului) ──
+  // Benzi elastice
+  {id:'el_impins',name:'Împins înainte cu banda elastică',muscle:'Piept',pattern:'push_h',equipment:['elastic'],level:1,compound:true,starEligible:true,prio:4.5,reps:'12–20',
+   yt:'standing resistance band chest press band around back',ghid:{vezi:'banda trecută pe după spate, sub brațe, mâinile împing drept înainte',start:'Treci banda pe după spate, sub brațe, și ții câte un capăt în fiecare mână, lângă piept.',move:'Împingi mâinile înainte până brațele sunt aproape întinse, apoi le aduci încet înapoi.',err:'Banda alunecă spre gât. Lași elasticul să-ți tragă mâinile înapoi repede.',tip:'E prea ușor? Prinzi banda mai scurt sau treci la una mai tare.'}},
+  {id:'el_impins_sus',name:'Împins în sus cu banda elastică',muscle:'Umeri',pattern:'push_v',equipment:['elastic'],level:1,compound:true,starEligible:true,prio:3.6,reps:'10–15',
+   yt:'resistance band overhead press standing on band',ghid:{vezi:'stă cu tălpile pe bandă, mâinile urcă de la umeri deasupra capului',start:'Calci cu tălpile pe mijlocul benzii și ții capetele la umeri, cu palmele înainte.',move:'Împingi mâinile în sus până brațele sunt întinse, apoi cobori încet la umeri.',err:'Te lași pe spate. Banda scapă de sub talpă.',tip:'E prea greu? Calci banda cu un singur picior.'}},
+  {id:'el_tras_sus',twin:'gym_lat_pulldown',sub:'v',swapNote:'Tragi de sus în jos: mai mult spatele lat, mai puțin mijlocul spatelui.',name:'Tras de sus cu banda elastică',muscle:'Spate',pattern:'pull',equipment:['elastic'],level:1,compound:true,starEligible:true,prio:2.5,reps:'12–20',
+   yt:'kneeling resistance band lat pulldown door anchor',ghid:{vezi:'banda prinsă sus, în ușă, coatele coboară pe lângă corp',start:'Prinzi banda sus, în ușa închisă, și îngenunchezi cu fața la ea, brațele întinse în sus.',move:'Tragi mâinile spre umeri, cu coatele în jos, apoi le lași să urce încet.',err:'Te lași pe spate. Tragi doar din mâini.',tip:'Verifici întâi prinderea: ușa se deschide spre partea cealaltă și e încuiată.'}},
+  {id:'el_ramat',twin:'gym_seated_row',sub:'h',swapNote:'Tragi spre tine: mai mult mijlocul spatelui, puțin și spatele lat.',name:'Ramat cu banda elastică, șezând',muscle:'Spate',pattern:'pull',equipment:['elastic'],level:1,compound:true,starEligible:true,prio:5.7,reps:'12–20',
+   yt:'seated resistance band row feet',ghid:{vezi:'șezând pe podea, banda trecută pe după tălpi, coatele merg înapoi',start:'Șezând pe podea, cu picioarele aproape întinse, banda pe după tălpi și câte un capăt în fiecare mână.',move:'Tragi mâinile spre burtă și apropii omoplații, apoi întinzi brațele încet.',err:'Te legeni pe spate. Spatele se rotunjește.',tip:'Dacă nu poți sta drept, îndoi puțin genunchii.'}},
+  {id:'el_squat',twin:'db_goblet',sub:'sq',swapNote:'Coapsa din față, fesierii și interiorul coapsei, toate odată.',name:'Genuflexiuni cu banda elastică',muscle:'Cvadriceps',pattern:'squat',equipment:['elastic'],level:1,compound:true,starEligible:true,prio:4.5,reps:'12–20',
+   yt:'resistance band squat standing on band',ghid:{vezi:'tălpile pe bandă, mâinile la umeri, coapsele coboară până aproape de orizontală',start:'Calci cu tălpile pe bandă, cât umerii de depărtate, și ții capetele la umeri.',move:'Cobori ca pe un scaun, apoi împingi în călcâie și te ridici.',err:'Genunchii cad spre interior. Călcâiele se ridică.',tip:'Banda te ajută jos și te îngreunează sus, exact unde ești mai puternic.'}},
+  {id:'el_rdl',twin:'db_rdl',sub:'hip',swapNote:'Spatele coapsei și fesierii, din șold.',name:'Îndreptări cu banda elastică',muscle:'Ischio + fesieri',pattern:'hinge',equipment:['elastic'],level:1,compound:true,starEligible:true,prio:2.5,reps:'12–20',
+   yt:'resistance band romanian deadlift',ghid:{vezi:'tălpile pe bandă, șoldurile merg înapoi, spatele drept',start:'Calci cu tălpile pe bandă și ții capetele cu brațele întinse, genunchii puțin îndoiți.',move:'Împingi șoldurile înapoi și te apleci cu spatele drept, apoi te ridici strângând fesele.',err:'Spatele se rotunjește. Îndoi genunchii prea mult.',tip:'Prinzi banda mai jos: să te tragă și când ești aplecat.'}},
+  {id:'el_laterale',twin:'db_ridicari_laterale',name:'Ridicări laterale cu banda elastică',muscle:'Umeri lateral',pattern:'izo_umeri',equipment:['elastic'],level:1,compound:false,starEligible:false,prio:3,reps:'12–20',
+   yt:'resistance band lateral raise standing on band',ghid:{vezi:'o talpă pe bandă, brațele urcă în lateral până la umeri',start:'Calci banda cu o talpă și ții capetele pe lângă corp.',move:'Ridici brațele în lateral până la înălțimea umerilor, cobori încet.',err:'Ridici umerii spre urechi. Te legeni.',tip:'Coatele stau puțin îndoite tot timpul.'}},
+  {id:'el_fata',name:'Banda trasă în lateral, la piept',muscle:'Umăr posterior',pattern:'spate_post',equipment:['elastic'],level:1,compound:false,starEligible:false,prio:3.5,reps:'12–20',
+   yt:'band pull apart form',ghid:{vezi:'brațele întinse în față, banda se deschide până atinge pieptul',start:'Ții banda în față, la înălțimea pieptului, cu brațele întinse și mâinile cât umerii.',move:'Depărtezi mâinile până banda atinge pieptul, apoi revii încet.',err:'Îndoi coatele. Ridici umerii spre urechi.',tip:'Te gândești că apropii omoplații, nu că tragi cu mâinile.'}},
+  {id:'el_biceps',twin:'db_flexii_alternante',name:'Flexii biceps cu banda elastică',muscle:'Biceps',pattern:'biceps',equipment:['elastic'],level:1,compound:false,starEligible:false,prio:4.6,reps:'12–20',
+   yt:'resistance band biceps curl standing on band',ghid:{vezi:'tălpile pe bandă, coatele lipite de corp, mâinile urcă spre umeri',start:'Calci pe bandă și ții capetele cu palmele înainte, brațele întinse.',move:'Îndoi coatele și ridici mâinile spre umeri, cobori în două secunde.',err:'Coatele merg în față. Te lași pe spate.',tip:'Coborârea lentă face jumătate din treabă.'}},
+  {id:'el_triceps',sub:'oh',swapNote:'Brațul deasupra capului: capul lung al tricepsului lucrează întins, cel mai bine pentru creștere.',name:'Extensii triceps cu banda, deasupra capului',muscle:'Triceps (cap lung)',pattern:'triceps',equipment:['elastic'],level:1,compound:false,starEligible:false,prio:2.6,reps:'12–20',
+   yt:'resistance band overhead tricep extension standing on band',ghid:{vezi:'banda sub talpă, pe la spate, mâinile urcă deasupra capului',start:'Calci pe un capăt al benzii și ții celălalt cu amândouă mâinile, în spatele capului.',move:'Întinzi brațele în sus, apoi îndoi încet coatele.',err:'Coatele se deschid în lateral. Mijlocul se arcuiește.',tip:'Coatele stau lângă urechi.'}},
+  {id:'el_antirot',sub:'stab',swapNote:'Ții corpul drept, nu îl îndoi: alt fel de lucru pentru abdomen.',unilateral:true,name:'Împins cu banda din lateral',muscle:'Core',pattern:'core',equipment:['elastic'],level:1,compound:false,starEligible:false,prio:4.5,reps:'10–15',
+   yt:'pallof press resistance band form',ghid:{vezi:'banda trage din lateral, mâinile merg drept în față, trunchiul nu se rotește',start:'Prinzi banda în ușă, la înălțimea pieptului. Stai cu umărul spre ușă și mâinile la piept.',move:'Întinzi brațele drept în față, stai o secundă, revii la piept.',err:'Banda îți rotește trunchiul. Ții respirația.',tip:'Faci un pas mai departe de ușă ca să fie mai greu.'}},
+  // Benzi scurte
+  {id:'mini_pod',twin:'db_glute_bridge',name:'Podul cu banda scurtă',muscle:'Fesieri',pattern:'glute',equipment:['mini'],level:1,compound:true,starEligible:true,prio:2.4,reps:'15–25',
+   yt:'mini band glute bridge',ghid:{vezi:'banda deasupra genunchilor, bazinul urcă, genunchii împing în lateral',start:'Pe spate, genunchii îndoiți, banda scurtă deasupra genunchilor.',move:'Ridici bazinul și împingi genunchii în lateral, stai o secundă, cobori.',err:'Genunchii se apropie. Mijlocul se arcuiește.',tip:'Banda stă întinsă tot timpul, și jos.'}},
+  {id:'mini_lateral',unilateral:true,name:'Pași laterali cu banda scurtă',muscle:'Fesieri',pattern:'glute',equipment:['mini'],level:1,compound:false,starEligible:false,prio:4,reps:'10–15',
+   yt:'lateral band walk mini band form',ghid:{vezi:'banda deasupra genunchilor, pași mici în lateral, bazinul nu se leagănă',start:'Banda scurtă deasupra genunchilor, genunchii puțin îndoiți, tălpile cât șoldurile.',move:'Faci pași mici în lateral, fără să apropii tălpile de tot, apoi te întorci.',err:'Te legeni dintr-o parte în alta. Genunchii cad spre interior.',tip:'Cu cât stai mai jos, cu atât e mai greu.'}},
+  // Mingea mare
+  {id:'mg_leg_curl',sub:'knee',swapNote:'Lucrează spatele coapsei îndoind genunchiul; fesierii aproape deloc.',name:'Flexii de picioare pe mingea mare',muscle:'Ischio',pattern:'hinge',equipment:['minge'],level:1,compound:true,starEligible:false,prio:3.6,reps:'8–15',
+   yt:'stability ball hamstring curl form',ghid:{vezi:'călcâiele pe minge, bazinul rămâne sus cât mingea vine spre corp',start:'Pe spate, călcâiele pe minge, picioarele întinse și bazinul ridicat.',move:'Tragi mingea spre tine cu călcâiele, apoi o împingi încet înapoi.',err:'Bazinul cade. Mingea fuge în lateral.',tip:'Ții palmele pe podea, ca să nu te clatini.'}},
+  {id:'mg_abdomene',sub:'flex',swapNote:'Îndoi trunchiul: abdomenul lucrează prin mișcare.',name:'Abdomene pe mingea mare',muscle:'Core',pattern:'core',equipment:['minge'],level:1,compound:false,starEligible:false,prio:3.2,reps:'10–20',
+   yt:'stability ball crunch form',ghid:{vezi:'mijlocul spatelui pe minge, umerii urcă puțin, gâtul nu e tras',start:'Mijlocul spatelui pe minge, tălpile pe podea, mâinile pe piept.',move:'Ridici umerii strângând abdomenul, apoi cobori încet peste minge.',err:'Tragi de gât. Te ajuți cu picioarele.',tip:'Tălpile mai depărtate = mai stabil.'}},
+  {id:'mg_perete',sub:'sq',swapNote:'Coapsa din față, fesierii și interiorul coapsei, toate odată.',name:'Genuflexiuni la perete cu mingea mare',muscle:'Cvadriceps',pattern:'squat',equipment:['minge'],level:1,compound:true,starEligible:true,prio:5.1,reps:'12–20',
+   yt:'stability ball wall squat',ghid:{vezi:'mingea între spate și perete, spatele drept, coapsele coboară',start:'Mingea între mijlocul spatelui și perete, tălpile puțin în față.',move:'Cobori cu mingea rulând pe perete, apoi te ridici.',err:'Tălpile sunt prea aproape de perete. Genunchii cad spre interior.',tip:'Bună când genunchii sau spatele au nevoie de sprijin.'}},
+  {id:'mg_extensii',name:'Extensii de spate pe mingea mare',muscle:'Spate jos + fesieri',pattern:'lombar',equipment:['minge'],level:1,compound:false,starEligible:false,prio:4,reps:'10–20',
+   yt:'stability ball back extension form',ghid:{vezi:'burta pe minge, trunchiul urcă până la linia picioarelor, nu mai sus',start:'Burta pe minge, vârfurile picioarelor pe podea, mâinile lângă cap.',move:'Ridici trunchiul până corpul e drept, cobori încet peste minge.',err:'Urci prea sus și arcuiești mijlocul. Mergi repede.',tip:'Sprijini tălpile de perete dacă aluneci.'}},
+  {id:'mg_rostogolire',sub:'stab',swapNote:'Ții corpul drept, nu îl îndoi: alt fel de lucru pentru abdomen.',name:'Rostogolirea mingii mari înainte',muscle:'Core',pattern:'core',equipment:['minge'],level:1,compound:false,starEligible:false,prio:3.8,reps:'8–15',
+   yt:'stability ball rollout kneeling form',ghid:{vezi:'pe genunchi, antebrațele pe minge, corpul drept cât mingea merge înainte',start:'În genunchi, cu antebrațele pe minge și abdomenul strâns.',move:'Rostogolești mingea înainte cât ții spatele drept, apoi o tragi înapoi.',err:'Mijlocul cade. Mergi prea departe din prima.',tip:'Pui ceva moale sub genunchi.'}},
+  // Mingea medicinală sau sacul de nisip
+  {id:'md_squat',twin:'db_goblet',sub:'sq',swapNote:'Coapsa din față, fesierii și interiorul coapsei, toate odată.',name:'Genuflexiuni cu mingea medicinală',muscle:'Cvadriceps',pattern:'squat',equipment:['medicinala'],level:1,compound:true,starEligible:true,prio:4.4,reps:'12–25',
+   yt:'medicine ball goblet squat',ghid:{vezi:'mingea ținută la piept, spatele drept, coapsele coboară',start:'Ții mingea la piept cu amândouă mâinile, tălpile cât umerii.',move:'Cobori ca pe un scaun, apoi te ridici împingând în călcâie.',err:'Te apleci peste minge. Călcâiele se ridică.',tip:'Coatele coboară printre genunchi.'}},
+  {id:'md_impins_sus',twin:'db_impins_picioare',name:'Împins în sus cu mingea medicinală',muscle:'Umeri',pattern:'push_v',equipment:['medicinala'],level:1,compound:true,starEligible:true,prio:3.8,reps:'12–20',
+   yt:'medicine ball overhead press standing',ghid:{vezi:'mingea urcă de la piept deasupra capului, mijlocul nemișcat',start:'În picioare, mingea la piept, cu amândouă mâinile.',move:'Împingi mingea deasupra capului, apoi o cobori încet la piept.',err:'Te lași pe spate. Mingea merge în față, nu în sus.',tip:'Strângi fesele: mijlocul rămâne drept.'}},
+  {id:'md_fandari',twin:'db_step_back',unilateral:true,name:'Fandări cu mingea medicinală',muscle:'Cvadriceps + fesieri',pattern:'lunge',equipment:['medicinala'],level:1,compound:true,starEligible:false,prio:1.6,
+   yt:'medicine ball reverse lunge',ghid:{vezi:'mingea la piept, pas în spate, genunchiul din spate aproape de podea',start:'În picioare, mingea la piept.',move:'Faci un pas în spate și cobori, apoi împingi în piciorul din față și revii.',err:'Genunchiul din față cade spre interior. Te apleci înainte.',tip:'Te uiți la un punct fix, ca să-ți ții echilibrul.'}},
+  {id:'md_rotiri',sub:'flex',swapNote:'Îndoi trunchiul: abdomenul lucrează prin mișcare.',name:'Rotiri de trunchi cu mingea medicinală',muscle:'Oblici',pattern:'core',equipment:['medicinala'],level:1,compound:false,starEligible:false,prio:5.5,reps:'10–20',
+   yt:'russian twist medicine ball form',ghid:{vezi:'șezând, trunchiul puțin pe spate, umerii se rotesc odată cu mingea',start:'Șezând, genunchii îndoiți, trunchiul puțin pe spate, mingea la piept.',move:'Rotești umerii și mingea într-o parte, apoi în cealaltă.',err:'Miști doar brațele. Spatele se rotunjește.',tip:'Călcâiele rămân pe podea; așa e mai blând cu spatele.'}},
+  // Chingi (TRX) sau inele
+  {id:'ch_ramat',sub:'h',swapNote:'Tragi spre tine: mai mult mijlocul spatelui, puțin și spatele lat.',name:'Ramat la chingi',muscle:'Spate',pattern:'pull',equipment:['chingi'],level:1,compound:true,starEligible:true,prio:5.65,reps:'10–15',
+   yt:'trx row form',ghid:{vezi:'corpul drept, lăsat pe spate, pieptul urcă spre mâini',start:'Ții mânerele cu brațele întinse și te lași pe spate, corpul drept.',move:'Tragi pieptul spre mâini, apropii omoplații, revii încet.',err:'Bazinul cade. Ridici umerii spre urechi.',tip:'Cu cât tălpile sunt mai în față, cu atât e mai greu.'}},
+  {id:'ch_flotari',name:'Flotări la chingi',muscle:'Piept',pattern:'push_h',equipment:['chingi'],level:1,compound:true,starEligible:true,prio:4.6,reps:'8–15',
+   yt:'trx chest press form',ghid:{vezi:'corpul drept, aplecat înainte, pieptul coboară între mâini',start:'Cu spatele la prindere, ții mânerele în fața pieptului și te apleci înainte.',move:'Îndoi coatele și cobori pieptul între mâini, apoi împingi înapoi.',err:'Bazinul cade. Chingile îți freacă brațele.',tip:'Mai drept în picioare = mai ușor.'}},
+  {id:'ch_squat',sub:'sq',swapNote:'Coapsa din față, fesierii și interiorul coapsei, toate odată.',name:'Genuflexiuni cu sprijin la chingi',muscle:'Cvadriceps',pattern:'squat',equipment:['chingi'],level:1,compound:true,starEligible:true,prio:5.2,reps:'12–20',
+   yt:'trx assisted squat',ghid:{vezi:'mâinile pe chingi doar pentru echilibru, coapsele coboară, spatele drept',start:'Ții mânerele în față, cu brațele întinse, tălpile cât umerii.',move:'Cobori ca pe un scaun, apoi te ridici din picioare, nu din mâini.',err:'Te tragi în mâini. Călcâiele se ridică.',tip:'Bune când ți-e teamă să cobori sau îți pierzi echilibrul.'}},
+  {id:'ch_leg_curl',twin:'mg_leg_curl',sub:'knee',swapNote:'Lucrează spatele coapsei îndoind genunchiul; fesierii aproape deloc.',name:'Flexii de picioare la chingi',muscle:'Ischio',pattern:'hinge',equipment:['chingi'],level:2,compound:true,starEligible:false,prio:3.8,reps:'8–15',
+   yt:'trx hamstring curl form',ghid:{vezi:'călcâiele în chingi, bazinul sus cât genunchii se îndoaie',start:'Pe spate, călcâiele în chingi, bazinul ridicat.',move:'Tragi călcâiele spre fese, apoi întinzi picioarele încet.',err:'Bazinul cade. Picioarele se leagănă.',tip:'Chingile stau cam la o palmă de podea.'}},
+  {id:'ch_biceps',name:'Flexii biceps la chingi',muscle:'Biceps',pattern:'biceps',equipment:['chingi'],level:1,compound:false,starEligible:false,prio:5.5,reps:'8–15',
+   yt:'trx bicep curl form',ghid:{vezi:'corpul drept, lăsat pe spate, coatele sus și nemișcate',start:'Ții mânerele cu palmele spre tine, brațele întinse, corpul lăsat pe spate.',move:'Îndoi coatele și aduci mâinile spre frunte, revii încet.',err:'Coatele cad. Bazinul se îndoaie.',tip:'Mai drept în picioare = mai ușor.'}},
+  {id:'ch_fata',name:'Brațele în Y la chingi',muscle:'Umăr posterior',pattern:'spate_post',equipment:['chingi'],level:2,compound:false,starEligible:false,prio:3.8,reps:'8–15',
+   yt:'trx y fly form',ghid:{vezi:'brațele întinse urcă în forma literei Y, corpul drept',start:'Ții mânerele cu brațele întinse în față, corpul lăsat puțin pe spate.',move:'Deschizi brațele în sus, ca un Y, apoi revii încet.',err:'Îndoi coatele. Te tragi din mijloc.',tip:'Stai aproape drept: mișcarea e grea și așa.'}},
+  // Bare paralele
+  {id:'pr_dips',sub:'down',swapNote:'Cu brațul jos, capul lung al tricepsului lucrează mai puțin decât deasupra capului.',name:'Flotări la paralele',muscle:'Triceps',pattern:'triceps',equipment:['paralele'],level:2,compound:true,starEligible:false,prio:4.5,reps:'5–12',
+   yt:'parallel bar dips form',ghid:{vezi:'brațele întinse pe bare, umerii coboară până la nivelul coatelor, nu mai jos',start:'Te sprijini pe bare cu brațele întinse, picioarele îndoite.',move:'Cobori până brațele sunt orizontale, apoi împingi înapoi sus.',err:'Cobori prea jos. Umerii urcă spre urechi.',tip:'Prea greu? Ții vârfurile picioarelor pe podea și te ajuți puțin.'}},
+  {id:'pr_genunchi',sub:'flex',swapNote:'Îndoi trunchiul: abdomenul lucrează prin mișcare.',name:'Ridicări de genunchi la paralele',muscle:'Core inferior',pattern:'core',equipment:['paralele'],level:2,compound:false,starEligible:false,prio:3.1,reps:'8–15',
+   yt:'parallel bar knee raise form',ghid:{vezi:'sprijinit pe bare, genunchii urcă spre piept, fără balans',start:'Te sprijini pe bare cu brațele întinse, picioarele atârnă.',move:'Ridici genunchii spre piept, cobori încet.',err:'Te legeni. Umerii urcă spre urechi.',tip:'Împingi în bare: gâtul rămâne lung.'}},
+  {id:'pr_ramat',twin:'bw_row_masa',sub:'h',swapNote:'Tragi spre tine: mai mult mijlocul spatelui, puțin și spatele lat.',name:'Ramat sub paralele',muscle:'Spate',pattern:'pull',equipment:['paralele'],level:1,compound:true,starEligible:true,prio:5.75,reps:'8–15',
+   yt:'inverted row under dip bars',ghid:{vezi:'culcat sub bare, corpul drept, pieptul urcă spre ele',start:'Culcat sub bare, prins de ele, corpul drept, călcâiele pe podea.',move:'Tragi pieptul spre bare și apropii omoplații, cobori încet.',err:'Bazinul cade. Tragi doar din brațe.',tip:'Cu genunchii îndoiți e mai ușor.'}},
+  // Roata pentru abdomen
+  {id:'ro_genunchi',sub:'stab',swapNote:'Ții corpul drept, nu îl îndoi: alt fel de lucru pentru abdomen.',name:'Roata pentru abdomen, din genunchi',muscle:'Core',pattern:'core',equipment:['roata'],level:2,compound:false,starEligible:false,prio:3.6,reps:'6–12',
+   yt:'ab wheel rollout kneeling form',ghid:{vezi:'pe genunchi, roata merge înainte, mijlocul nu cade',start:'În genunchi, pe ceva moale, cu mâinile pe roată sub umeri.',move:'Rostogolești roata înainte cât ții spatele drept, apoi o tragi înapoi din abdomen.',err:'Mijlocul cade. Te întorci trăgând din șolduri.',tip:'Mergi puțin mai departe de la o săptămână la alta.'}},
+  {id:'ro_perete',regressionOf:'ro_genunchi',sub:'stab',swapNote:'Ții corpul drept, nu îl îndoi: alt fel de lucru pentru abdomen.',name:'Roata pentru abdomen, până la perete',muscle:'Core',pattern:'core',equipment:['roata'],level:1,compound:false,starEligible:false,prio:3.7,reps:'6–12',
+   yt:'ab wheel rollout wall beginner',ghid:{vezi:'roata se oprește în perete, mijlocul rămâne drept',start:'În genunchi, cu fața la perete, la un pas de el, mâinile pe roată.',move:'Rostogolești roata până atinge peretele, apoi o tragi înapoi.',err:'Mijlocul cade. Stai prea departe de perete.',tip:'Când iese ușor, te muți cu o palmă mai în spate.'}}
 ];
 /* ───────────────────────────────────────────────────────────────
    v203 DE CE ACESTA, FAȚĂ DE AL TĂU (ownerul, 10 dec 2026: „de ce exercițiul acela,
@@ -399,7 +475,40 @@ var EX_WHY={
   kb_biceps:['Amândouă brațele odată','Greutatea kettlebellului nu se poate potrivi fin'],
   kb_triceps:['Tricepsul lucrat întins, cu mânerul ușor de ținut','Prea greu cu un kettlebell mare'],
   kb_calf:['Gambele, cu o singură greutate','Îți trebuie o treaptă sau o carte groasă'],
-  kb_carry:['Lateralele abdomenului și priza','Îți trebuie loc să mergi']
+  kb_carry:['Lateralele abdomenului și priza','Îți trebuie loc să mergi'],
+  el_impins:['Pieptul, oriunde; alegi cât de tare e banda','La început, când banda e lejeră, mușchiul lucrează mai puțin'],
+  el_impins_sus:['Umerii, oriunde, fără greutăți','Sus e mult mai greu decât jos'],
+  el_tras_sus:['Spatele lat, fără bară de tracțiuni','Îți trebuie o ușă solidă, care să țină banda'],
+  el_ramat:['Mijlocul spatelui, stând jos, blând cu mijlocul','Banda se poate roade: o verifici din când în când'],
+  el_squat:['Picioarele, cu ceva mai greu decât corpul','Jos, unde e greu, banda ajută puțin'],
+  el_rdl:['Spatele coapsei și fesierii, blând cu spatele','Aplecat, banda trage mai puțin decât o greutate'],
+  el_laterale:['Partea laterală a umărului, oriunde','O bandă prea tare te face să te legeni'],
+  el_fata:['Spatele umărului; bun după ore la birou','Mișcare mică: crești încet'],
+  el_biceps:['Bicepsul, oriunde, ușor de învățat','Jos, când banda e lejeră, lucrează puțin'],
+  el_triceps:['Tricepsul, lucrat cu brațul ridicat','Banda trece pe la spate: poate deranja la început'],
+  el_antirot:['Abdomenul învață să țină corpul drept','Îți trebuie o ușă solidă'],
+  mini_pod:['Fesierii, și din spate, și din lateral','Devine ușor: apoi pui o bandă mai tare'],
+  mini_lateral:['Partea laterală a fesierilor, care ține genunchii drepți','Nu ține locul genuflexiunilor'],
+  mg_leg_curl:['Spatele coapsei, fără aparat','Cere puțin echilibru la început'],
+  mg_abdomene:['Abdomenul lucrează și întins, blând cu spatele','Mingea se poate mișca la început'],
+  mg_perete:['Ușoare și sigure: spatele are sprijin','Devin ușoare repede'],
+  mg_extensii:['Spatele de jos, cu mișcare mai mare decât pe podea','Mingea alunecă dacă tălpile n-au sprijin'],
+  mg_rostogolire:['Abdomenul ține corpul drept; mai ușor decât cu roata','Mijlocul cade dacă mergi prea departe'],
+  md_squat:['Picioarele; mingea te ajută să stai drept','Mingea e ușoară pentru picioare: crești pe repetări'],
+  md_impins_sus:['Umerii, cu amândouă mâinile pe o greutate','Mingea are o singură greutate: crești pe repetări'],
+  md_fandari:['Picioarele și echilibrul, un picior pe rând','Greu pentru genunchii care dor'],
+  md_rotiri:['Lateralele abdomenului, prin rotație','Nu e bun când te doare spatele de jos'],
+  ch_ramat:['Tot spatele; faci un pas și e mai ușor sau mai greu','Prinderea trebuie să țină greutatea ta'],
+  ch_flotari:['Pieptul și abdomenul; alegi cât de greu e','Chingile tremură: cere control'],
+  ch_squat:['Cobori în siguranță, cu sprijin la mâini','Devin ușoare repede'],
+  ch_leg_curl:['Spatele coapsei, foarte bine, fără aparat','Greu la început: bazinul vrea să cadă'],
+  ch_biceps:['Bicepsul, cu greutatea corpului','Mai greu de dozat decât cu gantere'],
+  ch_fata:['Spatele umărului și mijlocul spatelui','Cere control: începi aproape drept'],
+  pr_dips:['Triceps, piept și umeri dintr-o singură mișcare','Greu; poate supăra umărul dacă mergi prea jos'],
+  pr_genunchi:['Abdomenul de jos, fără să atârni de o bară','Brațele trebuie să țină tot corpul'],
+  pr_ramat:['Tot spatele, cu greutatea corpului','Barele trebuie să fie stabile când tragi'],
+  ro_genunchi:['Foarte bun pentru abdomen, într-un timp scurt','Greu; spatele de jos poate supăra dacă mijlocul cade'],
+  ro_perete:['Roata, în siguranță: peretele te oprește','Mișcare scurtă; te îndepărtezi pe rând de perete']
 };
 // v230: NUMELE PE ROMÂNEȘTE, doar la afișare (numele din bibliotecă rămâne cheia din jurnal, NU se schimbă). [ce vede omul, numele
 // englezesc, mic, dedesubt: prima dată și mereu în fișă]. Aici stau și numele din rutine, care n-au intrare în bibliotecă.
@@ -433,7 +542,40 @@ var EX_NUME={
   kb_fandari:['Fandări cu kettlebell','reverse lunge'],kb_ramat:['Ramat kettlebell, la scaun','one-arm row'],
   kb_ramat_doua:['Ramat aplecat cu kettlebell','bent-over row'],kb_pullover:['Kettlebell peste cap','pullover'],
   kb_triceps:['Extensii triceps kettlebell','overhead extension'],kb_calf:['Pe vârfuri cu kettlebell','calf raise'],
-  kb_carry:['Mers cu kettlebell','suitcase carry']
+  kb_carry:['Mers cu kettlebell','suitcase carry'],
+  el_impins:['Împins cu banda','band chest press'],
+  el_impins_sus:['Împins în sus cu banda','band overhead press'],
+  el_tras_sus:['Tras de sus cu banda','band lat pulldown'],
+  el_ramat:['Ramat cu banda','seated band row'],
+  el_squat:['Genuflexiuni cu banda','band squat'],
+  el_rdl:['Îndreptări cu banda','band romanian deadlift'],
+  el_laterale:['Ridicări laterale cu banda','band lateral raise'],
+  el_fata:['Banda trasă în lateral','band pull-apart'],
+  el_biceps:['Flexii biceps cu banda','band biceps curl'],
+  el_triceps:['Extensii triceps cu banda','band overhead extension'],
+  el_antirot:['Împins cu banda din lateral','pallof press'],
+  mini_pod:['Podul cu banda scurtă','banded glute bridge'],
+  mini_lateral:['Pași laterali cu banda','lateral band walk'],
+  mg_leg_curl:['Flexii de picioare pe minge','stability ball leg curl'],
+  mg_abdomene:['Abdomene pe minge','stability ball crunch'],
+  mg_perete:['Genuflexiuni cu mingea','wall ball squat'],
+  mg_extensii:['Extensii de spate pe minge','stability ball back extension'],
+  mg_rostogolire:['Rostogolirea mingii','stability ball rollout'],
+  md_squat:['Genuflexiuni, minge la piept','medicine ball squat'],
+  md_impins_sus:['Împins în sus cu mingea','medicine ball overhead press'],
+  md_fandari:['Fandări, minge la piept','medicine ball lunge'],
+  md_rotiri:['Rotiri cu mingea, șezând','russian twist'],
+  ch_ramat:['Ramat la chingi','suspension row'],
+  ch_flotari:['Flotări la chingi','suspension push-up'],
+  ch_squat:['Genuflexiuni la chingi','suspension squat'],
+  ch_leg_curl:['Flexii de picioare la chingi','suspension leg curl'],
+  ch_biceps:['Flexii biceps la chingi','suspension biceps curl'],
+  ch_fata:['Brațele în Y la chingi','suspension Y raise'],
+  pr_dips:['Flotări la paralele','dips'],
+  pr_genunchi:['Ridicări de genunchi, paralele','knee raise'],
+  pr_ramat:['Ramat sub paralele','inverted row'],
+  ro_genunchi:['Roata pentru abdomen','ab wheel rollout'],
+  ro_perete:['Roata până la perete','ab wheel to wall']
 };
 var NUME_ALT={
   'Pike push-up':['Flotări cu șoldurile sus','pike push-up'],
@@ -468,6 +610,8 @@ var START_KG={
 var HOME_PROP={
   bw_flotari_banca:['scaun'],bw_flotari_declinate:['scaun'],bw_dips_banca:['scaun'],bw_squat_scaun:['scaun'],bw_bulgarian:['scaun'],
   bw_hip_thrust:['scaun'],bw_hip_thrust_un_picior:['scaun'],bw_row_masa:['masa'],bw_row_masa_genunchi:['masa'],bw_row_supinat:['masa'],
+  el_tras_sus:['usa'],el_antirot:['usa'],ch_ramat:['usa'],ch_flotari:['usa'],ch_squat:['usa'],ch_leg_curl:['usa'],
+  ch_biceps:['usa'],ch_fata:['usa'],
   bw_prosop_row:['usa','prosop'],db_ramat_scaun:['scaun'],kb_ramat:['scaun'],bw_prosop_curl:['prosop'],bw_sliding_leg_curl:['prosop']
 };
 EXERCISE_DB.forEach(function(x){if(HOME_PROP[x.id])x.casa=HOME_PROP[x.id];});
@@ -757,7 +901,12 @@ function morningFor(type,profile){
    ─────────────────────────────────────────────────────────────── */
 // CE AI ÎN CASĂ: greutățile și sprijinul pe care le poate bifa omul (`profile.home`). Fără `home` (programele făcute înainte)
 // rămâne regula veche: „Gantere și bancă”, plus bara. La sală lista nu contează.
-var HOME_KIT=['gantere','banca','kettlebell','bara','tractiuni'];
+var HOME_KIT=['gantere','banca','kettlebell','bara','tractiuni','elastic','mini','chingi','paralele','cablu','minge','medicinala','roata','vesta'];
+// La astea se notează doar repetările: corpul, o bandă sau o minge n-au kilograme de ales
+var NO_KG=['tractiuni','elastic','mini','chingi','paralele','minge','medicinala','roata'];
+function noKg(ex){return ex.equipment.every(function(k){return NO_KG.indexOf(k)>=0;});}
+// Exercițiile cu bandă: pe rândul din jurnal se scrie și care bandă a fost
+function isBand(ex){return !!ex&&(ex.equipment.indexOf('elastic')>=0||ex.equipment.indexOf('mini')>=0);}
 function homeOf(profile){
   if(!profile||profile.equipment==='gym'||!Array.isArray(profile.home))return null;
   return HOME_KIT.filter(function(k){return profile.home.indexOf(k)>=0;});
@@ -770,10 +919,11 @@ function availOf(profile){
   if(profile.equipment==='home_min'&&profile.hasBara)a.push('bara');
   return a;
 }
-// `equipment` și `hasBara` potrivite cu lista bifată, pentru restul aplicației: ceva de ridicat = „acasă cu greutăți”, altfel doar corpul
+// `equipment` și `hasBara` potrivite cu lista bifată, pentru restul aplicației: ceva cu kilograme = „acasă cu greutăți”, altfel (și cu
+// benzi, mingi sau chingi) se notează doar repetările, ca la „doar corpul”
 function homeProfile(list){
   var h=HOME_KIT.filter(function(k){return (list||[]).indexOf(k)>=0;});
-  return {home:h,equipment:h.some(function(k){return k==='gantere'||k==='kettlebell'||k==='bara';})?'home_min':'bodyweight',hasBara:h.indexOf('bara')>=0};
+  return {home:h,equipment:h.some(function(k){return k==='gantere'||k==='kettlebell'||k==='bara'||k==='cablu';})?'home_min':'bodyweight',hasBara:h.indexOf('bara')>=0};
 }
 // Are gantere, dar n-are bancă? (atunci intră mișcările `noBench`)
 function noBench(avail){return avail.indexOf('banca')<0&&avail.indexOf('gantere')>=0;}
@@ -828,7 +978,7 @@ function easierInstead(ex,candidates){
 }
 // Trepte între exercițiile fără greutate: varianta mai grea a fiecăruia. Cea mai ușoară se citește invers (stepDown).
 var STEP_UP={bw_flotari_banca:'bw_flotari',bw_flotari_genunchi:'bw_flotari',bw_flotari:'bw_flotari_declinate',bw_pike_genunchi:'bw_pike_pushup',
-  bw_row_masa_genunchi:'bw_row_masa',bw_squat_scaun:'bw_squat',bw_glute_bridge:'bw_single_bridge',bw_hip_thrust:'bw_hip_thrust_un_picior'};
+  bw_row_masa_genunchi:'bw_row_masa',bw_squat_scaun:'bw_squat',bw_glute_bridge:'bw_single_bridge',bw_hip_thrust:'bw_hip_thrust_un_picior',ro_perete:'ro_genunchi'};
 function stepDown(id){return Object.keys(STEP_UP).filter(function(k){return STEP_UP[k]===id;});}
 
 /* Pattern-uri înrudite — dacă pool-ul nu acoperă pattern-ul cerut
@@ -1188,7 +1338,7 @@ function generateProgram(profile){
     exercises[k].list.forEach(function(e){if(e.exId)usedExIds[e.exId]=true;});
   });
   var ghid=EXERCISE_DB.filter(function(ex){return usedExIds[ex.id];}).map(function(ex){
-    var eqLabel=ex.equipment.length===0?'bodyweight':(ex.equipment.indexOf('bara')>=0||ex.equipment.indexOf('tractiuni')>=0?'bară':(ex.equipment.indexOf('cablu')>=0||ex.equipment.indexOf('aparate')>=0?'aparat':(ex.equipment.indexOf('kettlebell')>=0?'kettlebell':'gantere')));
+    var eqLabel=ex.equipment.length===0?'bodyweight':(ex.equipment.indexOf('bara')>=0||ex.equipment.indexOf('tractiuni')>=0?'bară':(ex.equipment.indexOf('cablu')>=0||ex.equipment.indexOf('aparate')>=0?'aparat':(ex.equipment.indexOf('kettlebell')>=0?'kettlebell':(isBand(ex)?'bandă':(noKg(ex)?'bodyweight':'gantere')))));
     return {name:ex.name,tag:eqLabel,start:ex.ghid.start,move:ex.ghid.move,err:ex.ghid.err,tip:ex.ghid.tip};
   });
 
@@ -1267,7 +1417,26 @@ var BW_HARDER={
   bw_dead_bug:'cu brațele și picioarele mai întinse, mai departe de corp',
   bw_ridicari_picioare:'mai rar, cu 3 secunde la coborâre',
   bw_prosop_curl:'tragi mai tare cu piciorul și cobori în 3 secunde',
-  bw_prosop_row:'cu picioarele mai în față, corpul mai culcat'
+  bw_prosop_row:'cu picioarele mai în față, corpul mai culcat',
+  mg_leg_curl:'cu un singur picior pe minge',
+  mg_abdomene:'cu brațele întinse peste cap',
+  mg_perete:'ții 3 secunde jos la fiecare repetare',
+  mg_extensii:'cu brațele întinse înainte',
+  mg_rostogolire:'mai departe, cu brațele aproape întinse',
+  md_squat:'cu 3 secunde la coborâre sau cu o minge mai grea',
+  md_impins_sus:'cu 3 secunde la coborâre sau cu o minge mai grea',
+  md_fandari:'cu 3 secunde la coborâre sau cu o minge mai grea',
+  md_rotiri:'cu brațele mai întinse, mingea mai departe de corp',
+  ch_ramat:'cu tălpile mai în față, corpul mai culcat',
+  ch_flotari:'cu tălpile mai în spate, corpul mai culcat',
+  ch_squat:'ții chingile cu o singură mână',
+  ch_leg_curl:'cu un singur picior',
+  ch_biceps:'cu tălpile mai în față, corpul mai culcat',
+  ch_fata:'cu tălpile mai în față',
+  pr_dips:'cu 3 secunde la coborâre',
+  pr_genunchi:'cu picioarele întinse',
+  pr_ramat:'cu picioarele întinse, călcâiele pe un scaun',
+  ro_genunchi:'mai departe, cu brațele aproape întinse'
 };
 
 // v175: numele vechi din programul standard care nu mai sunt întocmai în bibliotecă → exercițiul lor. Numele din jurnal
@@ -1296,7 +1465,7 @@ var API={
   BW_HARDER:BW_HARDER,
   STEP_UP:STEP_UP,
   needsIncline:needsIncline,
-  HOME_KIT:HOME_KIT,homeOf:homeOf,availOf:availOf,homeProfile:homeProfile,noBench:noBench,onlyBar:onlyBar,kbTooHeavy:kbTooHeavy,
+  HOME_KIT:HOME_KIT,noKg:noKg,isBand:isBand,homeOf:homeOf,availOf:availOf,homeProfile:homeProfile,noBench:noBench,onlyBar:onlyBar,kbTooHeavy:kbTooHeavy,
   stepDown:stepDown,
   EQUIPMENT_PROFILES:EQUIPMENT_PROFILES,
   MORNING_TEMPLATES:MORNING_TEMPLATES,BALANCE_AGE:BALANCE_AGE,MORNING_BALANCE:MORNING_BALANCE,

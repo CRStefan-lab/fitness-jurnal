@@ -754,11 +754,11 @@ function programCarrySwaps(newDays,swaps,map,nameOf){
 }
 // Variantele unui exercițiu: aceeași mișcare (`pattern`; `wasPattern` = locul vechi al exercițiului în programele făcute
 // înainte), doar cu echipamentul omului, fără ce e deja în ziua aceea. Întâi cele de același fel (cu greutate / fără), apoi `prio`.
-// o: {avail:[echipament], gym, beginner, star, used:{nume:1}, max}. → {list:[{ex, bw}], more}
+// o: {avail:[echipament], gym, beginner, star, used:{nume:1}, max, noKg: exercițiul se notează doar pe repetări}. → {list:[{ex, bw}], more}
 function swapAlternatives(db,cur,o){
   o=o||{};if(!cur)return {list:[],more:false};
   var pats=[cur.pattern];if(cur.wasPattern)pats.push(cur.wasPattern);
-  var curBw=!(cur.equipment&&cur.equipment.length),used=o.used||{},avail=o.avail||[],week=o.week||{},elsewhere=[];
+  var noKg=o.noKg||function(x){return !(x.equipment&&x.equipment.length);},curBw=noKg(cur),used=o.used||{},avail=o.avail||[],week=o.week||{},elsewhere=[];
   // ce ai în casă: mișcările „fără bancă” și cele „doar cu bara” se oferă doar cui îi lipsește restul; aceeași mișcare cu altă
   // greutate în mână (`twin`) nu se oferă dacă perechea ei e deja în săptămână
   var has=function(k){return avail.indexOf(k)>=0;},nb=!has('banca')&&has('gantere'),ob=has('bara')&&!has('gantere')&&!has('kettlebell');
@@ -776,7 +776,7 @@ function swapAlternatives(db,cur,o){
     // separat, în `elsewhere`, ca ecranul să poată spune de ce lipsește
     if(week[x.name]){elsewhere.push({ex:x,where:week[x.name]});return false;}
     return true;
-  }).map(function(x){return {ex:x,bw:!x.equipment.length,same:!cur.sub||!x.sub||x.sub===cur.sub};}).sort(function(a,b){
+  }).map(function(x){return {ex:x,bw:noKg(x),same:!cur.sub||!x.sub||x.sub===cur.sub};}).sort(function(a,b){
     // întâi același fel (cu greutate / fără), apoi aceeași mișcare în cadrul grupei (`sub`: de ex. tras de sus vs tras spre tine,
     // din șold vs din genunchi, triceps deasupra capului vs jos), apoi prioritatea din bibliotecă
     var sa=a.bw===curBw?0:1,sb=b.bw===curBw?0:1;
@@ -2178,8 +2178,16 @@ function walkIntervals(rows,ref,st){
 //   cardio_gear = {fel: {own: 1 (îl are acasă), ok: 1 (profilul e pus), s: {profilul}}}
 //   rândul din jurnal = `miscare` {exercise: felul, reps: minutele, c: {cifrele}, f: 'usor' | 'ok' | 'greu'}, unul pe aparat și zi
 // `scari` = scara rulantă, doar la sală. `trepte`: 0 = rezistența n-are cifre (ușor / mediu / greu), null = nu știm câte are.
-var CARDIO_KINDS=['bicicleta','banda','eliptica','vaslit','stepper','scari'];
-var CARDIO_HOME=['bicicleta','banda','eliptica','vaslit','stepper'];
+// `schi` = aparatul de schi fond (tras din brațe). `coarda`, `box` (sacul), `trambulina`: ale omului, dar fără nimic de reglat, deci
+// fără întrebări. `inot` și `sport` (cu mingea): se fac în altă parte, deci nu se bifează la „Ce ai acasă?”, doar se notează.
+var CARDIO_KINDS=['bicicleta','banda','eliptica','vaslit','stepper','schi','scari','coarda','box','trambulina','inot','sport'];
+var CARDIO_HOME=['bicicleta','banda','eliptica','vaslit','stepper','schi','coarda','box','trambulina'];
+// Aparatele care țin locul mersului pe Azi: pe celelalte omul le alege când are chef (coarda și sacul cer mai mult decât mersul)
+var CARDIO_MAIN=['bicicleta','banda','eliptica','vaslit','stepper','schi'];
+var CARDIO_M=['vaslit','schi','inot']; // distanța în metri
+// Durata: a / b = prima dată (începător / altfel), top = până unde crește înaintea treptelor, max = cel mult, st = pasul, lo = cel mai puțin
+var CARDIO_DUR={coarda:{a:5,b:5,top:15,max:15,st:2,lo:3},box:{a:10,b:15,top:30,max:45,st:5,lo:10},trambulina:{a:10,b:15,top:30,max:45,st:5,lo:5}};
+function cardioDur(kind){return CARDIO_DUR[kind]||{a:15,b:20,top:MOVE_WALK,max:CARDIO_MIN_TOP,st:5,lo:10};}
 var CARDIO_TREPTE=[0,8,10,12,16,20,24,32],CARDIO_VMAX=[6,8,10,12,14,16,18,20,22],CARDIO_IMAX={trepte:[2,3,4],proc:[5,10,12,15,20]};
 // Întrebările despre un aparat, în ordine; `v` = variantele, `multi` = se bifează mai multe. Depind de ce s-a răspuns deja.
 function cardioAsk(kind,s){
@@ -2202,8 +2210,8 @@ function cardioAsk(kind,s){
     if(CARDIO_IMAX[s.incl])q.push({k:'imax',v:CARDIO_IMAX[s.incl]});
     return q.concat({k:'arata',multi:true,v:['ritm','dist','watt','puls']});
   }
-  if(kind==='vaslit'){
-    rez(['aer','mag','apa','hid']);
+  if(kind==='vaslit'||kind==='schi'){
+    rez(kind==='schi'?['aer','mag']:['aer','mag','apa','hid']);
     if(s.rez==='mag'||s.rez==='hid')q.push({k:'trepte',v:CARDIO_TREPTE});
     return q.concat({k:'arata',multi:true,v:['ritm','dist','watt','puls']});
   }
@@ -2217,8 +2225,8 @@ function cardioAsk(kind,s){
 // De unde pornește profilul: cel mai des întâlnit aparat de casă de felul ăsta; omul schimbă doar ce e altfel
 var CARDIO_START={
   bicicleta:{fel:'fixa',rez:'mag',trepte:8,arata:['dist']},banda:{motor:'motor',vmax:12,incl:'none',arata:['dist']},
-  eliptica:{rez:'mag',trepte:8,incl:'none',arata:['dist']},vaslit:{rez:'aer',arata:['ritm','dist']},
-  stepper:{rez:'hid',trepte:0,arata:['ritm']},scari:{arata:['etaje']}
+  eliptica:{rez:'mag',trepte:8,incl:'none',arata:['dist']},vaslit:{rez:'aer',arata:['ritm','dist']},schi:{rez:'aer',arata:['ritm','dist']},
+  stepper:{rez:'hid',trepte:0,arata:['ritm']},scari:{arata:['etaje']},coarda:{},box:{},trambulina:{},inot:{},sport:{}
 };
 // Profilul curățat: doar întrebările care au rost la aparatul ăsta, cu răspunsuri din listă
 function cardioSpec(kind,raw){
@@ -2238,8 +2246,9 @@ function cardioAny(kind){
   return {bicicleta:{fel:'fixa',rez:'electro',trepte:null,arata:['ritm','dist','viteza','watt','puls']},
     banda:{motor:'motor',vmax:22,incl:'proc',imax:15,arata:['dist','puls']},
     eliptica:{rez:'electro',trepte:null,incl:'proc',imax:20,arata:['ritm','dist','watt','puls']},
-    vaslit:{rez:'aer',arata:['ritm','dist','watt','puls']},stepper:{rez:'mag',trepte:null,arata:['ritm','etaje','puls']},
-    scari:{arata:['etaje','puls']}}[kind]||null;
+    vaslit:{rez:'aer',arata:['ritm','dist','watt','puls']},schi:{rez:'aer',arata:['ritm','dist','watt','puls']},stepper:{rez:'mag',trepte:null,arata:['ritm','etaje','puls']},
+    scari:{arata:['etaje','puls']},coarda:{arata:['sarituri','puls']},box:{arata:['reprize','puls']},trambulina:{arata:['puls']},
+    inot:{arata:['dist','puls']},sport:{arata:['puls']}}[kind]||null;
 }
 function cardioClean(raw){
   var o={};raw=raw&&typeof raw==='object'?raw:{};
@@ -2252,8 +2261,9 @@ function cardioClean(raw){
   return o;
 }
 // Cifrele de notat la un aparat: [{k, min, max, step, main (la vedere), words (fără cifre: 1–3), pct, unit}]
-//   v km/h · i înclinarea · r rezistența · rm ritmul pe minut · d distanța · w wați · e etaje · p pulsul
+//   v km/h · i înclinarea · r rezistența · rm ritmul pe minut · d distanța · w wați · e etaje · j sărituri · x reprize · p pulsul
 function cardioFields(kind,spec){
+  if(spec&&!cardioAsk(kind,{}).length)spec=null; // fără întrebări: mereu toate cifrele lui
   var s=spec||cardioAny(kind),f=[],has=function(x){return (s.arata||[]).indexOf(x)>=0;};if(!s)return f;
   var res=function(){
     if(s.trepte===0)f.push({k:'r',min:1,max:3,step:1,words:true,main:true});
@@ -2269,19 +2279,24 @@ function cardioFields(kind,spec){
     if(s.fel!=='afara'&&s.fel!=='aer')res();
     if(has('viteza')&&s.fel!=='afara')f.push({k:'v',min:1,max:70,step:0.5});
   }else if(kind==='eliptica'){res();inc();}
-  else if(kind==='vaslit'){
+  else if(kind==='vaslit'||kind==='schi'){
     if(s.rez==='aer')f.push({k:'r',min:1,max:10,step:1,main:true});
     else if(s.rez!=='apa')res();
   }else if(kind==='stepper')res();
   else if(kind==='scari')f.push({k:'r',min:1,max:25,step:1,main:true});
   if(has('ritm'))f.push({k:'rm',min:1,max:250,step:1});
-  if(has('dist'))f.push({k:'d',min:0,max:kind==='vaslit'?50000:300,step:kind==='vaslit'?100:0.1,unit:kind==='vaslit'?'m':'km',main:kind==='bicicleta'&&s.fel==='afara'});
+  if(has('dist')){
+    var m=CARDIO_M.indexOf(kind)>=0;
+    f.push({k:'d',min:0,max:m?50000:300,step:kind==='inot'?25:(m?100:0.1),unit:m?'m':'km',main:kind==='inot'||(kind==='bicicleta'&&s.fel==='afara')});
+  }
   if(has('etaje'))f.push({k:'e',min:1,max:500,step:1});
+  if(has('sarituri'))f.push({k:'j',min:1,max:20000,step:50});
+  if(has('reprize'))f.push({k:'x',min:1,max:40,step:1});
   if(has('watt'))f.push({k:'w',min:1,max:1500,step:1});
   if(has('puls'))f.push({k:'p',min:40,max:220,step:1});
   return f;
 }
-var CARDIO_LIM={v:[0.5,70],i:[0,40],r:[1,40],rm:[1,250],d:[0.01,50000],w:[1,1500],e:[1,500],p:[40,220]};
+var CARDIO_LIM={v:[0.5,70],i:[0,40],r:[1,40],rm:[1,250],d:[0.01,50000],w:[1,1500],e:[1,500],j:[1,20000],x:[1,40],p:[40,220]};
 // Cifrele unui rând din jurnal, curățate (și la import)
 function cardioVals(c){
   var o={};if(!c||typeof c!=='object')return o;
@@ -2303,14 +2318,15 @@ function cardioList(rows,kind){
 // → {min, c:{cifrele propuse}, first, ch:{k: ce s-a schimbat, d: cu cât} | null}
 var CARDIO_MIN_TOP=45,CARDIO_WALK_V=6.5;
 function cardioNext(kind,spec,last,o){
-  o=o||{};var fs=cardioFields(kind,spec).filter(function(f){return f.main&&f.k!=='d';}),by={};fs.forEach(function(f){by[f.k]=f;});
+  if(kind==='sport')return {min:last?last.min:30,c:{},first:!last,free:true,ch:null}; // cât se joacă nu hotărăște antrenorul
+  o=o||{};var du=cardioDur(kind),fs=cardioFields(kind,spec).filter(function(f){return f.main&&f.k!=='d';}),by={};fs.forEach(function(f){by[f.k]=f;});
   var fit=function(f,v){return Math.max(f.min,Math.min(f.max,Math.round(v/f.step)*f.step));};
   if(!last){
     var c0={};
     if(by.v)c0.v=fit(by.v,Math.min(4.5,by.v.max));
     if(by.i)c0.i=by.i.min;
-    if(by.r)c0.r=by.r.words?1:(kind==='vaslit'&&by.r.max===10?4:(kind==='scari'?4:fit(by.r,Math.max(2,by.r.max===40?4:by.r.max*0.25))));
-    return {min:o.beginner?15:20,c:c0,first:true,ch:null};
+    if(by.r)c0.r=by.r.words?1:((kind==='vaslit'||kind==='schi')&&by.r.max===10?4:(kind==='scari'?4:fit(by.r,Math.max(2,by.r.max===40?4:by.r.max*0.25))));
+    return {min:o.beginner?du.a:du.b,c:c0,first:true,ch:null};
   }
   var c={},min=last.min,ch=null;
   fs.forEach(function(f){if(last.c[f.k]!=null)c[f.k]=fit(f,last.c[f.k]);});
@@ -2320,23 +2336,24 @@ function cardioNext(kind,spec,last,o){
     if(can('i',-1))add('i',-1);
     else if(can('r',-1))add('r',-1);
     else if(can('v',-0.5)&&c.v>3)add('v',-0.5);
-    else if(min>10){ch={k:'min',d:Math.max(10,min-5)-min};min+=ch.d;}
-  }else if((last.f==='usor'||last.f==='ok')&&min<MOVE_WALK){ch={k:'min',d:Math.min(MOVE_WALK,min+5)-min};min+=ch.d;}
+    else if(min>du.lo){ch={k:'min',d:Math.max(du.lo,min-du.st)-min};min+=ch.d;}
+  }else if((last.f==='usor'||last.f==='ok')&&min<du.top){ch={k:'min',d:Math.min(du.top,min+du.st)-min};min+=ch.d;}
   else if(last.f==='usor'){
     if(by.v&&c.v!=null){
       if(c.v>CARDIO_WALK_V&&can('v',0.5))add('v',0.5);
       else if(c.v<=CARDIO_WALK_V&&can('i',1,by.i&&by.i.pct?8:null))add('i',1);
       else if(can('v',0.5,CARDIO_WALK_V))add('v',0.5);
-    }else if(can('r',1,kind==='vaslit'&&spec&&spec.rez==='aer'?6:null))add('r',1);
+    }else if(can('r',1,(kind==='vaslit'||kind==='schi')&&spec&&spec.rez==='aer'?6:null))add('r',1);
     else if(can('i',1))add('i',1);
-    if(!ch&&min<CARDIO_MIN_TOP){ch={k:'min',d:Math.min(CARDIO_MIN_TOP,min+5)-min};min+=ch.d;}
+    if(!ch&&min<du.max){ch={k:'min',d:Math.min(du.max,min+du.st)-min};min+=ch.d;}
   }
   return {min:min,c:c,first:false,ch:ch};
 }
-// Ritmul la 500 m (vâslit), în secunde, și viteza medie (km/h), socotite din distanță și minute
+// Ritmul la 500 m (vâslit, schi) sau la 100 m (înot), în secunde, și viteza medie (km/h), socotite din distanță și minute
 function cardioPace(kind,min,d){
   if(!(min>0&&d>0))return null;
-  return kind==='vaslit'?{split:Math.round(min*60/(d/500))}:{v:Math.round(d/min*600)/10};
+  var per=kind==='inot'?100:(CARDIO_M.indexOf(kind)>=0?500:0);
+  return per?{split:Math.round(min*60/(d/per)),per:per}:{v:Math.round(d/min*600)/10};
 }
 // Săptămânile care au ajuns la MOVE_TARGET: ziua (număr) în care s-a adunat, în ordine (insignele, v214)
 function moveWeeksOk(rows){
@@ -2536,7 +2553,7 @@ function copyCheck(o){
   if(sets+other>(o.own?COPY_OWN_MISS:0))return {ok:false,why:'lipsa',sets:sets,other:other,last:lastRo};
   return {ok:true};
 }
-API.CARDIO_KINDS=CARDIO_KINDS;API.CARDIO_HOME=CARDIO_HOME;API.cardioAsk=cardioAsk;API.cardioSpec=cardioSpec;API.cardioAny=cardioAny;API.cardioClean=cardioClean;
+API.CARDIO_KINDS=CARDIO_KINDS;API.CARDIO_HOME=CARDIO_HOME;API.CARDIO_MAIN=CARDIO_MAIN;API.CARDIO_M=CARDIO_M;API.cardioDur=cardioDur;API.cardioAsk=cardioAsk;API.cardioSpec=cardioSpec;API.cardioAny=cardioAny;API.cardioClean=cardioClean;
 API.cardioFields=cardioFields;API.cardioVals=cardioVals;API.cardioList=cardioList;API.cardioNext=cardioNext;API.cardioPace=cardioPace;
 API.textSig=textSig;API.copyRead=copyRead;API.copyCheck=copyCheck;API.COPY_OWN_MISS=COPY_OWN_MISS;
 if(typeof module!=='undefined'&&module.exports){module.exports=API;}

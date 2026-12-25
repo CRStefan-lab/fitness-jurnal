@@ -1886,7 +1886,7 @@ console.log('\n── Copia automată (v216): citirea fișierului și paza lui �
       ['usor','ok','greu',null].forEach(function(f){[10,30,45].forEach(function(m){
         var c0={};fs.forEach(function(x){c0[x.k]=x.max;});var last={min:m,c:c0,f:f},r=A.cardioNext(k,c,last,{}),dif=Object.keys(r.c).filter(function(x){return r.c[x]!==c0[x];}).length+(r.min!==m?1:0);
         fs.forEach(function(x){if(r.c[x.k]!=null&&(r.c[x.k]<x.min||r.c[x.k]>x.max))bad.push('peste limită '+k+x.k);});
-        if(dif>1||(!!r.ch!==!!dif))bad.push('mai multe schimbări '+k+f+m);if(f==='greu'&&r.ch&&r.ch.d>0)bad.push('crește după greu '+k);if(f!=='greu'&&r.ch&&r.ch.d<0)bad.push('scade fără motiv '+k);if(r.min>45||r.min<10)bad.push('durata '+r.min);
+        if(dif>1||(!!r.ch!==!!dif))bad.push('mai multe schimbări '+k+f+m);if(f==='greu'&&r.ch&&r.ch.d>0)bad.push('crește după greu '+k);if(f!=='greu'&&r.ch&&r.ch.d<0)bad.push('scade fără motiv '+k);if(r.min>45||r.min<Math.min(m,A.cardioDur(k).lo))bad.push('durata '+k+r.min);
       });});
     })({},[]);
   });
@@ -1906,7 +1906,7 @@ console.log('\n── Copia automată (v216): citirea fișierului și paza lui �
   eq(N('banda',B,{min:30,c:{v:5,i:0},f:'usor'}),'30 {"v":5,"i":1} i+1','ușor, la pas: înclinarea, nu alergatul');eq(N('banda',{motor:'motor',vmax:14,incl:'none',arata:[]},{min:30,c:{v:6.5},f:'usor'}),'35 {"v":6.5} min+5','la limita mersului: durata, nu alergatul');
   eq(N('banda',B,{min:30,c:{v:9,i:0},f:'usor'}),'30 {"v":9.5,"i":0} v+0.5','cine aleargă deja: puțin mai repede');eq(N('banda',B,{min:30,c:{v:5,i:2},f:'greu'}),'30 {"v":5,"i":1} i-1','greu: o treaptă mai jos');
   eq(N('bicicleta',{fel:'fixa',rez:'mag',trepte:8,arata:[]},{min:30,c:{r:8},f:'usor'}),'35 {"r":8} min+5','ultima treaptă: durata');eq(N('bicicleta',{fel:'fixa',rez:'mag',trepte:8,arata:[]},{min:45,c:{r:8},f:'usor'}),'45 {"r":8}','nimic peste 45 de minute');
-  eq(JSON.stringify(A.cardioPace('vaslit',20,5000))+JSON.stringify(A.cardioPace('banda',30,2.5)),'{"split":120}{"v":5}','ritmul la 500 m și viteza medie');eq(A.cardioPace('banda',30,0),null,'fără distanță');
+  eq(JSON.stringify(A.cardioPace('vaslit',20,5000))+JSON.stringify(A.cardioPace('banda',30,2.5)),'{"split":120,"per":500}{"v":5}','ritmul la 500 m și viteza medie');eq(A.cardioPace('banda',30,0),null,'fără distanță');
   var R=[{type:'miscare',date:'14.12.2026',exercise:'min',reps:30},{type:'miscare',date:'14.12.2026',exercise:'bicicleta',reps:20,c:{r:4},f:'ok'},{type:'miscare',date:'15.12.2026',exercise:'banda',reps:25}];
   eq(A.moveWeek(R,new Date(2026,11,15)).total,75,'minutele de pe aparat intră în cele 150');eq(A.cardioList(R).map(function(x){return x.kind+x.min;}).join(),'banda25,bicicleta20','cele mai noi întâi, fără mers');
 })();

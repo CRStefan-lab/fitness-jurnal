@@ -462,7 +462,7 @@ console.log('\n▸ v175 — auditul: tras de sus + ramat, fără dubluri, spatel
   var P=function(o){return G.generateProgram(Object.assign({sex:'F',age:35,height:165,weight:65,experience:'incepator',equipment:'bodyweight',hasBara:false,days:3,goal:'fit',emphasis:'echilibrat',morningRoutine:true},o));};
   var ids=function(r){var o=[];Object.keys(r.exercises).forEach(function(k){r.exercises[k].list.forEach(function(e){if(e.exId)o.push(e.exId);});});return o;};
   Object.keys(G.STEP_UP).forEach(function(a){var x=DB[a],y=DB[G.STEP_UP[a]];
-    assert(x&&y&&!x.equipment.length&&!y.equipment.length&&x.pattern===y.pattern,'treapta leagă două exerciții fără greutate din aceeași grupă: '+a);
+    assert(x&&y&&G.noKg(x)&&x.equipment.join()===y.equipment.join()&&x.pattern===y.pattern,'treapta leagă două exerciții fără greutate din aceeași grupă: '+a);
     assert(G.stepDown(G.STEP_UP[a]).indexOf(a)>=0,'treapta se citește și invers: '+a);});
   G.EXERCISE_DB.forEach(function(e){if(e.regressionOf)assert(G.STEP_UP[e.id]===e.regressionOf,'varianta ușoară are treapta ei: '+e.id);});
   var bad=[],old=[],chair=0;
@@ -506,9 +506,14 @@ console.log('\n▸ v175 — auditul: tras de sus + ramat, fără dubluri, spatel
   var DB={};G.EXERCISE_DB.forEach(function(e){DB[e.id]=e;});
   var K=G.HOME_KIT,bad={eq:[],fam:[],size:[],dup:[],twin:[],err:[],bench:[],use:[],heavy:[]},n=0,used={};
   var FAM={push_h:'push',push_v:'push',pull:'pull',squat:'legs',hinge:'legs',glute:'legs',lunge:'legs'};
-  for(var m=0;m<(1<<K.length);m++){
-    var home=K.filter(function(k,i){return m&(1<<i);}),hp=G.homeProfile(home);
-    G.allowedDays(hp.equipment,home).forEach(function(d){['incepator','intermediar'].forEach(function(xp){['echilibrat','glute'].forEach(function(em){[30,47,62].forEach(function(age){[0,8,24].forEach(function(kb){
+  // Lista e lungă acum: toate combinațiile de greutăți și bănci, fiecare singură, cu câte un lucru din cele noi și cu toate; apoi
+  // toate combinațiile dintre lucrurile noi, pe un om obișnuit
+  var VECHI=['gantere','banca','kettlebell','bara','tractiuni'],NOI=K.filter(function(k){return VECHI.indexOf(k)<0;}),liste=[],sub=function(l,m){return l.filter(function(k,i){return m&(1<<i);});};
+  for(var m=0;m<32;m++)[[]].concat(NOI.map(function(k){return [k];}),[NOI]).forEach(function(x){liste.push([sub(VECHI,m).concat(x),x.length?1:0]);});
+  for(m=0;m<(1<<NOI.length);m++)liste.push([sub(NOI,m),2]);
+  liste.forEach(function(q){
+    var home=K.filter(function(k){return q[0].indexOf(k)>=0;}),hp=G.homeProfile(home);
+    G.allowedDays(hp.equipment,home).forEach(function(d){['incepator','intermediar'].forEach(function(xp){(q[1]===2?['echilibrat']:['echilibrat','glute']).forEach(function(em){(q[1]===2?[47]:[30,47,62]).forEach(function(age){(q[1]?[0]:[0,8,24]).forEach(function(kb){
       if(kb&&home.indexOf('kettlebell')<0)return;
       var p=Object.assign({sex:'F',age:age,height:166,weight:66,experience:xp,days:d,goal:'fit',emphasis:em,morningRoutine:true},hp);if(kb)p.kbMin=kb;
       var r=G.generateProgram(p),tag=[home.join('+')||'nimic',xp,d,em,age,kb].join('/'),week={},fam={push:0,pull:0,legs:0},gear=0;n++;
@@ -525,23 +530,23 @@ console.log('\n▸ v175 — auditul: tras de sus + ramat, fără dubluri, spatel
           if(G.kbTooHeavy(x,p))bad.heavy.push(tag+' '+x.id);
         });
       });
-      Object.keys(week).forEach(function(id){if(DB[id].twin&&week[DB[id].twin])bad.twin.push(tag+' '+id);});
+      Object.keys(week).forEach(function(id){if(DB[id].twin&&(week[DB[id].twin]||Object.keys(week).some(function(o){return o!==id&&DB[o].twin===DB[id].twin;})))bad.twin.push(tag+' '+id);});
       if(fam.push<4||fam.pull<4||fam.legs<4)bad.fam.push(tag+JSON.stringify(fam));
       if(hp.equipment==='home_min'&&!gear&&!(kb===24&&age>=60))bad.use.push(tag);
     });});});});});
-  }
+  });
   var all=function(k,t){assert(!bad[k].length,t+' ('+bad[k].length+' din '+n+': '+bad[k].slice(0,3).join(', ')+')');};
   all('err','niciun program respins');all('eq','doar cu ce a bifat omul');all('size','3–5 exerciții pe zi, sub 55 de minute și 20 de seturi');
   all('dup','niciun exercițiu de două ori pe săptămână');all('twin','aceeași mișcare nu vine și cu ganteră, și cu kettlebell');
   all('bench','cu bancă, nimic din mișcările „fără bancă”');all('fam','măsura de sănătate: cel puțin 4 seturi la împins, tras și picioare');
   all('use','cine are o greutate în casă o folosește');all('heavy','un kettlebell greu nu ajunge la mișcările mici');
-  var nou=G.EXERCISE_DB.filter(function(e){return (e.noBench||e.onlyBar||e.equipment.indexOf('kettlebell')>=0)&&!used[e.id];}).map(function(e){return e.id;});
-  assert(nou.join()==='db_pullover_podea,kb_swing,kb_pullover','fiecare exercițiu nou ajunge în vreun program; swing-ul și pulloverul pe podea se aleg doar din Plan ('+nou.join(', ')+')');
+  var nou=G.EXERCISE_DB.filter(function(e){return (e.noBench||e.onlyBar||e.equipment.some(function(k){return k==='kettlebell'||NOI.indexOf(k)>=0;}))&&!e.equipment.some(function(k){return k==='cablu';})&&!used[e.id];}).map(function(e){return e.id;});
+  assert(nou.join()==='db_pullover_podea,kb_swing,kb_pullover,el_antirot,mini_lateral,mg_perete,mg_extensii,mg_rostogolire,md_rotiri,ch_squat','fiecare exercițiu nou ajunge în vreun program; câteva se aleg doar din Plan ('+nou.join(', ')+')');
   assert(G.availOf({equipment:'home_min',hasBara:true}).join()==='gantere,banca,bara'&&G.availOf({equipment:'bodyweight'}).join()===''&&G.availOf({equipment:'gym',home:['kettlebell']}).indexOf('aparate')>=0,'fără lista bifată rămâne regula veche; la sală lista nu contează');
   // programele fără lista bifată nu primesc nimic nou
   var leak=[];[['bodyweight',false],['home_min',false],['home_min',true],['gym',false]].forEach(function(q){G.allowedDays(q[0]).forEach(function(d){['incepator','intermediar'].forEach(function(xp){
     var r=G.generateProgram({sex:'M',age:35,height:178,weight:80,experience:xp,equipment:q[0],hasBara:q[1],days:d,goal:'fit',morningRoutine:true});
-    Object.keys(r.exercises).forEach(function(k){r.exercises[k].list.forEach(function(e){var x=DB[e.exId];if(x&&(x.noBench||x.onlyBar||x.twin))leak.push(x.id);});});});});});
+    Object.keys(r.exercises).forEach(function(k){r.exercises[k].list.forEach(function(e){var x=DB[e.exId];if(x&&(x.noBench||x.onlyBar||x.twin||(q[0]!=='gym'&&x.equipment.some(function(k){return NOI.indexOf(k)>=0;}))))leak.push(x.id);});});});});});
   assert(!leak.length,'programele de dinainte rămân cum erau ('+leak.slice(0,3).join(', ')+')');
   var w=G.EXERCISE_DB.filter(function(e){return e.equipment.indexOf('kettlebell')>=0&&!(e.startKg>0&&/kettlebell/.test(e.name));}).map(function(e){return e.id;});
   assert(!w.length,'fiecare exercițiu cu kettlebell are greutatea de pornire și își spune greutatea în nume ('+w.join(', ')+')');
