@@ -11,6 +11,7 @@ import android.content.Intent;
 import android.content.UriPermission;
 import android.database.Cursor;
 import android.graphics.Color;
+import android.health.connect.HealthConnectManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
@@ -48,9 +49,16 @@ import java.lang.ref.WeakReference;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import org.json.JSONObject;
 
 /** Tot ce știe telefonul și browserul nu: puntea dintre paginile aplicației (native/web/*.js) și Android. */
-@CapacitorPlugin(name = "Fj", permissions = { @Permission(alias = "notif", strings = { Manifest.permission.POST_NOTIFICATIONS }) })
+@CapacitorPlugin(
+    name = "Fj",
+    permissions = {
+        @Permission(alias = "notif", strings = { Manifest.permission.POST_NOTIFICATIONS }),
+        @Permission(alias = "pasi", strings = { "android.permission.health.READ_STEPS" })
+    }
+)
 public class FjPlugin extends Plugin {
 
     private static final String TAG = "FjPlugin";
@@ -223,6 +231,72 @@ public class FjPlugin extends Plugin {
             .startActivity(
                 new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getContext().getPackageName())
             );
+        call.resolve();
+    }
+
+    // ── Pașii (Health Connect, Android 14+) ──
+
+    /** can = telefonul îi poate da; ok = omul a dat voie; days = {„aaaa-ll-zz”: pași}, doar cu voia dată. */
+    @PluginMethod
+    public void steps(PluginCall call) {
+        if (Build.VERSION.SDK_INT < 34) {
+            call.resolve(new JSObject().put("can", false).put("ok", false));
+            return;
+        }
+        if (!Steps.allowed(getContext())) {
+            call.resolve(new JSObject().put("can", true).put("ok", false));
+            return;
+        }
+        try {
+            Steps.read(
+                getContext(),
+                Math.max(1, Math.min(28, call.getInt("days", 7))),
+                io,
+                new Steps.Answer() {
+                    @Override
+                    public void days(JSONObject byDay) {
+                        call.resolve(new JSObject().put("can", true).put("ok", true).put("days", byDay));
+                    }
+
+                    @Override
+                    public void failed(String why) {
+                        Log.w(TAG, "pașii: " + why);
+                        call.reject(why);
+                    }
+                }
+            );
+        } catch (RuntimeException e) {
+            Log.w(TAG, "pașii", e);
+            call.reject(String.valueOf(e.getMessage()));
+        }
+    }
+
+    @PluginMethod
+    public void askSteps(PluginCall call) {
+        if (Build.VERSION.SDK_INT < 34 || Steps.allowed(getContext())) answerSteps(call);
+        else requestPermissionForAlias("pasi", call, "answerSteps");
+    }
+
+    @PermissionCallback
+    private void answerSteps(PluginCall call) {
+        call.resolve(new JSObject().put("ok", Build.VERSION.SDK_INT >= 34 && Steps.allowed(getContext())));
+    }
+
+    /** Voia refuzată de două ori nu se mai cere: rămâne ecranul Health Connect, unde se și retrage. */
+    @PluginMethod
+    public void stepsSettings(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= 34) {
+            try {
+                getActivity()
+                    .startActivity(
+                        new Intent(HealthConnectManager.ACTION_MANAGE_HEALTH_PERMISSIONS)
+                            .putExtra(Intent.EXTRA_PACKAGE_NAME, getContext().getPackageName())
+                    );
+            } catch (ActivityNotFoundException e) {
+                call.reject("fără Health Connect");
+                return;
+            }
+        }
         call.resolve();
     }
 

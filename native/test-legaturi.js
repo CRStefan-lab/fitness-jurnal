@@ -40,6 +40,8 @@ function telefon() {
     restStart(o) { if (st.restFail) throw err('background'); st.setRest({ d: o.deadline, t: o.total }); },
     restStop() { st.setRest({ d: 0, t: 0 }); },
     askNotif() { st.notif = st.answer || 'granted'; return { ok: st.notif === 'granted' }; },
+    steps() { const x = st.pasi; return x ? { can: true, ok: x.ok, days: x.ok ? Object.assign({}, x.days) : undefined } : { can: false, ok: false }; },
+    askSteps() { st.pasi.ok = st.pasDa !== false; return { ok: st.pasi.ok }; },
     keepAwake(o) { st.awake = o.on; },
     pickFile(o) {
       const u = real.getItem('t:pick'); if (!u) throw err('anulat', 'AbortError');
@@ -319,6 +321,53 @@ function telefon() {
     assert(await p.evaluate(() => /mesajele antrenorului/.test(document.getElementById('set-content').innerText)), 'rândul din Setări le spune');
     await p.evaluate(() => { showTab('progres'); __tel.opened = 'azi'; __tel.emit('open', { action: 'azi' }); });
     assert(await p.evaluate(() => curTabName === 'azi'), 'atingerea mesajului duce pe Azi');
+    await close(p);
+  }
+
+  section('Pașii din telefon: doar cu „da”, în ziua de mers, niciodată la minute');
+  for (const lang of ['ro', 'en']) {
+    const L = (a, b) => lang === 'en' ? b : a, RO = /[ăâîșț]/i;
+    const azi = async p => { await p.evaluate(() => { showTab('azi'); renderToday(); }); await p.waitForTimeout(40); return p.evaluate(() => document.getElementById('azi-content').innerText); };
+    const foaie = async p => { await p.evaluate(() => moveSheet()); await p.waitForTimeout(40); return p.evaluate(() => document.getElementById('aziSheetBody').innerText); };
+    const tine = async (p, days) => { await p.evaluate(d => { __tel.pasi = { ok: false, days: d }; }, days); await p.clock.setFixedTime(new Date('2026-12-05T17:00:00')); await p.evaluate(() => FJ.pasi.read()); };
+    const p = await open({ lang, ls: { form_base_no: '1', rand_nu: '2027-12-01' }, w: lang === 'en' ? 320 : 375, h: lang === 'en' ? 568 : 812, mode: lang === 'en' ? 'dark' : 'light' });
+    await p.evaluate(() => [[0, '30.11.2026'], [1, '01.12.2026'], [3, '03.12.2026'], [4, '04.12.2026']].forEach(d => exercises[schedule[d[0]].exDay].list.forEach(e => addRow({ type: 'antrenament', date: d[1], day: 'x', exercise: e.name, set: 1, reps: 9, kg: 20, note: '' }))));
+    await p.clock.setFixedTime(new Date('2026-12-05T17:00:00'));
+    let t = await azi(p);
+    assert(!/pași|steps/i.test(t) && !/telefon|your phone/i.test(await foaie(p)), lang + ': un telefon care nu-i poate da nu pomenește nimic', t);
+    await p.evaluate(() => closeAziSheet());
+    await tine(p, { '2026-12-01': 5000, '2026-12-02': 7000, '2026-12-03': 6250, '2026-12-05': 4210 });
+    t = await azi(p); assert(t.includes(L('Vrei să-ți văd pașii?', 'Shall I show your steps?')) && !/4[.,]210/.test(t), lang + ': întâi întreabă', t); await shot(p, lang + '-pasi-intrebare');
+    const min = await p.evaluate(() => JSON.stringify([moveWeekNow().total, loadStore().rows.length]));
+    await p.evaluate(() => FJ.pasi.ask()); await p.waitForTimeout(80); await shot(p, lang + '-pasi-voie');
+    if (lang === 'en') assert(!RO.test(await p.evaluate(() => document.getElementById('askDlg').innerText)), 'întrebarea în engleză');
+    await p.evaluate(() => document.querySelector('#askDlg .rb-primary').click()); await p.waitForTimeout(150);
+    t = await azi(p); assert(new RegExp(L('Azi:\\s+4\\.210\\s+pași', 'Today:\\s+4,210\\s+steps')).test(t) && !/Vrei să-ți văd|Shall I show/.test(t), lang + ': pașii de azi sub „Mersul”', t); await shot(p, lang + '-pasi-azi');
+    t = await foaie(p); assert(/4[.,]210/.test(t) && /6[.,]100/.test(t) && /8[.,]000–10[.,]000/.test(t), lang + ': azi, media zilelor dinainte, reperul', t);
+    if (lang === 'en') assert(!RO.test(t), 'foaia în engleză', (t.match(/.*[ăâîșț].*/gi) || []).slice(0, 3));
+    await p.evaluate(() => { const e = document.getElementById('fjPasi'); e.scrollIntoView(); }); await shot(p, lang + '-pasi-foaie');
+    const wide = await p.evaluate(() => [...document.querySelectorAll('#aziSheet *,#azi-content .rb-block *')].filter(e => { const b = e.getBoundingClientRect(); return b.width && b.right > innerWidth + 1 && !e.closest('.rb-sky'); }).length);
+    assert(!wide, lang + ': încape', wide);
+    assert(min === await p.evaluate(() => JSON.stringify([moveWeekNow().total, loadStore().rows.length])) && !(await p.evaluate(() => JSON.stringify(buildBackup()).includes('4210'))), lang + ': nici la cele 150 de minute, nici în jurnal, nici în copie');
+    // pașii noi apar când revii în aplicație
+    await p.evaluate(() => { closeAziSheet(); __tel.pasi.days['2026-12-05'] = 5300; }); await p.clock.setFixedTime(new Date('2026-12-05T18:00:00'));
+    await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await p.waitForTimeout(100);
+    assert(/5[.,]300/.test(await p.evaluate(() => document.getElementById('azi-content').innerText)), lang + ': se reîmprospătează la întoarcere');
+    // voia luată din setările telefonului: dispar, fără să mai întrebe pe Azi
+    await p.evaluate(() => { __tel.pasi.ok = false; return FJ.pasi.read(); });
+    t = await azi(p); assert(!/5[.,]300|Vrei să-ți|Shall I/.test(t), lang + ': voia retrasă', t);
+    await p.evaluate(() => { __tel.pasi.ok = true; return FJ.pasi.read(); });
+    await p.evaluate(() => { moveSheet(); FJ.pasi.off(); }); await p.waitForTimeout(60);
+    assert(!/5[.,]300/.test(await azi(p)) && (await foaie(p)).includes(L('Pașii din telefon', 'Steps from your phone')), lang + ': oprit de om, se pornește tot de acolo');
+    await close(p);
+  }
+  {
+    const p = await open();
+    await p.evaluate(() => { __tel.pasi = { ok: false, days: {} }; __tel.pasDa = false; }); await p.clock.setFixedTime(new Date('2026-12-05T17:00:00')); await p.evaluate(() => FJ.pasi.read());
+    await p.evaluate(() => FJ.pasi.ask()); await p.evaluate(() => document.querySelector('#askDlg .rb-primary').click()); await p.waitForTimeout(150);
+    assert(/Health Connect/.test(await p.evaluate(() => document.getElementById('askDlg').innerText)), 'voia refuzată: spune de unde se dă');
+    await p.evaluate(() => [...document.querySelectorAll('#askDlg button')].pop().click()); await p.waitForTimeout(80);
+    assert(!/Vrei să-ți văd/.test(await p.evaluate(() => { showTab('azi'); renderToday(); return document.getElementById('azi-content').innerText; })), 'și nu mai întreabă pe Azi');
     await close(p);
   }
 

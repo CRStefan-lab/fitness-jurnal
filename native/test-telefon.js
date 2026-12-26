@@ -55,7 +55,8 @@ const top = () => sh('dumpsys activity activities | grep -m1 -E "topResumedActiv
   const stop = async how => { sh(how || 'am force-stop ' + PKG); page = null; await sleep(1500); };
 
   [device] = await _android.devices(); device.setDefaultTimeout(60000);
-  adb('root'); await sleep(3000); [device] = await _android.devices(); device.setDefaultTimeout(60000);
+  for (let i = 0; ; i++) try { adb('root'); break; } catch (e) { if (i > 4) throw e; await sleep(3000); } // simulatorul abia pornit nu răspunde mereu din prima
+  await sleep(3000); adb('wait-for-device'); [device] = await _android.devices(); device.setDefaultTimeout(60000);
   console.log('Android ' + sh('getprop ro.build.version.release').trim() + ' (' + sh('getprop ro.build.version.sdk').trim() + '), WebView ' + (sh('dumpsys webviewupdate | grep -m1 "Current WebView"').trim()));
   sh('settings put global window_animation_scale 0'); sh('settings put global transition_animation_scale 0'); sh('settings put system screen_off_timeout 600000');
   sh('svc power stayon false'); sh('locksettings set-disabled false'); sh('settings put secure lock_screen_show_notifications 1');
@@ -106,7 +107,7 @@ const top = () => sh('dumpsys activity activities | grep -m1 -E "topResumedActiv
   await sleep(1800); shot('3-intrebare');
   assert(await page.evaluate(() => /ecranul blocat/.test(document.getElementById('askDlg').innerText)), 'aplicația explică întâi la ce folosește');
   await page.evaluate(() => { document.querySelector('#askDlg .rb-primary').click(); }); await sleep(1500);
-  if (+sh('getprop ro.build.version.sdk') >= 33) assert(await tap(/permission_allow_button|^(Allow|Permite|Permiteți)$/), 'fereastra Android apare');
+  if (+sh('getprop ro.build.version.sdk') >= 33) assert(await tap(/permission_allow_button|^(Allow|Permite|Permiteți)$/, 40000), 'fereastra Android apare');
   await sleep(1500);
   assert(await page.evaluate(() => Notification.permission) === 'granted', 'voia e dată');
 
@@ -201,6 +202,36 @@ const top = () => sh('dumpsys activity activities | grep -m1 -E "topResumedActiv
   assert(await until(() => { try { return JSON.parse(file()).rows.length === want; } catch (e) { return false; } }, 25000), 'după închidere, scrie singură în același fișier, fără să mai întrebe');
   await page.evaluate(() => downloadJSON()); await sleep(2500);
   assert(/fitness-data /.test(sh('ls /sdcard/Download')), '„O salvez pe telefon” ajunge în Descărcări', sh('ls /sdcard/Download'));
+
+  if (+sh('getprop ro.build.version.sdk') >= 34) {
+    section('Pașii din Health Connect');
+    const steps = () => page.evaluate(() => FJ.call('steps', { days: 8 }).catch(e => ({ err: String(e && e.message || e) })));
+    let r = await steps(); assert(r.can && !r.ok, 'întâi trebuie voia omului', r);
+    await page.evaluate(() => { FJ.pasi.ask(); }); await sleep(600); shot('12-pasii-intrebarea');
+    await page.evaluate(() => { document.querySelector('#askDlg .rb-primary').click(); }); await sleep(5000); shot('13-pasii-fereastra-telefonului');
+    assert(!/crstefanlab[^ ]*MainActivity/.test(top()), 'se deschide fereastra telefonului', top());
+    await until(() => { if (/crstefanlab[^ ]*MainActivity/.test(top())) return true; sh('input keyevent 4'); return false; }, 15000); await sleep(1500); // „înapoi” = refuzat
+    assert((await steps()).ok === false && await page.evaluate(() => FJ.get('nativ_pasi')) === '0', 'refuzul rămâne refuz', await page.evaluate(() => FJ.get('nativ_pasi')));
+    await stop(); // o voie dată din afară ajunge la aplicație la pornire
+    console.log('  ' + sh('pm grant ' + PKG + ' android.permission.health.READ_STEPS; pm grant ' + PKG + ' android.permission.health.WRITE_STEPS').trim());
+    await start();
+    sh('logcat -c'); for (const [ago, n] of [[0, 4210], [1, 7000], [2, 5000], [3, 6250]]) sh('am broadcast -n ' + PKG + '/.ProbaSteps --ei ago ' + ago + ' --ei n ' + n);
+    await until(() => (log('ProbaSteps').match(/scris|refuzat/g) || []).length >= 4, 20000); if (/refuzat/.test(log('ProbaSteps'))) console.log(log('ProbaSteps'));
+    const day = await page.evaluate(() => [0, 1, 2, 3].map(a => { const d = new Date(); d.setDate(d.getDate() - a); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }));
+    r = await steps(); assert(r.ok && !r.err, 'cu voia dată, îi citește', r);
+    // telefonul simulat își poate număra și el câțiva pași: de aceea „cel puțin”, dar nu de două ori
+    const ok = (a, n) => r.days && r.days[day[a]] >= n && r.days[day[a]] < n * 1.5;
+    assert(ok(0, 4210) && ok(1, 7000) && ok(2, 5000) && ok(3, 6250), 'fiecare zi cu pașii ei', { day, days: r.days });
+    await page.evaluate(() => { FJ.set('nativ_pasi', '1'); return FJ.pasi.read(); });
+    await page.evaluate(() => { showTab('azi'); moveSheet(); }); await sleep(900);
+    assert(await page.evaluate(() => /4\.\d\d\d/.test(document.getElementById('aziSheetBody').innerText)), 'se văd în „Mișcarea săptămânii”');
+    await page.evaluate(() => { document.getElementById('fjPasi').scrollIntoView(); }); await sleep(500); shot('14-pasii'); await page.evaluate(() => closeAziSheet());
+    await page.evaluate(() => FJ.call('stepsSettings')); await sleep(3000); shot('15-pasii-setarile');
+    assert(!/crstefanlab[^ ]*MainActivity/.test(top()), 'setările Health Connect se deschid', top()); sh('am start -n ' + PKG + '/.MainActivity'); await sleep(1500);
+    const pol = sh('am start -a android.intent.action.VIEW_PERMISSION_USAGE -c android.intent.category.HEALTH_PERMISSIONS -p ' + PKG); await sleep(2500); shot('16-politica');
+    assert(!/crstefanlab[^ ]*MainActivity/.test(top()) && !/Error: |Exception/.test(pol), 'politica de confidențialitate se deschide din Health Connect', pol + top());
+    await stop(); await start();
+  }
 
   section('Aspectul');
   await page.evaluate(() => { showTab('azi'); setMode('dark'); }); await sleep(1500); shot('10-azi-inchis');

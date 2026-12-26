@@ -16,6 +16,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH" />
     <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" />
 
+    <!-- pașii de azi, citiți din Health Connect (Android 14+) doar dacă omul spune „da” (Steps.java). Doar citire. -->
+    <uses-permission android:name="android.permission.health.READ_STEPS" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/copie_android"
@@ -36,6 +39,22 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- „Politica de confidențialitate” din fereastra Health Connect; fără ea, Android nu dă voia pentru pași -->
+        <activity
+            android:name=".PrivacyActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.NoDisplay" />
+        <activity-alias
+            android:name=".PermissionUsage"
+            android:exported="true"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE"
+            android:targetActivity=".PrivacyActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
 
         <service
             android:name=".RestService"

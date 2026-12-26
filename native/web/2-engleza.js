@@ -50,5 +50,22 @@ if(window.I18N_EN)(function(d){for(var k in d)if(window.I18N_EN[k]===undefined)w
   'Da, scrie-mi':'Yes, write to me',
   'Mesajele antrenorului':'Messages from the coach',
   'cel mult trei când lipsești, apoi liniște':'three at most when you are away, then silence',
-  'mesajele antrenorului':'messages from the coach'
+  'mesajele antrenorului':'messages from the coach',
+  'Vrei să-ți văd pașii?':'Shall I show your steps?',
+  'îi citesc din telefon, nu pleacă de pe el':'I read them from the phone; they never leave it',
+  'Pașii din telefon':'Steps from your phone',
+  'îi vezi aici și în zilele de mers':'you see them here and on walking days',
+  'Îți arăt câți pași ai făcut, în zilele de mers. Îi citesc doar cât ai aplicația deschisă, nu îi salvez și nu îi trimit nimănui.':'On walking days I show how many steps you took. I read them only while the app is open, I don’t save them and I don’t send them to anyone.',
+  'Da, arată-mi':'Yes, show me',
+  'Telefonul nu mi-a dat voie':'The phone didn’t allow it',
+  'Poți da voie pentru pași din setările telefonului, la „Health Connect”.':'You can allow steps in your phone settings, under “Health Connect”.',
+  'Deschide setările':'Open settings',
+  'Telefonul nu are Health Connect.':'This phone has no Health Connect.',
+  'Gata. Pașii apar pe măsură ce mergi.':'Done. Steps show up as you walk.',
+  'Bine. Îi pornești la loc tot de aici.':'Fine. You can turn them back on right here.',
+  'Pașii':'Steps','din telefon':'from your phone','pași':'steps','de pași':'steps','pas':'step','Azi:':'Today:',
+  'niciunul încă':'none yet','În medie, pe zi':'On average, per day','Reperul tău':'Your marker',
+  'Nu se adaugă singuri la cele 150 de minute: contează cât de alert mergi, nu doar câți pași faci.':'They don’t count towards the 150 minutes on their own: how briskly you walk matters, not just how many steps you take.',
+  'Nu se adaugă singuri la cele {#} de minute: contează cât de alert mergi, nu doar câți pași faci.':'They don’t count towards the {#} minutes on their own: how briskly you walk matters, not just how many steps you take.',
+  'Nu mai arăta pașii':'Stop showing steps'
 });
