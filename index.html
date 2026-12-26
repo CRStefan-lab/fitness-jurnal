@@ -1130,6 +1130,7 @@ body.in-session #undoToast{display:none!important}
 .rb-foot2 button+button{border-left:1px solid var(--line)}
 /* Pauza și „cât de greu" */
 .rb-pnote.big{font-size:15px;padding-top:16px}
+.rb-pnote.ob-rec{padding:0 0 14px}.ob-rec>span:first-child{color:var(--text);font-weight:600}
 .rb-clock{margin-top:36px;text-align:center}
 .rb-clock small{display:block;font-size:17px;color:var(--muted)}
 .rb-clock b{display:block;font-size:112px;line-height:1;font-variant-numeric:tabular-nums}
@@ -3606,7 +3607,7 @@ function dpProfileReady(){
 function dpAllowedCounts(){
   var p=getProfile();
   if(window.ProgramGenerator&&ProgramGenerator.allowedDays&&p.equipment){
-    return ProgramGenerator.allowedDays(p.equipment);
+    return ProgramGenerator.allowedDays(p.equipment,p.home); // v236: și după ce are acasă (doar kettlebell: cel mult 4)
   }
   return [2,3,4,5,6];
 }
@@ -12246,7 +12247,26 @@ function setResetSheet(step){
 // ── Prima pornire ──
 var obSt=null;
 var OB_EXP=[['incepator','Abia încep','sub șase luni de antrenament regulat'],['intermediar','Am mai făcut','peste șase luni; știu exercițiile de bază']];
-var OB_DAYNOTE={2:'Două zile: tot corpul, de fiecare dată. E destul ca să începi.',3:'Trei zile: tot corpul, de fiecare dată. Bun pentru început.',4:'Patru zile: împins, picioare, tras și tot corpul.',5:'Cinci zile: împins, picioare, tras, apoi sus și jos.',6:'Șase zile: împins, tras și picioare, de două ori. Doar dacă dormi bine.'};
+var OB_DAYNOTE={2:'Două zile: tot corpul, de fiecare dată.',3:'Trei zile: tot corpul, de fiecare dată.',4:'Patru zile: împins, picioare, tras și tot corpul.',5:'Cinci zile: împins, picioare, tras, apoi sus și jos.',6:'Șase zile: împins, tras și picioare, de două ori.'};
+// v236: CÂTE ZILE, DUPĂ OBIECTIV. Regulile sunt în Analytics.daysAdvice; aici doar vorbele: de ce atâtea și ce înseamnă mai puține sau mai multe.
+// Nimic nu e interzis: omul alege. Cu instructor nu recomandăm nimic (zilele cu el se adună la ale lui).
+var DAYS_WHY={
+  fit:'Două sunt minimul pentru sănătate (OMS 2020), iar a treia te ține acolo și când sari una.',
+  slabit:'Forța îți păstrează mușchii. Kilogramele scad din mâncare și din mers, nu din mai multe antrenamente.',
+  recomp:'E destul ca mușchii să crească și le rămâne timp să se refacă.',
+  masa:'La început crești și din puține seturi. După vreo șase luni, patru zile ajută mai mult.',
+  masa2:'Cu patru, mușchii mari ajung spre 10 seturi pe săptămână, de unde cresc bine (Pelland 2025).'};
+function daysRecHtml(goal,exp){
+  var a=Analytics.daysAdvice(goal,exp);
+  return '<span>Îți recomand '+a.rec+' zile pe săptămână.</span> <span>'+(DAYS_WHY[goal==='masa'&&a.rec===4?'masa2':goal]||DAYS_WHY.recomp)+'</span>';
+}
+function daysSay(n,goal,exp){
+  var a=Analytics.daysAdvice(goal,exp),j=Analytics.daysJudge(n,a);
+  if(j==='rec')return '<span>Exact cât îți recomand.</span>';
+  if(j==='less')return '<span>Crești și așa, doar ceva mai încet.</span>';
+  if(j==='ok')return n<a.rec?'<span>E minimul recomandat de OMS și e destul, dacă nu sari niciuna.</span>':'<span>E bine și așa, dar câștigul față de trei zile e mic.</span>';
+  return '<span>Poți, dar după studii nu e mai bine: peste '+(a.hi===3?'trei':'patru')+' zile câștigi tot mai puțin, iar mușchii au mai puțin timp să se refacă.</span> <span>În zilele în plus te ajută mai mult mersul.</span>';
+}
 function obOpen(mode){
   var plan=mode==='plan',p=getProfile(),days=[0,0,0,0,0,0,0];
   (plan?getPermPlan().days:[0,2,4]).forEach(function(d){if(d>=0&&d<=6)days[d]=1;});
@@ -12342,10 +12362,13 @@ function obAllowed(){return (window.ProgramGenerator&&ProgramGenerator.allowedDa
 function obDayList(){var a=[];obSt.days.forEach(function(v,i){if(v)a.push(i);});return a;}
 function obDayNote(){
   var n=obDayList().length,ck=Analytics.startDaysCheck(n,obAllowed());
-  if(ck==='few')return 'Alege măcar două zile.';
+  if(ck==='few')return n?'Alege măcar două zile: e minimul pentru sănătate (OMS 2020).':'Alege măcar două zile.';
   if(ck==='many')return Math.max.apply(null,obAllowed())===4?(obEq().equipment==='bodyweight'?'Doar cu corpul, cel mult patru zile: peste, ai repeta aceleași mișcări.':'Cu ce ai acasă, cel mult patru zile: peste, ai repeta aceleași mișcări.'):'Cel mult șase zile. O zi de pauză îți trebuie.';
-  return OB_DAYNOTE[n]||'';
+  return '<span>'+(OB_DAYNOTE[n]||'')+'</span>'+(ptOn()?'':' '+daysSay(n,obSt.goal,obSt.exp));
 }
+// Recomandarea la întrebarea despre zile; „Las 3 zile” păstrează dintre zilele alese pe cele mai depărtate una de alta
+function obAdv(){return Analytics.daysAdvice(obSt.goal,obSt.exp);}
+function obDaysRec(){var o=obSt;if(!o)return;var l=Analytics.daysToward(obDayList(),obAdv().rec);o.days=[0,0,0,0,0,0,0];l.forEach(function(d){o.days[d]=1;});obRender();}
 // Programul din răspunsurile de până acum (nivelul lipsă = începător); null dacă generatorul îl respinge
 function obGen(){
   var o=obSt,old={};
@@ -12380,14 +12403,17 @@ function obRender(){
     if(o.inHome)h=obHomeHtml();
     if(o.inGx)h=obGxHtml();
   }else if(s===3){
-    h=obHead(3)+'<p class="rb-say rb-say0 ob-q">În ce zile poți?</p>';
+    h=obHead(3)+'<p class="rb-say rb-say0 ob-q">Ai mai făcut antrenamente cu greutăți?</p><div class="rb-opts">';
+    OB_EXP.forEach(function(x,i){h+=planOpt('obSet(\'exp\',\''+x[0]+'\')',x[1],x[2],i===OB_EXP.length-1,o.exp===x[0]);});
+    h+='</div><p class="rb-pnote">Cine abia începe primește mai puține exerciții pe zi și variante mai ușor de învățat.</p>';
+  }else if(s===4){
+    // v236: întâi nivelul, apoi zilele, ca recomandarea să țină cont de amândouă; la prima pornire zilele recomandate vin bifate
+    if(o.mode==='first'&&!o.dt){o.days=[0,0,0,0,0,0,0];DP_DEFAULT_DAYS[obAdv().rec].forEach(function(d){o.days[d]=1;});}
+    h=obHead(4)+'<p class="rb-say rb-say0 ob-q">În ce zile poți?</p>'+(ptOn()?'':'<p class="rb-pnote ob-rec">'+daysRecHtml(o.goal,o.exp)+'</p>');
     DP_LONG.forEach(function(d,i){h+='<button class="rb-tog'+(i===6?' last':'')+'" onclick="obDay('+i+')" aria-pressed="'+!!o.days[i]+'"><span>'+d+'</span><span class="rb-chk'+(o.days[i]?' on':'')+'"><i>'+(o.days[i]?RB_CHECK:'')+'</i></span></button>';});
     var ok=Analytics.startDaysCheck(obDayList().length,obAllowed())==='ok';
     h+='<p class="rb-pbox" style="margin-top:14px">'+obDayNote()+'</p><button class="rb-primary c" style="margin-top:6px"'+(ok?'':' disabled')+' onclick="obNext()">Mai departe</button>';
-  }else if(s===4){
-    h=obHead(4)+'<p class="rb-say rb-say0 ob-q">Ai mai făcut antrenamente cu greutăți?</p><div class="rb-opts">';
-    OB_EXP.forEach(function(x,i){h+=planOpt('obSet(\'exp\',\''+x[0]+'\')',x[1],x[2],i===OB_EXP.length-1,o.exp===x[0]);});
-    h+='</div><p class="rb-pnote">Cine abia începe primește mai puține exerciții pe zi și variante mai ușor de învățat.</p>';
+    if(!ptOn()&&obDayList().length>obAdv().hi)h+='<button class="rb-textbtn" onclick="obDaysRec()">Las '+obAdv().rec+' zile, cum recomanzi</button>';
   }else if(s===5){
     h=obHead(5)+'<p class="rb-say rb-say0 ob-q">Cât timp ai pentru un antrenament?</p><div class="rb-opts">';
     h+=planOpt('obSet(\'time\',30)','Cam 30 de minute','doar exercițiile principale',false,o.time===30);
@@ -12412,6 +12438,7 @@ function obRender(){
       h+='<p class="rb-pnote"><span>'+(fo.length?'Exercițiile folosesc doar ce ai:':'Exercițiile se fac cu greutatea corpului.')+'</span>'+(fo.length?' <span>'+kitTxt(fo)+'</span> <span>și greutatea corpului.</span>':'')+(cdo.length?' <span>În zilele de pauză:</span> '+cdo.map(function(x){return '<span>'+CD_LC[x]+'</span>';}).join(', ')+'.':'')+'</p>';
     }
     if(o.mode!=='plan')h+='<p class="rb-pnote">Ai instructor? Zilele cu el le pui în Plan, la „Am instructor”.</p>';
+    if(o.lvl&&!ptOn()&&Analytics.daysJudge(pr.days,Analytics.daysAdvice(pr.goal,pr.experience))==='less')h+='<p class="rb-pnote">'+daysRecHtml(pr.goal,pr.experience)+' <span>Zilele le schimbi la „Mai schimb ceva”.</span></p>';
     if(pr.bodySet===0)h+='<p class="rb-pnote">Vârsta, înălțimea și greutatea ți le cer la Nutriție, când ajungi acolo.</p>';
     h+='<div class="ob-foot"><button class="rb-primary c" onclick="obDone()">'+(o.mode==='plan'?'Încep':(azi?'Încep antrenamentul de azi':'Gata'))+'</button><button class="rb-textbtn" onclick="obBack()">Mai schimb ceva</button></div>';
   }
@@ -12427,7 +12454,7 @@ function obSet(k,v){
   if(k==='gear'){obRender();return;}
   obNext();
 }
-function obDay(i){var o=obSt;if(!o)return;o.days[i]=o.days[i]?0:1;obRender();}
+function obDay(i){var o=obSt;if(!o)return;o.days[i]=o.days[i]?0:1;o.dt=1;obRender();}
 function obNext(){
   var o=obSt;if(!o)return;
   if(o.step===2&&!o.gear)return;
@@ -12437,7 +12464,7 @@ function obNext(){
     if(obNeedGx()){o.inHome=false;o.inGx=true;obRender();return;}
   }
   o.inGx=o.inHome=false;
-  if(o.step===3&&Analytics.startDaysCheck(obDayList().length,obAllowed())!=='ok'){showToast(obDayNote(),null,true);return;}
+  if(o.step===4&&Analytics.startDaysCheck(obDayList().length,obAllowed())!=='ok'){showToast(obDayNote(),null,true);return;}
   if(o.step===4||o.step===5){
     if(!obGen()){showToast('Nu pot face planul din răspunsurile astea. Mai schimbă ceva.',null,true);return;}
   }
@@ -13086,11 +13113,29 @@ function planSwapWrite(dk,orig,newId){
 function planGoalSheet(){
   var g=nutGoal(),h='<div class="rb-opts">';
   PLAN_GOALS.forEach(function(x,i){h+=planOpt('planSetGoal(\''+x[0]+'\')',x[1],x[2],i===PLAN_GOALS.length-1,g===x[0]);});
-  h+='</div><p class="rb-pnote">'+(isCustomProgram?'Exercițiile rămân aceleași. Se schimbă reperele de mâncare și felul în care mă uit la greutatea ta.':'Antrenamentele rămân aceleași. Se schimbă felul în care mă uit la greutatea ta.')+'</p><p class="rb-pnote">Câte seturi ajung pe săptămână socotesc tot după obiectiv: mai multe doar la masă musculară.</p>';
+  h+='</div><p class="rb-pnote">'+(isCustomProgram?'Exercițiile rămân aceleași. Se schimbă reperele de mâncare și felul în care mă uit la greutatea ta.':'Antrenamentele rămân aceleași. Se schimbă felul în care mă uit la greutatea ta.')+'</p><p class="rb-pnote">Câte seturi ajung pe săptămână socotesc tot după obiectiv: mai multe doar la masă musculară.</p>'+(isCustomProgram&&dpProfileReady()&&!ptOn()?'<p class="rb-pnote">Dacă obiectivul nou merge mai bine cu alt număr de zile, îți spun și alegi tu.</p>':'');
   openAziSheet('Pentru ce te antrenezi?',h);
 }
-function planSetGoal(g){
+// v236: obiectivul nou cere alt număr de zile → întâi întrebarea (nimic nu s-a schimbat încă); „Rămân” schimbă doar obiectivul
+function planGoalDays(g,ex,n){
+  var a=Analytics.daysAdvice(g,ex),days=Analytics.daysToward(getPermPlan().days,a.rec);
+  aziSub(planGoalSheet,'goal');
+  var h='<p class="sh-help">'+daysRecHtml(g,ex)+'</p><div class="rb-opts">';
+  h+=planOpt('planGoalRec(\''+g+'\')','Trec pe '+a.rec+' zile','<span>recomandat</span> · '+planDaysHtml(days),false);
+  h+=planOpt('planSetGoal(\''+g+'\',1)','Rămân la '+n+' zile',n<a.rec?'crești și așa, doar ceva mai încet':'exercițiile nu se schimbă',true)+'</div>';
+  h+=(n<a.rec?'':'<p class="rb-pnote">'+daysSay(n,g,ex)+'</p>')+'<p class="rb-pnote">Dacă schimbi zilele, planul se reface. Ce ai notat până acum rămâne și te poți răzgândi.</p>';
+  openAziSheet('Câte zile pe săptămână?',h);
+}
+function planGoalRec(g){
+  var pd=getPermPlan(),n=Analytics.daysAdvice(g,getProfile().experience).rec,days=Analytics.daysToward(pd.days,n);
+  planRegenDays(n,days,(pd.bw||[]).filter(function(d){return days.indexOf(d)>=0;}),g);
+}
+function planSetGoal(g,keep){
   if(g===nutGoal()){closeAziSheet(true);return;}
+  if(!keep&&isCustomProgram&&dpProfileReady()&&!ptOn()){
+    var ex=getProfile().experience,n=dayPlanCount(),j=Analytics.daysJudge(n,Analytics.daysAdvice(g,ex));
+    if(j==='over'||j==='less'){planGoalDays(g,ex,n);return;}
+  }
   var snap=planRemember(),p=getProfile(),lbl=planLc(planGoalLbl(g));
   p.goal=g;
   if(!isCustomProgram){
@@ -13297,6 +13342,7 @@ function planAllInfo(st){
   }else{
     o.mode='regen';
     o.say=rbSp(['De acum încolo, '+roCount(c,'zi','zile')+' pe săptămână: refac programul întreg.',isCustomProgram?'':'Programul standard e înlocuit cu unul făcut din răspunsurile tale.','Ce ai notat până acum rămâne.']);
+    if(!ptOn()&&/over|less/.test(Analytics.daysJudge(c,Analytics.daysAdvice(nutGoal(),getProfile().experience))))o.say+=' '+daysSay(c,nutGoal(),getProfile().experience);
   }
   return o;
 }
@@ -13382,8 +13428,8 @@ function planZileSaveAll(){
   planAfterDays('<span>Zilele tale de acum:</span> '+planDaysHtml(ai.days)+'.',snap,'De acum încolo: '+planNAntr(ai.count)+' pe săptămână.');
 }
 // Alt număr de zile, de tot: programul se reface prin generator, pe profilul omului (ca în fereastra veche de zile)
-function planRegenDays(count,sel,bw){
-  var p=getProfile();
+function planRegenDays(count,sel,bw,goal){
+  var p=getProfile();if(goal)p.goal=goal;
   var prof=Object.assign({sex:p.sex,age:parseInt(p.age),height:parseFloat(p.height),weight:parseFloat(p.weight),experience:p.experience,days:count,goal:p.goal,emphasis:p.emphasis||'echilibrat',morningRoutine:p.morningRoutine!==false},genGear(p));
   var res=ProgramGenerator.generateProgram(prof);
   if(res.errors){showToast('Nu pot face programul: '+res.errors[0]);return;}
@@ -13396,7 +13442,7 @@ function planRegenDays(count,sel,bw){
   localStorage.removeItem('training_days_temp');
   localStorage.removeItem('legacy_program');
   planDropFuturePlans();
-  planSay('Plan refăcut pe '+roCount(count,'zi','zile')+' pe săptămână. Ce ai notat până acum rămâne.',snap);
+  planSay((goal?'<span>Obiectiv nou: '+planLc(planGoalLbl(goal))+'.</span> ':'')+'<span>Plan refăcut pe '+roCount(count,'zi','zile')+' pe săptămână. Ce ai notat până acum rămâne.</span>',snap);
   planReload();
 }
 // ═══ v225 — PERIOADĂ AGLOMERATĂ (ownerul, 23 dec 2026: „Toate șase, pe rând”) ═══

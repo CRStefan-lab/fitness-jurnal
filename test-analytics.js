@@ -1921,6 +1921,26 @@ console.log('▶ v234: ce intră în cele 150 de minute, ce e o zi de antrenamen
   eq(A.sesDay({type:'antrenament',exercise:'Squat'},S),true,'forța da');eq(A.sesDay({type:'antrenament',exercise:'Somn'},S),false,'ce nu e forță nu');eq(A.sesDay(null),false,'rând lipsă');
 })();
 
+console.log('\n── v236: câte zile, după obiectiv');
+(function(){
+  var G=require('./generator.js');
+  ['fit','slabit','recomp','masa',undefined].forEach(function(g){['incepator','intermediar',undefined].forEach(function(x){
+    var a=A.daysAdvice(g,x);
+    assert(a.lo>=2&&a.lo<=a.rec&&a.rec<=a.hi&&a.hi<=4,'recomandarea e între 2 și 4 zile: '+g+' '+x);
+    assert(G.allowedDays('bodyweight').indexOf(a.rec)>=0,'recomandarea merge și fără echipament: '+g+' '+x);
+    assert(A.daysJudge(6,a)==='over'&&A.daysJudge(7,a)==='over'&&A.daysJudge(5,a)==='over','5, 6 și 7 zile: peste ce ajută: '+g+' '+x);
+    eq(A.daysJudge(a.rec,a),'rec','chiar cât recomandăm: '+g+' '+x);
+  });});
+  eq(A.daysAdvice('fit','incepator').rec,3,'formă și sănătate: 3');eq(A.daysAdvice('masa','incepator').rec,3,'masă, începător: 3');eq(A.daysAdvice('masa','intermediar').rec,4,'masă, intermediar: 4');
+  eq(A.daysJudge(2,A.daysAdvice('fit','incepator')),'ok','două zile ajung pentru sănătate');eq(A.daysJudge(3,A.daysAdvice('masa','intermediar')),'less','masă, intermediar, 3 zile: mai încet');
+  eq(A.daysJudge(4,A.daysAdvice('slabit','incepator')),'over','începător, 4 zile: peste');eq(A.daysJudge(4,A.daysAdvice('slabit','intermediar')),'ok','intermediar, 4 zile: bine și așa');
+  // ce spune aplicația despre 4 zile la „Masă musculară” e adevărat în programele ei: pieptul crește mult de la 3 la 4 zile și deloc de la 4 la 6
+  var chest=function(d){var r=G.generateProgram({sex:'M',age:35,height:178,weight:80,experience:'intermediar',equipment:'gym',days:d,goal:'masa'}),n=0;Object.keys(r.exercises).forEach(function(k){(r.exercises[k].list||[]).forEach(function(e){var x=G.EXERCISE_DB.filter(function(q){return q.name===e.name;})[0];if(x&&/^Piept/.test(x.muscle))n+=parseInt(e.sets,10)||0;});});return n;};
+  assert(chest(4)>=2*chest(3)&&chest(6)<=chest(4),'pieptul: 4 zile mult peste 3, 6 zile nimic peste 4: '+[chest(3),chest(4),chest(6)]);
+  eq(A.daysToward([0,1,2,3,4,5],3).join(),'0,2,4','din șase rămân luni, miercuri, vineri');eq(A.daysToward([0,1,3,4],3).join(),'0,2,4','niciodată două zile la rând la tot corpul');
+  eq(A.daysToward([1,3,5,6],3).join(),'1,3,5','păstrează zilele omului');eq(A.daysToward([0,2,4],4).join(),'0,2,4,5','de la 3 la 4: una în plus');eq(A.daysToward([0,3],3).join(),'0,3,5','de la 2 la 3');eq(A.daysToward([],3).join(),'0,2,4','fără zile');
+})();
+
 console.log('\n── v235: tot istoricul, pentru un AI');
 (function(){
   function R(d,ex,set,reps,kg,o){var r={type:'antrenament',date:d,exercise:ex,set:set,reps:reps,kg:kg};for(var k in o||{})r[k]=o[k];return r;}
