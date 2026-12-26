@@ -30,15 +30,19 @@ function monday(n){return n-((n%7)+10)%7;}
 // Starea peisajului la o zi: rows = jurnalul, now = ziua privită, strength(nume) = exercițiu cu greutăți (nu recuperare)
 function stateOf(rows,now,strength){
   var today=num(now),days={},weeks={},months={},mv={},first=null,last=null,easy=false;
+  function zi(n,r){
+    days[n]=1;weeks[monday(n)]=1;var d=date(r.date);months[d.getFullYear()*12+d.getMonth()]=1;
+    if(n===today){var t=r.sts||r.ts;if(t&&num(new Date(t))===today){if(first===null||t<first)first=t;if(last===null||t>last)last=t;}}
+  }
   (rows||[]).forEach(function(r){
     if(!r)return;
     var n;
+    if(r.type==='miscare'&&r.in===1){n=num(r.date);if(n!==null&&n<=today)zi(n,r);} // o oră condusă de instructor e tot un antrenament
     if(r.type==='antrenament'){
-      if(strength&&!strength(r.exercise))return;
+      if(r.in!==1&&strength&&!strength(r.exercise))return;
       n=num(r.date);if(n===null||n>today)return;
-      days[n]=1;weeks[monday(n)]=1;if(r.dl)easy=true;var d=date(r.date);months[d.getFullYear()*12+d.getMonth()]=1;
-      if(n===today){var t=r.sts||r.ts;if(t&&num(new Date(t))===today){if(first===null||t<first)first=t;if(last===null||t>last)last=t;}}
-    }else if(r.type==='miscare'){
+      zi(n,r);if(r.dl)easy=true;
+    }else if(r.type==='miscare'&&r.exercise!=='pilates'){
       n=num(r.date);if(n===null||n>today)return;
       mv[monday(n)]=(mv[monday(n)]||0)+(parseFloat(r.reps)||0);
     }

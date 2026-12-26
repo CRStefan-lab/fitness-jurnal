@@ -31,11 +31,17 @@ function pct(a,b){return b>0?Math.round(a/b*100):null;}
 // intră doar dacă ai antrenat deja azi, ca procentul să nu scadă dimineața).
 // Efectuate = date distincte cu ≥1 set de antrenament. Fără plafonare la 100%.
 // opts: {active:[7 × bool, 0 = luni], ref:Date, programStart:Date|null, cycleStart:Date|null}
+// O zi de antrenament: seturi de forță sau orice ai făcut cu instructorul (`in:1`), deci și o oră de aerobic sau de pilates condusă de el
+function sesDay(r,isStrength){
+  if(!r)return false;
+  if(r.type==='antrenament')return !isStrength||r.in===1||!!isStrength(r.exercise);
+  return r.type==='miscare'&&r.in===1;
+}
 function adherence(rows,opts){
   var active=opts.active||[],refN=dayNum(opts.ref||new Date());
   var trained={},firstN=null;
   (rows||[]).forEach(function(r){
-    if(!r||r.type!=='antrenament')return;
+    if(!sesDay(r))return;
     var n=dayNum(r.date);if(n==null||n>refN)return;
     trained[n]=true;if(firstN===null||n<firstN)firstN=n;
   });
@@ -1423,10 +1429,11 @@ function progressOverview(list){
 function monthDays(rows,year,month,isStrength){
   var n=new Date(year,month+1,0).getDate(),by={},days=[],count=0,d;
   (rows||[]).forEach(function(r){
-    if(!r||r.type!=='antrenament')return;
+    var cls=!!r&&r.type==='miscare'&&sesDay(r);
+    if(!r||(r.type!=='antrenament'&&!cls))return;
     var dt=parseRo(r.date);if(!dt||dt.getFullYear()!==year||dt.getMonth()!==month)return;
     var b=by[dt.getDate()]||(by[dt.getDate()]={st:0,lt:0,mv:0});
-    if(isStrength&&!isStrength(r.exercise)){b.mv++;return;}
+    if(!cls&&!sesDay(r,isStrength)){b.mv++;return;}
     b.st++;if(r.lt===1||r.lt===true)b.lt++;
   });
   for(d=1;d<=n;d++){
@@ -1453,7 +1460,7 @@ function sumKey(y,m){return y+'-'+String(m+1).padStart(2,'0');}
 function summaryList(rows,ref,isStrength,cycles){
   var rn=dayNum(ref||new Date()),months={},firstN=null,out={first:null,ready:[],next:[]};
   (rows||[]).forEach(function(r){
-    if(!r||r.type!=='antrenament'||(isStrength&&!isStrength(r.exercise)))return;
+    if(!sesDay(r,isStrength))return;
     var d=parseRo(r.date),n=dayNum(d);if(n==null||n>rn)return;
     months[sumKey(d.getFullYear(),d.getMonth())]=1;if(firstN===null||n<firstN)firstN=n;
   });
@@ -1495,7 +1502,7 @@ var YEAR_MIN=8,YEAR_WEEKS=3; // sub 8 zile de antrenament nu e o poveste; un an 
 function yearDays(rows,rn,isStrength){
   var by={};
   (rows||[]).forEach(function(r){
-    if(!r||r.type!=='antrenament'||(isStrength&&!isStrength(r.exercise)))return;
+    if(!sesDay(r,isStrength))return;
     var d=parseRo(r.date),n=dayNum(d);if(n==null||n>rn)return;
     (by[d.getFullYear()]=by[d.getFullYear()]||{})[n]=1;
   });
@@ -1539,11 +1546,12 @@ function periodSummary(rows,from,to,opts){
   var a=dayNum(from),z=dayNum(to),isS=opts.isStrength,defMin=opts.defMin>0?opts.defMin:45;
   var days={},wd=[0,0,0,0,0,0,0],sets=0,reps=0,kg=0,prSeen={},prBy={},prCount=0,mo={};
   (rows||[]).forEach(function(r){
-    if(!r||r.type!=='antrenament'||(isS&&!isS(r.exercise)))return;
+    if(!sesDay(r,isS))return;
     var d=parseRo(r.date),n=dayNum(d);if(n==null||n<a||n>=z)return;
     var rp=parseFloat(r.reps)||0,k=parseFloat(r.kg)||0;
-    var dd=days[n];if(!dd){dd=days[n]={lo:null,hi:null,nt:0};wd[weekdayOf(n)]++;var mk=sumKey(d.getFullYear(),d.getMonth());mo[mk]=(mo[mk]||0)+1;}
-    sets++;reps+=rp;kg+=k*rp;
+    var dd=days[n];if(!dd){dd=days[n]={lo:null,hi:null,nt:0,st:0,cls:0};wd[weekdayOf(n)]++;var mk=sumKey(d.getFullYear(),d.getMonth());mo[mk]=(mo[mk]||0)+1;}
+    if(r.type==='miscare'){dd.cls+=rp;return;}
+    dd.st++;sets++;reps+=rp;kg+=k*rp;
     var ts=+(r.sts||r.ts);
     if(ts>0&&dayNum(new Date(ts))===n){dd.nt++;if(dd.lo===null||ts<dd.lo)dd.lo=ts;if(dd.hi===null||ts>dd.hi)dd.hi=ts;}
     if(r.note&&String(r.note).indexOf('PR:')===0){
@@ -1555,7 +1563,7 @@ function periodSummary(rows,from,to,opts){
   var dk=Object.keys(days),minutes=0;
   dk.forEach(function(n){
     var dd=days[n],span=dd.nt>=2?(dd.hi-dd.lo)/60000:0;
-    minutes+=(span>=10&&span<=240)?span+5:defMin;
+    minutes+=(dd.st||!dd.cls?((span>=10&&span<=240)?span+5:defMin):0)+dd.cls;
   });
   var mx=Math.max.apply(null,wd),top=[];
   if(mx>=2){wd.forEach(function(c,i){if(c===mx)top.push(i);});if(top.length>2)top=[];}
@@ -2148,11 +2156,16 @@ function personalMilestones(rows,o){
 // zile în `reps`; zilele fără antrenament sunt „zile de mers" (MOVE_WALK minute).
 var MOVE_TARGET=150,MOVE_WALK=30,MOVE_DAY_MAX=600;
 function moveMinutes(v){var n=Math.round(parseFloat(v));return isFinite(n)&&n>0?Math.min(MOVE_DAY_MAX,n):0;}
+// PILATES (ownerul, 25 dec 2026: „aerobic, cardio și pilates ca și categorii mari”): pe saltea cere cam 1,8 MET, în general 2,8
+// (Compendium of Physical Activities 2024), adică sub pragul mișcării moderate (3 MET), deci minutele lui se notează, dar nu intră
+// în cele 150. Aerobicul (5–8 MET) și aparatele intră.
+var MOVE_LIGHT=['pilates'];
+function moveCounts(r){return !!r&&r.type==='miscare'&&MOVE_LIGHT.indexOf(r.exercise)<0;}
 // Săptămâna (luni–duminică) în care cade `ref` → {mon, days:[7 × minute], total, target, left, ok}
 function moveWeek(rows,ref){
   var rn=dayNum(ref||new Date()),mon=mondayOf(rn),days=[0,0,0,0,0,0,0];
   (rows||[]).forEach(function(r){
-    if(!r||r.type!=='miscare')return;
+    if(!moveCounts(r))return;
     var n=dayNum(r.date);if(n==null||n<mon||n>mon+6)return;
     days[n-mon]=Math.min(MOVE_DAY_MAX,days[n-mon]+moveMinutes(r.reps));
   });
@@ -2309,7 +2322,7 @@ function cardioVals(c){
 // Dățile făcute pe un aparat, cea mai nouă întâi: [{date, n, min, c, f}]
 function cardioList(rows,kind){
   return (rows||[]).filter(function(r){return r&&r.type==='miscare'&&(kind?r.exercise===kind:CARDIO_KINDS.indexOf(r.exercise)>=0)&&dayNum(r.date)!=null;}).map(function(r){
-    return {kind:r.exercise,date:r.date,n:dayNum(r.date),min:moveMinutes(r.reps),c:cardioVals(r.c),f:['usor','ok','greu'].indexOf(r.f)>=0?r.f:null};
+    return {kind:r.exercise,date:r.date,n:dayNum(r.date),min:moveMinutes(r.reps),c:cardioVals(r.c),f:['usor','ok','greu'].indexOf(r.f)>=0?r.f:null,k:r.k||'',pt:r.in===1};
   }).sort(function(a,b){return b.n-a.n;});
 }
 // CE FACI AZI PE APARAT. Întâi minutele, până la MOVE_WALK; abia apoi o singură treaptă. Crești doar când ultima dată a fost
@@ -2358,7 +2371,7 @@ function cardioPace(kind,min,d){
 // Săptămânile care au ajuns la MOVE_TARGET: ziua (număr) în care s-a adunat, în ordine (insignele, v214)
 function moveWeeksOk(rows){
   var by={},out=[];
-  (rows||[]).forEach(function(r){if(!r||r.type!=='miscare')return;var n=dayNum(r.date);if(n!=null)by[n]=Math.min(MOVE_DAY_MAX,(by[n]||0)+moveMinutes(r.reps));});
+  (rows||[]).forEach(function(r){if(!moveCounts(r))return;var n=dayNum(r.date);if(n!=null)by[n]=Math.min(MOVE_DAY_MAX,(by[n]||0)+moveMinutes(r.reps));});
   var mon=null,t=0,ok=false;
   Object.keys(by).map(Number).sort(function(a,b){return a-b;}).forEach(function(n){
     var m=mondayOf(n);if(m!==mon){mon=m;t=0;ok=false;}
@@ -2442,7 +2455,7 @@ function energyByTraining(rows,from,to,isStrength){
   if(a==null||z==null)return null;
   (rows||[]).forEach(function(r){
     if(!r)return;var n=dayNum(r.date);if(n==null||n<a||n>=z)return;
-    if(r.type==='antrenament'){if(!isStrength||isStrength(r.exercise))tr[n]=1;}
+    if(r.type==='antrenament'||r.type==='miscare'){if(sesDay(r,isStrength))tr[n]=1;}
     else if(r.type==='rating'&&r.exercise==='energy'){var v=validRating(r.note);if(v!==null)en[n]=v;}
   });
   var T=[],O=[];
@@ -2499,14 +2512,14 @@ var API={
   careClean:careClean,careNew:careNew,careEndNum:careEndNum,careGearDays:careGearDays,careGearExtend:careGearExtend,careDue:careDue,careDefer:careDefer,
   careWhen:careWhen,careSinceDays:careSinceDays,careList:careList,
   exScore:exScore,exTrend:exTrend,progressOverview:progressOverview,monthDays:monthDays,
-  addMonths:addMonths,summaryList:summaryList,yearStory:yearStory,summaryFresh:summaryFresh,periodSummary:periodSummary,summaryVerdict:summaryVerdict,
+  sesDay:sesDay,addMonths:addMonths,summaryList:summaryList,yearStory:yearStory,summaryFresh:summaryFresh,periodSummary:periodSummary,summaryVerdict:summaryVerdict,
   liftComparisons:liftComparisons,liftSeq:liftSeq,LIFT_COMPS:LIFT_COMPS,SUM_FRESH_DAYS:SUM_FRESH_DAYS,
   protPortions:protPortions,waterGlasses:waterGlasses,scaleDays:scaleDays,scaleNext:scaleNext,weightPath:weightPath,weightVerdict:weightVerdict,
   startProfile:startProfile,startDaysCheck:startDaysCheck,
   chartGaps:chartGaps,rollingMean:rollingMean,weeklyPoints:weeklyPoints,chartTicks:chartTicks,chartRanges:chartRanges,
   PLATES_ALL:PLATES_ALL,PLATES_DEFAULT:PLATES_DEFAULT,plateLoad:plateLoad,loadableNear:loadableNear,loadStep:loadStep,plateSpec:plateSpec,plateShort:plateShort,loadMax:loadMax,PLATE_COUNT_MAX:PLATE_COUNT_MAX,findWeightNext:findWeightNext,firstWeight:firstWeight,gearClean:gearClean,barFor:barFor,
   GYM_GEAR:GYM_GEAR,DB_STEPS:DB_STEPS,FIXED_ALL:FIXED_ALL,KB_ALL:KB_ALL,gearDefault:gearDefault,placeNames:placeNames,isoPlus:isoPlus,placesClean:placesClean,placeNow:placeNow,placeById:placeById,placeChoose:placeChoose,placeDaysLeft:placeDaysLeft,placeAdd:placeAdd,placeDel:placeDel,
-  MOVE_TARGET:MOVE_TARGET,MOVE_WALK:MOVE_WALK,MOVE_DAY_MAX:MOVE_DAY_MAX,moveMinutes:moveMinutes,moveWeek:moveWeek,walkIntervals:walkIntervals,moveWeeksOk:moveWeeksOk,returns:returns,
+  MOVE_TARGET:MOVE_TARGET,MOVE_WALK:MOVE_WALK,MOVE_DAY_MAX:MOVE_DAY_MAX,moveMinutes:moveMinutes,moveWeek:moveWeek,moveCounts:moveCounts,walkIntervals:walkIntervals,moveWeeksOk:moveWeeksOk,returns:returns,
   FORM_BAL_AGE:FORM_BAL_AGE,FORM_PULSE:FORM_PULSE,FORM_WAIST:FORM_WAIST,formWaist:formWaist,formPulse:formPulse,formBalanceAsk:formBalanceAsk,formHistory:formHistory,formCheckDue:formCheckDue,
   SHORT_RATIO:SHORT_RATIO,shortPlanDue:shortPlanDue,energyByTraining:energyByTraining,
   weekStreak:weekStreak,returnInfo:returnInfo,RETURN_GAP:RETURN_GAP,RETURN_RESTART:RETURN_RESTART,cycleCompare:cycleCompare,usualStart:usualStart,personalMilestones:personalMilestones,

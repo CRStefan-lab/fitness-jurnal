@@ -1911,5 +1911,15 @@ console.log('\n── Copia automată (v216): citirea fișierului și paza lui �
   eq(A.moveWeek(R,new Date(2026,11,15)).total,75,'minutele de pe aparat intră în cele 150');eq(A.cardioList(R).map(function(x){return x.kind+x.min;}).join(),'banda25,bicicleta20','cele mai noi întâi, fără mers');
 })();
 
+console.log('▶ v234: ce intră în cele 150 de minute, ce e o zi de antrenament');
+(function(){
+  var R=[{type:'miscare',date:'15.12.2026',exercise:'pilates',reps:50},{type:'miscare',date:'15.12.2026',exercise:'aerobic',reps:45},{type:'miscare',date:'14.12.2026',exercise:'min',reps:30}];
+  eq(A.moveCounts(R[0]),false,'pilatesul nu ridică destul pulsul (Compendium 2024: 1,8–2,8 MET)');eq(A.moveCounts(R[1]),true,'aerobicul da');
+  eq(A.moveWeek(R,new Date(2026,11,15)).total,75,'în cele 150: 45 + 30');
+  var S=function(n){return n!=='Somn';};
+  eq(A.sesDay({type:'miscare',exercise:'pilates',in:1},S),true,'ora condusă de instructor e o zi de antrenament');eq(A.sesDay(R[0],S),false,'cea făcută singur nu');
+  eq(A.sesDay({type:'antrenament',exercise:'Squat'},S),true,'forța da');eq(A.sesDay({type:'antrenament',exercise:'Somn'},S),false,'ce nu e forță nu');eq(A.sesDay(null),false,'rând lipsă');
+})();
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);
