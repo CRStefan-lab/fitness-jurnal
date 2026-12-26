@@ -1221,6 +1221,9 @@ body.on-plan .install-hint,body.plan-sub .hdr{display:none!important}
 .rb-pbox{margin:0 0 10px;padding:10px 12px;border-radius:8px;background:var(--band);font-size:15px;line-height:1.35}
 .rb-pbox>span{display:block}
 .rb-undo{display:block;min-height:40px;margin-top:4px;padding:0;border:0;background:none;color:var(--acc);font-size:15px;font-weight:700;text-align:left}
+.rb-pbox>small{display:block;margin-top:4px;font-size:14px;color:var(--muted)}
+.rb-pbact{display:flex;flex-wrap:wrap;gap:0 28px;margin-bottom:-8px}
+.rb-pbact .rb-undo{min-height:44px;margin-top:2px}
 .rb-tb-l{justify-content:flex-start;min-height:44px}
 .rb-wks{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
 .rb-wkb{height:40px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--muted);font-size:15px;font-weight:600;padding:0}
@@ -12705,10 +12708,17 @@ function planUndo(){
   planSay('Am pus înapoi cum era.',null);
   planReload(planSt.view==='ex'?'ex':'');
 }
+// Cartonașul de după o schimbare din Plan (v239): se închide cu „E bine așa” și spune când dispare singur.
+// Vestea fără cale înapoi („Am pus înapoi cum era.”) are doar „Am înțeles”.
 function planBoxHtml(){
   var u=planUndoGet();if(!u||!u.msg)return '';
-  return '<div class="rb-pbox"><span>'+u.msg+'</span>'+(u.keys?'<button class="rb-undo" onclick="planUndo()">M-am răzgândit</button>':'')+'</div>';
+  var h='<div class="rb-pbox"><span>'+u.msg+'</span>';
+  if(!u.keys)return h+'<div class="rb-pbact"><button class="rb-undo" onclick="planBoxClose()">Am înțeles</button></div></div>';
+  var t=new Date(u.ts+Analytics.PLAN_UNDO_HOURS*3600000),hh=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
+  return h+'<small>Dispare singur '+DP_LONG[(t.getDay()+6)%7].toLowerCase()+', la '+hh+'.</small>'+
+    '<div class="rb-pbact"><button class="rb-undo" onclick="planUndo()">M-am răzgândit</button><button class="rb-undo" onclick="planBoxClose()">E bine așa</button></div></div>';
 }
+function planBoxClose(){try{localStorage.removeItem('plan_undo');}catch(e){}initProgram();}
 function planRow(onclick,title,sub){return '<div class="rb-prow"><button class="rb-rowlink" onclick="'+onclick+'"><span>'+title+'<small>'+sub+'</small></span>'+RB_CHEV+'</button></div>';}
 function planOpt(onclick,title,sub,last,on){return '<button class="rb-opt'+(last?' last':'')+'" onclick="'+onclick+'"'+(on===undefined?'':' aria-pressed="'+!!on+'"')+'><span><b>'+title+'</b><small>'+sub+'</small></span>'+(on?RB_CHECK:RB_CHEV)+'</button>';}
 function planQ(x){return '<span>'+escHtml(exNm(x))+'</span>';}

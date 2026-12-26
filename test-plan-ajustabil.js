@@ -1,4 +1,4 @@
-// Verificările v237 și v239 — planul ajustat de om și „Verifică-mi planul” (ownerul, 26 dec 2026: „să pot eu să intru în plan și să mi le
+// Verificările v237 și v240 — planul ajustat de om și „Verifică-mi planul” (ownerul, 26 dec 2026: „să pot eu să intru în plan și să mi le
 // modific de acolo… sau un buton în care să-i dau antrenorului să mai analizeze”, fără să se schimbe programul altora):
 //   • regulile pure (planEditsClean, planEditsApply, planCheck, realMinutes);
 //   • PAZA: pe programele făcute de aplicație verificarea nu găsește nimic (antrenorul nu-și contrazice generatorul), iar fără
