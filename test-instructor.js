@@ -104,7 +104,7 @@ var NOW='2026-12-15T18:00:00'; // marți
   assert(!(await p.evaluate(function(){return localStorage.getItem('instr');})),'nimic scris înainte de „Păstrez”');
   await tap(p,'#aziSheet','Gata');t=await txt(p,'#prog-content');assert(/Marți se schimbă de fiecare dată/.test(t)&&/Joi mereu la fel: 2 exerciții, pilates/.test(t),'și variat, și fix, în aceeași săptămână',t.slice(0,600));await shot(p,'plan');
   await tap(p,'#prog-content','Păstrez');var k=await keys(p);assert(k[1]==='~instr1'&&k[3]==='~instr3'&&k[0]!=='~instr0','zilele lui sunt în săptămână, ale mele rămân',k);
-  t=await txt(p,'#prog-content');assert(/Cu instructorul: marți, joi\. M-am răzgândit/.test(t),'se poate întoarce',t.slice(0,300));
+  t=await txt(p,'#prog-content');assert(/Cu instructorul: marți, joi\. Dispare singur joi, la 18:00\. M-am răzgândit/.test(t),'se poate întoarce',t.slice(0,300));
   assert(await p.evaluate(function(){return BACKUP_KEYS.indexOf('instr')>=0&&PLAN_KEYS.indexOf('instr')>=0;}),'intră în copia de siguranță');
 
   console.log('▶ Ziua care se schimbă: cauți, scrii tot, notezi');
