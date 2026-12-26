@@ -97,7 +97,7 @@ function rowsBefore(now){
     assert(/^Reverse fly cu pieptul pe bancă\|w/.test(alts[0]),'prima variantă e tot cu greutate: reverse fly cu pieptul pe bancă',alts);
     var firstBw=alts.findIndex(function(a){return /\|bw$/.test(a);}),lastW=alts.map(function(a){return /\|w$/.test(a);}).lastIndexOf(true);
     assert(firstBw<0||firstBw>lastW,'cele cu greutate înaintea celor fără',alts);
-    await page.evaluate(function(){planSt.swapAll=true;planExSheet('joi',encKey('Reverse fly cu gantere'));});
+    await page.evaluate(function(){planSt.swapAll=true;planExSheet('joi',encKey('Reverse fly cu gantere'),1);});
     var sh=await txt(page,'#aziSheet');
     assert(sh.indexOf(en?'with weight':'cu greutate')>=0&&sh.indexOf(en?'no weight':'fără greutate')>=0,'fiecare variantă spune dacă e cu greutate sau fără',sh.slice(0,900));
     assert(/3 × 12–15/.test(sh),'fiecare variantă spune seturi × repetări',sh.slice(0,900));

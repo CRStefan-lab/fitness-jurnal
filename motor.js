@@ -76,7 +76,7 @@ var WEEK={
      ['Full Body C','full','push_h* pull.h* lunge glute izo_piept? triceps?']],
   4:[['Upper A','push','push_h* pull.v* push_v* biceps? triceps?'],
      ['Lower A','lower','squat* hinge.hip* gambe core?'],
-     ['Upper B','pull','pull.h* push_h* spate_post izo_piept? izo_umeri? triceps?'],
+     ['Upper B','pull','pull.h* push_h* spate_post pull.h|pull? izo_piept? izo_umeri? triceps?'],
      ['Lower B','lower','glute* lunge hinge.knee|core core? gambe?']],
   5:[['Push','push','push_h* push_v* triceps izo_piept?'],
      ['Pull','pull','pull.v* pull.h* spate_post biceps?'],
@@ -178,7 +178,7 @@ function need(t,v){ // cât lipsește planului; 0 = toate țintele atinse
 }
 // tras cel puțin cât împins, pentru umeri (regula Jurnalului; umărul lateral și brațele nu se numără): cât lipsește trasului
 function pullGap(plan){var g=0;plan.forEach(function(l){l.forEach(function(e){var p=e.ex.pattern;if(p==='pull'||p==='spate_post')g-=e.sets;else if(p==='push_h'||p==='push_v'||p==='izo_piept')g+=e.sets;});});return Math.max(0,g);}
-function lack(t,plan){return need(t,volumeOf(plan).sets)+.3*pullGap(plan);}
+function lack(t,plan){return need(t,volumeOf(plan).sets)+.15*pullGap(plan);}
 function setsOf(l){return l.reduce(function(a,e){return a+e.sets;},0);}
 // Regulile unei zile: exercițiile de bază diferă cu cel mult un set, iar unul mic nu are mai multe seturi decât cel de bază cu cele mai puține
 function dayOk(l,t){
@@ -228,7 +228,7 @@ function balance(days,o){
     var cut=null;v=volumeOf(plan).sets;
     plan.forEach(function(l){l.forEach(function(e){
       var p=e.ex.pattern;if(e.sets<=2||(p!=='push_h'&&p!=='push_v'&&p!=='izo_piept'))return;
-      e.sets--;var u=volumeOf(plan).sets,ok=dayOk(l,t)&&u.piept>=Math.min(v.piept,t.muscles.piept.enough+1),q=need(t,u);e.sets++;
+      e.sets--;var u=volumeOf(plan).sets,ok=dayOk(l,t)&&u.piept>=Math.min(v.piept,t.muscles.piept.want-(pullGap(plan)>1?2:1)),q=need(t,u);e.sets++;
       if(ok&&(!cut||q<cut.q))cut={q:q,e:e};
     });});
     if(!cut)break;cut.e.sets--;

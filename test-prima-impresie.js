@@ -73,12 +73,12 @@ var TYPES={js:'application/javascript',html:'text/html; charset=utf-8',json:'app
     assert(s.btn,n+': „Începem” se vede fără derulare',s);assert(s.copaci===0&&s.go==='pasari',n+': dealul e gol, trec doar păsări',s);
     assert(s.deal===(s.h>=150),n+': despre deal se vorbește doar când se vede',s);
     if(L)assert(!/[ăâîșț]/i.test(s.txt),n+': „Bun venit” întreg în engleză',s.txt);
-    var F=['obNext()',"obSet('goal','fit')","obSet('gear','gym');obNext()",'obNext()',"obSet('exp','incepator')"];
+    var F=['obNext()',"obSet('goal','fit')","obSet('gear','gym');obNext()","obSet('exp','incepator')",'obNext()'];
     for(var f=0;f<F.length;f++){await p.evaluate(F[f]);s=await st();pasi.push(s);if(f===0)await p.shot('ob-'+n+'-1');}
     pasi.forEach(function(q,j){assert(q.sus>=0&&q.jos===0&&q.lat<=0,n+', pasul '+j+': dealul stă jos, sub întrebare, și nu iese din ecran',q);assert(!q.taiat,n+', pasul '+j+': soarele e în partea de cer care se vede',q);assert(q.mic===(q.h<56),n+', pasul '+j+': ascuns doar când n-are loc',q);});
-    assert(pasi.every(function(q,j){return !j||q.x>pasi[j-1].x;})&&pasi[5].y<pasi[0].y,n+': soarele înaintează la fiecare răspuns',pasi.map(function(q){return [q.x,q.y];}));
-    await p.evaluate("obSet('time',0)");await p.clock.runFor(1500);s=await st();assert(s.lat<=0&&/Gata\.|Done\./.test(s.txt),n+': „Planul tău”');
-    await p.evaluate('obBack()');s=await st();assert(s.x===pasi[1].x,n+': înapoi la întrebări, soarele se întoarce',s.x);
+    assert(pasi.every(function(q,j){return !j||q.x>pasi[j-1].x;})&&pasi[3].y<pasi[0].y,n+': soarele înaintează la fiecare răspuns',pasi.map(function(q){return [q.x,q.y];}));
+    await p.evaluate("obNext();obSet('time',0)");await p.clock.runFor(1500);s=await st();assert(s.lat<=0&&/Gata\.|Done\./.test(s.txt),n+': „Planul tău”');
+    await p.evaluate('obBack()');s=await st();assert(s.x===pasi[1].x,n+': înapoi la întrebări, soarele se întoarce',[s.x,pasi[1].x]);
     await p.gata();
   }
   // conturul de focus al ferestrei nu se mai vede ca o linie sub întrebare

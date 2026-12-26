@@ -84,7 +84,7 @@ function ownerRows(now){
     return page;
   }
   async function finishStart(page,goal,gear,exp){
-    await page.evaluate(function(a){obSet('goal',a.goal);obSet('gear',a.gear);if(a.gear==='home_min'){obNext();obKit('gantere');obKit('banca');obNext();}obNext();obNext();obSet('exp',a.exp);},{goal:goal,gear:gear,exp:exp});
+    await page.evaluate(function(a){obSet('goal',a.goal);obSet('gear',a.gear);if(a.gear==='home_min'){obNext();obKit('gantere');obKit('banca');obNext();}obNext();obNext();obSet('exp',a.exp);obNext();},{goal:goal,gear:gear,exp:exp});
     await page.clock.runFor(300);
     await page.evaluate(function(){obSet('time',0);});
     await page.clock.runFor(300);
@@ -162,7 +162,7 @@ function ownerRows(now){
     await page.evaluate(function(){localStorage.removeItem('adv_mode');nutGo('main');});
     await page.evaluate(function(){showTab('program');initProgram();planGoalSheet();});
     var gs=await txt(page,'#aziSheet');
-    assert(gs.indexOf(L('Formă și sănătate','Fitness and health'))>=0&&gs.indexOf(L('mai multe doar la masă musculară','more only for muscle gain'))>=0,'foaia obiectivului din Plan: patru alegeri și nota despre seturi',gs);
+    assert(gs.indexOf(L('Formă și sănătate','Fitness and health'))>=0&&gs.indexOf(L('la tonifiere și, mai ales, la masă musculară faci mai multe seturi, deci îl refac','need more sets, so I rebuild it'))>=0,'foaia obiectivului din Plan: patru alegeri și nota despre seturi',gs);
     var on=await page.evaluate(function(){var b=document.querySelector('#aziSheet .rb-opt[aria-pressed="true"] b');return b?b.textContent:'';});
     assert(on===L('Formă și sănătate','Fitness and health'),'e bifată alegerea de acum',on);
     await shot(page,lang+'-3-plan-obiectiv');
@@ -204,7 +204,7 @@ function ownerRows(now){
     assert(!/SUB banda|ÎN banda|PESTE banda/.test(ex),'exportul nu mai judecă mușchii după banda 10–20',ex);
     await page.evaluate(function(){showTab('program');planGo('ex');planWhySheet();});
     var gh=await txt(page,'#aziSheetBody');
-    assert(gh.indexOf(L('Cât e destul','How much is enough'))>=0&&gh.indexOf(L('cel puțin 4 seturi la împins, la tras și la picioare','at least 4 sets each of push, pull and legs'))>=0,'„Cum e făcut programul”: „Cât e destul”, cu cele două măsuri',gh.slice(0,900));
+    assert(gh.indexOf(L('Cât e destul','How much is enough'))>=0&&gh.indexOf(L('cam 6 pe săptămână la fiecare mușchi mare, la tonifiere 8, la masă musculară 10','about 6 a week per big muscle, for toning 8, for muscle growth 10'))>=0,'„Cum e făcut programul”: „Cât e destul”, cu țintele după obiectiv',gh.slice(0,900));
     assert(!/Programul tău e calibrat în acest interval/.test(gh),'ghidul nu mai spune că programul e calibrat pe 10–20',gh.slice(0,900));
     await page.evaluate(function(){closeAziSheet(true);showTab('istoric');showWeeklyDigest(-1);});
     var dg=await txt(page,'#digestBody');
@@ -226,12 +226,17 @@ function ownerRows(now){
     var g2=await page.evaluate(function(){return {g:nutGoal(),mode:volMeasure().mode};});
     assert(g2.g==='masa'&&g2.mode==='growth','obiectivul schimbat din Plan schimbă măsura',g2);
     pn=await panel(page,-1);
-    assert(pn.indexOf(L('Seturi pe mușchi','Sets per muscle'))>=0&&pn.indexOf('10–20')>=0,'panoul pe mușchi, cu banda 10–20',pn.slice(0,200));
-    assert(pn.indexOf(L('sub țintă','below target'))>=0,'aici grupele sub 10 seturi sunt „sub țintă”',pn);
-    assert(new RegExp(L('Încă \\d+ seturi de|Încă un set de','\\d+ more sets of|One more set of')).test(pn)&&pn.indexOf(L('ar fi de ajuns.','would be enough.'))>=0,'și vorba cere seturile care lipsesc până la bandă',pn);
+    assert(pn.indexOf(L('Seturi pe mușchi','Sets per muscle'))>=0&&/\n0\n8\n20\n/.test(pn),'panoul pe mușchi, cu ținta planului (8 cât ești la început) și 20',pn.slice(0,200));
+    assert(pn.indexOf(L('destul','covered'))>=0&&pn.indexOf(L('Mușchii mari au destule seturi ca să crească.','The big muscles have enough sets to grow.'))>=0,'între prag și țintă e „destul”: planul făcut întreg nu e certat',pn);
+    // un mușchi cu prea puțin: fără împins, pieptul rămâne în urmă și vorba spune cât lipsește
+    var keepS=await page.evaluate(function(){var k=localStorage.getItem('fitness_jurnal_v1'),st=loadStore(),n=0;st.rows=st.rows.filter(function(r){return !(r.type==='antrenament'&&/^Împins gantere bancă/.test(r.exercise)&&n++>1);});saveStore(st);return k;});
+    pn=await panel(page,-1);
+    assert(pn.indexOf(L('cam puțin','a bit low'))>=0,'mușchiul cu prea puține seturi: „cam puțin”',pn);
+    assert(new RegExp(L('Încă \\d+ seturi de|Încă un set de','\\d+ more sets of|One more set of')).test(pn)&&pn.indexOf(L('ar fi de ajuns.','would be enough.'))>=0,'și vorba cere seturile care lipsesc până la țintă',pn);
+    await page.evaluate(function(k){localStorage.setItem('fitness_jurnal_v1',k);location.reload();},keepS);await page.waitForTimeout(300);await ready(page);pn=await panel(page,-1);
     assert(pn.indexOf(L('Tras / împins:','Pull / push:'))>=0,'raportul tras / împins rămâne aici',pn);
     ex=await page.evaluate(function(){return buildVolumePerGroup(-1);});
-    assert(/SUB banda 10–20/.test(ex)&&!/Măsura: sănătate/.test(ex),'exportul: banda 10–20, ca înainte',ex);
+    assert(/LA țintă/.test(ex)&&/destul, sub țintă \(8\)/.test(ex)&&!/Măsura: sănătate/.test(ex),'exportul: aceleași ținte ca panoul',ex);
     assert(pn.indexOf(L('Măsura asta e pentru obiectivul „Masă musculară”','This measure is for the “Muscle gain” goal'))>=0,'și spune pentru ce obiectiv e măsura',pn.slice(-400));
     if(en)assert(!/[ăâîșț]/i.test(pn),'în engleză panoul nu are text românesc',pn);
     await shot(page,lang+'-5-jurnal-masa','#volumePanel');
@@ -320,7 +325,7 @@ function ownerRows(now){
     assert(o2.g==='masa'&&o2.mode==='growth'&&o2.picked===true,'„Masă musculară” ales din Plan: măsura pe mușchi',o2);
     assert(o2.legacy==='1'&&!o2.custom&&o2.ex===o1.ex,'programul standard rămâne neatins',o2);
     pn=await panel(page,-1);
-    assert(pn.indexOf(L('Seturi pe mușchi','Sets per muscle'))>=0&&pn.indexOf('10–20')>=0,'panoul pe mușchi, cu banda 10–20',pn.slice(0,200));
+    assert(pn.indexOf(L('Seturi pe mușchi','Sets per muscle'))>=0&&/\n0\n10\n20\n/.test(pn),'panoul pe mușchi, cu ținta 10–20',pn.slice(0,200));
     await page.evaluate(function(){showTab('program');initProgram();planSetGoal('fit');});
     await page.clock.runFor(500);
     var say=await txt(page,'#tab-program');

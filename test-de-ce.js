@@ -118,6 +118,8 @@ var RO_LEFT=/[ăâîșțĂÂÎȘȚ]/;
 
     section('['+lang+'] începător acasă cu gantere și bancă: flexiile pe bancă înclinată sunt deja cele mai bune');
     var pB=gen({sex:'F',age:30,height:165,weight:60,experience:'incepator',equipment:'home_min',days:3});
+    // brațele nu mai au exercițiu al lor la formă și sănătate: îl pune omul (Plan → „Adaug un exercițiu”)
+    pB.exercises.miercuri.list.push({star:false,name:'Flexii biceps pe bancă înclinată',sets:2,target:'10–15'});
     var dB=dayOf(pB,'Flexii biceps pe bancă înclinată');
     assert(!!dB,'programul are flexiile pe bancă înclinată',Object.keys(pB.exercises));
     page=await open({prog:pB,days:[0,2,4],lang:lang});
@@ -131,6 +133,7 @@ var RO_LEFT=/[ăâîșțĂÂÎȘȚ]/;
 
     section('['+lang+'] fără echipament: cea mai bună cere ce nu ai');
     var pC=gen({experience:'incepator',equipment:'bodyweight',days:3});
+    pC.exercises.miercuri.list.push({star:false,name:'Flexii biceps cu prosopul (autorezistență)',sets:2,target:'10–15'});
     var dC=dayOf(pC,'Flexii biceps cu prosopul (autorezistență)');
     assert(!!dC,'programul are flexiile cu prosopul',Object.keys(pC.exercises).map(function(k){return k+': '+pC.exercises[k].list.map(function(e){return e.name;}).join(' | ');}));
     if(dC){
@@ -147,7 +150,7 @@ var RO_LEFT=/[ăâîșțĂÂÎȘȚ]/;
     var dD=dayOf(pD,'Leg curl ȘEZÂND la aparat');
     page=await open({prog:pD,lang:lang});
     f=await fisa(page,'Leg curl ȘEZÂND la aparat',dD);
-    assert(f.indexOf(L('A doua zi de picioare are un exercițiu pentru spatele coapsei','The second leg day has an exercise for the back of the thigh'))>=0,'întâi rostul din program',f.slice(0,700));
+    assert(f.indexOf(L('Spatele coapsei e lucrat în două feluri pe săptămână','The back of the thigh is worked in two ways each week'))>=0,'întâi rostul din program',f.slice(0,700));
     assert(f.indexOf(L('După studii, e cea mai bună pentru spatele coapsei.','According to studies, it is the best for the back of the thigh.'))>=0,'apoi: cea mai bună pentru spatele coapsei',f.slice(0,700));
     noRo(f,'fișa leg curl-ului',en);
     assert(page._errors.length===0,'fără erori în pagină',page._errors);

@@ -191,11 +191,12 @@ function hist(){
   await tap(p,'#prog-content .rb-rowlink','Verifică-mi planul');t=await sheet(p);assert(/E bun așa/.test(t)&&/59 de seturi/.test(t),'a doua oară e bun',t);await p.evaluate(function(){closeAziSheet(true);});
   section('la scos: ce pierzi, apoi „nu pot să-l fac”');
   await exSheet(p,'marti','Leg curl cu prosop pe podea');await tap(p,'#aziSheet .rb-opt','Îl scot din plan');t=await sheet(p);await shot(p,'22-l-as-pastra');await wide(p,'l-aș păstra');
-  assert(/Eu l-aș păstra/.test(t)&&/îndoind genunchiul/.test(t)&&/Îl scot totuși/.test(t),'spune ce pierzi',t);
+  assert(/Eu l-aș păstra/.test(t)&&/spatele coapsei rămâne cu 3 seturi pe săptămână\. Sub 4, rezultatele vin greu/.test(t)&&/Îl scot totuși/.test(t),'spune ce pierzi',t);
   eq(await p.evaluate(function(){return [].map.call(document.querySelectorAll('#aziSheet .rb-primary'),function(b){return b.innerText;});}),['Îl păstrez'],'butonul plin e păstrarea');
   await tap(p,'#aziSheet .rb-primary');t=await sheet(p);assert(/Câte seturi/.test(t),'înapoi în foaia exercițiului',t);
   await exSheet(p,'marti','Ridicări pe vârfuri');await tap(p,'#aziSheet .rb-opt','Îl scot din plan');t=await sheet(p);assert(/lucrează direct gambele/.test(t.replace(/\s+/g,' ')),'gambele',t);
-  if(/Nu pot să-l fac/.test(t)){await tap(p,'#aziSheet .btn-ghost','Nu pot să-l fac');t=await sheet(p);assert(/Variante pentru gambe/i.test(t.replace(/\s+/g,' ')),'variantele',t);
+  if(/Nu pot să-l fac/.test(t)){await tap(p,'#aziSheet .btn-ghost','Nu pot să-l fac');t=await sheet(p);assert(/De ce vrei să-l schimbi\?/.test(t),'întâi motivul (v241)',t);
+    await p.evaluate(function(){closeAziSheet(true);planExSheet('marti',encKey('Ridicări pe vârfuri'),1);});t=await sheet(p);assert(/Variante pentru gambe/i.test(t.replace(/\s+/g,' ')),'variantele',t);
     eq(await p.evaluate(function(){var b=document.getElementById('exAlts').getBoundingClientRect();return b.top>0&&b.top<innerHeight;}),true,'variantele se văd');await shot(p,'23-variante');}else assert(false,'are variante',t);
   await exSheet(p,'marti','Ridicări pe vârfuri');await tap(p,'#aziSheet .rb-opt','Îl scot din plan');await act(p,'#aziSheet .rb-textbtn','Îl scot totuși');P=await plan(p);eq(P.marti.length,4,'scos dacă vrea');
   eq(p._errors,[],'fără erori');await p._ctx.close();

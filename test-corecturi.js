@@ -25,10 +25,13 @@ function ro(d){return ('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).sli
 function prof(o){return Object.assign({sex:'M',age:34,height:178,weight:80,experience:'intermediar',equipment:'gym',hasBara:false,days:4,goal:'fit',emphasis:'echilibrat',morningRoutine:true},o||{});}
 function gen(o){var r=G.generateProgram(prof(o));r.meta.generatedAt='2026-10-12T08:00:00.000Z';return JSON.parse(JSON.stringify(r));}
 function names(p,k){return p.exercises[k].list.map(function(e){return e.name;});}
+// Programele făcute de aplicație înainte de antrenorul pe dovezi (generatorul 2, v175–v240), păstrate ca atare
+var V2=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'test-programe-v2.json'),'utf8'));
+function genV2(k){return JSON.parse(JSON.stringify(V2[k]));}
 // Programul de sală, 4 zile, cum îl făcea aplicația înainte de corecturi: a doua genuflexiune marți, tracțiunile ca accesoriu
 // joi (două trageri de sus în aceeași zi), ramatul cu gantere vineri. Fără `meta.gen`.
 function oldGym4(){
-  var p=gen();delete p.meta.gen;
+  var p=genV2('sala4');delete p.meta.gen;
   function put(k,from,to,target){var l=p.exercises[k].list,i=names(p,k).indexOf(from);if(i<0)throw new Error('lipsește '+from+' în '+k+': '+names(p,k).join(' | '));var e=G.byName(to);l[i]={star:l[i].star,name:e.name,sets:l[i].sets,target:target||l[i].target,exId:e.id,risky:!!e.risky};}
   put('marti','Leg curl ȘEZÂND la aparat','Goblet squat','10–12');
   put('vineri','Ramat la cablu șezând (seated row)','Ramat gantere sprijinit pe bancă înclinată');
@@ -112,21 +115,21 @@ function rowsFor(p,days,now,weeks,reps){
         if(seen[e.name])dup.push(e.name);seen[e.name]=k;
         var d=exDbOf(e.name);if(d&&d.pattern==='pull'&&d.sub)(subs[k]=subs[k]||[]).push(d.sub);
       });});
-      return {dup:dup,subs:subs,marti:exercises.marti.list.map(function(e){return e.name;}),gen:customMeta&&customMeta.gen,card:!!progUpdCandidate()};
+      return {dup:dup,subs:subs,marti:exercises.marti.list.map(function(e){return e.name;}),vineri:exercises.vineri.list.map(function(e){return e.name;}),gen:customMeta&&customMeta.gen,card:!!progUpdCandidate()};
     });
     assert(st.dup.length===0,'niciun exercițiu în două zile',st.dup);
-    assert(st.marti.indexOf('Leg curl ȘEZÂND la aparat')>=0&&st.marti.indexOf('Goblet squat')<0,'marți: spatele coapsei în locul celei de-a doua genuflexiuni',st.marti);
-    assert((st.subs.joi||[]).join()==='v,h','joi: o tragere de sus și una spre tine',st.subs);
-    assert(st.gen===2&&!st.card,'programul nou e la zi: nicio propunere',st);
-    var f=await fisa(page,'Leg curl ȘEZÂND la aparat','marti');
+    assert(st.marti.indexOf('Îndreptări românești cu gantere')>=0&&st.vineri.indexOf('Leg curl ȘEZÂND la aparat')>=0&&st.marti.indexOf('Goblet squat')<0,'spatele coapsei: marți din șold, vineri îndoind genunchiul',st);
+    assert((st.subs.luni||[]).join()==='v'&&(st.subs.joi||[]).join()==='h','spatele de două ori: luni de sus, joi spre tine',st.subs);
+    assert(st.gen===3&&!st.card,'programul nou e la zi: nicio propunere',st);
+    var f=await fisa(page,'Leg curl ȘEZÂND la aparat','vineri');
     // v203: rubrica se numește „De ce acesta” și o are orice exercițiu din plan; rostul din program vine primul
     assert(f.toUpperCase().indexOf(L('De ce acesta','Why this one').toUpperCase())>=0,'fișa: „De ce acesta”',f.slice(0,400));
-    assert(f.indexOf(L('A doua zi de picioare are un exercițiu pentru spatele coapsei, nu încă o genuflexiune','The second leg day has an exercise for the back of the thigh, not one more squat'))>=0,'fișa leg curl-ului spune de ce e acolo',f.slice(0,600));
+    assert(f.indexOf(L('Spatele coapsei e lucrat în două feluri pe săptămână','The back of the thigh is worked in two ways each week'))>=0,'fișa leg curl-ului spune de ce e acolo',f.slice(0,600));
     noRo(f,'fișa leg curl-ului',en);
     await shot(page,lang+'-1-fisa-leg-curl');
     f=await fisa(page,'Ramat gantere sprijinit pe bancă înclinată','joi');
     assert(f.indexOf(L('Asta e cea spre tine: lucrează mai mult mijlocul spatelui.','This is the one toward you: it works the middle of the back more.'))>=0,'fișa ramatului: tragerea spre tine',f.slice(0,600));
-    f=await fisa(page,'Tracțiuni la helcometru (lat pulldown)','joi');
+    f=await fisa(page,'Tracțiuni la helcometru (lat pulldown)','luni');
     assert(f.indexOf(L('Asta e cea de sus: lucrează mai mult spatele lat.','This is the one from above: it works the lats more.'))>=0,'fișa helcometrului: tragerea de sus',f.slice(0,600));
     f=await fisa(page,'Squat cu bara (back squat)','marti');
     // v203: exercițiile fără un rost anume în program au tot „De ce acesta”, doar cu ce câștigi cu ele
@@ -140,10 +143,10 @@ function rowsFor(p,days,now,weeks,reps){
       return {alts:o.alts.map(function(a){return a.name;}),clash:o.alts.filter(function(a){return other[a.name];}).map(function(a){return a.name;}),elsewhere:(o.elsewhere||[]).map(function(x){return x.ex.name+'@'+x.dk;})};
     });
     assert(sw.alts.length>0&&sw.clash.length===0,'variantele nu oferă ce e deja în altă zi',sw);
-    assert(sw.elsewhere.indexOf('Ramat la cablu șezând (seated row)@vineri')>=0,'… și știu unde e fiecare',sw.elsewhere);
+    assert(sw.elsewhere.indexOf('Tracțiuni la helcometru (lat pulldown)@luni')>=0,'… și știu unde e fiecare',sw.elsewhere);
     await page.evaluate(function(){planSt.swapAll=false;planExSheet('joi',encodeURIComponent('Ramat gantere sprijinit pe bancă înclinată'),1);});
     var sh=await txt(page,'#aziSheet');
-    assert(sh.indexOf(L('Nu apar aici:','Not shown here:'))>=0&&sh.indexOf(L('Ramat la cablu, așezat (îl ai vineri)','(you have it on Friday)'))>=0,'foaia spune ce lipsește și în ce zi e',sh.slice(-500));
+    assert(sh.indexOf(L('Nu apar aici:','Not shown here:'))>=0&&sh.indexOf(L('Tracțiuni la helcometru (îl ai luni)','(you have it on Monday)'))>=0,'foaia spune ce lipsește și în ce zi e',sh.slice(-500));
     assert(sh.indexOf(L('Un exercițiu stă într-o singură zi pe săptămână, ca antrenorul să-i poată urmări creșterea fără să amestece două ținte.','An exercise sits on a single day of the week, so the coach can track its progress without mixing two targets.'))>=0,'… și de ce',sh.slice(-400));
     noRo(sh,'foaia cu variante',en);
     await page.evaluate(function(){var n=document.querySelectorAll('#aziSheetBody .rb-pnote');if(n.length)n[n.length-1].scrollIntoView({block:'end'});});
@@ -151,14 +154,14 @@ function rowsFor(p,days,now,weeks,reps){
     await closeAll(page);
 
     // tracțiunile puse în locul helcometrului: ținta lor, 5–10, cu explicația
-    await page.evaluate(function(){planSt.swapAll=false;planExSheet('joi',encodeURIComponent('Tracțiuni la helcometru (lat pulldown)'),1);});
+    await page.evaluate(function(){planSt.swapAll=false;planExSheet('luni',encodeURIComponent('Tracțiuni la helcometru (lat pulldown)'),1);});
     sh=await txt(page,'#aziSheet');
-    assert(/Tracțiuni la bară|Pull-ups/.test(sh)&&/4 × 5–10/.test(sh),'varianta „Tracțiuni la bară” arată 4 × 5–10',sh.slice(0,700));
-    await page.evaluate(function(){planSwap('joi',encodeURIComponent('Tracțiuni la helcometru (lat pulldown)'),'bw_tractiuni');});
+    assert(/Tracțiuni la bară|Pull-ups/.test(sh)&&/3 × 5–10/.test(sh),'varianta „Tracțiuni la bară” arată 3 × 5–10',sh.slice(0,700));
+    await page.evaluate(function(){planSwap('luni',encodeURIComponent('Tracțiuni la helcometru (lat pulldown)'),'bw_tractiuni');});
     await ready(page);
-    var tg=await page.evaluate(function(){var e=exercises.joi.list.filter(function(x){return x.name==='Tracțiuni la bară';})[0];return e?e.sets+'×'+e.target+'|'+e.slotTarget:null;});
-    assert(tg==='4×5–10|8–12','după înlocuire, tracțiunile au ținta lor (iar locul își ține minte intervalul)',tg);
-    f=await fisa(page,'Tracțiuni la bară','joi');
+    var tg=await page.evaluate(function(){var e=exercises.luni.list.filter(function(x){return x.name==='Tracțiuni la bară';})[0];return e?e.sets+'×'+e.target+'|'+e.slotTarget:null;});
+    assert(tg==='3×5–10|8–12','după înlocuire, tracțiunile au ținta lor (iar locul își ține minte intervalul)',tg);
+    f=await fisa(page,'Tracțiuni la bară','luni');
     assert(f.indexOf(L('Ținta e mai scurtă decât la alte exerciții: îți ridici tot corpul, deci e greu de la prima repetare.','The target is shorter than for other exercises: you lift your whole body, so it is hard from the first rep.'))>=0,'fișa tracțiunilor spune de ce 5–10',f.slice(0,500));
     noRo(f,'fișa tracțiunilor',en);
     await shot(page,lang+'-3-fisa-tractiuni');
@@ -202,22 +205,20 @@ function rowsFor(p,days,now,weeks,reps){
     var oldRows=rowsFor(pOld,DAYS[4],NOW,7);
     page=await open({prog:pOld,lang:lang,rows:oldRows});
     var azi=await txt(page,'#azi-content');
-    assert(azi.indexOf(L('Programul tău poate fi adus la zi.','Your program can be brought up to date.'))>=0,'Azi: cartonașul propunerii',azi.slice(0,700));
-    assert(azi.indexOf(L('Pentru ciclul nou am 3 potriviri, fără niciun exercițiu în plus.','For the new cycle I have 3 adjustments, with no extra exercise.'))>=0,'… cu numărul de potriviri și fără exerciții în plus',azi.slice(0,700));
+    assert(azi.indexOf(L('Planul tău poate fi mai bine împărțit.','Your plan can be better balanced.'))>=0,'Azi: cartonașul propunerii',azi.slice(0,700));
+    assert(azi.replace(/\s+/g,' ').indexOf(L('o singură zi pe săptămână: coapsele, spatele coapsei.','just one day a week: the thighs, the back of the thigh.'))>=0,'… cu mușchii care primesc prea puțin',azi.slice(0,700));
     assert(!/stă pe loc de 6 săptămâni|stau pe loc de 6 săptămâni|in place for 6 weeks/.test(azi),'cât e de hotărât programul, cartonașul accesoriilor nu apare',azi.slice(0,500));
     noRo(azi,'ecranul Azi',en);
     await shot(page,lang+'-6-azi-cartonas');
     await page.evaluate(function(){progUpdOpen();});
     sh=await txt(page,'#aziSheet');
-    var up=sh.toUpperCase();
-    assert(up.indexOf(L('MARȚI · PICIOARE','TUESDAY · LEGS'))>=0&&up.indexOf(L('JOI · SPATE / BICEPS','THURSDAY · BACK / BICEPS'))>=0&&up.indexOf(L('VINERI · TOT CORPUL','FRIDAY · FULL BODY'))>=0,'foaia: cele trei zile care se schimbă',sh.slice(0,500));
-    assert(up.indexOf(L('LUNI ·','MONDAY ·'))<0,'… fără ziua care rămâne la fel',sh.slice(0,300));
-    assert(sh.replace(/\s+/g,' ').indexOf(L('în locul lui Genuflexiuni cu ganteră · pentru spatele coapsei','instead of Goblet squat · for the back of the thigh'))>=0,'marți: leg curl în locul celei de-a doua genuflexiuni, cu motivul',sh.slice(0,600));
-    assert(sh.replace(/\s+/g,' ').indexOf(L('în locul lui Tracțiuni la bară · alt fel de tragere','instead of Pull-ups · a different kind of pull'))>=0,'joi: ramat în locul tracțiunilor, cu motivul',sh.slice(0,900));
-    assert(sh.replace(/\s+/g,' ').indexOf(L('(pe care îl ai joi)','(which you have on Thursday)'))>=0,'vineri: alt ramat, fiindcă cel vechi e acum joi',sh.slice(0,1200));
-    assert(sh.indexOf(L('Spatele primește în fiecare săptămână și o tragere de sus, și una spre tine: lucrează părți diferite ale lui.','Every week your back gets both a pull from above and a pull toward you: they work different parts of it.'))>=0&&
-      sh.indexOf(L('Spatele coapsei era lucrat puțin: genuflexiunile aproape că nu-l ating.','The back of the thigh was getting little work: squats barely touch it.'))>=0&&
-      sh.indexOf(L('Un exercițiu stă într-o singură zi pe săptămână','An exercise sits on a single day of the week'))>=0,'„De ce”: câte o propoziție pentru fiecare motiv',sh.slice(-900));
+    var one1=sh.replace(/\s+/g,' '),up=one1.toUpperCase();
+    assert(up.indexOf(L('MUȘCHII MARI, PE SĂPTĂMÂNĂ','THE BIG MUSCLES, PER WEEK'))>=0&&one1.indexOf(L('Un antrenament cam 45 de minute cam 35 de minute','One workout about 45 minutes about 35 minutes'))>=0,'foaia: mușchii mari și durata, înainte și după',one1.slice(0,900));
+    var cmp=await page.evaluate(function(){var o={};document.querySelectorAll('#aziSheet .rb-cmp>div').forEach(function(d){var s=d.querySelectorAll('span');if(s.length>2&&d.querySelector('b'))o[d.querySelector('b').textContent]=d.lastChild.innerText.replace(/\s+/g,' ');});return o;});
+    assert(Object.keys(cmp).length===5&&Object.keys(cmp).every(function(k){return /\d/.test(cmp[k])&&(en?/2 days/:/2 zile/).test(cmp[k]);}),'planul nou: fiecare mușchi mare în două zile',cmp);
+    assert(up.indexOf(L('LUNI · PARTEA DE SUS A','MONDAY · UPPER A'))>=0&&up.indexOf(L('VINERI · PARTEA DE JOS B','FRIDAY · LOWER B'))>=0,'… și planul întreg, pe zile',one1.slice(600,1600));
+    assert(one1.indexOf(L('nou în planul tău','new in your plan'))>=0&&up.indexOf(L('NU MAI SUNT ÎN PLAN','NO LONGER IN THE PLAN'))>=0&&/Goblet squat|Genuflexiuni cu ganteră/.test(one1),'ce e nou și ce iese',one1.slice(-1300));
+    assert(one1.indexOf(L('Seturile vin acum din obiectivul tău','The sets now come from your goal'))>=0&&one1.indexOf('ACSM 2026')>=0,'motivele, cu sursa',one1.slice(0,1200));
     assert(sh.indexOf(L('Te poți întoarce 48 de ore, din Plan, cu „M-am răzgândit”.','You can go back for 48 hours, from Plan, with “I changed my mind”.'))>=0,'spune că te poți întoarce',sh.slice(-300));
     var btn=await page.evaluate(function(){return document.querySelectorAll('#aziSheet .rb-primary').length;});
     assert(btn===1,'un singur buton plin în foaie',btn);
@@ -233,22 +234,22 @@ function rowsFor(p,days,now,weeks,reps){
     var keep=await page.evaluate(function(){var p=JSON.parse(localStorage.getItem('custom_program'));return {gen:p.meta.gen||null,marti:p.exercises.marti.list.map(function(e){return e.name;}),dm:localStorage.getItem('prog_update_dismiss'),card:!!progUpdCandidate()};});
     assert(keep.gen===null&&keep.marti.indexOf('Goblet squat')>=0&&!keep.card&&/^2027-01-31$/.test(keep.dm||''),'programul a rămas neschimbat, propunerea e amânată 8 săptămâni',keep);
     azi=await txt(page,'#azi-content');
-    assert(azi.indexOf(L('Programul tău poate fi adus la zi.','Your program can be brought up to date.'))<0,'cartonașul nu mai apare',azi.slice(0,300));
+    assert(azi.indexOf(L('Planul tău poate fi mai bine împărțit.','Your plan can be better balanced.'))<0,'cartonașul nu mai apare',azi.slice(0,300));
 
     // din Plan: rândul propunerii → „Trec pe programul adus la zi” → „M-am răzgândit”
     await page.evaluate(function(){localStorage.removeItem('prog_update_dismiss');showTab('program');planSt.view='main';initProgram();});
     var plan=await txt(page,'#tab-program');
-    assert(plan.indexOf(L('Programul adus la zi','The updated program'))>=0&&plan.indexOf(L('3 potriviri, niciun exercițiu în plus','3 adjustments, no extra exercise'))>=0,'Plan: rândul „Programul adus la zi”',plan.slice(0,600));
+    assert(plan.indexOf(L('Planul nou','The new plan'))>=0&&plan.indexOf(L('făcut după studiile de acum','built on current studies'))>=0,'Plan: rândul „Planul nou”',plan.slice(0,600));
     noRo(plan,'Planul',en);
     await shot(page,lang+'-9-plan-propunere');
     await page.evaluate(function(){progUpdOpen();});await page.clock.runFor(300);
     await page.evaluate(function(){progUpdAccept();});
     await ready(page);
     var aft=await page.evaluate(function(){var p=JSON.parse(localStorage.getItem('custom_program'));return {gen:p.meta.gen,marti:exercises.marti.list.map(function(e){return e.name;}),joi:exercises.joi.list.map(function(e){return e.name;}),vineri:exercises.vineri.list.map(function(e){return e.name;}),card:!!progUpdCandidate(),undo:!!localStorage.getItem('plan_undo'),rows:loadStore().rows.length,tab:curTabName};});
-    assert(aft.gen===2&&aft.marti.indexOf('Leg curl ȘEZÂND la aparat')>=0&&aft.joi.indexOf('Tracțiuni la bară')<0&&aft.vineri.indexOf('Ramat la cablu șezând (seated row)')>=0,'programul e cel adus la zi',aft);
+    assert(aft.gen===3&&aft.vineri.indexOf('Leg curl ȘEZÂND la aparat')>=0&&aft.joi.indexOf('Tracțiuni la bară')<0&&aft.joi.indexOf('Ramat gantere sprijinit pe bancă înclinată')>=0,'programul e cel adus la zi',aft);
     assert(!aft.card&&aft.undo&&aft.rows===oldRows.length,'propunerea a plecat, se poate întoarce, jurnalul e neatins',aft);
     plan=await txt(page,'#tab-program');
-    assert(plan.indexOf(L('Program adus la zi: 3 potriviri, niciun exercițiu în plus. Ce ai notat până acum rămâne.','Program updated: 3 adjustments, no extra exercise. Everything you logged so far stays.'))>=0,'Plan: antrenorul spune ce a făcut',plan.slice(0,500));
+    assert(plan.indexOf(L('Ai planul nou, făcut după studiile de acum. Ce ai notat până acum rămâne.','You have the new plan, built on current studies. Everything you logged so far stays.'))>=0,'Plan: antrenorul spune ce a făcut',plan.slice(0,500));
     assert(plan.indexOf(L('M-am răzgândit','I changed my mind'))>=0,'… cu „M-am răzgândit”',plan.slice(0,500));
     noRo(plan,'Planul după schimbare',en);
     await shot(page,lang+'-10-plan-dupa');
@@ -275,8 +276,8 @@ function rowsFor(p,days,now,weeks,reps){
       await page._ctx.close();
 
       // două înlocuiri făcute de om: una mai are sens (luni), una nu (ramatul de vineri pleacă din zi)
-      var first=names(pOld,'luni')[names(pOld,'luni').length-1];
-      var sws={};sws['vineri|Ramat gantere sprijinit pe bancă înclinată']='db_ramat_un_brat';
+      var first=names(pOld,'luni')[0]; // împinsul de luni: rămâne și în planul nou, deci și înlocuirea lui
+      var sws={};sws['vineri|Ramat gantere sprijinit pe bancă înclinată']='db_ramat_un_brat'; // de vineri ramatul pleacă
       page=await open({prog:pOld,rows:oldRows});
       var alt=await page.evaluate(function(n){var o=swapOptions(n,'luni',99);return o&&o.alts.length?o.alts[0].id:null;},first);
       await page._ctx.close();
@@ -286,11 +287,9 @@ function rowsFor(p,days,now,weeks,reps){
       var cs=await page.evaluate(function(){var c=progUpdCandidate();return c?{swaps:c.swaps,dropped:c.dropped.map(function(x){return x.orig;}),n:progUpdCount(c.diff),days:c.diff.days.map(function(d){return d.key+':'+d.changes.map(function(x){return x.name+'<'+(x.old||'');}).join(';');})}:null;});
       assert(cs&&cs.swaps['luni|'+first]===alt&&Object.keys(cs.swaps).length===1,'înlocuirea de luni rămâne',cs);
       assert(cs&&cs.dropped.join()==='Ramat gantere sprijinit pe bancă înclinată','cea de vineri nu se mai potrivește',cs&&cs.dropped);
-      assert(cs&&cs.days.filter(function(d){return d.indexOf('luni:')===0;}).length===0,'ziua cu înlocuirea păstrată nu apare ca schimbată',cs&&cs.days);
       await page.evaluate(function(){progUpdOpen();});
       sh=await txt(page,'#aziSheet');
       assert(sh.indexOf('Una dintre înlocuirile făcute de tine nu se mai potrivește cu programul nou. Celelalte rămân.')>=0,'foaia spune că una dintre înlocuiri nu se mai potrivește',sh.slice(-700));
-      assert(sh.replace(/\s+/g,' ').indexOf('în locul lui Ramat un braț sprijinit pe bancă')>=0,'… și arată schimbarea față de ce vede omul acum',sh.slice(0,1200));
       await page.evaluate(function(){progUpdAccept();});
       await ready(page);
       var kept=await page.evaluate(function(){return {sw:JSON.parse(localStorage.getItem('exercise_swaps')||'{}'),luni:exercises.luni.list.map(function(e){return e.name;})};});
@@ -299,7 +298,7 @@ function rowsFor(p,days,now,weeks,reps){
       await page._ctx.close();
 
       // 5 zile la sală, cum era înainte: picioarele marți și spatele miercuri (apoi iar spatele joi), tracțiunile ca exercițiu de bază joi
-      var p5=gen({days:5});delete p5.meta.gen;
+      var p5=genV2('sala5');delete p5.meta.gen;
       var tmp=p5.exercises.marti;p5.exercises.marti=p5.exercises.miercuri;p5.exercises.miercuri=tmp;
       (function(){var l=p5.exercises.joi.list,i=names(p5,'joi').indexOf('Ramat gantere sprijinit pe bancă înclinată');if(i<0)throw new Error('joi: '+names(p5,'joi').join(' | '));var e=G.byName('Tracțiuni la bară');l[i]={star:l[i].star,name:e.name,sets:l[i].sets,target:'8–12',exId:e.id,risky:false};})();
       (function(){var l=p5.exercises.miercuri.list,i=names(p5,'miercuri').indexOf('Ramat la cablu șezând (seated row)');if(i<0)throw new Error('miercuri: '+names(p5,'miercuri').join(' | '));var e=G.byName('Ramat gantere sprijinit pe bancă înclinată');l[i]={star:l[i].star,name:e.name,sets:l[i].sets,target:l[i].target,exId:e.id,risky:false};})();
@@ -308,16 +307,12 @@ function rowsFor(p,days,now,weeks,reps){
       await page.evaluate(function(){progUpdOpen();});
       sh=await txt(page,'#aziSheet');
       var one=sh.replace(/\s+/g,' '),upp=one.toUpperCase();
-      assert(upp.indexOf('MARȚI · SPATE / BICEPS ERA MIERCURI')>=0&&upp.indexOf('MIERCURI · PICIOARE ERA MARȚI')>=0,'5 zile: foaia spune ce zi s-a mutat și de unde',one.slice(0,500));
-      assert(one.indexOf('Aceleași exerciții, în altă zi.')>=0,'ziua mutată fără alte schimbări o spune simplu',one.slice(0,700));
-      assert(one.indexOf('Același număr de zile, aceeași durată, niciun exercițiu în plus. Uite ce s-ar schimba.')>=0,'începutul foii: același număr de zile (nu „aceleași zile”)',one.slice(0,300));
-      assert(one.indexOf('Zilele s-au reașezat ca aceiași mușchi să nu fie lucrați greu două zile la rând: au nevoie de cam două zile ca să-și revină.')>=0,'… cu motivul reașezării',one.slice(-900));
-      assert(one.indexOf('în locul lui Tracțiuni la bară · alt fel de tragere')>=0,'joi: ramat în locul tracțiunilor',one.slice(0,1500));
+      assert(upp.indexOf('MARȚI · TRAS')>=0&&upp.indexOf('MIERCURI · PICIOARE')>=0&&one.indexOf('Mușchii lor primesc destule seturi de la exercițiile rămase.')>=0,'5 zile: planul nou, pe zile, și ce iese',one.slice(0,1500));
       await shot(page,'ro-12-foaia-5-zile');
       await page.evaluate(function(){progUpdAccept();});
       await ready(page);
       var a5=await page.evaluate(function(){return {marti:exercises.marti.label,mie:exercises.miercuri.label,plans:Object.keys(JSON.parse(localStorage.getItem('week_plans')||'{}')).join(),gen:customMeta.gen};});
-      assert(a5.gen===2&&/Spate/.test(a5.marti)&&/Picioare/.test(a5.mie),'după schimbare: spatele marți, picioarele miercuri',a5);
+      assert(a5.gen===3&&/Pull/.test(a5.marti)&&/Legs/.test(a5.mie),'după schimbare: spatele marți, picioarele miercuri',a5);
       assert(a5.plans==='2026-11-23','săptămâna de acum, aranjată de mână pe zilele vechi, se ia de la capăt; cele trecute rămân',a5.plans);
       assert(page._errors.length===0,'fără erori JS',page._errors);
       await page._ctx.close();
@@ -327,7 +322,7 @@ function rowsFor(p,days,now,weeks,reps){
       var chk=gen({equipment:'home_min',days:3,experience:'incepator'});delete pSame.meta.gen;
       page=await open({prog:pSame,days:DAYS[3],rows:rowsFor(pSame,DAYS[3],NOW,7)});
       var same=await page.evaluate(function(){var c=progUpdCandidate(),p=JSON.parse(localStorage.getItem('custom_program'));return {card:!!c,gen:p.meta.gen,ex:JSON.stringify(p.exercises)};});
-      assert(!same.card&&same.gen===2&&same.ex===JSON.stringify(chk.exercises),'programul identic: fără cartonaș, doar însemnat; exercițiile neatinse',{card:same.card,gen:same.gen});
+      assert(!same.card&&same.gen===3&&same.ex===JSON.stringify(chk.exercises),'programul identic: fără cartonaș, doar însemnat; exercițiile neatinse',{card:same.card,gen:same.gen});
       azi=await txt(page,'#azi-content');
       assert(azi.indexOf('Programul tău poate fi adus la zi.')<0,'… și nimic pe Azi',azi.slice(0,300));
       await page._ctx.close();
@@ -357,8 +352,8 @@ function rowsFor(p,days,now,weeks,reps){
     assert(!ow.custom&&!ow.card,'programul ownerului nu primește nicio propunere',ow);
     assert(ow.list===19,'… și are aceleași 19 exerciții',ow.list);
     assert(ow.halves&&ow.halves.length===1&&ow.halves[0].name==='Pullover cu ganteră pe bancă plată','pulloverul e singurul exercițiu împărțit',ow.halves);
-    // spate: ramat cu bara 3 + pullover 3×½ + ramat un braț 3 + ½ din îndreptările românești = 9 · piept: 3 + 3 + 3 + pullover 1,5
-    assert(ow.spate===9&&ow.piept===10.5,'pe mușchi: pulloverul dă 1,5 la spate și 1,5 la piept',ow.all);
+    // spate: ramat cu bara 3 + pullover 3×½ + ramat un braț 3 = 7,5 (îndreptările numără la spatele coapsei și la fesieri) · piept: 3 + 3 + 3 + pullover 1,5
+    assert(ow.spate===7.5&&ow.piept===10.5,'pe mușchi: pulloverul dă 1,5 la spate și 1,5 la piept',ow.all);
     // raportul tras / împins rămâne cum era (pulloverul = o tragere întreagă): programul ownerului nu ajunge „sub 1:1” din senin
     assert(ow.pull===12&&ow.push===12,'tras / împins neschimbat: 12 la 12',{pull:ow.pull,push:ow.push});
     var vp=await txt(page,'#volumePanel');

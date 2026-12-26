@@ -295,7 +295,8 @@ var SHEETS=[
       await page.evaluate(function(){var b=[].filter.call(document.querySelectorAll('#aziSheet .rb-opt'),function(b){return /planAltView/.test(b.getAttribute('onclick')||'');});b[b.length-1].click();});await settle();
       await tap('#aziSheet .rb-textbtn',T(['Înapoi la variante','Back to the options'],EN));
       var v3=await S();assert(v3.open&&v3.ttl===v0.ttl&&near(v3.y,v0.y),'„Înapoi la variante”: în listă, unde erai',[v3,v0.y]);
-      // Cum se face → Ghidul → × → înapoi în foaia exercițiului
+      // Cum se face → Ghidul → × → înapoi în foaia exercițiului (lista de variante are foaia ei de la v241)
+      await page.evaluate(function(){var dk=schedule.filter(function(s){return exercises[s.exDay]&&exercises[s.exDay].list.length&&exercises[s.exDay].list[0].star;})[0].exDay;closeAziSheet(true);planExSheet(dk,encKey(exercises[dk].list[0].name));});await settle();
       await page.evaluate(function(){document.querySelector('#aziSheet .modal-content').scrollTop=0;});await settle();
       await page.evaluate(function(){var b=[].filter.call(document.querySelectorAll('#aziSheet .rb-opt'),function(b){return /aziToGuide/.test(b.getAttribute('onclick')||'');})[0];b.click();});await settle();
       var g1=await S();assert(g1.guide&&!g1.open,'„Cum se face” deschide Ghidul',g1);

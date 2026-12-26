@@ -72,7 +72,7 @@ var NOW='2026-12-10T14:00:00'; // joi, zi fără antrenament la planul de luni /
   // Un program făcut din lista de lucruri de acasă (sau pentru sală), plus ce mai vrea testul
   async function plan(page,list,o){
     await reloads(page,function(a){
-      var prof=Object.assign({sex:'F',age:42,height:168,weight:70,experience:'incepator',days:3,goal:'fit',emphasis:'echilibrat',morningRoutine:false},a.list?ProgramGenerator.homeProfile(a.list):{equipment:'gym'});
+      var prof=Object.assign({sex:'F',age:42,height:168,weight:70,experience:a.o.exp||'incepator',days:3,goal:'fit',emphasis:'echilibrat',morningRoutine:false},a.list?ProgramGenerator.homeProfile(a.list):{equipment:'gym'});
       if(a.o.kb)prof.kbMin=a.o.kb[0];
       var res=ProgramGenerator.generateProgram(prof);res.meta.generatedAt='2026-11-30T08:00:00Z';
       if(a.o.noHome){delete prof.home;}
@@ -121,10 +121,10 @@ var NOW='2026-12-10T14:00:00'; // joi, zi fără antrenament la planul de luni /
   async function benzi(li){
     var lang=['ro','en'][li],en=lang==='en',L=function(r,e){return en?e:r;};
     section('['+lang+'] benzile');
-    var p=await open({lang:lang,w:360,h:640,mode:en?'dark':'light'});await plan(p,['elastic'],{});
+    var p=await open({lang:lang,w:360,h:640,mode:en?'dark':'light'});await plan(p,['elastic'],{exp:'intermediar'});
     var nm=await p.evaluate(function(){var l=exercises[schedule[4].exDay].list,e=l.filter(function(e){return isBandEx(e.name);})[0];return {n:e.name,i:l.indexOf(e),s:e.sets};});
     var rows=[];['30.11.2026','02.12.2026','04.12.2026'].forEach(function(d,k){for(var n=1;n<=nm.s;n++)rows.push(B(d,n,nm.n,k<2?1:2,k<2?20+k:12));});
-    await plan(p,['elastic'],{rows:rows});await p.clock.setSystemTime(new Date('2026-12-11T18:00:00'));await reloads(p,function(){location.reload();});
+    await plan(p,['elastic'],{exp:'intermediar',rows:rows});await p.clock.setSystemTime(new Date('2026-12-11T18:00:00'));await reloads(p,function(){location.reload();});
     await p.evaluate(function(i){openSession(i);},nm.i);var t=await txt(p,'#sesiune-content');
     assert(await p.evaluate(function(){return bandCur(sessList()[sessionExIdx].name)===2&&document.querySelectorAll('.rb-bands button.on').length===1&&document.querySelector('.rb-bands .on').textContent==='2';}),'pornește de la banda ultimei dăți',t);
     assert(t.indexOf(L('12 repetări','12 reps'))>=0&&!/20 rep|21 rep/.test(t)&&t.indexOf('kg')<0,'„Ultima dată” și ținta: din dățile cu banda 2, fără kilograme',t);

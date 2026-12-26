@@ -101,7 +101,7 @@ var NOW='2026-12-10T14:00:00'; // joi, zi fără antrenament la planul de luni /
     await p.evaluate(function(){obNext();});t=await txt(p,'#wizardContent');
     assert(t.indexOf(L('Kettlebellul tău, în kg','Your kettlebell, in kg'))>=0&&!/discuri|plates/i.test(t),'întreabă doar de kettlebell',t);
     await p.evaluate(function(){obGxKb(12);});await tidy(p,'greutățile kettlebellului','#wizardContent',en);await shot(p,lang+'-2-kg');
-    await p.evaluate(function(){obNext();obNext();obSet('exp','incepator');});await p.clock.runFor(400);await p.evaluate(function(){obSet('time',0);});await p.clock.runFor(2500);
+    await p.evaluate(function(){obNext();obNext();obSet('exp','incepator');obNext();});await p.clock.runFor(400);await p.evaluate(function(){obSet('time',0);});await p.clock.runFor(2500);
     t=await txt(p,'#wizardContent');assert(t.indexOf(L('Exercițiile folosesc doar ce ai: kettlebell și greutatea corpului. În zilele de pauză: bicicletă.','The exercises use only what you have: kettlebell and your body weight. On rest days: bike.'))>=0,'„Planul tău” spune ce folosește',t);
     await tidy(p,'„Planul tău”','#wizardContent',en);await shot(p,lang+'-3-planul');
     await reloads(p,function(){obDone();});

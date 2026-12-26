@@ -34,12 +34,14 @@ var LAT='Ridicări laterale cu gantere',TRI='Extensii triceps deasupra capului l
     await page.evaluate(function(a){
       localStorage.clear();
       localStorage.setItem('user_profile',JSON.stringify(a.p));
-      localStorage.setItem('custom_program',JSON.stringify(ProgramGenerator.generateProgram(a.p)));
+      var pr=ProgramGenerator.generateProgram(a.p),ln=pr.exercises.luni.list; // ridicările laterale (pe rând cu fiecare mână) în locul ultimului accesoriu
+      ln.splice(ln.length-2,2,{star:false,name:a.lat,sets:3,target:'12–15'},{star:false,name:a.tri,sets:3,target:'12–15'});
+      localStorage.setItem('custom_program',JSON.stringify(pr));
       localStorage.setItem('onboarding_done','1');
       localStorage.setItem('training_days',JSON.stringify({days:[0,1,2,3,4,5,6]}));
       localStorage.setItem('app_lang',a.lang);localStorage.setItem('app_mode',a.mode);
       localStorage.setItem('ask_rate','0');localStorage.setItem('kp_used','1');
-    },{p:GYM,lang:lang,mode:mode});
+    },{p:GYM,lang:lang,mode:mode,lat:LAT,tri:TRI});
     await page.reload();
     await page.waitForFunction(function(){return typeof sessList==='function'&&sessList().length>0;});
     // istoric pentru toate exercițiile de azi (graficul din pauză apare, nu e „prima dată”)

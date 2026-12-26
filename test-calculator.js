@@ -32,13 +32,15 @@ var HT='Hip thrust cu bara pe bancă plată',BP='Împins cu bara la bancă (benc
     await page.evaluate(function(a){
       localStorage.clear();
       var prog=ProgramGenerator.generateProgram(a.p);
+      // după hip thrust, împinsul cu bara: două exerciții cu discuri la rând
+      Object.keys(prog.exercises).forEach(function(k){var l=prog.exercises[k].list||[],i=l.findIndex(function(e){return e.name===a.ht;});if(i>=0)l.splice(i+1,1,{star:true,name:a.bp,sets:3,target:'8–12'});else prog.exercises[k].list=l.filter(function(e){return e.name!==a.bp;});});
       localStorage.setItem('user_profile',JSON.stringify(a.p));
       localStorage.setItem('custom_program',JSON.stringify(prog));
       localStorage.setItem('onboarding_done','1');
       localStorage.setItem('training_days',JSON.stringify({days:[0,1,2,3,4,5,6]}));
       localStorage.setItem('app_lang',a.lang);localStorage.setItem('app_mode',a.mode);
       localStorage.setItem('ask_rate','0');localStorage.setItem('kp_used','1');
-    },{p:GYM,lang:lang,mode:mode});
+    },{ht:HT,bp:BP,p:GYM,lang:lang,mode:mode});
     await page.reload();
     await page.waitForFunction(function(){return typeof sessList==='function'&&sessList().length>0;});
     // ședința trecută: hip thrust 80 kg, împins 62,5 kg

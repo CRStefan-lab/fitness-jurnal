@@ -40,9 +40,10 @@ var TYPES={js:'application/javascript',html:'text/html; charset=utf-8',json:'app
 
   // ── prima pornire, începător, formă și sănătate ──
   p=await first({},'fit');t=await p.t(OB);
-  assert(/3 din 5/.test(t)&&/Ai mai făcut antrenamente/.test(t),'întâi nivelul',t);
-  await p.evaluate(function(){obSet('exp','incepator');});t=await p.t(OB);
-  assert(/4 din 5/.test(t)&&/În ce zile poți\? Îți recomand 3 zile pe săptămână\. Două sunt minimul pentru sănătate \(OMS 2020\)/.test(t)&&/Exact cât îți recomand/.test(t),'recomandarea cu motivul ei',t);
+  assert(/3 din 6/.test(t)&&/Ai mai făcut antrenamente/.test(t),'întâi nivelul',t);
+  await p.evaluate(function(){obSet('exp','incepator');});t=await p.t(OB);assert(/4 din 6/.test(t)&&/E ceva ce nu poți face\?/.test(t),'apoi ce nu poate face',t);
+  await p.evaluate(function(){obNext();});t=await p.t(OB);
+  assert(/5 din 6/.test(t)&&/În ce zile poți\? Îți recomand 3 zile pe săptămână\. Două sunt minimul pentru sănătate \(OMS 2020\)/.test(t)&&/Exact cât îți recomand/.test(t),'recomandarea cu motivul ei',t);
   assert(await days(p)==='0,2,4','luni, miercuri, vineri sunt bifate');await p.shot('1-recomandarea');
   await p.evaluate(function(){obDay(2);});t=await p.t(OB);assert(/Două zile.*E minimul recomandat de OMS și e destul/.test(t)&&!/Las 3 zile/.test(t),'mai puține: merge',t);
   await p.evaluate(function(){obDay(0);});t=await p.t(OB);assert(/Alege măcar două zile: e minimul pentru sănătate/.test(t),'o zi: prea puțin',t);
@@ -50,29 +51,30 @@ var TYPES={js:'application/javascript',html:'text/html; charset=utf-8',json:'app
   assert(await days(p)==='0,1,2,3,4,5'&&/Șase zile.*Poți, dar după studii nu e mai bine: peste trei zile.*te ajută mai mult mersul/.test(t),'șase zile: nu e mai bine',t);
   assert(await p.evaluate(function(){return !document.querySelector('#wizardContent .rb-primary').disabled;}),'dar omul poate merge mai departe');await p.shot('2-sase-zile');
   // „Înapoi” și din nou: ce a ales omul rămâne
-  await p.evaluate(function(){obBack();obSet('exp','incepator');});assert(await days(p)==='0,1,2,3,4,5','alegerea lui rămâne la întoarcere');
+  await p.evaluate(function(){obBack();obBack();obSet('exp','incepator');obNext();});assert(await days(p)==='0,1,2,3,4,5','alegerea lui rămâne la întoarcere');
   await p.evaluate(function(){obDay(6);});t=await p.t(OB);assert(/Cel mult șase zile/.test(t)&&/Las 3 zile/.test(t),'șapte zile: nu, cu ieșirea la vedere',t);
   await p.evaluate(function(){[].filter.call(document.querySelectorAll('#wizardContent .rb-textbtn'),function(b){return /Las 3/.test(b.innerText);})[0].click();});
   assert(await days(p)==='0,2,4','„Las 3 zile” lasă luni, miercuri, vineri',await days(p));
   await p.evaluate(function(){obNext();obSet('time',0);});t=await p.t(OB);assert(/Gata\..*3 zile pe săptămână/.test(t),'planul pe 3 zile',t);await p.gata();
 
   // ── masă musculară: 3 la început, 4 după; alegerea nivelului schimbă zilele propuse cât omul nu le-a atins ──
-  p=await first({},'masa');await p.evaluate(function(){obSet('exp','intermediar');});t=await p.t(OB);
+  p=await first({},'masa');await p.evaluate(function(){obSet('exp','intermediar');obNext();});t=await p.t(OB);
   assert(/Îți recomand 4 zile.*10 seturi pe săptămână/.test(t)&&await days(p)==='0,1,3,4','intermediar, masă: 4 zile',t);await p.shot('3-masa');
-  await p.evaluate(function(){obDay(1);});t=await p.t(OB);assert(/Crești și așa, doar ceva mai încet/.test(t),'masă cu 3 zile: mai încet',t);await p.gata();
-  p=await first({},'masa');await p.evaluate(function(){obSet('exp','intermediar');obBack();obSet('exp','incepator');});t=await p.t(OB);assert(/Îți recomand 3 zile/.test(t)&&await days(p)==='0,2,4','începător, masă: 3 zile',t);await p.gata();
+  await p.evaluate(function(){obDay(1);});t=await p.t(OB);assert(/mușchii mari primesc destul, doar că antrenamentele sunt mai lungi/.test(t),'masă cu 3 zile: e bine și așa, cu ce pierzi',t);
+  await p.evaluate(function(){obDay(0);});t=await p.t(OB);assert(/Crești și așa, doar ceva mai încet/.test(t),'masă cu 2 zile: mai încet',t);await p.gata();
+  p=await first({},'masa');await p.evaluate(function(){obSet('exp','intermediar');obNext();obBack();obBack();obSet('exp','incepator');obNext();});t=await p.t(OB);assert(/Îți recomand 3 zile/.test(t)&&await days(p)==='0,2,4','începător, masă: 3 zile',t);await p.gata();
 
   // ── Plan → Obiectiv ──
   var goal=function(p,g){return p.evaluate(function(g){showTab('program');planGoalSheet();planSetGoal(g);},g);},SH='#aziSheet';
   var st=function(p){return p.evaluate(function(){return {g:nutGoal(),n:dayPlanCount(),d:getPermPlan().days.join(),pg:JSON.parse(localStorage.custom_program).meta.goal,sheet:document.getElementById('aziSheet').classList.contains('show')};});};
   var tap=async function(p,rx,load){await p.evaluate(function(r){[].filter.call(document.querySelectorAll('#aziSheet button, #tab-program button, .rb-undo'),function(b){return new RegExp(r).test(b.innerText);})[0].click();},rx);if(load){await p.waitForTimeout(500);await p.waitForFunction(function(){return typeof planGoalSheet==='function'&&document.readyState==='complete';});}await p.clock.runFor(1200);};
-  p=await open({days:[0,2,4],exp:'intermediar',goal:'fit'});await goal(p,'masa');t=await p.t(SH);
-  assert(/Câte zile pe săptămână\?.*Îți recomand 4 zile.*Trec pe 4 zile recomandat · luni, miercuri, vineri, sâmbătă Rămân la 3 zile crești și așa, doar ceva mai încet/.test(t),'masă: propune 4',t);
+  p=await open({days:[0,3],exp:'intermediar',goal:'fit'});await goal(p,'masa');t=await p.t(SH);
+  assert(/Câte zile pe săptămână\?.*Îți recomand 4 zile.*Trec pe 4 zile recomandat · luni, marți, joi, sâmbătă Rămân la 2 zile crești și așa, doar ceva mai încet/.test(t),'masă: propune 4',t);
   assert((await st(p)).g==='fit','până alegi, nimic nu se schimbă');await p.shot('4-obiectiv-masa');
-  await tap(p,'Trec pe 4',1);var s=await st(p);assert(s.g==='masa'&&s.pg==='masa'&&s.n===4&&s.d==='0,2,4,5','obiectivul și zilele s-au schimbat',s);
+  await tap(p,'Trec pe 4',1);var s=await st(p);assert(s.g==='masa'&&s.pg==='masa'&&s.n===4&&s.d==='0,1,3,5','obiectivul și zilele s-au schimbat',s);
   t=await p.t('body');assert(/Obiectiv nou: masă musculară\. Plan refăcut pe 4 zile/.test(t),'Planul spune ce s-a schimbat');
-  await tap(p,'răzgândit',1);s=await st(p);assert(s.g==='fit'&&s.n===3&&s.d==='0,2,4','„M-am răzgândit” întoarce tot',s);
-  await goal(p,'masa');await tap(p,'Rămân la 3',1);s=await st(p);assert(s.g==='masa'&&s.n===3,'„Rămân” schimbă doar obiectivul',s);await p.gata();
+  await tap(p,'răzgândit',1);s=await st(p);assert(s.g==='fit'&&s.n===2&&s.d==='0,3','„M-am răzgândit” întoarce tot',s);
+  await goal(p,'masa');await tap(p,'Rămân la 2',1);s=await st(p);assert(s.g==='masa'&&s.n===2,'„Rămân” schimbă doar obiectivul',s);await p.gata();
   p=await open({days:[0,2,4],exp:'incepator',goal:'fit'});await p.evaluate(function(){showTab('program');planGoalSheet();planSetGoal('slabit');});await p.waitForTimeout(500);await p.waitForFunction(function(){return typeof nutGoal==='function'&&document.readyState==='complete';});s=await st(p);
   assert(s.g==='slabit'&&s.n===3&&!s.sheet,'zilele se potrivesc: nicio întrebare',s);await p.gata();
   p=await open({days:[0,1,2,3,4,5],exp:'incepator',goal:'masa'});await goal(p,'fit');t=await p.t(SH);assert(/Trec pe 3 zile recomandat · luni, miercuri, vineri Rămân la 6 zile.*peste trei zile/.test(t),'6 zile: propune 3',t);
@@ -99,7 +101,7 @@ var TYPES={js:'application/javascript',html:'text/html; charset=utf-8',json:'app
     await p.evaluate(function(){obSt.days=[1,1,1,1,1,1,0];obRender();});await p.shot('6-'+c.slice(0,3).join('-'));
     await p.gata();
   }
-  p=await open({days:[0,2,4],exp:'intermediar',goal:'fit',lang:'en',w:320,h:568});await goal(p,'masa');t=await p.t(SH);assert(!RO.test(t)&&/Switch to 4 days recommended · Monday, Wednesday, Friday, Saturday/i.test(t),'engleza: foaia',t);await p.shot('7-en-foaia');
+  p=await open({days:[0,3],exp:'intermediar',goal:'fit',lang:'en',w:320,h:568});await goal(p,'masa');t=await p.t(SH);assert(!RO.test(t)&&/Switch to 4 days recommended · Monday, Tuesday, Thursday, Saturday/i.test(t),'engleza: foaia',t);await p.shot('7-en-foaia');
   await tap(p,'Switch to 4',1);t=await p.t('body');assert(/New goal: muscle gain\. Plan rebuilt for 4 days a week/.test(t),'engleza: mesajul',t.slice(0,500));await p.gata();
   await browser.close();
   console.log('\n'+pass+' PASS, '+fail+' FAIL');process.exit(fail?1:0);

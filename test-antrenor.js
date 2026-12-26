@@ -41,6 +41,8 @@ function rir(name,daysAgo,v){return {type:'rir',date:ro(daysAgo),day:'LUNI',exer
     await page.evaluate(function(o){
       localStorage.clear();
       var prog=ProgramGenerator.generateProgram(o.profile);
+      // un accesoriu mic, anume (antrenorul nu-l mai pune singur în programul de sală): regulile accesoriilor se verifică pe el
+      if(o.profile.equipment==='gym')prog.exercises.luni.list.push({star:false,name:'Ridicări laterale cu gantere',sets:3,target:'12–15'});
       localStorage.setItem('user_profile',JSON.stringify(o.profile));
       localStorage.setItem('custom_program',JSON.stringify(prog));
       localStorage.setItem('onboarding_done','1');

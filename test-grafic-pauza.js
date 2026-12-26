@@ -63,7 +63,7 @@ var CASES=[
         openSession(i);
         var e=sessList()[sessionExIdx];if(!setData[e.name])setData[e.name]={};
         // ca atingerea lui „Salvează”: sessSave salvează setul și desenează pauza
-        C.today.forEach(function(t,k){setData[e.name][k+1]={reps:t[1],kg:t[0],savedOnServer:false};sessSave();});
+        C.today.slice(0,e.sets-1).forEach(function(t,k){setData[e.name][k+1]={reps:t[1],kg:t[0],savedOnServer:false};sessSave();});
         if(!C.today.length)renderSession(sessionExIdx);
       },C);
       await page.waitForTimeout(400);

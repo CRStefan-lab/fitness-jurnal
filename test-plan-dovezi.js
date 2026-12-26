@@ -40,7 +40,7 @@ var RO=/[ăâîșț]/i;
   async function tap(page,root,t){var ok=await page.evaluate(function(a){var b=[].slice.call(document.querySelectorAll(a[0]+' button')).filter(function(x){return x.offsetParent&&!x.disabled&&x.innerText.replace(/\s+/g,' ').indexOf(a[1])>=0;})[0];if(b)b.click();return !!b;},[root,t]);assert(ok,'butonul „'+t+'”');await page.waitForTimeout(60);}
   async function reload(page,fn,arg){await Promise.all([page.waitForNavigation(),page.evaluate(fn,arg)]);await ready(page);}
   var state=function(page){return page.evaluate(function(){var o={g:nutGoal(),n:{},ex:{},lim:myLimits(),sw:getSwaps(),why:swapWhyGet(),undo:!!localStorage.getItem('plan_undo')};planWorkouts().forEach(function(k){o.ex[k]=exercises[k].list.map(function(e){return e.name+' '+e.sets;});});var a=Motor.audit(coverDays().map(coverEx),nutGoal(),coverExp());Motor.MUSCLES.forEach(function(m){o.n[m]=a.muscles[m].sets;});o.min=planMin();return o;});};
-  var over=function(page,sel){return page.evaluate(function(s){var o=[],W=innerWidth;[].forEach.call(document.querySelectorAll(s+' *'),function(e){var r=e.getBoundingClientRect();if(r.width&&r.right>W+1)o.push(e.className+':'+e.textContent.slice(0,30));});return o.slice(0,3);},sel);};
+  var over=function(page,sel){return page.evaluate(function(s){var o=[],W=innerWidth;[].forEach.call(document.querySelectorAll(s+' *'),function(e){if(e.ownerSVGElement)return;var r=e.getBoundingClientRect();if(r.width&&r.right>W+1)o.push(e.className+':'+e.textContent.slice(0,30));});return o.slice(0,3);},sel);};
   var p,r,t,a,b;
 
   // 1. Obiectivul reface planul; sănătate și scădere în greutate au același plan
@@ -66,17 +66,17 @@ var RO=/[ăâîșț]/i;
     await p.evaluate(function(){showTab('program');planGo('ex');planCoverSheet();});t=await sheet(p);
     assert(en?/I aim for about 6 sets/.test(t)&&!RO.test(t):/țintesc cam 6 seturi/.test(t),L+': foaia',t);
     assert(!(await over(p,'#aziSheet')).length,L+': încape',await over(p,'#aziSheet'));
-    assert((t.match(en?/on target|enough|trained|helps only/g:/la țintă|destul|lucrat|doar ca ajutor/g)||[]).length>=8,L+': verdict la fiecare mușchi',t);
+    assert((t.match(en?/on target|covered|trained|only helps/g:/la țintă|destul|lucrat|doar ca ajutor/g)||[]).length>=8,L+': verdict la fiecare mușchi',t);
     await shot(p,L+'-acopera');
-    // scot un exercițiu de spate: întâi „Eu l-aș păstra”, apoi abaterea și „Pun la loc”
-    r=await p.evaluate(function(){var o=null;planWorkouts().forEach(function(k){exercises[k].list.forEach(function(e){var b=exDbOf(e.name);if(!o&&b.pattern==='pull')o=[k,encKey(e.name),e.name];});});return o;});
+    // scot exercițiul pentru spatele coapsei: întâi „Eu l-aș păstra”, apoi abaterea și „Pun la loc”
+    r=await p.evaluate(function(){var o=null;planWorkouts().forEach(function(k){exercises[k].list.forEach(function(e){var b=exDbOf(e.name);if(!o&&b.pattern==='hinge')o=[k,encKey(e.name),e.name];});});return o;});
     await p.evaluate(function(r){closeAziSheet();planOutSheet(r[0],r[1]);},r);t=await sheet(p);
-    assert(en?/I'd keep it/.test(t)&&/Under 4, results come slowly/.test(t)&&!RO.test(t):/Eu l-aș păstra/.test(t)&&/spatele rămâne cu \d set/.test(t),L+': ce pierzi dacă îl scoți',t);
+    assert(en?/I would keep it/.test(t)&&/Under 4, results come slowly/.test(t)&&!RO.test(t):/Eu l-aș păstra/.test(t)&&/spatele coapsei rămâne (cu \d set|fără niciun set)/.test(t),L+': ce pierzi dacă îl scoți',t);
     await reload(p,function(r){planOutDo(r[0],r[1]);},r);
-    t=await p.evaluate(function(){return document.querySelector('#prog-content .rb-prows').innerText.replace(/\s+/g,' ');});assert(en?/after your changes, your back has only/.test(t):/după schimbările tale, spatele are doar/.test(t),L+': rândul spune abaterea',t);
-    await p.evaluate(function(){planCoverSheet();});t=await sheet(p);assert(en?/After your changes/.test(t)&&/Put back/.test(t)&&!RO.test(t):/După schimbările tale, spatele a rămas cu/.test(t)&&/Pun la loc/.test(t),L+': abaterea, cu reparația ei',t);
+    t=await p.evaluate(function(){return document.querySelector('#prog-content .rb-prows').innerText.replace(/\s+/g,' ');});assert(en?/after your changes, the back of the thigh/.test(t):/după schimbările tale, spatele coapsei/.test(t),L+': rândul spune abaterea',t);
+    await p.evaluate(function(){planCoverSheet();});t=await sheet(p);assert(en?/After your changes/.test(t)&&/Put it back/.test(t)&&!RO.test(t):/După schimbările tale, spatele coapsei a rămas/.test(t)&&/Pun la loc/.test(t),L+': abaterea, cu reparația ei',t);
     await shot(p,L+'-abatere');
-    await Promise.all([p.waitForNavigation(),tap(p,'#aziSheet',en?'Put back':'Pun la loc')]);await ready(p);
+    await Promise.all([p.waitForNavigation(),tap(p,'#aziSheet',en?'Put it back':'Pun la loc')]);await ready(p);
     assert(await p.evaluate(function(){return !planGap()&&!planEditsCount();}),L+': reparat');
     assert(!p.errs.length,L+': fără erori',p.errs);await p.context().close();
   }
@@ -90,7 +90,7 @@ var RO=/[ăâîșț]/i;
     await tap(p,'#aziSheet',en?'Swap it for another':'Îl schimb cu altul');t=await sheet(p);
     assert(en?!RO.test(t)&&/It hurts when I do it/.test(t):/Mă doare când îl fac/.test(t)&&/Nu-mi place/.test(t),L+': motivele',t);await shot(p,L+'-dece');
     await tap(p,'#aziSheet',en?"I don't like it":'Nu-mi place');t=await sheet(p);
-    assert(en?/I'd keep it/.test(t)&&!RO.test(t):/Eu l-aș păstra/.test(t)&&/nu pierzi nimic din plan/.test(t),L+': „nu-mi place” → ce cred eu și o variantă',t);await shot(p,L+'-nuplace');
+    assert(en?/I would keep it/.test(t)&&!RO.test(t):/Eu l-aș păstra/.test(t)&&/nu pierzi nimic din plan/.test(t),L+': „nu-mi place” → ce cred eu și o variantă',t);await shot(p,L+'-nuplace');
     assert(await p.evaluate(function(){return document.querySelectorAll('#aziSheet .rb-opt').length===1&&document.querySelectorAll('#aziSheet .rb-primary').length===1;}),L+': o singură variantă, un singur buton plin');
     await p.evaluate(function(){aziSheetDismiss();});
     for(var w of en?["I don't have the equipment",'too hard','I run out of time']:['N-am cu ce','E prea greu','Nu apuc']){await tap(p,'#aziSheet',w);t=await sheet(p);assert(t.length>60&&(!en||!RO.test(t)),L+': '+w,t);await shot(p,L+'-'+w.slice(0,8));await p.evaluate(function(){aziSheetDismiss();});}
@@ -99,7 +99,7 @@ var RO=/[ăâîșț]/i;
     var id=await p.evaluate(function(){return (document.querySelector('#aziSheet .rb-opt').getAttribute('onclick').match(/'([a-z_0-9]+)'\)$/)||[])[1];});
     assert(id&&!M.avoided(id,['umar']).length,L+': varianta nu încarcă umărul',id);
     await p.evaluate(function(){document.querySelector('#aziSheet .rb-opt').click();});
-    await Promise.all([p.waitForNavigation(),tap(p,'#aziSheet',en?'Use it instead':'Îl pun în loc')]);await ready(p);
+    await Promise.all([p.waitForNavigation(),tap(p,'#aziSheet',en?'Put it in':'Îl pun în loc')]);await ready(p);
     a=await state(p);assert(Object.keys(a.why).length&&a.why[Object.keys(a.why)[0]].w==='doare',L+': motivul ținut minte',a.why);
     await p.evaluate(function(){planEditsSheet();});t=await sheet(p);assert(en?/because it hurts/.test(t)&&!RO.test(t):/fiindcă te doare/.test(t)&&/Revin la planul antrenorului/.test(t),L+': „Schimbările mele” spune de ce',t);await shot(p,L+'-schimbari');
     await reload(p,function(){planEditsClear();});b=await state(p);assert(JSON.stringify(a.sw)===JSON.stringify(b.sw),L+': ce nu poți rămâne schimbat',b.sw);

@@ -55,7 +55,7 @@ var NOW='2026-12-14T18:00:00'; // luni
   // 1. Omul nou: foaia, o singură dată, pe toate mărimile
   for(var o of [{w:375,h:667,n:'1-foaia'},{w:320,h:568},{w:360,h:640,lang:'en',mode:'dark',n:'en-foaia'}]){
     var p=await open(Object.assign({gear:G},o)),t=await lista(p),en=!!o.lang;
-    assert(en?/Warm-up, two minutes/.test(t):/Genuflexiuni cu ganteră 4 seturi · prima dată/.test(t)&&/Încălzirea, două minute/.test(t),'pe listă: ce înseamnă numele și încălzirea',t);
+    assert(en?/Warm-up, two minutes/.test(t):/Genuflexiuni cu ganteră 3 seturi · prima dată/.test(t)&&/Încălzirea, două minute/.test(t),'pe listă: ce înseamnă numele și încălzirea',t);
     if(!en&&o.n)await shot(p,'0-lista');
     await p.evaluate(function(){startWorkout();});await p.clock.runFor(500);t=await sheet(p);
     assert(en?/Your first workout One rep .* A set .* How hard .* Warm-up, two minutes .* I'm ready, start$/.test(t)&&!/[ăâîșț]/.test(t):/^Primul tău antrenament O repetare .* Un set .* Cât de greu .* Încălzirea, două minute .* Sunt gata, încep$/.test(t),'foaia de la început',t);
@@ -70,7 +70,7 @@ var NOW='2026-12-14T18:00:00'; // luni
     assert((await sess(p)).open&&!(await sheet(p)),'a doua oară pornește direct');
     r=await go(p,'Goblet squat');if(o.n)await shot(p,en?'en-prima':'2-prima');
     assert(r.kg==='6'&&(en?/^First time: start with 6 kg, light on purpose\. After each set I'll ask how it went\./.test(r.lead):/^Prima dată: începi cu 6 kg, ușor intenționat\. După fiecare set te întreb cum a fost\./.test(r.lead)),'femeie, 40 de ani: 6 kg, scrise și puse',r);
-    if(!en)assert(r.h==='Genuflexiuni cu ganteră'&&r.sm==='goblet squat · 4 seturi','numele pe românește, cel englezesc mic, cu câte seturi sunt',r);else assert(!/genufl/.test(r.sm),'în engleză nu apare',r);
+    if(!en)assert(r.h==='Genuflexiuni cu ganteră'&&r.sm==='goblet squat · 3 seturi','numele pe românește, cel englezesc mic, cu câte seturi sunt',r);else assert(!/genufl/.test(r.sm),'în engleză nu apare',r);
     f=await p.evaluate(function(){var a=document.querySelector('#sesiune-content .rb-two').getBoundingClientRect(),b=document.querySelector('#sesiune-content .rb-dock,#sesiune-content .rb-panel,#ssKg').getBoundingClientRect();return a.bottom<b.top;});assert(f,'butoanele nu stau sub panou');
     await p.evaluate(function(){sessSave();});await p.clock.runFor(500);await p.evaluate(function(){sessRestGo();});await p.clock.runFor(500);r=await sess(p);
     assert(en?/adjust the weight/.test(r.lead):/după fiecare set îți potrivesc greutatea/.test(r.lead),'după primul set, fraza nu mai spune greutatea de pornire',r);
