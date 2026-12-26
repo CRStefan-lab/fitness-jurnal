@@ -42,9 +42,12 @@ const find = rx => {
   }
   return null;
 };
+// Simulatorul abia pornit: ecranul adormit sau „Pixel Launcher isn't responding” peste aplicație. Nu sunt ale noastre
+// (blocajele aplicației se caută la sfârșit, în `anr`).
+const clearScreen = () => { const p = find(/^Close app$/); if (p) { console.log('  (închid fereastra „nu răspunde” a simulatorului)'); sh('input tap ' + p.join(' ')); } };
 // La o notificare cu ceas, uiautomator nu apucă o clipă de liniște: atunci `loc` = [x, y] din ecran
 const tap = async (rx, ms, loc) => {
-  let p = await until(() => find(rx), ms || 10000);
+  let p = await until(() => find(rx) || (clearScreen(), null), ms || 10000);
   if (!p && loc) { const [w, h] = sh('wm size').match(/(\d+)x(\d+)/).slice(1).map(Number); p = [w * loc[0] | 0, h * loc[1] | 0]; }
   if (p) sh('input tap ' + p.join(' ')); return !!p; };
 const notes = () => sh('dumpsys notification --noredact');
@@ -73,6 +76,7 @@ const top = () => sh('dumpsys activity activities | grep -m1 -E "topResumedActiv
 
   // Imediat după pornirea lui, telefonul simulat e ocupat cu ale lui; un om nu instalează aplicația în secunda aceea
   await until(() => +sh('cat /proc/loadavg').split(' ')[0] < 6, 60000);
+  sh('input keyevent 224; wm dismiss-keyguard'); await sleep(1000); clearScreen();
 
   const wv = +((/Current WebView package[^\n]*?, (\d+)\./.exec(sh('dumpsys webviewupdate')) || [])[1] || 0);
   if (wv && wv < 111) {
