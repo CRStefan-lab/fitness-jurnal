@@ -1843,15 +1843,22 @@ console.log('\n── Copia automată (v216): citirea fișierului și paza lui �
   eq(D([0,1,3,4],0,2),'0,3','cele mai depărtate zile obișnuite');eq(D([0,2,4],0,2),'0,4','trei zile');eq(D([0,1],0,2),'0,3','zile lipite: a doua se mută');
   eq(D([0,2,4],4,2),'4,6','vineri: vineri și duminică');eq(D([0,2],5,2),'5','sâmbătă: una singură');eq(D([0,2,4],2,1),'2','mai e nevoie de una');eq(D([0],6,1),'6','nicio zi obișnuită rămasă');eq(D([0,2],0,0),'','nimic de pus');
   var L=function(k){return {k:k,bw:false};},W=[L('luni'),null,L('miercuri'),null,L('vineri'),null,null];
-  var P=function(o){return A.changePlan(Object.assign({mode:'short',kit:null,from:'2026-12-14',until:'2026-12-27',mon:'2026-12-14',first:0,done:0,week:function(){return W;},no:function(){return 4;}},o));};
+  var P=function(o){return A.changePlan(Object.assign({mode:'short',kit:null,from:'2026-12-14',until:'2026-12-27',mon:'2026-12-14',first:0,done:0,full:0,week:function(){return W;},no:function(){return 4;}},o));};
   var S=function(p,m){var w=p.plans[m];return w?w.days.map(function(x){return x?(x.k==='~scurt'?'s':'f')+(x.bw==='g'?'g':x.bw?'b':''):'-';}).join('')+(w.hold?'|h':'')+'|'+w.from:'neschimbată';};
   var p=P({}),k=Object.keys(p.plans);
   eq([p.from,p.until,k.join(),p.n,p.days.join('')].join('|'),'2026-12-14|2026-12-27|2026-12-14,2026-12-21|4|04','două săptămâni, câte două antrenamente scurte');eq(S(p,k[0]),'s---s--|h|0','luni și vineri; nu se numără');
   eq(k.every(function(x){return A.weekPlanValid(p.plans[x],['luni','miercuri','vineri'])&&p.plans[x].busy===1;}),true,'săptămâni schimbate obișnuite');
-  p=P({first:3,done:1});eq(p.from+'|'+S(p,'2026-12-14'),'2026-12-17|f-f-s--|3','miercuri, cu un antrenament făcut: mai vine unul, iar săptămâna se numără');
-  p=P({first:5,until:'2027-01-03'});eq(S(p,'2026-12-14')+' '+Object.keys(p.plans).length,'f-f-fs-|h|5 3','sâmbătă: unul singur, plus cele două săptămâni');
-  p=P({easy:true});eq(p.from+'|'+S(p,'2026-12-14'),'2026-12-21|neschimbată','săptămâna ușoară se termină întâi');eq(P({first:3,done:2}).from,'2026-12-21','a făcut deja două: de luni');
-  p=P({from:'2026-12-16',until:'2026-12-23'});eq(S(p,'2026-12-14')+' '+S(p,'2026-12-21'),'f-s----|2 s---f--|0','de miercuri până miercuri: nicio zi inventată, cel mult două pe săptămână');
+  p=P({first:3,done:1,full:1});eq(p.from+'|'+S(p,'2026-12-14'),'2026-12-17|f-f-s--|3','miercuri, cu un antrenament făcut: mai vine unul, iar săptămâna se numără');
+  p=P({first:5,until:'2027-01-03'});eq(S(p,'2026-12-14')+' '+Object.keys(p.plans).length,'neschimbată 2','sâmbătă: nicio zi nouă în weekend, doar cele două săptămâni');
+  eq(S(P({first:3,done:2,full:2}),'2026-12-14'),'f-f-s--|3','două făcute, ceri de azi: vineri rămâne, scurt');
+  p=P({from:'2026-12-16',until:'2026-12-23'});eq(S(p,'2026-12-14')+' '+S(p,'2026-12-21'),'f-s-s--|2 s-s-f--|0','de miercuri până miercuri: zilele ei devin scurte, niciuna nu dispare');
+  p=P({until:'2026-12-14'});eq(S(p,'2026-12-14')+' '+p.n,'s-f-f--|0 1','doar azi: unul scurt, restul întreg');eq(S(P({until:'2026-12-15'}),'2026-12-14'),'s-f-f--|0','luni și marți');
+  p=P({from:'2026-12-15',until:'2026-12-21'});eq(S(p,'2026-12-14')+' '+S(p,'2026-12-21')+' '+p.list.join(),'f-s-s--|1 s-f-f--|0 2026-12-16,2026-12-18,2026-12-21','de marți până luni');
+  // săptămâna 8 prinsă în perioadă trece o singură dată, apoi ciclul nou așteaptă la săptămâna 1
+  var C8=function(m,h){return ((8+(A.dayNum(m)-A.dayNum('2026-12-14'))/7-(h||[]).filter(function(x){return x<m;}).length-1)%8)+1;};
+  p=P({until:'2027-01-10',no:C8});eq(Object.keys(p.plans).map(function(m){return p.plans[m].hold?'h':'-';}).join('')+' '+C8('2027-01-11',p.held),'-hhh 1','săptămâna ușoară nu se repetă');
+  eq(S(P({first:1,done:1,full:0}),'2026-12-14'),'f-s----|h|1','cel făcut era scurt: săptămâna tot nu se numără');
+  p=P({ext:function(m,d){return d===4;}});eq(S(p,'2026-12-14')+' '+p.days.join(''),'s-s----|h|0 02','vineri e cu instructorul: celelalte două');
   p=P({mode:'full',kit:'bw'});eq([S(p,'2026-12-14'),p.n,p.ch,p.held.length].join(' '),'fb-fb-fb--|h|0 6 6 2','aceleași zile, doar cu corpul; programul așteaptă');
   p=P({mode:'full',kit:'g',until:'2026-12-14'});eq(S(p,'2026-12-14'),'fg-f-f--|0','doar azi cu gantere: săptămâna se numără');eq(A.weekDayKey(p.plans['2026-12-14'].days[0]),'luni~gan','cheia variantei cu gantere');
   p=P({mode:'none',from:'2026-12-17',until:'2026-12-29'});eq([S(p,'2026-12-14'),S(p,'2026-12-21'),S(p,'2026-12-28'),p.n].join(' '),'f-f----|3 -------|h|0 --f-f--|0 0','pauză: vineri, apoi o săptămână întreagă');

@@ -1342,30 +1342,32 @@ function busyDays(usual,from,need){
   return a+3<=6?[a,a+3]:(a+2<=6?[a,a+2]:(best||[a]));
 }
 // o: {from, until (ISO, cu ambele zile), mode:'short'|'full'|'none', kit: null | 'bw' doar corpul | 'g' doar gantere, mon: lunea de acum,
-// first: prima zi (0–6) care se mai poate schimba săptămâna asta (7 = niciuna), done: antrenamente făcute săptămâna asta, easy: e
-// săptămâna ușoară, week(luni) → [7 × null | {k, bw}] = cum arată săptămâna fără schimbare, no(luni, [luni care nu se numără]) →
-// numărul ei în ciclu, curFrom: de unde era deja schimbată săptămâna asta}. → {from, until, plans: {luni: săptămâna schimbată}, days: [zilele unei săptămâni întregi], n: câte
-// antrenamente rămân în perioadă, ch: câte zile se schimbă, held: [lunile care nu se numără]}
+// first: prima zi (0–6) care se mai poate schimba săptămâna asta (7 = niciuna), done: antrenamente făcute săptămâna asta, full: câte din
+// ele întregi, cu echipamentul lui, week(luni) → [7 × null | {k, bw}] = cum arată săptămâna fără schimbare, ext(luni, zi) → zi cu
+// instructorul, no(luni, [luni care nu se numără]) → numărul ei în ciclu, curFrom: de unde era deja schimbată săptămâna asta}.
+// → {from, until, plans: {luni: săptămâna schimbată}, days: [zilele unei săptămâni întregi], list: [datele antrenamentelor din perioadă],
+// n: câte sunt, ch: câte zile se schimbă, held: [lunile care nu se numără]}
 function changePlan(o){
-  var m0=dayNum(o.mon),u=dayNum(o.until),f=Math.max(dayNum(o.from),m0+o.first),out={from:isoOfNum(f),until:o.until,plans:{},days:[],n:0,ch:0,held:[]};
+  var m0=dayNum(o.mon),u=dayNum(o.until),f=Math.max(dayNum(o.from),m0+o.first),out={from:isoOfNum(f),until:o.until,plans:{},days:[],list:[],n:0,ch:0,held:[]};
   if(u<f)return out;
-  if(o.mode==='short'&&f<m0+7&&(o.easy||(o.done||0)>=BUSY_PER_WEEK)){f=m0+7;out.from=isoOfNum(f);if(u<f)return out;} // săptămâna ușoară se termină întâi
   for(var m=mondayOf(f);m<=u;m+=7){
     var cur=m===m0,mon=isoOfNum(m),was=o.week(mon),a=Math.max(f-m,0),b=Math.min(u-m,6),days=was.slice(),i,ch=0;
+    var ext=[0,1,2,3,4,5,6].map(function(d){return !!(o.ext&&o.ext(mon,d));});
     if(o.mode==='short'){
-      var usual=[],out1=cur?(o.done||0):0;
-      was.forEach(function(x,d){if(!x)return;if(d>=a&&d<=b)usual.push(d);else if(d>b||(cur&&d>=o.first)||!cur)out1++;});
-      for(i=a;i<=b;i++)days[i]=null;
-      // o săptămână prinsă doar în parte nu primește zile noi: doar din cele obișnuite
-      busyDays(usual,a,BUSY_PER_WEEK-out1).filter(function(d){return d<=b&&(b===6||usual.indexOf(d)>=0);}).forEach(function(d){days[d]={k:WEEK_SHORT,bw:o.kit?KIT_BW[o.kit]:(was[d]?was[d].bw:false)};});
+      var usual=[],all=a===0&&b===6,need=BUSY_PER_WEEK;
+      for(i=a;i<=b;i++){if(was[i]&&!ext[i])usual.push(i);days[i]=null;}
+      // o săptămână prinsă doar în parte nu primește zile noi: cel mult două din zilele ei obișnuite devin scurte, iar ce s-a făcut deja
+      // săptămâna asta se scade (măcar una rămâne, dacă a spus că poate)
+      if(!all)need=Math.min(usual.length,cur&&b===6?Math.max(1,need-(o.done||0)):need);
+      busyDays(usual,a,need).filter(function(d){return !ext[d]&&(all||usual.indexOf(d)>=0);}).forEach(function(d){days[d]={k:WEEK_SHORT,bw:o.kit?KIT_BW[o.kit]:(was[d]?was[d].bw:false)};});
     }else for(i=a;i<=b;i++){if(o.mode==='none')days[i]=null;else if(days[i]&&o.kit)days[i]={k:days[i].k,bw:days[i].bw===true?true:KIT_BW[o.kit]};}
-    for(i=a;i<=b;i++){if(days[i])out.n++;if(weekDayKey(days[i])!==weekDayKey(was[i]))ch++;}
-    if(a===0&&b===6)out.days=out.days.length?out.days:days.map(function(x,d){return x?d:-1;}).filter(function(d){return d>=0;});
+    for(i=a;i<=b;i++){if(days[i]&&!ext[i]){out.n++;out.list.push(isoOfNum(m+i));}if(weekDayKey(days[i])!==weekDayKey(was[i]))ch++;}
+    if(a===0&&b===6&&!out.days.length)out.days=days.map(function(x,d){return x&&!ext[d]?d:-1;}).filter(function(d){return d>=0;});
     if(!ch)continue;
     out.ch+=ch;
-var whole=(cur&&o.done>0)||days.some(function(x,d){return x&&x.k!==WEEK_SHORT&&weekDayKey(x)===weekDayKey(was[d])&&(!cur||d>=o.first);});
-    // săptămâna ușoară rămâne în numărătoare și făcută altfel: și pauza, și variantele mai simple țin loc de ea
-    var hold=!whole&&(o.mode==='short'||o.no(mon,out.held)!==8);
+    var whole=(cur&&o.full>0)||days.some(function(x,d){return x&&x.k!==WEEK_SHORT&&weekDayKey(x)===weekDayKey(was[d])&&(!cur||d>=o.first);});
+    // săptămâna ușoară se numără și făcută altfel: și pauza, și antrenamentele mai simple țin loc de ea, o singură dată
+    var hold=!whole&&o.no(mon,out.held)!==8;
     if(hold)out.held.push(mon);
     out.plans[mon]={st:days.map(function(x){return x?(x.bw===true?2:1):0;}),days:days,from:cur?Math.min(a,o.curFrom==null?7:o.curFrom):0,hold:hold,busy:1,ts:o.ts||0};
   }
