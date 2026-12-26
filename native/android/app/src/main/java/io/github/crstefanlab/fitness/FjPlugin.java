@@ -283,22 +283,32 @@ public class FjPlugin extends Plugin {
         call.resolve(new JSObject().put("ok", Build.VERSION.SDK_INT >= 34 && Steps.allowed(getContext())));
     }
 
-    /** Voia refuzată de două ori nu se mai cere: rămâne ecranul Health Connect, unde se și retrage. */
+    /**
+     * Voia refuzată de două ori nu se mai cere: rămân setările telefonului, unde se și retrage. Pagina aplicației din Health
+     * Connect se deschide doar pe Android 14 și 15; pe 16 e a sistemului, deci deschid Health Connect sau pagina aplicației.
+     */
     @PluginMethod
     public void stepsSettings(PluginCall call) {
-        if (Build.VERSION.SDK_INT >= 34) {
+        if (Build.VERSION.SDK_INT < 34) {
+            call.reject("fără Health Connect");
+            return;
+        }
+        String pkg = getContext().getPackageName();
+        Intent[] tries = {
+            new Intent(HealthConnectManager.ACTION_MANAGE_HEALTH_PERMISSIONS).putExtra(Intent.EXTRA_PACKAGE_NAME, pkg),
+            new Intent(HealthConnectManager.ACTION_HEALTH_HOME_SETTINGS),
+            new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", pkg, null))
+        };
+        for (Intent t : tries) {
             try {
-                getActivity()
-                    .startActivity(
-                        new Intent(HealthConnectManager.ACTION_MANAGE_HEALTH_PERMISSIONS)
-                            .putExtra(Intent.EXTRA_PACKAGE_NAME, getContext().getPackageName())
-                    );
-            } catch (ActivityNotFoundException | SecurityException e) {
-                call.reject("fără Health Connect");
+                getActivity().startActivity(t);
+                call.resolve();
                 return;
+            } catch (ActivityNotFoundException | SecurityException e) {
+                Log.i("FjPlugin", "nu se deschide " + t.getAction());
             }
         }
-        call.resolve();
+        call.reject("fără Health Connect");
     }
 
     // ── Ecranul ──

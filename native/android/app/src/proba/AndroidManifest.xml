@@ -5,5 +5,6 @@
     <uses-permission android:name="android.permission.health.WRITE_STEPS" />
     <application>
         <receiver android:name=".ProbaSteps" android:exported="true" />
+        <activity android:name=".ProbaVoie" android:exported="true" android:taskAffinity="proba.voie" />
     </application>
 </manifest>

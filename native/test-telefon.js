@@ -220,11 +220,26 @@ const top = () => sh('dumpsys activity activities | grep -m1 -E "topResumedActiv
     assert(!/crstefanlab[^ ]*MainActivity/.test(top()), 'se deschide fereastra telefonului', top());
     await until(() => { if (/crstefanlab[^ ]*MainActivity/.test(top())) return true; sh('input keyevent 4'); return false; }, 15000); await sleep(1500); // „înapoi” = refuzat
     assert((await steps()).ok === false && await page.evaluate(() => FJ.get('nativ_pasi')) === '0', 'refuzul rămâne refuz', await page.evaluate(() => FJ.get('nativ_pasi')));
-    await stop(); // o voie dată din afară ajunge la aplicație la pornire
-    console.log('  ' + sh('pm grant ' + PKG + ' android.permission.health.READ_STEPS; pm grant ' + PKG + ' android.permission.health.WRITE_STEPS').trim());
-    await start();
+    // „Da” prin ferestrele adevărate ale telefonului: întâi prezentarea Health Connect (doar prima dată), apoi pașii și „Allow”
+    const allow = async (n, back) => {
+      const t = Date.now(); let all = false;
+      while (Date.now() - t < 45000 && !back.test(top())) {
+        const a = !all && find(/^Allow all$/i), p = a || find(/^Get started$/i) || find(/^Allow$/);
+        if (p) sh('input tap ' + p.join(' '));
+        await sleep(1500); if (a) { all = true; shot(n); }
+      }
+      if (!back.test(top())) shot(n + '-oprit');
+      return back.test(top());
+    };
+    await page.evaluate(() => { FJ.pasi.ask(); }); await sleep(600);
+    await page.evaluate(() => { document.querySelector('#askDlg .rb-primary').click(); }); await sleep(3000);
+    assert(await allow('13b-pasii-voia', /crstefanlab[^ ]*MainActivity/), 'după „Allow”, telefonul te întoarce în aplicație', top()); await sleep(1500);
+    r = await steps(); assert(r.ok && await page.evaluate(() => FJ.get('nativ_pasi')) === '1', 'voia dată din fereastră ajunge la aplicație', r);
+    sh('am start -n ' + PKG + '/.ProbaVoie'); await sleep(3000); await allow('13c-proba-voia', /crstefanlab[^ ]*MainActivity|NexusLauncher/);
+    if (!/WRITE_STEPS: granted=true/.test(sh('dumpsys package ' + PKG))) { console.log('  voia de scris nu s-a dat din fereastră: ' + top()); }
+    sh('am start -n ' + PKG + '/.MainActivity'); await sleep(1500);
     sh('logcat -c'); for (const [ago, n] of [[0, 4210], [1, 7000], [2, 5000], [3, 6250]]) sh('am broadcast -n ' + PKG + '/.ProbaSteps --ei ago ' + ago + ' --ei n ' + n);
-    await until(() => (log('ProbaSteps').match(/scris|refuzat/g) || []).length >= 4, 20000); if (/refuzat/.test(log('ProbaSteps'))) console.log(log('ProbaSteps'));
+    await until(() => (log('ProbaSteps').match(/scris|refuzat/g) || []).length >= 4, 20000); console.log('  ' + log('ProbaSteps').split('\n').filter(x => /scris|refuzat/.test(x)).map(x => x.replace(/^.*?: /, '')).join(' · '));
     const day = await page.evaluate(() => [0, 1, 2, 3].map(a => { const d = new Date(); d.setDate(d.getDate() - a); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }));
     r = await steps(); assert(r.ok && !r.err, 'cu voia dată, îi citește', r);
     // telefonul simulat își poate număra și el câțiva pași: de aceea „cel puțin”, dar nu de două ori
@@ -235,7 +250,7 @@ const top = () => sh('dumpsys activity activities | grep -m1 -E "topResumedActiv
     assert(await page.evaluate(() => /4\.\d\d\d/.test(document.getElementById('aziSheetBody').innerText)), 'se văd în „Mișcarea săptămânii”');
     await page.evaluate(() => { document.getElementById('fjPasi').scrollIntoView(); }); await sleep(500); shot('14-pasii'); await page.evaluate(() => closeAziSheet());
     await page.evaluate(() => FJ.call('stepsSettings')); await sleep(3000); shot('15-pasii-setarile');
-    assert(!/crstefanlab[^ ]*MainActivity/.test(top()), 'setările Health Connect se deschid', top()); sh('am start -n ' + PKG + '/.MainActivity'); await sleep(1500);
+    assert(!/crstefanlab[^ ]*MainActivity/.test(top()), 'setările pentru pași se deschid', top()); sh('am start -n ' + PKG + '/.MainActivity'); await sleep(1500);
     // Android caută pagina după acțiune și categorie, apoi o pornește pe nume; „am start” ar cere în plus categoria DEFAULT
     const who = sh('cmd package query-activities --brief -a android.intent.action.VIEW_PERMISSION_USAGE -c android.intent.category.HEALTH_PERMISSIONS ' + PKG);
     assert(who.includes(PKG + '/.PermissionUsage'), 'Health Connect găsește politica de confidențialitate', who);

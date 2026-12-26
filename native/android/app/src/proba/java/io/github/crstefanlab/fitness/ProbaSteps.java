@@ -31,7 +31,7 @@ public class ProbaSteps extends BroadcastReceiver {
             new OutcomeReceiver<InsertRecordsResponse, HealthConnectException>() {
                 @Override
                 public void onResult(InsertRecordsResponse x) {
-                    Log.i("ProbaSteps", "scris");
+                    Log.i("ProbaSteps", "scris " + x.getRecords().size());
                     wait.finish();
                 }
 
