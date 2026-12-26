@@ -2003,7 +2003,7 @@ console.log('\n▸ v244: verificarea planului după evoluție');
   // exercițiul mutat: numele și ținta merg cu el
   eq(A.planEditsClean({luni:{add:[{id:'x',sets:3,n:'Nume vechi',t:'8–12'},{id:'y',sets:3,n:5,t:'<b>'}]}}),{luni:{add:[{id:'x',sets:3,n:'Nume vechi',t:'8–12'},{id:'y',sets:3}]}},'ce se păstrează la mutare');
 })();
-section('atunci și acum (v245)');
+console.log('\n▸ atunci și acum (v245)');
 (function(){
   var n=function(s){return A.dayNum(s);},L=function(a){return a.map(function(x){return {n:n(x[0]),v:x[1]};});},F='2026-11-02',T='2026-12-28',R='2026-12-26';
   function TN(a,ref){var r=A.thenNow(L(a),F,T,ref||R);return r?[r.a?r.a.v:null,r.z.v,r.d]:null;}
