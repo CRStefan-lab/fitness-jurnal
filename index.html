@@ -1678,7 +1678,7 @@ html[data-mode="dark"] .rz-p.gold .rz-close,html[data-mode="dark"] .rz-p.gold .r
 .rz-p.gold .rb-rec{border-bottom-color:var(--bd2)}
 html[data-theme="contrast"] .rz-p.gold{background:var(--bg)}
 /* Finalul: sub cerul de noapte (fondul vine din SKY.night, pus pe element); literele deschise, aurul pe ce se apasă */
-.rz-night{--text:#F3F5FA;--muted:#C3CBDA;--line:rgba(255,255,255,.22);--bd2:rgba(255,255,255,.3);--acc:#E8C766;--acc-fg:#0B1A36;color:var(--text)}
+.rz-night{--text:#F3F5FA;--muted:#C3CBDA;--line:rgba(255,255,255,.22);--bd2:rgba(255,255,255,.3);--acc:#E8C766;--acc-to:var(--acc);--acc-fg:#0B1A36;color:var(--text)}
 html[data-theme="contrast"] .rz-night{--muted:#E6E6E6;--acc:#FFFFFF;--acc-fg:#000000}
 .rz-p.rz-night .rz-seg i:not(.on){background:var(--line)}
 .rz-p.rz-night .rz-q{color:var(--text)}
@@ -4322,13 +4322,13 @@ var SKY=(function(){
   function mix(a,b,t){var A=rgb(a),B=rgb(b);return hx([0,1,2].map(function(i){return A[i]*(1-t)+B[i]*t;}));}
   var T={
     '':{acc:'#1c4286',sky:mix('#1c4286',W,0.84),horizon:'#ebd3a2',sun:'#e2b540',hills:[mix('#1c4286',W,0.68),mix('#1c4286',W,0.45),mix('#1c4286',W,0.18)]},
-    mare:{acc:'#064f6e',sky:mix('#a7d4e4',W,0.35),horizon:mix('#c2ae93',W,0.2),sun:'#c2ae93',hills:['#a7d4e4',mix('#064f6e',W,0.45),mix('#064f6e',W,0.1)]},
+    mare:{acc:'#064f6e',sky:mix('#a7d4e4',W,0.35),horizon:mix('#c2ae93',W,0.2),sun:'#EBC878',hills:['#a7d4e4',mix('#064f6e',W,0.45),mix('#064f6e',W,0.1)]},
     padure:{acc:'#004f46',sky:mix('#437742',W,0.82),horizon:'#fdbf68',sun:'#d6b43e',hills:[mix('#437742',W,0.5),'#437742','#004f46']},
     maslin:{acc:'#555832',sky:mix('#ffefae',W,0.35),horizon:'#eea78c',sun:'#ffefae',hills:[mix('#555832',W,0.6),mix('#555832',W,0.35),'#555832']},
     pamant:{acc:'#793327',sky:mix('#547076',W,0.7),horizon:'#c2ae93',sun:'#d6b43e',hills:[mix('#547076',W,0.4),'#547076',mix('#793327',K,0.1)]},
-    visina:{acc:'#7d133a',sky:mix('#b6bfc1',W,0.5),horizon:'#f9c1ce',sun:'#a36752',hills:['#b6bfc1',mix('#7d133a',W,0.45),mix('#7d133a',W,0.06)]},
+    visina:{acc:'#7d133a',sky:mix('#b6bfc1',W,0.5),horizon:'#f9c1ce',sun:'#ECBB74',hills:['#b6bfc1',mix('#7d133a',W,0.45),mix('#7d133a',W,0.06)]},
     liliac:{acc:'#4f4086',sky:mix('#4f4086',W,0.82),horizon:mix('#a36752',W,0.4),sun:'#ebd3a2',hills:[mix('#4f4086',W,0.62),mix('#4f4086',W,0.4),mix('#4f4086',W,0.1)]},
-    ardezie:{acc:'#34454c',sky:mix('#b5decc',W,0.45),horizon:'#eeb480',sun:'#ae5224',hills:['#b5decc',mix('#34454c',W,0.45),'#34454c']},
+    ardezie:{acc:'#34454c',sky:mix('#b5decc',W,0.45),horizon:'#eeb480',sun:'#F2C063',hills:['#b5decc',mix('#34454c',W,0.45),'#34454c']},
     contrast:{acc:'#000000',sky:'#E9E9E9',horizon:'#D2D2D2',sun:'#FFFFFF',hills:['#BDBDBD','#7A7A7A','#1A1A1A']}
   };
   var HILL=['M0 86C40 70 80 62 120 72C160 82 200 58 250 60C300 62 340 78 390 66V130H0Z','M0 100C50 84 100 92 150 88C210 82 250 98 300 92C340 88 370 96 390 92V130H0Z','M0 114C60 104 120 112 180 108C240 104 300 116 390 106V130H0Z'];
@@ -4458,7 +4458,7 @@ function wkSheet(){
   h+='<p class="sh-help"><span>Ești în '+cycleOrdTxt(ci.cycle)+'.</span> <span>Un ciclu = cele 8 săptămâni ale programului: crești șase săptămâni, faci un set în plus în a șaptea și te refaci în a opta. Apoi o iei de la săptămâna 1, de la greutățile la care ai ajuns.</span> <span>O săptămână fără niciun antrenament nu se numără: planul te așteaptă.</span></p>';
   openAziSheet(dl?'Săptămâna ușoară':'Săptămâna '+w+' din 8',faraKg(h,planFaraKg()));
 }
-function skyTime(){var h=new Date().getHours();return h>=5&&h<11?'dimineata':(h<17?'zi':(h<21?'seara':'noapte'));}
+function skyTime(){var h=new Date().getHours();return h<5?'noapte':h<11?'dimineata':(h<17?'zi':(h<21?'seara':'noapte'));}
 function skyNight(){
   var id=localStorage.getItem('app_theme')||'',dk=document.documentElement.getAttribute('data-mode')==='dark';
   return SKY.night(id,dk,dk?themeById(id).dbg:themeById(id).bg);
@@ -5992,7 +5992,8 @@ function renderToday(){
     html+='<section class="rb-block rb-bleed">'+RB_LIST+'<span><b>Obiectivele mele</b><small>'+(c.checkDone>=checkItems.length?'toate bifate':c.checkDone+' din '+checkItems.length+' bifate')+'</small>'+rbSegs(checkItems.length,c.checkDone)+'</span><button class="rb-pill" onclick="aziChip(\'obiective\')">'+(c.checkDone?'Văd':'Bifez')+'</button></section>';
   }
   if(training)html+=mvHtml;
-  if(mornLow)html+=mornHtml;
+  // v240: seara, după antrenament, rutina nefăcută de dimineață e un rând, nu un bloc cu buton: ziua s-a încheiat
+  if(mornLow&&mornHtml)html+=done&&training&&!c.morningDone?'<div class="rb-move">'+rbRow('Dimineața','<span>opțional</span> · '+roCount(c.morningTotal,'mișcare','mișcări'),'showTab(\'dimineata\')')+'</div>':mornHtml;
   html+=aziMemHtml(c);
   // Altă zi: o dată trecută sau antrenamentul altei zile. Cine are instructor fără zile stabilite îi spune aici că azi e cu el
   html+='<div class="rb-other">'+(!over&&!c.pt&&ptOn()&&!ptGet().days.length?rbRow('Azi sunt cu instructorul','el hotărăște exercițiile, tu le notezi','ptX(1)'):'')+rbRow('Altă zi','notezi pentru o dată trecută sau faci alt antrenament','document.getElementById(\'dateDrawer\').classList.toggle(\'open\')');
@@ -13934,7 +13935,7 @@ function progSentence(o,any){
   if(!any)return 'Aici o să vezi cum progresezi, de la primul antrenament.';
   if(!o.total)return 'Abia ai început. După câteva antrenamente îți arăt încotro mergi.';
   if(o.up===o.total)return o.total===1?'Ridici mai mult la exercițiul tău de bază.':'Ridici mai mult la toate exercițiile de bază.';
-  if(!o.up)return o.gainKg>0?'<span>Ridici în medie cu '+rbNum(o.gainKg)+' kg mai mult.</span> <span>Acum stai pe loc, și e normal.</span>':'Forța ta e tot aici. E normal să stai o vreme pe loc.';
+  if(!o.up)return o.gainKg>0?'<span>Ridici în medie cu '+rbNum(o.gainKg)+' kg mai mult.</span> <span>Acum stai pe loc, și e normal.</span>':o.gainKg<0?'E normal să ai și perioade mai slabe. Contează că vii.':'Forța ta e tot aici. E normal să stai o vreme pe loc.';
   return 'Ridici mai mult la '+o.up+' din '+o.total+' exerciții de bază.';
 }
 function progTotals(){

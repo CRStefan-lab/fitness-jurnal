@@ -56,7 +56,11 @@ function seed(o){
       showTab('program');o.plan=getComputedStyle(document.getElementById('app')).backgroundImage;temaSus();o.bar=document.querySelector('meta[name="theme-color"]').content.toUpperCase();var v=col('var(--veil)');o.veil='#'+v.map(function(x){return (x<16?'0':'')+x.toString(16);}).join('').toUpperCase();o.bg=bg.toUpperCase();
       showTab('azi');temaSus();o.bar0=document.querySelector('meta[name="theme-color"]').content.toUpperCase();
       o.over=document.documentElement.scrollWidth-innerWidth;
-      out.push(o);
+        // ultima pagină a rezumatelor are culorile ei: butonul ei plin nu ia capătul culorii temei
+      var n=document.createElement('div');n.className='rz-night';document.body.appendChild(n);n.appendChild(el);o.c['plin, noaptea 0']=cr('var(--acc-fg)','var(--acc)');o.c['plin, noaptea 1']=cr('var(--acc-fg)','var(--acc-to)');document.body.appendChild(el);n.remove();
+      // soarele e auriu deschis, nu maro sau ruginiu (Ardezie, Vișină și Mare îl aveau stins până la v240)
+      if(t!=='contrast')['dimineata','seara'].forEach(function(z){var c=SKY.tones(t,m==='dark',bg,z);o['soare '+z]=lum(col(c.sun))>=(m==='dark'?.2:.45);});
+    out.push(o);
     });});
     return out;
   },TH);
@@ -64,6 +68,7 @@ function seed(o){
   R.forEach(function(o){
     var con=o.t==='contrast';
     Object.keys(o.c).forEach(function(k){assert(o.c[k]>=4.5,o.k+': '+k+' se citește',o.c[k]);});
+    if(!con)assert(o['soare dimineata']&&o['soare seara'],o.k+': soarele luminează');
     assert(o.p,o.k+': perechea din CSS e aceeași cu cea din THEMES');
     ['dimineata','zi','seara','noapte'].forEach(function(z){assert(o[z]===(con?0:1),o.k+': cerul, '+z,o[z]);});
     assert(con?o.plan==='none':/gradient/.test(o.plan),o.k+': partea de sus din Plan',o.plan);
@@ -75,14 +80,14 @@ function seed(o){
 
   console.log('Salutul');
   var hi=function(q){return q.evaluate(function(){var h=document.querySelector('#azi-content .rb-hi'),r=h.getBoundingClientRect(),l=[].filter.call(h.children,function(x){return x.getBoundingClientRect().top<r.bottom-4;});return {t:l.map(function(x){return x.textContent;}).join('').replace(/\u00a0/g,' '),h:Math.round(document.querySelector('#azi-content .rb-cap').getBoundingClientRect().height),over:document.documentElement.scrollWidth-innerWidth,rows:document.querySelectorAll('#azi-content .rb-two').length,say:document.querySelector('#azi-content .rb-say').innerText.replace(/\s+/g,' ').trim(),dots:document.querySelectorAll('#azi-content .rb-state').length};});};
-  var C=[['07:30','Ana','Bună dimineața, Ana'],['13:00','Ana','Bună ziua, Ana'],['18:40','Ana Maria','Bună seara, Ana'],['22:30','','Bună seara'],['18:40','<b>x','Bună seara, <b>x']];
+  var C=[['07:30','Ana','Bună dimineața, Ana'],['13:00','Ana','Bună ziua, Ana'],['18:40','Ana Maria','Bună seara, Ana'],['22:30','','Bună seara'],['00:30','Ana','Bună seara, Ana'],['18:40','<b>x','Bună seara, <b>x']];
   for(var i=0;i<C.length;i++){p=await open({at:C[i][0],name:C[i][1]});var a=await hi(p);assert(a.t===C[i][2],'salutul la '+C[i][0],a.t);assert(a.rows===1,'înainte de antrenament: „De ce așa?” rămâne');await p.gata('salut'+i);}
   p=await open({at:'07:30',name:'Alexandrina-Constantina',w:320,h:568});var b=await hi(p);assert(b.t==='Bună dimineața'&&b.h<30&&b.over<=0,'320 px, nume lung: rămâne doar salutul, pe un rând',b);await p.gata('nume-lung');
   p=await open({name:'Ana',lang:'en'});b=await hi(p);assert(b.t==='Good evening, Ana','engleza',b.t);await p.gata('en');
 
   console.log('După antrenament');
   p=await open({name:'Ana',done:1});b=await hi(p);assert(b.say==='Gata pe azi. Ne vedem joi.','spune când ne vedem',b.say);assert(!b.rows&&!b.dots,'nu mai întreabă cât de greu și cum ai dormit',b);
-  b=await p.evaluate(function(){aziRate('sleep',4);renderToday();return document.querySelectorAll('#azi-content .rb-state').length;});assert(b===2,'ce ai notat despre somn rămâne la vedere',b);await p.gata('gata');
+  b=await p.evaluate(function(){aziRate('sleep',4);renderToday();return document.querySelectorAll('#azi-content .rb-state').length;});assert(b===2,'ce ai notat despre somn rămâne la vedere',b);b=await p.evaluate(function(){return {row:/Dimineața/.test((document.querySelector('#azi-content .rb-move:last-of-type')||{}).innerText)||[].some.call(document.querySelectorAll('#azi-content .rb-move'),function(x){return /Dimineața/.test(x.innerText);}),blk:document.querySelectorAll('#azi-content .rb-mornlow').length};});assert(b.row&&!b.blk,'seara, rutina nefăcută de dimineață e doar un rând',b);await p.gata('gata');
   p=await open({done:1,lang:'en'});b=await hi(p);assert(b.say==='Done for today. See you on Thursday.','engleza, după antrenament',b.say);await p.gata('gata-en');
 
   console.log('Numele, din Setări');
