@@ -296,7 +296,7 @@ public class FjPlugin extends Plugin {
         String pkg = getContext().getPackageName();
         Intent[] tries = {
             new Intent(HealthConnectManager.ACTION_MANAGE_HEALTH_PERMISSIONS).putExtra(Intent.EXTRA_PACKAGE_NAME, pkg),
-            new Intent(HealthConnectManager.ACTION_HEALTH_HOME_SETTINGS),
+            new Intent("android.health.connect.action.HEALTH_HOME_SETTINGS"), // la fel ca în biblioteca Health Connect; numele nu e public
             new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", pkg, null))
         };
         for (Intent t : tries) {
