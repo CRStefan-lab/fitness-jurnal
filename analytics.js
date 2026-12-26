@@ -892,7 +892,7 @@ function healthVolumeVerdict(o){
   if(!o.proj&&(+o.sessions||0)<m.days)return {kind:'days',sessions:+o.sessions||0};
   return {kind:'ok'};
 }
-// ═══ v236 — PLANUL AJUSTAT DE OM (plan_edits) ȘI „VERIFICĂ-MI PLANUL” ═══
+// ═══ v237 — PLANUL AJUSTAT DE OM (plan_edits) ȘI „VERIFICĂ-MI PLANUL” ═══
 // Ownerul, 26 dec 2026: „aș vrea să pot eu să intru în plan și să mi le modific de acolo”, fără să se schimbe programul altora.
 // plan_edits = {ziua: {out:[numele din program scoase], sets:{numele din program: seturi}, add:[{id, sets}]}}. Programul însuși nu
 // se rescrie: schimbările se pun peste el la pornire. Numele = cel ORIGINAL al locului, deci se potrivesc cu exercise_swaps.
@@ -1904,6 +1904,38 @@ function startDaysCheck(n,allowed){
   return n<min?'few':(n>max?'many':'ok');
 }
 
+// ═══ v236 — CÂTE ZILE, DUPĂ OBIECTIV (ownerul, 26 dec 2026: „să îi sugerăm noi pe baza obiectivelor care ar fi științific optim
+// numărul de zile… dacă poate mai multe, să-i spunem că nu este optim științific”) ═══
+// rec = câte recomandăm, lo–hi = între ele e bine și așa; peste hi se poate, dar aplicația spune că nu aduce mai mult.
+//   - începător 2–3 zile, intermediar 3–4 (ACSM 2009); cel puțin două pentru sănătate (OMS 2020). Trei antrenamente de-ale
+//     aplicației (~45 de minute) stau sub cele ~130–140 de minute pe săptămână până la care studiile văd un folos clar (Momma 2022);
+//   - mușchii cresc după câte seturi fac, nu după câte zile, iar fiecare set în plus aduce tot mai puțin (Pelland 2025). Doar la „Masă
+//     musculară” patru zile schimbă ceva: la intermediar pieptul are 3 seturi pe săptămână cu trei zile și 7–10 cu patru; a cincea și a șasea
+//     aproape nimic la piept și la spate.
+function daysAdvice(goal,exp){
+  var inter=exp==='intermediar';
+  if(goal==='masa')return inter?{rec:4,lo:4,hi:4}:{rec:3,lo:3,hi:4};
+  return inter?{rec:3,lo:2,hi:4}:{rec:3,lo:2,hi:3};
+}
+// 'rec' chiar cât recomandăm | 'ok' | 'less' mai puțin decât cere obiectivul | 'over' peste ce ajută
+function daysJudge(n,adv){return n===adv.rec?'rec':(n>adv.hi?'over':(n<adv.lo?'less':'ok'));}
+// Zilele omului duse la n (0 = luni): până la trei zile (tot corpul de fiecare dată) niciodată două la rând; apoi cât mai multe
+// dintre cele alese de el, apoi pauzele cât mai egale
+function daysToward(days,n){
+  var have=days||[],best=null,key=null;
+  n=Math.max(1,Math.min(7,n));
+  for(var m=1;m<128;m++){
+    var l=[],same=0,near=0,sq=0,d;
+    for(d=0;d<7;d++)if(m>>d&1){l.push(d);if(have.indexOf(d)>=0)same++;}
+    if(l.length!==n)continue;
+    l.forEach(function(x,i){var g=((l[(i+1)%n]-x+6)%7)+1;sq+=g*g;if(g===1)near++;});
+    var k=[n<=3?near:0,-same,sq].concat(l),c=0;
+    for(var q=0;key&&q<k.length&&!c;q++)c=k[q]-key[q];
+    if(!key||c<0){best=l;key=k;}
+  }
+  return best;
+}
+
 // ═══ GRAFICELE (v160): timpul real, pauzele, media, săptămânile, perioadele ═══
 // pts = [{t: Date, v: număr, ...}] în ordinea timpului. Funcțiile nu ating câmpurile în plus.
 // Pauzele: segmentul dinaintea punctului i e pauză dacă între cele două sunt mai mult de max(minDays, 2,5 × pasul obișnuit) zile.
@@ -2676,7 +2708,7 @@ var API={
   sesDay:sesDay,addMonths:addMonths,summaryList:summaryList,yearStory:yearStory,summaryFresh:summaryFresh,periodSummary:periodSummary,summaryVerdict:summaryVerdict,
   liftComparisons:liftComparisons,liftSeq:liftSeq,LIFT_COMPS:LIFT_COMPS,SUM_FRESH_DAYS:SUM_FRESH_DAYS,
   protPortions:protPortions,waterGlasses:waterGlasses,scaleDays:scaleDays,scaleNext:scaleNext,weightPath:weightPath,weightVerdict:weightVerdict,
-  startProfile:startProfile,startDaysCheck:startDaysCheck,
+  startProfile:startProfile,startDaysCheck:startDaysCheck,daysAdvice:daysAdvice,daysJudge:daysJudge,daysToward:daysToward,
   chartGaps:chartGaps,rollingMean:rollingMean,weeklyPoints:weeklyPoints,chartTicks:chartTicks,chartRanges:chartRanges,
   PLATES_ALL:PLATES_ALL,PLATES_DEFAULT:PLATES_DEFAULT,plateLoad:plateLoad,loadableNear:loadableNear,loadStep:loadStep,plateSpec:plateSpec,plateShort:plateShort,loadMax:loadMax,PLATE_COUNT_MAX:PLATE_COUNT_MAX,findWeightNext:findWeightNext,firstWeight:firstWeight,gearClean:gearClean,barFor:barFor,
   GYM_GEAR:GYM_GEAR,DB_STEPS:DB_STEPS,FIXED_ALL:FIXED_ALL,KB_ALL:KB_ALL,gearDefault:gearDefault,placeNames:placeNames,isoPlus:isoPlus,placesClean:placesClean,placeNow:placeNow,placeById:placeById,placeChoose:placeChoose,placeDaysLeft:placeDaysLeft,placeAdd:placeAdd,placeDel:placeDel,
