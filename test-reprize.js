@@ -37,7 +37,7 @@ var NOW='2026-12-15T10:00:00'; // marți, zi de mers (antrenamentele: luni, mier
       localStorage.setItem('user_profile',JSON.stringify(Object.assign({bodySet:1},a.prof)));
       localStorage.setItem('custom_program',JSON.stringify(prog));
       localStorage.setItem('program_cycle_start','2026-11-23');
-      ['onboarding_done','installHintDismissed','kp_used'].forEach(function(k){localStorage.setItem(k,'1');});
+      ['onboarding_done','installHintDismissed','kp_used','form_base_no'].forEach(function(k){localStorage.setItem(k,'1');});
       localStorage.setItem('ask_rate','0');if(a.tipsOff)localStorage.setItem('coach_tips','0');
       localStorage.setItem('app_lang',a.lang||'ro');localStorage.setItem('app_mode',a.mode||'light');
       if(a.swaps)localStorage.setItem('exercise_swaps',JSON.stringify(a.swaps));
