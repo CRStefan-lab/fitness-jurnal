@@ -111,7 +111,7 @@ if(!pw)return done();
   assert(r.say==='Bine ai revenit. Nu ai nimic de recuperat.'&&!r.card,'ziua de antrenament: fraza, fără cartonaș',[r.say,r.card]);
   assert(/Încep/.test(r.all),'butonul „Încep”');
   r=await p.evaluate(function(){aziToggle('why');var w=document.querySelector('#azi-content .rb-panel').innerText;showTab('lista');return [w,document.querySelector('#lista-content .rb-lead').innerText.trim()];});
-  assert(/acum 11 zile/.test(r[0])&&/forța nu scade/.test(r[0])&&/nu se adună/.test(r[0]),'„De ce așa?” explică',r[0]);
+  assert(/acum 11 zile/.test(r[0])&&/aproape întreagă/.test(r[0])&&/nu se adună/.test(r[0]),'„De ce așa?” explică',r[0]);
   assert(r[1]==='Bine ai revenit. Nu ai nimic de recuperat.','Antrenamentul spune la fel',r[1]);
   await p.context().close();
 

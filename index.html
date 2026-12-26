@@ -10990,7 +10990,7 @@ function missedPlanFor(m,todayTrained){
 // Înainte, după zece zile fără antrenament, Azi arăta exact ca după o zi sărită. De la două antrenamente nefăcute la rând și o săptămână fără
 // niciunul, fraza e una singură, nu se mai cere nimic în urmă și nu vine nicio altă propunere. În ziua de antrenament vorbește doar fraza („Încep” e sub ea);
 // în zilele libere, cartonașul spune ce urmează. De la 14 zile sau după o săptămână goală rămân frazele lor (aziRetLine, aziBackLine).
-var ABS_LINE='Bine ai revenit. Nu ai nimic de recuperat.',ABS_KEEP='În mai puțin de două săptămâni forța nu scade, deci continuăm de unde ai rămas.';
+var ABS_LINE='Bine ai revenit. Nu ai nimic de recuperat.',ABS_KEEP='În mai puțin de două săptămâni forța rămâne aproape întreagă, deci continuăm de unde ai rămas.';
 var _absC={k:'',v:null};
 function absInfo(){
   var k=[_storeVer,todayISO()].concat(['week_plans','training_days','training_days_temp','instr','return_skip'].map(function(x){return localStorage.getItem(x)||'';})).join('|');
