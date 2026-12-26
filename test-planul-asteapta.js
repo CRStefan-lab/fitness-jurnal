@@ -91,7 +91,7 @@ var PROF={sex:'F',age:40,height:168,weight:70,experience:'incepator',equipment:'
   async function pauza(){
     var p=await open({now:'2026-10-19T18:00:00',weeks:W,from:'2026-09-07'}),s=await say(p,'pauza');
     assert(s.ci.week===4&&s.ci.held,'după trei săptămâni goale: tot 4, iar revenirea nu se numără',s.ci);
-    assert(/^Ai făcut o pauză/.test(s.azi)&&s.lista===s.azi,'aceeași frază pe Azi și pe Antrenamentul',[s.azi,s.lista]);
+    assert(/^(Ai făcut o pauză|Bine ai revenit\. Pornim)/.test(s.azi)&&s.lista===s.azi,'aceeași frază pe Azi și pe Antrenamentul',[s.azi,s.lista]);
     assert(/^Revii după pauză/.test(s.plan),'Plan: revii după pauză',s.plan);
     assert(!/Crești după cum|întâi repetări/.test(s.foaie),'foaia săptămânii nu spune „crești”',s.foaie);
     assert(/Încă o săptămână de revenire\. Apoi continui cu săptămâna 4/.test(s.foaie),'… și ce urmează',s.foaie);

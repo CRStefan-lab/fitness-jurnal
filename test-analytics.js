@@ -1952,7 +1952,7 @@ console.log('\n── v235: tot istoricul, pentru un AI');
   eq(A.exportHistory([R('02.01.2027','Squat',1,8,40,{in:1})])[0].days[0].tag,'in','setul făcut cu instructorul');eq(A.exportHistory([]).length,0,'jurnal gol');
 })();
 
-console.log('\n▸ v242: verificarea planului după evoluție');
+console.log('\n▸ v244: verificarea planului după evoluție');
 (function(){
   var eq=function(a,b,m){assert(JSON.stringify(a)===JSON.stringify(b),m+' → '+JSON.stringify(a));};
   var E={piept:4,spate:4},H={piept:6,spate:9};

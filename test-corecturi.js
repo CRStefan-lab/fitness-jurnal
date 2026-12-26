@@ -205,7 +205,7 @@ function rowsFor(p,days,now,weeks,reps){
     var oldRows=rowsFor(pOld,DAYS[4],NOW,7);
     page=await open({prog:pOld,lang:lang,rows:oldRows});
     var azi=await txt(page,'#azi-content');
-    // v242: la capăt de ciclu e un singur cartonaș despre plan; planul nou se deschide din verificare
+    // v244: la capăt de ciclu e un singur cartonaș despre plan; planul nou se deschide din verificare
     assert(azi.indexOf(L('Ești la capăt de ciclu, un moment bun să potrivim planul.','You\'re at the end of a cycle, a good moment to adjust the plan.'))>=0,'Azi: un singur cartonaș, al verificării',azi.slice(0,700));
     await page.evaluate(function(){planCheckSheet();});
     var ver=await txt(page,'#aziSheet');

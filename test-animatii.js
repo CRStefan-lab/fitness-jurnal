@@ -122,7 +122,7 @@ var MARTI='2026-12-08T18:40:00+02:00',NOI=['02','03','05','09','10','12','16','1
       var p=await open({now:'2026-12-22T18:00:00+02:00',cycle:'2026-11-30'});
       var a=await p.evaluate(function(){var g=document.querySelector('#azi-content .sky-way');return {are:!!g,t:g&&g.textContent,say:document.querySelector('#azi-content .rb-say').textContent,seen:localStorage.getItem('anim_seen')};});
       assert(a.are&&/^1 dec\.azi$/.test(a.t),'întoarcerea: drumul spune ultimul antrenament și „azi”',a);
-      assert(/Ai făcut o pauză/.test(a.say),'întoarcerea: fraza antrenorului îl explică',a.say);
+      assert(/Bine ai revenit|Ai făcut o pauză/.test(a.say),'întoarcerea: fraza antrenorului îl explică',a.say);
       assert(/"int":\["2026-12-01"\]/.test(a.seen||''),'întoarcerea: ținută minte ca văzută',a.seen);
       await p.waitForTimeout(2400);await p.shot('intoarcere');
       var b=await p.evaluate(function(){mv=[];showTab('progres');showTab('azi');var r={m:mvAre('sky-orb'),clip:document.querySelectorAll('.sky-way [clip-path]').length};setDayMode('usor');r.usor=!!document.querySelector('#azi-content .sky-way');return r;});

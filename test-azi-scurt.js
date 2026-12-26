@@ -44,6 +44,8 @@ var FULL_EN='On your main exercises you progress based on how last time went: re
         st.rows.push({type:'rir',date:d,day:'MARȚI',exercise:nm,set:'',reps:2,kg:'',note:'ok',ts:t+20000});
       });t+=7*864e5-20*150000;});
       (a.extra||[]).forEach(function(r){st.rows.push(r);});
+      // vinerea trecută e făcută: fără ea ar fi o săptămână de lipsă, iar fraza ar fi „Bine ai revenit” (v242)
+      if(a.dates.indexOf('01.12.2026')>=0){var v=Date.parse('2026-12-04T18:00:00');[1,2,3].forEach(function(n){st.rows.push({type:'antrenament',date:'04.12.2026',day:'VINERI',exercise:'Hip thrust cu bara',set:n,reps:10,kg:40,note:'',ts:v+n*150000,sts:v+n*150000});});}
       localStorage.setItem('fitness_jurnal_v1',JSON.stringify(st));
     },{lang:o.lang,start:o.start,gear:GEAR,profile:PROFILE,dates:o.dates||['03.11.2026','10.11.2026','17.11.2026','24.11.2026','01.12.2026'],extra:o.extra});
     await page.reload();

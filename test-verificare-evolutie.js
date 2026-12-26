@@ -1,4 +1,4 @@
-// Verificările v242 — „Verifică-mi planul” după evoluție (ownerul, 26 dec 2026: „un buton mare care să fie verificăm planul… pe baza a ce ai
+// Verificările v244 — „Verifică-mi planul” după evoluție (ownerul, 26 dec 2026: „un buton mare care să fie verificăm planul… pe baza a ce ai
 // ales, a ce ai modificat, a evoluției… în anumite zile nu prea face… la cerere, dar să ți-l dea și el în anumite situații, dacă e nevoie”):
 //   • cauza întâi: ziua care lipsește, antrenamente prea lungi, prea multe, odihna, mâncarea, pe loc, merge bine, devreme, pauză;
 //   • antrenorul o propune singur la capăt de ciclu (doar cu ceva de schimbat) sau la un semnal, cel mult o dată la patru săptămâni;

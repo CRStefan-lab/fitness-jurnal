@@ -77,7 +77,7 @@ function rowsBefore(now){
     var c=await page.evaluate(function(){return rotationCandidate().map(function(x){return x.name+'|'+x.dk;});});
     assert(c.length===2,'exact două accesorii propuse (nu toate cele pe loc)',c);
     var azi=await txt(page,'#azi-content, #tab-azi, main');
-    // v242: la capăt de ciclu accesoriile pe loc sunt în verificarea planului, câte un rând pentru fiecare; după ea, cartonașul lor nu mai vine
+    // v244: la capăt de ciclu accesoriile pe loc sunt în verificarea planului, câte un rând pentru fiecare; după ea, cartonașul lor nu mai vine
     assert(/capăt de ciclu|finished a cycle/.test(azi),'pe Azi un singur cartonaș, al verificării',azi.slice(0,800));
     eq2(await page.evaluate(function(){planCheckSheet();var h=document.getElementById('aziSheet').innerHTML;closeAziSheet(true);renderToday();return [(h.match(/planSt\.swapAll=true/g)||[]).length,/coach-card/.test(document.getElementById('azi-content').innerHTML)&&/6 săpt|6 weeks/.test(document.querySelector('.coach-card').innerText)];}),[2,false],'verificarea le are pe amândouă');
     // cartonașul lor vine când verificarea n-are după ce judeca (o pauză, prea puține săptămâni)

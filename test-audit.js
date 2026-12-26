@@ -35,6 +35,7 @@ var G='Goblet squat';
       [1,2,3].forEach(function(n){rows.push({date:'01.12.2026',day:'MARȚI',type:'antrenament',exercise:'Sumo squat cu ganteră',set:n,reps:12,kg:14,note:'',ts:1100+n,sts:1100+n});});
       // ziua de luni a săptămânii trecute, făcută: ca să existe un program „început” înainte de lunea asta
       rows.push({date:'30.11.2026',day:'LUNI',type:'antrenament',exercise:'Împins cu gantere pe bancă plată',set:1,reps:10,kg:20,note:'',ts:900,sts:900});
+      [1,2,3].forEach(function(n){rows.push({date:'04.12.2026',day:'VINERI',type:'antrenament',exercise:'Hip thrust cu bara',set:n,reps:10,kg:40,note:'',ts:Date.parse('2026-12-04T18:00:00')+n*150000,sts:Date.parse('2026-12-04T18:00:00')+n*150000});}); // o singură zi sărită, nu o absență (v242)
       var m=function(d,o){var r={date:d,day:'',type:'masuratoare',note:'',weight:null,waist:null,neck:null,hip:null,chest:null,biceps:null,thigh:null,calf:null,ts:800};for(var k in o)r[k]=o[k];return r;};
       rows.push(m('01.12.2026',{weight:82,waist:84}),m('03.12.2026',{weight:81.5}),m('05.12.2026',{weight:81.2,waist:83.5}));
       localStorage.setItem('fitness_jurnal_v1',JSON.stringify({version:1,rows:rows}));
@@ -245,6 +246,9 @@ var G='Goblet squat';
     assert(!!oth,'jos: „Notez pentru altă zi”');
     await page.evaluate(function(){var b=document.querySelector('#hist-content .hist-card.open .hist-addex');if(b)b.scrollIntoView({block:'center'});});
     await shot('8-jurnal');
+    // ziua deschisă e vineri, 4 decembrie; o deschidem pe cea de marți, 1 decembrie
+    await page.evaluate(function(){[].forEach.call(document.querySelectorAll('#hist-content .hist-card'),function(c){var on=c.classList.contains('open'),d1=c.innerHTML.indexOf('01.12.2026')>=0;if(on!==d1)c.querySelector('.hist-card-hd').click();});});
+    await page.waitForTimeout(100);
     var bt=await page.$('#hist-content .hist-card.open .hist-addex');
     await bt.click();
     await page.waitForTimeout(250);

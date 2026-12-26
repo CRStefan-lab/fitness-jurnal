@@ -34,7 +34,7 @@ section('regulile: schimbările omului');
   eq(A.realMinutes(R.slice(0,20)),null,'sub trei antrenamente nu spun nimic');
 })();
 
-// Ce primește verificarea din motor (v242): ce lucrează fiecare exercițiu, durata, țintele, ziua din săptămână
+// Ce primește verificarea din motor (v244): ce lucrează fiecare exercițiu, durata, țintele, ziua din săptămână
 function mot(goal,exp,idx){var T=M.targetsFor(goal,exp);return {load:function(n){return M.loadOf(G.byName(n));},minutes:function(l){return M.minutesOf(l.map(function(e){return {ex:G.byName(e.name),sets:e.sets,star:e.star};}));},max:T.minutes,small:T.small,idx:idx};}
 var IX={luni:0,marti:1,joi:3,vineri:4};
 var KNEE=function(){return {id:'bw_sliding_leg_curl',name:'Leg curl cu prosop pe podea'};};
