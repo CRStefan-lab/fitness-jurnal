@@ -287,6 +287,7 @@ function addDays(iso,n){var p=iso.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]+n,12
     await page.close();
     page=await open({lang:lang,now:END});
     await fill(page,[0,1,2,3,4,5,6,7]);
+    await page.evaluate(function(){if(revCandidate())revDismiss();}); // v244: întâi verificarea planului, dacă are ceva de spus
     cd=await card(page);
     assert(cd.indexOf(L('Verificarea de formă.','Fitness check.'))>=0,'și programul standard primește verificarea la capăt de ciclu',cd);
     await page.close();

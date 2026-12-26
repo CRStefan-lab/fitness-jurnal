@@ -1966,5 +1966,42 @@ console.log('\n── v235: tot istoricul, pentru un AI');
   eq(A.exportHistory([R('02.01.2027','Squat',1,8,40,{in:1})])[0].days[0].tag,'in','setul făcut cu instructorul');eq(A.exportHistory([]).length,0,'jurnal gol');
 })();
 
+console.log('\n▸ v244: verificarea planului după evoluție');
+(function(){
+  var eq=function(a,b,m){assert(JSON.stringify(a)===JSON.stringify(b),m+' → '+JSON.stringify(a));};
+  var E={piept:4,spate:4},H={piept:6,spate:9};
+  function W(d,miss,got,x){return {p:4,d:d,miss:miss===undefined?[]:miss,got:got===undefined?{piept:6,spate:9}:got,x:!!x};}
+  function rep(n,f){var a=[];for(var i=0;i<n;i++)a.push(f(i));return a;}
+  function R(o){return A.planReview(Object.assign({weeks:rep(8,function(){return W(4);}),lifts:[],enough:E,has:H,min:50},o));}
+  var up=[{name:'a',st:'up'},{name:'b',st:'up'}],flat=[{name:'a',st:'flat'},{name:'b',st:'flat'},{name:'c',st:'up'}];
+  eq(R({lifts:up}).kind,'ok','vine și crește');eq(R({}).att,{d:32,p:32,n:8,avg:4,need:4},'cât a venit');
+  eq(R({weeks:rep(2,function(){return W(4);})}).kind,'early','două săptămâni: devreme');eq(R({weeks:[]}).kind,'early','nimic');
+  eq(R({weeks:rep(8,function(i){return W(4,[],undefined,i<6);})}).kind,'early','săptămânile scuzate nu se numără');
+  eq(R({off:'ret',lifts:flat}).kind,'off','după o pauză nu judecă');
+  // o zi din patru care lipsește mereu e tot 75 % prezență: ziua e cauza
+  var day=R({weeks:rep(8,function(){return W(3,[4]);}),lifts:flat});eq([day.kind,day.day],['day',{wd:4,miss:4,of:4,row:true}],'aceeași zi lipsește');
+  // ziua e cauza doar dacă în rest vine; altfel e doar una dintre cele care lipsesc, iar săptămânile goale dintre ele se spun
+  var mix=R({weeks:rep(8,function(i){return W(2,[4,i%3]);})});eq([mix.kind,mix.day.wd],['att',4],'lipsesc și altele: planul e prea mult');
+  eq(R({weeks:rep(8,function(i){return i===6?W(0,[0,1,3,4]):W(3,[4]);})}).day.row,false,'o săptămână goală între ele');
+  eq(R({weeks:rep(8,function(i){return W(3,[i<6?4:1]);})}).day,null,'doar două din ultimele patru: nu e un obicei');
+  eq(R({weeks:rep(8,function(){return W(2,[3,4]);})}).day,null,'două zile la fel de des: nu ziua e cauza');
+  eq(R({weeks:rep(8,function(){return W(3,null);})}).kind,'ok','plan schimbat între timp: nu ghicește ziua');
+  var few=rep(8,function(i){return W(2,[i%4,(i+1)%4]);});
+  eq([R({weeks:few,real:80}).kind,R({weeks:few,real:74}).kind,R({weeks:few}).kind],['time','att','att'],'prea lungi de la 25 de minute în plus');
+  eq([R({lifts:flat}).kind,R({lifts:flat,sleep:5}).kind,R({lifts:flat,energy:5.4}).kind,R({lifts:flat,sleep:5.5}).kind],['stall','rest','rest','stall'],'pe loc: întâi odihna');
+  eq([R({lifts:flat,kcal:1}).kind,R({lifts:flat,cut:true}).kind,R({lifts:flat,kcal:-1}).kind],['food','cut','stall'],'pe loc: mâncarea; scăderea în greutate');
+  var down=[flat[0],{name:'b',st:'down'},up[0]];eq([R({lifts:down,cut:true}).kind,R({lifts:down}).kind,R({lifts:down}).lifts.down],['food','stall',1],'scade și forța: nu mai e „merge cum trebuie”');
+  eq(R({lifts:[flat[0],up[0],up[1]]}).kind,'ok','unul singur pe loc nu e o problemă');eq(R({lifts:flat.concat([{name:'n',st:'new'}])}).lifts,{up:1,flat:2,down:0,n:3,names:['a','b']},'cele noi nu se judecă');
+  var sh=R({weeks:rep(8,function(i){return W(4,[],i>4?{piept:3,spate:9}:{piept:6,spate:9});})});eq([sh.short,sh.run],[[{m:'piept',got:4.9,has:6,run:3}],3],'trei săptămâni la rând sub ce ajunge');
+  eq(R({has:{piept:3,spate:9},weeks:rep(8,function(){return W(4,[],{piept:3,spate:9});})}).short,[],'unde planul însuși are puțin nu e vina prezenței');
+  eq(R({weeks:rep(8,function(i){return W(4,[],i%2?null:{piept:6,spate:9});})}).short,[],'săptămânile ușoare nu se numără');
+  // când o propune singur
+  function D(o){return A.planReviewDue(Object.assign({edge:null,doneId:null,last:null,ref:'2026-12-26',rev:{kind:'ok',run:0}},o));}
+  eq([D({}),D({edge:'3'}),D({edge:3,doneId:'3'}),D({edge:'3',doneId:'2',last:'2026-12-20'})],[null,'cycle',null,'cycle'],'o dată pe capăt de ciclu');
+  eq([D({rev:{kind:'day',day:{wd:4},run:0}}),D({rev:{kind:'day',day:{wd:4},run:0},last:'2026-11-29'}),D({rev:{kind:'att',day:{wd:4},run:0},last:'2026-11-28'}),D({rev:{kind:'att',run:3}}),D({rev:{kind:'att',run:2}}),D({rev:{kind:'stall',run:0}})],['day',null,'day','short',null,null],'la un semnal, nu mai des de patru săptămâni');
+  eq([D({edge:'3',rev:{kind:'off',run:3}}),D({edge:'3',rev:{kind:'early',run:3}})],[null,null],'fără după ce judeca, tace');
+  // exercițiul mutat: numele și ținta merg cu el
+  eq(A.planEditsClean({luni:{add:[{id:'x',sets:3,n:'Nume vechi',t:'8–12'},{id:'y',sets:3,n:5,t:'<b>'}]}}),{luni:{add:[{id:'x',sets:3,n:'Nume vechi',t:'8–12'},{id:'y',sets:3}]}},'ce se păstrează la mutare');
+})();
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);

@@ -41,6 +41,7 @@ var TXT='Să urc până la etajul patru <b>fără</b> să "gâfâi" & să-l iau 
       localStorage.clear();var S=function(k,v){localStorage.setItem(k,v);};
       S('onboarding_done','1');S('installHintDismissed','1');S('app_lang',o.lang||'ro');S('kp_used','1');S('ask_rate','0');S('app_mode',o.dark?'dark':'light');
       S('legacy_program','1');S('program_cycle_start','2026-12-07');S('user_profile',JSON.stringify({sex:'M',age:35,height:180,weight:83,name:'Test',bodySet:1}));
+      S('plan_rev',JSON.stringify({id:'',n:'2026-12-22'})); // v244: jurnalul de probă are un singur exercițiu; verificarea planului a fost deja văzută
       if(o.randuri)S('randuri',typeof o.randuri==='string'?o.randuri:JSON.stringify(o.randuri));if(o.tips===0)S('coach_tips','0');if(o.vaz)S('rand_vaz',o.vaz);
       var st={version:1,rows:[]},f=function(n){return (n<10?'0':'')+n;},now=new Date(o.now||'2026-12-23T18:10:00+02:00'),mon=new Date(now);mon.setHours(18,30,0,0);mon.setDate(mon.getDate()-(mon.getDay()+6)%7);
       for(var w=o.weeks===undefined?10:o.weeks;w>=0;w--)[0,1,3,4].forEach(function(k){
