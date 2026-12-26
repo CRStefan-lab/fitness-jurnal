@@ -216,9 +216,11 @@ const top = () => sh('dumpsys activity activities | grep -m1 -E "topResumedActiv
     const steps = () => page.evaluate(() => FJ.call('steps', { days: 8 }).catch(e => ({ err: String(e && e.message || e) })));
     let r = await steps(); assert(r.can && !r.ok, 'întâi trebuie voia omului', r);
     await page.evaluate(() => { FJ.pasi.ask(); }); await sleep(600); shot('12-pasii-intrebarea');
-    await page.evaluate(() => { document.querySelector('#askDlg .rb-primary').click(); }); await sleep(5000); shot('13-pasii-fereastra-telefonului');
-    assert(!/crstefanlab[^ ]*MainActivity/.test(top()), 'se deschide fereastra telefonului', top());
-    await until(() => { if (/crstefanlab[^ ]*MainActivity/.test(top())) return true; sh('input keyevent 4'); return false; }, 15000); await sleep(1500); // „înapoi” = refuzat
+    await page.evaluate(() => { document.querySelector('#askDlg .rb-primary').click(); });
+    // pe Android 16 fereastra vine și după câteva secunde; „înapoi” se apasă doar pe ea, altfel ar închide aplicația
+    const ours = () => /crstefanlab[^ ]*MainActivity/.test(top());
+    assert(await until(() => !ours() && !/NexusLauncher/.test(top()), 20000), 'se deschide fereastra telefonului', top()); await sleep(2500); shot('13-pasii-fereastra-telefonului');
+    for (let k = 0; k < 5 && !ours(); k++) { sh('input keyevent 4'); await sleep(2500); } // „înapoi” = refuzat
     assert((await steps()).ok === false && await page.evaluate(() => FJ.get('nativ_pasi')) === '0', 'refuzul rămâne refuz', await page.evaluate(() => FJ.get('nativ_pasi')));
     // „Da” prin ferestrele adevărate ale telefonului: întâi prezentarea Health Connect (doar prima dată), apoi pașii și „Allow”
     const allow = async (n, back) => {
@@ -232,10 +234,10 @@ const top = () => sh('dumpsys activity activities | grep -m1 -E "topResumedActiv
       return back.test(top());
     };
     await page.evaluate(() => { FJ.pasi.ask(); }); await sleep(600);
-    await page.evaluate(() => { document.querySelector('#askDlg .rb-primary').click(); }); await sleep(3000);
+    await page.evaluate(() => { document.querySelector('#askDlg .rb-primary').click(); }); await until(() => !ours(), 20000);
     assert(await allow('13b-pasii-voia', /crstefanlab[^ ]*MainActivity/), 'după „Allow”, telefonul te întoarce în aplicație', top()); await sleep(1500);
     r = await steps(); assert(r.ok && await page.evaluate(() => FJ.get('nativ_pasi')) === '1', 'voia dată din fereastră ajunge la aplicație', r);
-    sh('am start -n ' + PKG + '/.ProbaVoie'); await sleep(3000); await allow('13c-proba-voia', /crstefanlab[^ ]*MainActivity|NexusLauncher/);
+    sh('am start -n ' + PKG + '/.ProbaVoie'); await until(() => !ours(), 20000); await sleep(1500); await allow('13c-proba-voia', /crstefanlab[^ ]*MainActivity|NexusLauncher/);
     if (!/WRITE_STEPS: granted=true/.test(sh('dumpsys package ' + PKG))) { console.log('  voia de scris nu s-a dat din fereastră: ' + top()); }
     sh('am start -n ' + PKG + '/.MainActivity'); await sleep(1500);
     sh('logcat -c'); for (const [ago, n] of [[0, 4210], [1, 7000], [2, 5000], [3, 6250]]) sh('am broadcast -n ' + PKG + '/.ProbaSteps --ei ago ' + ago + ' --ei n ' + n);
