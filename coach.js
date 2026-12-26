@@ -272,17 +272,17 @@ function bwRec(o){
   if(o.steppedDown&&reps>=maxRep+3&&week!==7)return {action:'stabilize',tag:'REVENIRE',last:last,target:reps+' rep',tip:'Te-ai întors la varianta asta. Reiei repetările pe care le făceai; dacă ies ușor, data viitoare îți propun din nou varianta mai grea.'};
   if(week<=2&&!later){
     if(reps>=maxRep+3)return harder;
-    if(rv!=null&&rv>=4){var up=repStep(rv,2);return {action:'add_rep',tag:'+'+up+' REP',last:last,target:(reps+up)+' rep',tip:'Data trecută mai puteai cel puțin 4. Fără greutate, un set atât de departe de limită contează puțin: urci de pe acum cu '+up+' repetări.'};}
+    if(rv!=null&&rv>=4){var up=repStep(rv,2);return {action:'add_rep',tag:'+'+up+' REP',last:last,target:(reps+up)+' rep',tip:'Data trecută mai puteai cel puțin 4. Fără greutate, un set atât de departe de limită contează puțin: adaugi de pe acum '+up+' repetări.'};}
     return {action:'stabilize',tag:'BASELINE',last:last,target:reps+' rep (consolidează)',tip:'Săpt. '+week+': aceleași repetări, ca să înveți bine mișcarea. Cobori în 2 secunde, stai o clipă, urci în 2 secunde.'};
   }
   if(week===7){
-    if(plannedSets)return {action:'add_set',tag:'+1 SET',last:last,target:'se adaugă 1 set → '+reps+' rep × '+(plannedSets+1)+' seturi',tip:'Săpt. 7: volum — aceleași repetări, un set în plus.'};
-    return {action:'hold',tag:'MENȚINE',last:last,target:reps+' rep (menține)',tip:'Săpt. 7: menții repetările.'};
+    if(plannedSets)return {action:'add_set',tag:'+1 SET',last:last,target:'se adaugă 1 set → '+reps+' rep × '+(plannedSets+1)+' seturi',tip:'Săpt. 7: aceleași repetări, un set în plus.'};
+    return {action:'hold',tag:'MENȚINE',last:last,target:reps+' rep (menține)',tip:'Săpt. 7: păstrezi repetările.'};
   }
   if(reps>=maxRep+3)return harder;
   var add=repStep(rv,2);
   return {action:'add_rep',tag:'+'+add+' REP',last:last,target:(reps+add)+' rep',
-    tip:rv!=null&&rv<=1?'Data trecută ai fost aproape de limită: urci cu o singură repetare.':'Fără greutate progresezi pe repetări: +'+add+' față de ultima dată.'};
+    tip:rv!=null&&rv<=1?'Data trecută ai fost aproape de limită: adaugi doar o repetare.':'Fără greutate crești numărul de repetări: +'+add+' față de ultima dată.'};
 }
 
 // Exercițiile de bază (⭐): programul de 8 săptămâni.
@@ -319,7 +319,7 @@ function starRec(o){
   // v199: ultima ședință e mult sub ce ai făcut în ultimele 8 săptămâni → revii direct acolo (în săpt. 7, cu setul în plus)
   var cu=week<8?catchUp(rows,exerciseName,o.today,last,o.catchSkip):null;
   if(cu){
-    var cuTip='În ultimele săptămâni ai făcut '+catchTxt(cu)+', iar data trecută '+catchTxt({kg:cu.lastKg,reps:cu.lastReps})+'. Forța de atunci nu se pierde în câteva săptămâni, așa că revii direct la ea, nu urci câte puțin. Dacă azi nu iese, notează cât ai făcut și pornesc de acolo.';
+    var cuTip='În ultimele săptămâni ai făcut '+catchTxt(cu)+', iar data trecută '+catchTxt({kg:cu.lastKg,reps:cu.lastReps})+'. Forța de atunci nu se pierde în câteva săptămâni, așa că revii direct la ea, nu crești câte puțin. Dacă azi nu iese, notează cât ai făcut și pornesc de acolo.';
     if(week===7&&plannedSets)return {action:'add_set',tag:'+1 SET',last:last,catchUp:cu,
       target:'se adaugă 1 set → '+cu.reps+' rep × '+cu.kg+' kg × '+(plannedSets+1)+' seturi',tip:cuTip+' Săpt. 7: și un set în plus.'};
     return {action:'catch_up',tag:'REVII',last:last,catchUp:cu,target:cu.kg+' kg × '+cu.reps+' rep',tip:cuTip};
@@ -358,14 +358,14 @@ function starRec(o){
         var rk={
           action:'add_kg',tag:'+'+(Math.round((jp.kg-last.kg)*100)/100)+' KG',last:last,
           target:jp.kg+' kg × '+jp.reps+' rep',
-          tip:jp.forced?'Ai urcat repetările cât se poate la '+last.kg+' kg: treci la '+jp.kg+' kg, chiar dacă la început ies mai puține repetări.'
-            :'Ai ajuns la '+maxRep+' repetări: urci la '+jp.kg+' kg. Cu ea îți ies cam '+jp.reps+'.'
+          tip:jp.forced?'Ai crescut repetările cât se poate la '+last.kg+' kg: treci la '+jp.kg+' kg, chiar dacă la început ies mai puține repetări.'
+            :'Ai ajuns la '+maxRep+' repetări: treci la '+jp.kg+' kg. Cu ea îți ies cam '+jp.reps+'.'
         };
         if(jp.raw!==jp.kg)rk.loadFrom=jp.raw;
         return rk;
       }
       // v223: cea mai grea greutate a omului: întâi repetări în plus, apoi aceleași repetări, coborâte rar
-      if(jp.top)return {action:'over_top',tag:jp.slow?'MAI RAR':'+1 REP',last:last,slow:jp.slow,target:last.kg+' kg × '+jp.reps+' rep',tip:jp.slow?'E cea mai grea greutate pe care o ai și o faci ușor. Rămâi la '+jp.reps+' repetări, dar cobori greutatea în 3 secunde: devine din nou greu, fără să cumperi nimic.':'E cea mai grea greutate pe care o ai, așa că urci repetările.'};
+      if(jp.top)return {action:'over_top',tag:jp.slow?'MAI ÎNCET':'+1 REP',last:last,slow:jp.slow,target:last.kg+' kg × '+jp.reps+' rep',tip:jp.slow?'E cea mai mare greutate pe care o ai și o faci ușor. Rămâi la '+jp.reps+' repetări, dar cobori greutatea în 3 secunde: devine din nou greu, fără să cumperi nimic.':'E cea mai mare greutate pe care o ai, așa că faci mai multe repetări.'};
       return {
         action:'over_top',tag:'+1 REP',last:last,jump:jp,
         target:last.kg+' kg × '+jp.reps+' rep',
@@ -377,13 +377,13 @@ function starRec(o){
     return {
       action:'add_rep',tag:'+'+nAdd+' REP',last:last,
       target:last.kg+' kg × '+newReps+' rep',
-      tip:rv!=null&&rv<=0?'Data trecută ultima repetare abia a ieșit, dar ai făcut repetările: urci cu una singură.'
-        :rv!=null&&rv<=1?'Data trecută ai fost aproape de limită: urci cu o singură repetare.'
-        :nAdd<add?'Urci cu '+repWords(nAdd)+', până la '+maxRep+', capătul de sus. Data viitoare urci în greutate.'
-        :(rv!=null&&rv>=4?'Data trecută mai puteai cel puțin 4: urci cu '+repWords(nAdd)+', nu cu două.'
-          :rv!=null?'Data trecută mai puteai '+rv+': urci cu '+repWords(nAdd)+', pasul obișnuit.'
-          :'Urci cu '+repWords(nAdd)+', pasul obișnuit la exercițiile de bază. Dacă după ultimul set îmi spui cât mai puteai, îl potrivesc: aproape de limită urci cu una, ușor urci cu trei.')
-          +' Când ajungi la '+maxRep+', urci în greutate.'
+      tip:rv!=null&&rv<=0?'Data trecută ultima repetare abia a ieșit, dar le-ai făcut pe toate: adaugi doar o repetare.'
+        :rv!=null&&rv<=1?'Data trecută ai fost aproape de limită: adaugi doar o repetare.'
+        :nAdd<add?'Adaugi '+repWords(nAdd)+', până la '+maxRep+'. Data viitoare crești greutatea.'
+        :(rv!=null&&rv>=4?'Data trecută mai puteai cel puțin 4: adaugi '+repWords(nAdd)+', nu două.'
+          :rv!=null?'Data trecută mai puteai '+rv+': adaugi '+repWords(nAdd)+', ca de obicei.'
+          :'Adaugi '+repWords(nAdd)+', ca de obicei la exercițiile de bază. Dacă după ultimul set îmi spui câte mai puteai, schimb numărul: adaugi una dacă ai fost aproape de limită, trei dacă ți-a fost ușor.')
+          +' Când ajungi la '+maxRep+', crești greutatea.'
     };
   }
 
@@ -393,13 +393,13 @@ function starRec(o){
       return {
         action:'add_set',tag:'+1 SET',last:last,
         target:'se adaugă 1 set → '+last.reps+' rep × '+last.kg+' kg × '+(plannedSets+1)+' seturi',
-        tip:'Săpt. 7: volum. Aceleași greutăți și rep-uri, dar '+(plannedSets+1)+' seturi în loc de '+plannedSets+'.'
+        tip:'Săpt. 7: aceleași greutăți și repetări, dar '+(plannedSets+1)+' seturi în loc de '+plannedSets+'.'
       };
     }
     return {
       action:'hold',tag:'MENȚINE',last:last,
       target:last.reps+' rep × '+last.kg+' kg (menține)',
-      tip:'Săpt. 7: menții greutatea și repetările.'
+      tip:'Săpt. 7: păstrezi greutatea și repetările.'
     };
   }
 
@@ -448,7 +448,7 @@ function accessoryRec(o){
     type:'catch_up',catchUp:cuA,
     lastStr:last.reps+'×'+last.kg+'kg',
     targetStr:cuA.reps+' rep × '+cuA.kg+' kg',
-    why:'în ultimele săptămâni ai făcut '+catchTxt(cuA)+', așa că revii direct acolo, nu urci câte o repetare',
+    why:'în ultimele săptămâni ai făcut '+catchTxt(cuA)+', așa că revii direct acolo, nu adaugi câte o repetare',
     color:'var(--green)'
   };
 
@@ -462,7 +462,7 @@ function accessoryRec(o){
         type:'at_max',
         lastStr:last.reps+'×'+last.kg+'kg ✓ max',
         targetStr:jp.reps+' rep × '+jp.kg+' kg',
-        why:jp.forced?'ai urcat repetările cât se poate, așa că treci la '+jp.kg+' kg':'ai ajuns la numărul maxim de repetări, așa că urci la '+jp.kg+' kg',
+        why:jp.forced?'ai crescut repetările cât se poate, așa că treci la '+jp.kg+' kg':'ai ajuns la numărul maxim de repetări, așa că treci la '+jp.kg+' kg',
         color:'var(--green)'
       };
       if(jp.raw!==jp.kg)ra.loadFrom=jp.raw;
@@ -473,7 +473,7 @@ function accessoryRec(o){
       lastStr:last.reps+'×'+last.kg+'kg',
       targetStr:jp.reps+' rep × '+last.kg+' kg',
       slow:!!jp.slow,
-      why:jp.slow?'e cea mai grea greutate pe care o ai și o faci ușor, așa că rămâi la aceleași repetări, dar cobori greutatea în 3 secunde':jp.top?'e cea mai grea greutate pe care o ai, așa că urci repetările':'următoarea greutate, '+jp.kg+' kg, e cu '+jp.pct+'% mai grea, așa că mai faci o repetare la '+last.kg+' kg',
+      why:jp.slow?'e cea mai mare greutate pe care o ai și o faci ușor, așa că rămâi la aceleași repetări, dar cobori greutatea în 3 secunde':jp.top?'e cea mai mare greutate pe care o ai, așa că faci mai multe repetări':'următoarea greutate, '+jp.kg+' kg, e cu '+jp.pct+'% mai grea, așa că mai faci o repetare la '+last.kg+' kg',
       jump:jp,
       color:'var(--acc2)'
     };
@@ -494,7 +494,7 @@ function accessoryRec(o){
     type:'below_min',
     lastStr:last.reps+'×'+last.kg+'kg',
     targetStr:upA+' rep × '+last.kg+' kg',
-    why:upA<minRep?'urci câte puțin până la '+minRep+' repetări':'întâi ajungi la '+minRep+' repetări',
+    why:upA<minRep?'crești câte puțin până la '+minRep+' repetări':'întâi ajungi la '+minRep+' repetări',
     color:'var(--muted)'
   };
 }
@@ -555,7 +555,7 @@ function busyAdjustRec(r){
 }
 function busyAdjustAcc(a){
   var b=energyAdjustAcc(a,'mentii',true);
-  return b===a?a:Object.assign(b,{why:'perioadă aglomerată, menții'});
+  return b===a?a:Object.assign(b,{why:'perioadă aglomerată, rămâi la fel'});
 }
 function holdAdjustRec(r,hold){
   if(!r||!hold||!r.last||HOLD_UP.indexOf(r.action)<0)return r;
@@ -571,16 +571,16 @@ function painAdjustRec(r,p,tip){
   r.pain=p;
   if(!r.last||r.action==='deload'||r.action==='start'||p.level==='ok'||p.level==='watch')return r;
   var kg=parseFloat(r.last.kg)>0?r.last.kg+' kg × ':'';
-  return {action:'pain_hold',tag:'MENȚINE',last:r.last,pain:p,target:kg+r.last.reps+' rep (fără progresie)',tip:tip};
+  return {action:'pain_hold',tag:'MENȚINE',last:r.last,pain:p,target:kg+r.last.reps+' rep (ca data trecută)',tip:tip};
 }
 function painAdjustAcc(a,p,zoneArt){
   if(!a||!p)return a;
   a.pain=p;
   if(p.level!=='hold'&&p.level!=='swap'||a.type==='deload')return a;
-  if(a.bw)return {type:'hold',bw:true,lastReps:a.lastReps,lastStr:a.lastStr,targetStr:a.lastReps+' rep',why:'durere la '+zoneArt+', fără progresie',pain:p};
+  if(a.bw)return {type:'hold',bw:true,lastReps:a.lastReps,lastStr:a.lastStr,targetStr:a.lastReps+' rep',why:'durere la '+zoneArt+', rămâi la fel',pain:p};
   var lm=String(a.lastStr||'').match(/(\d+)×([\d.]+)/);
   if(!lm)return a;
-  return {type:'hold',lastStr:a.lastStr,targetStr:lm[1]+' rep × '+lm[2]+' kg',why:'durere la '+zoneArt+', fără progresie',pain:p};
+  return {type:'hold',lastStr:a.lastStr,targetStr:lm[1]+' rep × '+lm[2]+' kg',why:'durere la '+zoneArt+', rămâi la fel',pain:p};
 }
 
 // Felul zilei peste recomandare. mode: 'normal' | 'mentii' | 'usor' | 'pauza'; picked = ales de om (nu propus)
@@ -596,7 +596,7 @@ function energyAdjustRec(r,plannedSets,mode,picked){
       tip:'Zi ușoară: 90% din greutate, un set mai puțin, departe de limită. Nu se pune la socoteală: data viitoare ținta pornește tot de la '+(hasKg?r.last.kg+' kg × ':'')+r.last.reps+'.'};
   }
   if(['stabilize','hold','pain_hold'].indexOf(r.action)>=0)return r;
-  return {action:'energy_hold',tag:'MENȚINE',last:r.last,pain:r.pain,target:(hasKg?r.last.kg+' kg × ':'')+r.last.reps+' rep (menții: '+(picked?'ales de tine':'energie mică azi')+')',tip:picked?'Ai ales să menții azi: aceleași greutăți ca data trecută, tehnică curată. Progresul vine data viitoare.':'Energia sau somnul sunt mici azi: aceleași greutăți ca data trecută, tehnică curată. Progresul vine data viitoare.'};
+  return {action:'energy_hold',tag:'MENȚINE',last:r.last,pain:r.pain,target:(hasKg?r.last.kg+' kg × ':'')+r.last.reps+' rep (la fel: '+(picked?'ales de tine':'energie mică azi')+')',tip:picked?'Ai ales să rămâi la fel azi: aceleași greutăți ca data trecută, mișcări curate. Data viitoare crești.':'Azi ai dormit puțin sau ai energie puțină: aceleași greutăți ca data trecută, mișcări curate. Data viitoare crești.'};
 }
 function energyAdjustAcc(a,mode,picked){
   if(!a||a.type==='deload')return a;
@@ -605,12 +605,12 @@ function energyAdjustAcc(a,mode,picked){
   if(a.bw){
     if(m==='usor')return {type:'light',bw:true,lastReps:a.lastReps,lastStr:a.lastStr,targetStr:Math.max(1,Math.round(a.lastReps*0.9))+' rep',why:'zi ușoară: mai puține repetări',pain:a.pain};
     if(a.type!=='in_range'&&a.type!=='harder')return a;
-    return {type:'hold',bw:true,lastReps:a.lastReps,lastStr:a.lastStr,targetStr:a.lastReps+' rep',why:picked?'ai ales să menții azi':'energie mică azi, menții',pain:a.pain};
+    return {type:'hold',bw:true,lastReps:a.lastReps,lastStr:a.lastStr,targetStr:a.lastReps+' rep',why:picked?'ai ales să rămâi la fel azi':'energie puțină azi, rămâi la fel',pain:a.pain};
   }
   var lm=String(a.lastStr||'').match(/(\d+)×([\d.]+)/);if(!lm)return a;
   if(m==='usor')return {type:'light',lastStr:a.lastStr,targetStr:lm[1]+' rep × '+(Math.round(parseFloat(lm[2])*0.9*2)/2)+' kg',why:'zi ușoară: 90% din greutate',pain:a.pain};
   if(a.type!=='in_range'&&a.type!=='at_max'&&a.type!=='over_top'&&a.type!=='catch_up')return a;
-  return {type:'hold',lastStr:a.lastStr,targetStr:lm[1]+' rep × '+lm[2]+' kg',why:picked?'ai ales să menții azi':'energie mică azi, menții',pain:a.pain};
+  return {type:'hold',lastStr:a.lastStr,targetStr:lm[1]+' rep × '+lm[2]+' kg',why:picked?'ai ales să rămâi la fel azi':'energie puțină azi, rămâi la fel',pain:a.pain};
 }
 
 // v170: revenirea după o pauză lungă (Analytics.returnInfo → ret = {factor, week, gap}). Pornește de la ultimul antrenament

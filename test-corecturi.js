@@ -188,9 +188,9 @@ function rowsFor(p,days,now,weeks,reps){
       return {t:r.targetStr,type:r.type,bw:r.bw,why:r.whyList[0].text};
     },acc);
     assert(ar.bw===true&&ar.t==='14 rep','accesoriul fără greutate ('+acc.name+'): 12 → 14 repetări după „mai puteam 4+”',ar);
-    assert(/^Fără greutate crești pe repetări: 2 repetări în plus, fiindcă data trecută mai puteai cel puțin 4\. Dacă ținta iese ușor, mergi mai departe/.test(ar.why),'motivul, în cuvinte',ar.why);
+    assert(/^Fără greutate crești numărul de repetări: 2 repetări în plus, fiindcă data trecută mai puteai cel puțin 4\. Dacă ținta iese ușor, mergi mai departe/.test(ar.why),'motivul, în cuvinte',ar.why);
     sh=await txt(page,'#aziSheet');
-    assert(sh.indexOf(L('Fără greutate crești pe repetări: 2 repetări în plus, fiindcă data trecută mai puteai cel puțin 4.','With no weight you progress in reps: 2 more reps, since last time you had at least 4 left.'))>=0,'„De ce această țintă” îl arată',sh.slice(0,500));
+    assert(sh.indexOf(L('Fără greutate crești numărul de repetări: 2 repetări în plus, fiindcă data trecută mai puteai cel puțin 4.','With no weight you progress in reps: 2 more reps, since last time you had at least 4 left.'))>=0,'„De ce această țintă” îl arată',sh.slice(0,500));
     noRo(sh,'„De ce această țintă”',en);
     await shot(page,lang+'-5-de-ce-fara-greutate');
     assert(page._errors.length===0,'fără erori JS',page._errors);

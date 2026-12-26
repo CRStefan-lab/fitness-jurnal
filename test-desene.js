@@ -92,7 +92,7 @@ var PROF={sex:'F',age:40,height:168,weight:70,experience:'incepator',equipment:'
   assert(r.n===3&&r.li===6&&/Prima mișcare Stai așa/.test(r.t)&&/A doua mișcare Începi așa/.test(r.t),'două mișcări, două desene',r.t.slice(0,300));await shot(p,'plank-dead-bug');
   await p.evaluate(function(){openGuideByName(encodeURIComponent('Fluturări gantere bancă plată'),null,1);});await p.clock.runFor(300);r=await fisa();assert(/Văzut de sus/.test(r.t),'desenul de sus spune că e de sus');
   // un exercițiu pus de om, fără desen: ca înainte
-  await p.evaluate(function(){openGuideByName(encodeURIComponent('Exercițiul meu'),null,1);});await p.clock.runFor(300);r=await fisa();assert(r.n===0&&/Controlat, rar/.test(r.t),'fără desen: textul de dinainte',r.t);
+  await p.evaluate(function(){openGuideByName(encodeURIComponent('Exercițiul meu'),null,1);});await p.clock.runFor(300);r=await fisa();assert(r.n===0&&/Controlat, încet/.test(r.t),'fără desen: textul de dinainte',r.t);
   assert(!p.errs.length,'fără erori',p.errs);await p.context().close();
 
   await browser.close();

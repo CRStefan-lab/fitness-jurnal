@@ -87,7 +87,7 @@ var PL=[];fs.readFileSync(path.join(ROOT,'index.html'),'utf8').replace(/roCount\
   var RO=/[ăâîșțĂÂÎȘȚ]|\b(seturi|cu|din|la|urci)\b/;
   var w=await e.page.evaluate(async function(){
     var W=function(){return new Promise(function(z){setTimeout(z,60);});},T=function(){return document.getElementById('aziSheet').innerText.replace(/\s+/g,' ');},r={};
-    _whyList=[baseWhyRec({action:'add_set',tip:'Săpt. 7: volum. Aceleași greutăți și rep-uri, dar 5 seturi în loc de 4.'},7)];openWhySheet();await W();r.why=T();closeAziSheet(true);
+    _whyList=[baseWhyRec({action:'add_set',tip:'Săpt. 7: aceleași greutăți și repetări, dar 5 seturi în loc de 4.'},7)];openWhySheet();await W();r.why=T();closeAziSheet(true);
     setDayMode('usor');await W();_whyList=[energyWhy()];openWhySheet();await W();r.easy=T();closeAziSheet(true);setDayMode('normal');
     showTab('azi');doDayToday(0);await W();openSession(0);
     var nm=sessList()[0].name;setData[nm]={1:{reps:10,kg:20}};saveSet(encKey(nm),1,0,false,true);await W();sessFixSheet();await W();r.fix=T();closeAziSheet(true);stopRestTimer();closeSession();

@@ -117,10 +117,10 @@ var MARTI='2026-12-08T17:00:00+02:00';
   // febra musculară, la fel
   await page.evaluate(function(){tellMode('mentii');});await page.waitForTimeout(120);
   r=await page.evaluate(coachRow);
-  assert(r&&/^Te simți mai bine\? azi: menții greutățile/.test(r.t),'febra musculară: „Te simți mai bine? azi: menții greutățile”',r);
+  assert(r&&/^Te simți mai bine\? azi: la fel ca data trecută/.test(r.t),'febra musculară: „Te simți mai bine? azi: la fel ca data trecută”',r);
   await page.evaluate(function(){openTellCoach();});await page.waitForTimeout(200);
   items=await page.evaluate(function(){return [].map.call(document.querySelectorAll('#aziSheetBody .rb-tell'),function(b){return b.innerText.replace(/\s+/g,' ').trim();});});
-  assert(/^Mă simt bine acum nu mai menții/.test(items[0]||'')&&!items.some(function(x){return /^Am febră musculară/.test(x);})&&items.some(function(x){return /^Sunt foarte obosit/.test(x);}),'la febră: „Mă simt bine acum”, fără „Am febră musculară”, cu „Sunt foarte obosit”',items);
+  assert(/^Mă simt bine acum revii la ținta programului/.test(items[0]||'')&&!items.some(function(x){return /^Am febră musculară/.test(x);})&&items.some(function(x){return /^Sunt foarte obosit/.test(x);}),'la febră: „Mă simt bine acum”, fără „Am febră musculară”, cu „Sunt foarte obosit”',items);
   await page.evaluate(function(){closeAziSheet(true);});
   assert(!o.errors.length,'fără erori',o.errors);
   await o.ctx.close();

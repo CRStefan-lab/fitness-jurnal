@@ -284,7 +284,7 @@ var HT='Hip thrust cu bara pe bancă plată',BP='Împins cu bara la bancă (benc
     await page.evaluate(function(){sessWhy();});await page.waitForTimeout(100);
     var why=await page.evaluate(function(){var t=document.getElementById('aziSheetBody').innerText.replace(/\u00a0/g,' ');closeAziSheet(true);return t;});
     assert(why.indexOf(en?'on two dumbbells you need 8 plates of 5 kg and you have 6':'la două gantere îți trebuie 8 discuri de 5 kg și ai 6')>=0,'„De ce așa?” spune ce discuri lipsesc',why);
-    assert(why.indexOf(en?'from here you progress by reps':'de aici crești pe repetări')>=0,'… și că, mai greu nu se poate, crești pe repetări',why);
+    assert(why.indexOf(en?'from here you progress by reps':'de aici adaugi repetări')>=0,'… și că, mai greu nu se poate, adaugi repetări',why);
     await page.evaluate(function(){sessPlateSheet();sessPlateSet(24);});
     await page.waitForTimeout(100);
     var cs=await page.evaluate(function(){return document.getElementById('aziSheetBody').innerText;});

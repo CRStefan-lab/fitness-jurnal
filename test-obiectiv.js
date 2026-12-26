@@ -124,8 +124,8 @@ function ownerRows(now){
     var names=await page.evaluate(function(){return Array.prototype.map.call(document.querySelectorAll('#wizardContent .rb-opt b'),function(b){return b.textContent;});});
     assert(names.length===4,'patru alegeri',names);
     assert(names[0]===L('Formă și sănătate','Fitness and health'),'prima e „Formă și sănătate”',names);
-    assert(names.indexOf(L('Masă musculară','Muscle gain'))>=0&&names.indexOf(L('Slăbit','Fat loss'))>=0&&names.indexOf(L('Tonifiere','Toning'))>=0,'celelalte trei au rămas',names);
-    assert(q.indexOf(L('te ții în formă, la greutatea de acum','stay in shape, at your current weight'))>=0,'cu explicația ei',q);
+    assert(names.indexOf(L('Masă musculară','Muscle gain'))>=0&&names.indexOf(L('Scădere în greutate','Fat loss'))>=0&&names.indexOf(L('Tonifiere','Toning'))>=0,'celelalte trei au rămas',names);
+    assert(q.indexOf(L('rămâi în formă, la greutatea de acum','stay in shape, at your current weight'))>=0,'cu explicația ei',q);
     assert(q.indexOf(L('Nu ești sigur? Alege Formă și sănătate.','Not sure? Pick Fitness and health.'))>=0,'cine nu e sigur e trimis spre ea',q);
     var fits=await page.evaluate(function(){var b=document.querySelector('#wizardContent .rb-pnote');return b?b.getBoundingClientRect().bottom<=window.innerHeight:false;});
     assert(fits,'cele patru alegeri și nota încap pe ecran fără derulare (375 × 740)');
@@ -156,7 +156,7 @@ function ownerRows(now){
     assert(/1[,.]6 g/.test(why),'și cifra de 1,6 g pe kilogram',why.slice(0,300));
     await page.evaluate(function(){closeAziSheet(true);localStorage.setItem('adv_mode','1');nutGo('vechi');});
     var old=await txt(page,'#tab-nutritie');
-    assert(old.indexOf(L('Menținere — mănânci cam cât consumi.','Maintenance — you eat about what you burn.'))>=0,'cifrele pe larg: principiul menținerii',old.slice(0,1200));
+    assert(old.indexOf(L('Mănânci cam cât consumi.','You eat about what you burn.'))>=0,'cifrele pe larg: principiul menținerii',old.slice(0,1200));
     assert(!/Cântărește mâncarea|Weigh your food|fereastra de fasting|fasting window|Deficit/.test(old),'fără regulile de slăbit: cântăritul mâncării, postul, deficitul',old.slice(0,1500));
     if(en)assert(!/[ăâîșț]/i.test(old),'în engleză cifrele pe larg nu au text românesc',old.split('\n').filter(function(l){return /[ăâîșț]/i.test(l);}));
     await page.evaluate(function(){localStorage.removeItem('adv_mode');nutGo('main');});
@@ -174,7 +174,7 @@ function ownerRows(now){
     var pn=await panel(page,-1);
     assert(pn.indexOf(L('Ce ai lucrat','What you trained'))>=0,'panoul se numește „Ce ai lucrat”',pn.slice(0,200));
     var rows=await page.evaluate(function(){return Array.prototype.map.call(document.querySelectorAll('#volumePanel .vol-row'),function(r){var n=r.querySelector('.vol-name'),s=r.querySelector('.vol-status');return n.textContent+'|'+(s?s.textContent:'');});});
-    assert(rows.slice(0,3).join(';')===L('Împins|acoperit;Tras|acoperit;Picioare|acoperit','Push|covered;Pull|covered;Legs|covered'),'trei rânduri: împins, tras, picioare, toate „acoperit”',rows);
+    assert(rows.slice(0,3).join(';')===L('Împins|destul;Tras|destul;Picioare|destul','Push|covered;Pull|covered;Legs|covered'),'trei rânduri: împins, tras, picioare, toate „destul”',rows);
     assert(rows.length<=4,'fără cele nouă rânduri pe mușchi (modul avansat e oprit)',rows);
     assert(!/10–20|sub țintă|below target|Încă|more sets? of/i.test(pn),'fără banda 10–20, fără „sub țintă”, fără „încă N seturi”',pn);
     assert(pn.indexOf(L('Pentru sănătate și formă, e destul.','For health and fitness, that is enough.'))>=0,'vorba: e destul',pn);
@@ -226,9 +226,9 @@ function ownerRows(now){
     var g2=await page.evaluate(function(){return {g:nutGoal(),mode:volMeasure().mode};});
     assert(g2.g==='masa'&&g2.mode==='growth','obiectivul schimbat din Plan schimbă măsura',g2);
     pn=await panel(page,-1);
-    assert(pn.indexOf(L('Volum pe mușchi','Volume per muscle'))>=0&&pn.indexOf('10–20')>=0,'panoul pe mușchi, cu banda 10–20',pn.slice(0,200));
+    assert(pn.indexOf(L('Seturi pe mușchi','Sets per muscle'))>=0&&pn.indexOf('10–20')>=0,'panoul pe mușchi, cu banda 10–20',pn.slice(0,200));
     assert(pn.indexOf(L('sub țintă','below target'))>=0,'aici grupele sub 10 seturi sunt „sub țintă”',pn);
-    assert(new RegExp(L('Încă \\d+ seturi de|Încă un set de','\\d+ more sets of|One more set of')).test(pn)&&pn.indexOf(L('ar închide golul.','would close the gap.'))>=0,'și vorba cere seturile care lipsesc până la bandă',pn);
+    assert(new RegExp(L('Încă \\d+ seturi de|Încă un set de','\\d+ more sets of|One more set of')).test(pn)&&pn.indexOf(L('ar fi de ajuns.','would be enough.'))>=0,'și vorba cere seturile care lipsesc până la bandă',pn);
     assert(pn.indexOf(L('Tras / împins:','Pull / push:'))>=0,'raportul tras / împins rămâne aici',pn);
     ex=await page.evaluate(function(){return buildVolumePerGroup(-1);});
     assert(/SUB banda 10–20/.test(ex)&&!/Măsura: sănătate/.test(ex),'exportul: banda 10–20, ca înainte',ex);
@@ -278,7 +278,7 @@ function ownerRows(now){
     section('['+lang+'] săptămâna în curs: proiecția');
     await fillWeek(page,'2026-12-07',[0]);await reload(page);
     pn=await panel(page,0);
-    assert(pn.indexOf(L('săptămâna în curs','current week'))>=0&&pn.indexOf(L('proiecție: acoperit','projection: covered'))>=0,'în curs: verdict pe proiecție, „acoperit” cu ce mai e programat',pn);
+    assert(pn.indexOf(L('săptămâna în curs','current week'))>=0&&pn.indexOf(L('până duminică: destul','by Sunday: covered'))>=0,'în curs: „destul” până duminică, cu ce mai e programat',pn);
     assert(pn.indexOf(L('ajung fiecare la cel puțin 4 seturi','each reach at least 4 sets'))>=0,'vorba: cu ce mai ai programat, ajungi',pn);
     if(en)assert(!/[ăâîșț]/i.test(pn),'în engleză panoul nu are text românesc',pn);
 
@@ -288,7 +288,7 @@ function ownerRows(now){
     pn=await panel(page,-1);
     chips=await page.evaluate(function(){return document.querySelectorAll('#volumePanel .vol-status').length;});
     assert(chips===0,'fără etichete pe rânduri',chips);
-    assert(pn.indexOf(L('Săptămâna ușoară: jumătate din seturi, cu intenție.','Easy week: half the sets, on purpose.'))>=0,'vorba: săptămâna ușoară, nu socotesc seturile',pn);
+    assert(pn.indexOf(L('Săptămâna ușoară: jumătate din seturi, așa e planul.','Easy week: half the sets, as planned.'))>=0,'vorba: săptămâna ușoară, nu socotesc seturile',pn);
     await page.evaluate(function(){showWeeklyDigest(-1);});
     dg=await txt(page,'#digestBody');
     assert(/(Grupe sub țintă|Groups below target)\s*(niciuna|none)/i.test(dg.replace(/\n/g,' ')),'bilanțul: nicio grupă sub țintă în săptămâna ușoară',dg.slice(-500));
@@ -320,7 +320,7 @@ function ownerRows(now){
     assert(o2.g==='masa'&&o2.mode==='growth'&&o2.picked===true,'„Masă musculară” ales din Plan: măsura pe mușchi',o2);
     assert(o2.legacy==='1'&&!o2.custom&&o2.ex===o1.ex,'programul standard rămâne neatins',o2);
     pn=await panel(page,-1);
-    assert(pn.indexOf(L('Volum pe mușchi','Volume per muscle'))>=0&&pn.indexOf('10–20')>=0,'panoul pe mușchi, cu banda 10–20',pn.slice(0,200));
+    assert(pn.indexOf(L('Seturi pe mușchi','Sets per muscle'))>=0&&pn.indexOf('10–20')>=0,'panoul pe mușchi, cu banda 10–20',pn.slice(0,200));
     await page.evaluate(function(){showTab('program');initProgram();planSetGoal('fit');});
     await page.clock.runFor(500);
     var say=await txt(page,'#tab-program');
@@ -355,7 +355,7 @@ function ownerRows(now){
     await page.evaluate(function(){showTab('nutritie');initNutritie();});
     await shot(page,lang+'-8-nutritie-mentinere');
     wv=await weights(0.06);
-    assert(wv&&wv.ask==='less'&&wv.t.indexOf(L('Ca să rămâi la greutatea de acum, scoate o gustare pe zi.','To stay at your current weight, drop one snack a day.'))>=0,'urci limpede: „scoate o gustare”',wv);
+    assert(wv&&wv.ask==='less'&&wv.t.indexOf(L('Ca să rămâi la greutatea de acum, renunță la o gustare pe zi.','To stay at your current weight, drop one snack a day.'))>=0,'urci limpede: „scoate o gustare”',wv);
     wv=await weights(-0.01);
     assert(wv&&wv.ask===null&&wv.t.indexOf(L('Pentru ce ți-ai propus, e în regulă.',"For what you set out to do, that's fine."))>=0,'aproape pe loc: e în regulă, nu propun nimic',wv);
 
@@ -383,7 +383,7 @@ function ownerRows(now){
     await page.evaluate(function(){closeAziSheet(true);localStorage.setItem('adv_mode','1');nutGo('vechi');});
     await page.evaluate(function(){var d=document.getElementById('nutScienceCard');if(d)d.open=true;});
     var sci=await txt(page,'#nutScienceCard');
-    assert(new RegExp(L('cam 1,6 g/kg corp','about 1.6 g/kg body weight')).test(sci)&&!/2[.,]2/.test(sci)&&(!en||!/[ăâîșț]/i.test(sci)),'„Știința din spatele țintelor” spune la fel',sci.slice(0,700));
+    assert(new RegExp(L('cam 1,6 g pe kilogram de corp','about 1.6 g per kilogram of body weight')).test(sci)&&!/2[.,]2/.test(sci)&&(!en||!/[ăâîșț]/i.test(sci)),'„Știința din spatele țintelor” spune la fel',sci.slice(0,700));
     // țintele luate cu „Așa fac" (doar caloriile) coboară și ele, cele puse de mână nu
     await page.evaluate(function(){localStorage.removeItem('adv_mode');localStorage.setItem('nutrition_targets',JSON.stringify({kcalMin:1750,kcalMax:1750,meals:4,regime:'none',protMin:172,protMax:172}));});
     await reload(page);pr=await prot();assert(pr.p===125&&pr.k===1750,'după „Așa fac”: 125 g, caloriile alese rămân',pr);
