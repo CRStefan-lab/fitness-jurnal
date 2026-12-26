@@ -206,7 +206,7 @@ function rowsFor(p,days,now,weeks,reps){
     page=await open({prog:pOld,lang:lang,rows:oldRows});
     var azi=await txt(page,'#azi-content');
     assert(azi.indexOf(L('Am o împărțire mai bună pentru planul tău.','I have a better split for your plan.'))>=0,'Azi: cartonașul propunerii',azi.slice(0,700));
-    assert(azi.replace(/\s+/g,' ').indexOf(L('doar o zi pe săptămână: coapsele, spatele coapsei.','just one day a week: the thighs, the back of the thigh.'))>=0,'… cu mușchii care primesc prea puțin',azi.slice(0,700));
+    assert(azi.replace(/\s+/g,' ').indexOf(L('doar o zi pe săptămână: spatele coapsei.','just one day a week: the back of the thigh.'))>=0,'… cu mușchii care primesc prea puțin',azi.slice(0,700));
     assert(!/stă pe loc de 6 săptămâni|stau pe loc de 6 săptămâni|in place for 6 weeks/.test(azi),'cât e de hotărât programul, cartonașul accesoriilor nu apare',azi.slice(0,500));
     noRo(azi,'ecranul Azi',en);
     await shot(page,lang+'-6-azi-cartonas');

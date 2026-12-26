@@ -11580,7 +11580,7 @@ function progUpdNew(oldD,newD,p,short){
   var x=p.experience||'incepator',g=nutGoal(),M=function(d){return Motor.audit(d.map(function(q){return coverEx(q.list);}),g,x);},a=M(oldD).muscles,b=M(newD).muscles,had={},has={};
   var min=function(d){var t=d.map(function(q){return Motor.minutesOf(coverEx(q.list));});return Math.round(t.reduce(function(s,n){return s+n;},0)/(t.length||1)/5)*5;};
   oldD.forEach(function(d){d.list.forEach(function(e){had[e.name]=1;});});newD.forEach(function(d){d.list.forEach(function(e){has[e.name]=1;});});
-  var mus=Motor.BIG.map(function(m){return {id:m,a:Math.round(a[m].sets),ad:a[m].days,b:Math.round(b[m].sets),bd:b[m].days,up:(a[m].state!=='ok'&&b[m].sets>a[m].sets)||(a[m].days<2&&b[m].days>1)};});
+  var mus=Motor.BIG.map(function(m){return {id:m,a:Math.round(a[m].sets),ad:a[m].days,b:Math.round(b[m].sets),bd:b[m].days,up:(a[m].state!=='ok'&&b[m].sets>a[m].sets)||(a[m].days<2&&b[m].days>1&&b[m].sets>=a[m].sets-1)};});
   return {mus:mus,gain:mus.filter(function(m){return m.up;}).map(function(m){return m.id;}),all:!Object.keys(b).some(function(m){return b[m].state==='none'||b[m].state==='low';}),less:mus.some(function(m){return m.b<m.a-1;}),min:[min(oldD),min(newD)],
     days:newD.map(function(d){return {key:d.key,label:d.label,list:d.list.map(function(e){return Object.assign({nou:!had[e.name]},e);})};}),out:Object.keys(had).filter(function(n){return !has[n];})};
 }
