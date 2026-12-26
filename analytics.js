@@ -480,14 +480,15 @@ function missedDays(rows,opts){
 // făcut în ziua aceea, sau ai celui plănuit) · o.missedGroups · o.stars = [{name, group}] · o.todayTrained · o.deload
 // · o.has = {n: {nume: 1}} exercițiile pe care o zi le are deja. Rezultat: {kind, n, why, adds:[{n, name}]}.
 // v242 — TE PRIMEȘTE ÎNAPOI. O zi sărită are cartonașul ei; de la două antrenamente nefăcute la rând și o săptămână fără
-// niciun antrenament, omul a lipsit, iar aplicația nu-i
+// niciun antrenament (nu la cine vine o dată pe săptămână, mereu în aceeași zi), omul a lipsit, iar aplicația nu-i
 // mai cere nimic înapoi: îl primește și îi spune doar ce urmează. o = {missed: zilele nefăcute (missedDays pe ultimele săptămâni),
 // trained: zilele (numere) cu antrenament, dinainte de azi, ref: azi}. O zi pusă pe pauză de om nu e nefăcută.
-// → {now: null | {missed, last: ultimul antrenament | null dacă n-a fost niciunul, days}, runs: {data: 1} zilele de care nu mai întrebăm}
-var ABSENCE_MIN=2,ABSENCE_DAYS=7;
+// → {now: null | {missed, last: ultimul antrenament | null dacă n-a fost niciunul, days}, runs: {data: 1} zilele de care nu mai întrebăm,
+// back: de câte zile s-a întors din ultima absență | null}
+var ABSENCE_MIN=2,ABSENCE_DAYS=8;
 function absence(o){
   o=o||{};
-  var ref=dayNum(o.ref||new Date()),tr=(o.trained||[]).filter(function(n){return n<ref;}).sort(function(a,b){return a-b;}),by={},runs={},now=null;
+  var ref=dayNum(o.ref||new Date()),tr=(o.trained||[]).filter(function(n){return n<ref;}).sort(function(a,b){return a-b;}),by={},runs={},now=null,back=null;
   (o.missed||[]).forEach(function(m){
     if(!m||m.paused||m.n>=ref)return;
     var k=tr.filter(function(n){return n<=m.n;}).length;(by[k]=by[k]||[]).push(m);
@@ -496,9 +497,10 @@ function absence(o){
     if(by[k].length<ABSENCE_MIN)return;
     if(+k&&(+k<tr.length?tr[+k]:ref)-tr[+k-1]<ABSENCE_DAYS)return;
     by[k].sort(function(a,b){return a.n-b.n;}).forEach(function(m){runs[m.date]=1;});
+    if(+k&&+k<tr.length&&(back===null||ref-tr[+k]<back))back=ref-tr[+k];
     if(+k===tr.length)now={missed:by[k],last:tr.length?tr[tr.length-1]:null,days:tr.length?ref-tr[tr.length-1]:null};
   });
-  return {now:now,runs:runs};
+  return {now:now,runs:runs,back:back};
 }
 function missedPlan(o){
   o=o||{};
@@ -2681,7 +2683,7 @@ function formPulse(v,prev){
 var FORM_BASE_DAYS=14;
 function formBase(o){
   o=o||{};var ref=dayNum(o.ref||new Date()),h=o.hist||{};
-  if(o.no||o.firstN==null||o.startN==null||o.firstN>=ref||ref-o.startN>=FORM_BASE_DAYS)return null;
+  if(o.no||o.firstN==null||o.firstN>=ref||ref-o.firstN>=FORM_BASE_DAYS)return null;
   var w=!(h.waist||[]).length,p=!(h.pulse||[]).length;
   if(!w&&!(p&&o.hour<12))return null;
   return {waist:w,pulse:p};

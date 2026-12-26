@@ -252,7 +252,7 @@ function rir(name,daysAgo,v){return {type:'rir',date:ro(daysAgo),day:'LUNI',exer
     assert(r.action==='return'&&r.target.indexOf('52.5 kg × '+rb)===0,'20 de zile fără antrenament: 90% din 60 = 54 → 52,5 kg (se poate pune), aceleași repetări',r);
     assert(/Ultimul antrenament a fost acum 20 de zile/.test(r.why),'„De ce așa?” spune de câte zile',r.why);
     r=await page.evaluate(function(){return aziSentence(aziCtx());});
-    assert(/pauză|recuperare|liberă/.test(r),'Azi spune de pauză (sau e zi liberă)',r);
+    assert(/Bine ai revenit|pauză|recuperare|liberă/.test(r),'Azi spune de pauză (sau e zi liberă)',r);
     await setup({profile:GYM,rows:sets(BB.name,20,60,rb,BB.sets).concat(sets(BB.name,1,52.5,rb,BB.sets,{rv:1}))});
     r=await rec(BB.name,5,BB.sets);assert(r&&r.action==='return'&&r.target.indexOf('52.5 kg')===0,'a doua zi după pauză: tot de la 60 (setul din revenire nu contează)',r);
     await setup({profile:GYM,rows:sets(BB.name,20,60,rb,BB.sets),keys:{return_skip:'2026-12-03'}});
