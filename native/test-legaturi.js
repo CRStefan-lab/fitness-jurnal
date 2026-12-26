@@ -445,8 +445,8 @@ function telefon() {
       await shot(p, 'setari-' + v);
     }
     await p.click('#infoSwBtn'); assert((await calls(p, 'openStore')).length === 1, 'versiunea nouă: Google Play');
-    await p.evaluate(() => downloadJSON()); await p.waitForTimeout(200);
-    const s = (await calls(p, 'saveDownload'))[0];
+    await p.evaluate(() => downloadJSON());
+    let s; for (let i = 0; !s && i < 50; i++) { await p.waitForTimeout(100); s = (await calls(p, 'saveDownload'))[0]; }
     assert(s && /^fitness-data .+\.json$/.test(s.name) && JSON.parse(Buffer.from(s.data, 'base64').toString('utf8')).rows.length > 10, 'copia salvată în Descărcări e întreagă', s && s.name);
     await p.evaluate(() => shareBackup()); await p.waitForTimeout(200);
     const h = (await calls(p, 'shareFile'))[0];
