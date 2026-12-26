@@ -1756,6 +1756,7 @@ body.on-azi .hdr-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rz-cy .rb-ar svg{width:14px;height:14px}
 html[data-theme="contrast"] .rz-cy .rb-ar{background:none;color:var(--text)}
 .rz-t{text-wrap:balance}
+.cap-n{white-space:nowrap}
 :is(.cap-q,.cap-s)+.rz-pill0{margin-top:20px}
 .cap-ch li:last-child{border-bottom:1px solid var(--line)}
 .rz-cy>b{display:block;font-weight:600;line-height:1.3}
@@ -15807,7 +15808,7 @@ function rzOpen(key){
   if(!rzItem(key))return;
   var cap=capNew(key);if(!cap)rzMarkRead(key); // capătul de ciclu e „văzut” abia la vorba antrenorului
   var m='pagini';try{if(!cap&&localStorage.getItem('rez_mode')==='lung')m='lung';}catch(e){}
-  rzSt.from=curTabName==='azi'?'azi':'';rzSt.forma=cap&&!!formCandidate();if(rzSt.forma)formSt={cap:1,waist:'',pulse:'',bal:null,askBal:Analytics.formBalanceAsk(formAge()),base:null};
+  rzSt.from=cap&&curTabName==='azi'?'azi':'';rzSt.forma=cap&&!!formCandidate();if(rzSt.forma)formSt={cap:1,waist:'',pulse:'',bal:null,askBal:Analytics.formBalanceAsk(formAge()),base:null};
   _anulNou=true;rzSt.key=key;rzSt.pg=0;rzSt.cmp=0;rzSt.mode=m;rzSt.data=null;
   if(typeof closeAziSheet==='function')closeAziSheet(true);
   if(curTabName!=='progres')showTab('progres');
@@ -15862,10 +15863,10 @@ function capThenHtml(it,big){
   if(big&&N){
     // la unele ai crescut, dar stau pe loc de șase săptămâni: antrenorul o spune la sfârșit, deci nu o ascundem aici
     var st=now&&cl.some(function(c){var l=c.up?longStagFor(c.name):null;return !!l&&l.stagnant;});
-    h+='<h2 class="rz-t">'+(nu===N?'Ai progresat peste tot.':nu?'Ai progresat la '+(nu===1?'unul':nu)+' din '+roCount(N,'exercițiu','exerciții')+'.':dn?'La ultimul antrenament ți-a ieșit mai puțin.':'Ai păstrat ce puteai la început.')+'</h2>';
+    h+='<h2 class="rz-t">'+(nu===N?'Ai progresat peste tot.':nu?'Ai progresat la '+(nu===1?'unul':nu)+' din '+roCount(N,'exercițiu','exerciții')+'.':dn?'La ultimul antrenament ai făcut mai puțin.':'Ai păstrat ce puteai la început.')+'</h2>';
     h+=nu?(st?'<p class="rz-s">La unele ai crescut la început, apoi s-au oprit.</p>':''):'<p class="rz-s">'+(dn?'<span>Se întâmplă.</span> ':'')+(now?'<span>De ce și ce facem, îți spun la sfârșit.</span>':'')+'</p>';
   }
-  if(big)h+='<div class="rb-lab cap-l"><span>'+(N?'Primul antrenament din ciclu și ultimul obișnuit':'La început și acum')+'</span>'+(N>mx?'<span>'+mx+' din '+N+'</span>':'')+'</div>';
+  if(big)h+='<div class="rb-lab cap-l"><span>'+(N?'Primul antrenament din ciclu și ultimul obișnuit':'La început și acum')+'</span>'+(N>mx?'<span class="cap-n">'+mx+' din '+N+'</span>':'')+'</div>';
   h+=rzCycleRows(cl,mx);
   if(!bd.length)return h;
   h+='<div class="cap-bd">';

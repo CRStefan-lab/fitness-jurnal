@@ -116,7 +116,7 @@ var UP=function(w){return 10+w*2;},SAT='2026-12-26T10:00:00',END='2026-12-28T10:
   await close(p,'pe loc');
 
   section('Cifrele scăzute, venit rar, schimbarea din Plan spusă la fel ca în foaie');
-  p=await open(run({rows:rows({weeks:8,last:21,kg:function(w){return 30-w;}})}));await openCap(p);await next(p);await next(p);t=await next(p);assert(/La ultimul antrenament ți-a ieșit mai puțin/.test(t)&&!/Ai păstrat/.test(t),'a scăzut: nu spune că ai păstrat',t);await shot(p,'scazut');await close(p,'scăzut');
+  p=await open(run({rows:rows({weeks:8,last:21,kg:function(w){return 30-w;}})}));await openCap(p);await next(p);await next(p);t=await next(p);assert(/La ultimul antrenament ai făcut mai puțin/.test(t)&&!/Ai păstrat/.test(t),'a scăzut: nu spune că ai păstrat',t);await shot(p,'scazut');await close(p,'scăzut');
   p=await open(run({rows:rows(Object.assign({},BUN,{skip:function(w,i){return i>1;}}))}));await openCap(p);t=await next(p);assert(/Ai venit de/.test(t)&&!/În 0 din/.test(t),'venit rar: fără „0 din”',t);await close(p,'rar');
   p=await open(run({now:'2026-12-26T10:00:00',rows:rows(LOC),ls:{manual_deload_until:'2026-12-27'}}));await openCap(p);await next(p);await next(p);await next(p);t=await next(p);assert(!/Ești în săptămâna ușoară\n/.test(t),'starea de acum nu e o schimbare propusă',t);
   await p.evaluate(function(){rzMode('lung');});await tick(p);t=await p.evaluate(function(){return document.getElementById('progres-content').innerText;});assert(/Văd și hotărăsc/.test(t)&&/Înapoi la Azi/.test(t),'pe o pagină: același drum spre hotărâre',t.slice(-400));await close(p,'ușoară');
