@@ -35,7 +35,7 @@ var NECLAR=/slăbi|dai jos|masă slabă|masa slabă|mai rar(?!ă)|crești pe rep
     var page=await ctx.newPage();page.errs=[];page.on('pageerror',function(e){page.errs.push(e.message);});
     await page.clock.install({time:new Date('2026-12-14T18:00:00')});
     await page.goto('http://app.local/privacy.html');
-    await page.addScriptTag({url:'http://app.local/generator.js'});
+    await page.addScriptTag({url:'http://app.local/motor.js'});await page.addScriptTag({url:'http://app.local/generator.js'});
     await page.evaluate(function(a){
       localStorage.clear();
       var prog=ProgramGenerator.generateProgram(a.prof),rows=[],ex=prog.exercises||prog.workouts||{};prog.meta=prog.meta||{};prog.meta.generatedAt='2026-11-30T08:00:00Z';

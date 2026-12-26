@@ -71,7 +71,7 @@ var NOW='2026-12-15T18:00:00'; // marți
     await ctx.route(/^(?!http:\/\/app\.local)/,function(r){return r.abort();});
     var page=await ctx.newPage();page.on('pageerror',function(e){assert(false,'eroare în pagină',e.message);});
     await page.clock.install({time:new Date(o.now||NOW)});
-    await page.goto('http://app.local/privacy.html');await page.addScriptTag({url:'http://app.local/generator.js'});
+    await page.goto('http://app.local/privacy.html');await page.addScriptTag({url:'http://app.local/motor.js'});await page.addScriptTag({url:'http://app.local/generator.js'});
     await page.evaluate(function(a){
       localStorage.clear();
       var rows=[];(a.hist||[]).forEach(function(h){var m=h[0].split('.'),d=new Date(+m[2],m[1]-1,+m[0],18);for(var s=1;s<=(h[4]||3);s++){var r={date:h[0],day:['LUNI','MARȚI','MIERCURI','JOI','VINERI','SÂMBĂTĂ','DUMINICĂ'][(d.getDay()+6)%7],type:'antrenament',exercise:h[1],set:s,reps:h[2],kg:h[3]||0,note:'',ts:+d};if(h[5])r.in=1;rows.push(r);}});

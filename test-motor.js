@@ -63,7 +63,8 @@ KITS.forEach(kit=>['incepator','intermediar'].forEach(experience=>[2,3,4,5,6].fo
   t('steluța doar la exerciții mari',d.every(l=>l.every(e=>!e.star||e.ex.compound)),who);
   const risky=d.map(l=>l.filter(e=>['gym_squat_bara','bara_deadlift','bara_bent_over_row'].indexOf(e.ex.id)>=0).length);
   t('cel mult un exercițiu greu pentru spate pe zi',risky.every(x=>x<=1),who+' '+d.map(ids).join(' | '));
-  t('fără limitări și cu timp, niciun mușchi mare sub 4 seturi',limits.length>0||minutes>0||!a.low.length,who+' '+a.low);
+  t('fără limitări și cu timp, niciun mușchi mare sub 4 seturi',limits.length>0||minutes>0||M.BIG.every(m=>a.muscles[m].sets>=4),who+' '+a.low);
+  t('tras cel puțin cât împins, cel mult un set diferență unde echipamentul nu lasă mai mult',limits.length>0||minutes>0||M.pullGap(d)<=1,who+' '+M.pullGap(d));
   t('30 de minute: împins și tras cel puțin 4 seturi de la trei zile',limits.length>0||!minutes||days<3||(a.muscles.piept.sets>=4&&a.muscles.spate.sets>=3),who+' '+a.muscles.piept.sets+' '+a.muscles.spate.sets);
   t('o limitare nu lasă niciun mușchi mare nelucrat',M.BIG.every(m=>a.muscles[m].sets>0),who+' '+a.low);
   if(!limits.length)a.low.forEach(m=>{const k=kit.equipment+' '+(kit.home||'')+(kit.hasBara?'+bara':'')+' '+experience+' '+minutes+' → '+m;(low[k]=low[k]||new Set()).add(days+goal);});

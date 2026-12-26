@@ -28,7 +28,7 @@ var PROF={sex:'F',age:40,height:168,weight:70,experience:'incepator',equipment:'
     page.on('pageerror',function(e){page.errs.push(e.message);});
     await page.clock.install({time:new Date(o.now)});
     await page.goto('http://app.local/privacy.html');
-    await page.addScriptTag({url:'http://app.local/generator.js'});
+    await page.addScriptTag({url:'http://app.local/motor.js'});await page.addScriptTag({url:'http://app.local/generator.js'});
     await page.evaluate(function(a){
       localStorage.clear();
       var prog=ProgramGenerator.generateProgram(a.prof),rows=[];

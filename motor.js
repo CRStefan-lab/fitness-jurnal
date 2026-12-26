@@ -10,7 +10,8 @@
    masa: cel puțin 10 pe mușchii mari (ACSM 2026; peste, fiecare set aduce tot mai puțin). Începătorul crește din mai puțin: 8.
    recomp (tonifiere): 8 = între sănătate și masă, alegerea noastră: vrei mușchi, dar mănânci cam cât consumi.
    fit și slabit: 6 = două-trei seturi pe ședință, de două ori pe săptămână (ACSM 2026). Prag ales de noi, nu „cel mai bun” dovedit.
-   floor = sub atât spunem că e puțin (4 seturi: pragul de la care se văd rezultate; Iversen 2021, Pelland 2025). Mușchii mici n-au prag:
+   floor = sub atât rezultatele vin greu (4 seturi; Iversen 2021, Pelland 2025); enough = de aici spunem „destul”: tot 4, iar la „Masă
+   musculară”, după primele luni, 7. Mușchii mici n-au prag:
    îi lucrează și exercițiile mari. Umerii sunt aici fiindcă partea din față lucrează la orice împins.
    Cel mult 4 seturi din același exercițiu. */
 var BIG=['piept','spate','coapse','ischio','fesieri'];
@@ -20,7 +21,7 @@ var TARGETS={fit:{big:6,small:3,minutes:50},slabit:{big:6,small:3,minutes:50},re
 function goalOf(g){return g==='fit'||g==='slabit'||g==='masa'?g:'recomp';}
 function targetsFor(goal,exp){
   var g=goalOf(goal),t=TARGETS[g==='masa'&&exp==='incepator'?'masa1':g],m={};
-  BIG.forEach(function(k){m[k]={want:t.big,floor:FLOOR};});SMALL.forEach(function(k){m[k]={want:t.small,floor:0};});
+  BIG.forEach(function(k){m[k]={want:t.big,floor:FLOOR,enough:t.big>=10?7:FLOOR};});SMALL.forEach(function(k){m[k]={want:t.small,floor:0,enough:0};});
   return {goal:g,big:t.big,small:t.small,muscles:m,minutes:t.minutes,maxEx:exp==='incepator'?4:5,sets:20};
 }
 
@@ -175,6 +176,9 @@ var IMP={};BIG.forEach(function(m){IMP[m]=2;});SMALL.forEach(function(m){IMP[m]=
 function need(t,v){ // cât lipsește planului; 0 = toate țintele atinse
   var s=0;MUSCLES.forEach(function(m){var g=t.muscles[m],x=v[m];if(x<g.want)s+=IMP[m]*(g.want-x)/g.want;if(x<g.floor)s+=2*IMP[m]*(g.floor-x)/g.floor;});return s;
 }
+// tras cel puțin cât împins, pentru umeri (regula Jurnalului; umărul lateral și brațele nu se numără): cât lipsește trasului
+function pullGap(plan){var g=0;plan.forEach(function(l){l.forEach(function(e){var p=e.ex.pattern;if(p==='pull'||p==='spate_post')g-=e.sets;else if(p==='push_h'||p==='push_v'||p==='izo_piept')g+=e.sets;});});return Math.max(0,g);}
+function lack(t,plan){return need(t,volumeOf(plan).sets)+.3*pullGap(plan);}
 function setsOf(l){return l.reduce(function(a,e){return a+e.sets;},0);}
 // Regulile unei zile: exercițiile de bază diferă cu cel mult un set, iar unul mic nu are mai multe seturi decât cel de bază cu cele mai puține
 function dayOk(l,t){
@@ -197,16 +201,16 @@ function balance(days,o){
   var plan=days.map(function(l){return shrink(l.filter(function(e){return !e.maybe;}).map(it),t);});
   var spare=days.map(function(l){return l.filter(function(e){return e.maybe;});});
   for(var guard=0;guard<200;guard++){
-    v=volumeOf(plan).sets;var now=need(t,v),best=null;if(now<=.001)break;
+    v=volumeOf(plan).sets;var now=lack(t,plan),best=null;if(now<=.001)break;
     plan.forEach(function(l,di){
       l.forEach(function(e){
-        e.sets++;var q=dayOk(l,t)?now-need(t,volumeOf(plan).sets):0;e.sets--;
+        e.sets++;var q=dayOk(l,t)?now-lack(t,plan):0;e.sets--;
         q=q*(e.star?1.15:1)/(1+minutesOf(l)/200);
         if(q>.0001&&(!best||q>best.g+1e-9))best={g:q,run:function(){e.sets++;}};
       });
       spare[di].forEach(function(x){
         var l0=loadOf(x.ex),gap=0;for(var m in l0)gap=Math.max(gap,l0[m]*Math.max(0,t.muscles[m].want-v[m]));if(gap<1)return;
-        var n=it(x);n.sets=2;l.push(n);var q=dayOk(l,t)?now-need(t,volumeOf(plan).sets):0;l.pop();
+        var n=it(x);n.sets=2;l.push(n);var q=dayOk(l,t)?now-lack(t,plan):0;l.pop();
         q=q/2.6/(1+minutesOf(l)/200); // două seturi și așezatul
         if(q>.0001&&(!best||q>best.g+1e-9))best={g:q,run:function(){l.push(n);spare[di]=spare[di].filter(function(y){return y!==x;});}};
       });
@@ -216,20 +220,30 @@ function balance(days,o){
   for(var again=true;again;){again=false;
     plan.forEach(function(l){l.slice().reverse().forEach(function(e){
       if(again||e.sets<=(e.star?3:2))return;
-      var a=need(t,volumeOf(plan).sets);e.sets--;if(dayOk(l,t)&&need(t,volumeOf(plan).sets)<=a+1e-9)again=true;else e.sets++;
+      var a=lack(t,plan);e.sets--;if(dayOk(l,t)&&lack(t,plan)<=a+1e-9)again=true;else e.sets++;
     });});
+  }
+  // încă se împinge mai mult decât se trage: pleacă un set de împins de unde pieptul și umerii rămân cu destul
+  for(var k=0;k<12&&pullGap(plan);k++){
+    var cut=null;v=volumeOf(plan).sets;
+    plan.forEach(function(l){l.forEach(function(e){
+      var p=e.ex.pattern;if(e.sets<=2||(p!=='push_h'&&p!=='push_v'&&p!=='izo_piept'))return;
+      e.sets--;var u=volumeOf(plan).sets,ok=dayOk(l,t)&&u.piept>=Math.min(v.piept,t.muscles.piept.enough+1),q=need(t,u);e.sets++;
+      if(ok&&(!cut||q<cut.q))cut={q:q,e:e};
+    });});
+    if(!cut)break;cut.e.sets--;
   }
   // ordinea: cele de bază, apoi celelalte exerciții mari, cele mici, trunchiul la sfârșit
   function ord(e){return e.star?0:e.ex.pattern==='core'?3:e.ex.compound?1:2;}
   return plan.map(function(l){return l.map(function(e,i){return {e:e,i:i};}).sort(function(a,b){return ord(a.e)-ord(b.e)||a.i-b.i;}).map(function(x){return x.e;});});
 }
 
-/* 8. VERDICTUL: ce acoperă planul. state: 'ok' = la țintă (lipsește mai puțin de un set) · 'under' = destul, sub țintă · 'low' = sub 4 seturi la un
-   mușchi mare · 'side' = un mușchi mic lucrat doar pe lângă · 'none' = nelucrat */
+/* 8. VERDICTUL: ce acoperă planul. state: 'ok' = la țintă (lipsește mai puțin de un set) · 'under' = destul, sub țintă · 'low' = un mușchi mare
+   sub `enough` · 'side' = un mușchi mic lucrat doar pe lângă · 'none' = nelucrat */
 function audit(days,goal,exp){
   var t=targetsFor(goal,exp),v=volumeOf(days),out={goal:t.goal,big:t.big,small:t.small,muscles:{},low:[],under:[],once:[]};
   MUSCLES.forEach(function(m){
-    var g=t.muscles[m],n=Math.round(v.sets[m]*10)/10,s=n<=0?'none':(n>g.want-1?'ok':(n<g.floor?'low':(v.direct[m]?'under':'side')));
+    var g=t.muscles[m],n=Math.round(v.sets[m]*10)/10,s=n<=0?'none':(n>g.want-1?'ok':(n<g.enough?'low':(v.direct[m]?'under':'side')));
     if(s==='none'&&g.floor)s='low';
     out.muscles[m]={sets:n,want:g.want,floor:g.floor,days:v.days[m],state:s};
     if(s==='low')out.low.push(m);else if(s!=='ok')out.under.push(m);
@@ -240,6 +254,6 @@ function audit(days,goal,exp){
 
 var API={BIG:BIG,SMALL:SMALL,MUSCLES:MUSCLES,TARGETS:TARGETS,FLOOR:FLOOR,MAX_SETS:MAX_SETS,WEEK:WEEK,LIMITS:LIMITS,LIMIT_KEYS:LIMIT_KEYS,
   targetsFor:targetsFor,loadOf:loadOf,volumeOf:volumeOf,minutesOf:minutesOf,slotsOf:slotsOf,limitsClean:limitsClean,avoided:avoided,lastResort:lastResort,
-  choose:choose,pickWeek:pickWeek,dayOk:dayOk,shrink:shrink,balance:balance,audit:audit};
+  choose:choose,pickWeek:pickWeek,dayOk:dayOk,pullGap:pullGap,shrink:shrink,balance:balance,audit:audit};
 if(typeof module!=='undefined'&&module.exports){module.exports=API;}else{root.Motor=API;}
 })(typeof window!=='undefined'?window:this);

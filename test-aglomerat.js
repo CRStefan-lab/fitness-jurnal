@@ -26,7 +26,7 @@ var NOW='2026-12-14T18:00:00'; // luni
     page.on('pageerror',function(e){page.errs.push(e.message);});
     await page.clock.install({time:new Date(o.now||NOW)});
     await page.goto('http://app.local/privacy.html');
-    await page.addScriptTag({url:'http://app.local/generator.js'});
+    await page.addScriptTag({url:'http://app.local/motor.js'});await page.addScriptTag({url:'http://app.local/generator.js'});
     await page.evaluate(function(a){
       localStorage.clear();if(a.nou){localStorage.setItem('app_lang',a.lang||'ro');localStorage.setItem('app_mode',a.mode||'light');return;}
       var prog=ProgramGenerator.generateProgram(a.prof),rows=[];

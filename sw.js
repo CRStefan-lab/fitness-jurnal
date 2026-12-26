@@ -1,7 +1,7 @@
 // Service Worker — toată aplicația pornește din copia de pe telefon, a versiunii instalate întregi (vezi „PORNIREA DIN
 // TELEFON" mai jos); atingerea notificărilor deschide aplicația.
 const CACHE = 'fitness-v240-plan-recomandat';
-const PRECACHE = ['./', './index.html', './manifest.json', './generator.js', './analytics.js', './coach.js', './peisaj.js', './desene.js', './instructor.js', './privacy.html', './i18n-en.js',
+const PRECACHE = ['./', './index.html', './manifest.json', './motor.js', './generator.js', './analytics.js', './coach.js', './peisaj.js', './desene.js', './instructor.js', './privacy.html', './i18n-en.js',
   './fonts/atkinson-next-latin-ext.woff2',
   './fonts/atkinson-next-latin.woff2',
   './icons/omulet-192.png', './icons/omulet-32.png', './icons/omulet-apple-180.png', './icons/omulet-alb-96.png'];

@@ -78,6 +78,8 @@ function addVolume(vol,entries,infoFor,secondary){
     var s=+e.sets||0;if(s<=0)return;
     var info=infoFor(e.name)||{};
     if(!info.group)return;
+    // info.load = {grupă: cât dintr-un set} din motorul planului (motor.js): planul și Jurnalul numără la fel
+    if(info.load){for(var m in info.load)vol[m]=(vol[m]||0)+info.load[m]*s;return;}
     // v175: exercițiul împărțit între două grupe (info.half, de ex. pulloverul: spate și piept) dă câte jumătate de set fiecăreia
     if(info.half&&info.half!==info.group){vol[info.group]=(vol[info.group]||0)+s/2;vol[info.half]=(vol[info.half]||0)+s/2;return;}
     vol[info.group]=(vol[info.group]||0)+s;
@@ -774,6 +776,7 @@ function swapAlternatives(db,cur,o){
     if(x.id===cur.id||pats.indexOf(x.pattern)<0||used[x.name])return false;
     for(var i=0;i<x.equipment.length;i++)if(avail.indexOf(x.equipment[i])<0)return false;
     if(x.gymOnly&&!o.gym)return false;
+    if(o.skip&&o.skip(x))return false; // ce nu poate face omul (user_profile.limits)
     if((x.noBench&&!nb)||(x.onlyBar&&!ob)||twinOf(x))return false;
     if(o.flat?o.flat(x):x.flatOnly)return false; // v223: banca nu se ridică; altfel, variantele pentru banca dreaptă n-au rost
     if(o.beginner&&(x.level>1||x.risky))return false;
@@ -1946,6 +1949,7 @@ function startProfile(ans,old){
     emphasis:old.emphasis==='glute'?'glute':'echilibrat',morningRoutine:old.morningRoutine!==false
   };
   if(home){out.home=home;if(ans.kbMin>0&&home.indexOf('kettlebell')>=0)out.kbMin=ans.kbMin;}
+  if(Array.isArray(ans.limits)&&ans.limits.length)out.limits=ans.limits.slice();
   return out;
 }
 // Câte zile a ales omul față de ce poate face generatorul cu echipamentul lui: 'few' | 'many' | 'ok'
@@ -1961,12 +1965,12 @@ function startDaysCheck(n,allowed){
 // rec = câte recomandăm, lo–hi = între ele e bine și așa; peste hi se poate, dar aplicația spune că nu aduce mai mult.
 //   - începător 2–3 zile, intermediar 3–4 (ACSM 2009); cel puțin două pentru sănătate (OMS 2020). Trei antrenamente de-ale
 //     aplicației (~45 de minute) stau sub cele ~130–140 de minute pe săptămână până la care studiile văd un folos clar (Momma 2022);
-//   - mușchii cresc după câte seturi fac, nu după câte zile, iar fiecare set în plus aduce tot mai puțin (Pelland 2025). Doar la „Masă
-//     musculară” patru zile schimbă ceva: la intermediar pieptul are 3 seturi pe săptămână cu trei zile și 7–10 cu patru; a cincea și a șasea
-//     aproape nimic la piept și la spate.
+//   - mușchii cresc după câte seturi fac, nu după câte zile, iar fiecare set în plus aduce tot mai puțin (Pelland 2025). La „Masă
+//     musculară” mușchii mari ajung la ~10 seturi și cu trei zile (motor.js), dar cu patru antrenamentele sunt mai scurte și încap și
+//     mușchii mici; a cincea și a șasea zi nu mai aduc aproape nimic.
 function daysAdvice(goal,exp){
   var inter=exp==='intermediar';
-  if(goal==='masa')return inter?{rec:4,lo:4,hi:4}:{rec:3,lo:3,hi:4};
+  if(goal==='masa')return inter?{rec:4,lo:3,hi:4}:{rec:3,lo:3,hi:4};
   return inter?{rec:3,lo:2,hi:4}:{rec:3,lo:2,hi:3};
 }
 // 'rec' chiar cât recomandăm | 'ok' | 'less' mai puțin decât cere obiectivul | 'over' peste ce ajută
