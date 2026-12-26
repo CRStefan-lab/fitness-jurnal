@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Doar în varianta „proba”: test-telefon.js pune câțiva pași în Health Connect, ca să se vadă dacă aplicația îi citește bine.
+     Aplicația care pleacă spre Google Play nu are nici voia asta, nici receptorul. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.health.WRITE_STEPS" />
+    <application>
+        <receiver android:name=".ProbaSteps" android:exported="true" />
+    </application>
+</manifest>

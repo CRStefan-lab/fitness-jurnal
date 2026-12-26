@@ -4,7 +4,7 @@ www/
 android/app/src/main/res/raw/
 android/app/src/main/res/drawable/
 android/app/src/main/res/values/iconita.xml
-android/app/src/proba/
+android/app/src/proba/assets/
 capturi/
 # cheia cu care se semnează aplicația nu intră niciodată în depozit (e public)
 *.jks

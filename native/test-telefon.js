@@ -11,7 +11,9 @@ const { execFileSync } = require('child_process');
 const { _android } = require('playwright');
 const APK = process.argv[2], PKG = 'io.github.crstefanlab.fitness', OUT = process.env.SHOTS || path.join(__dirname, 'capturi');
 fs.mkdirSync(OUT, { recursive: true });
-let pass = 0, fail = 0;
+let pass = 0, fail = 0, gata = false;
+// Dacă telefonul simulat moare la mijloc, Node iese liniștit, cu 0: o încercare netrecută până la capăt nu e o reușită
+process.on('exit', () => { if (!gata) { console.log('\nÎntreruptă după ' + pass + ' verificări: telefonul simulat s-a oprit'); process.exitCode = 1; } });
 const assert = (c, msg, got) => { if (c) { pass++; console.log('  ✓ ' + msg); } else { fail++; console.log('  ✗ ' + msg + (got !== undefined ? '  → ' + String(typeof got === 'string' ? got : JSON.stringify(got)).slice(0, 1500) : '')); } };
 const section = t => console.log('▸ ' + t);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -228,8 +230,11 @@ const top = () => sh('dumpsys activity activities | grep -m1 -E "topResumedActiv
     await page.evaluate(() => { document.getElementById('fjPasi').scrollIntoView(); }); await sleep(500); shot('14-pasii'); await page.evaluate(() => closeAziSheet());
     await page.evaluate(() => FJ.call('stepsSettings')); await sleep(3000); shot('15-pasii-setarile');
     assert(!/crstefanlab[^ ]*MainActivity/.test(top()), 'setările Health Connect se deschid', top()); sh('am start -n ' + PKG + '/.MainActivity'); await sleep(1500);
-    const pol = sh('am start -a android.intent.action.VIEW_PERMISSION_USAGE -c android.intent.category.HEALTH_PERMISSIONS -p ' + PKG); await sleep(2500); shot('16-politica');
-    assert(!/crstefanlab[^ ]*MainActivity/.test(top()) && !/Error: |Exception/.test(pol), 'politica de confidențialitate se deschide din Health Connect', pol + top());
+    // Android caută pagina după acțiune și categorie, apoi o pornește pe nume; „am start” ar cere în plus categoria DEFAULT
+    const who = sh('cmd package query-activities --brief -a android.intent.action.VIEW_PERMISSION_USAGE -c android.intent.category.HEALTH_PERMISSIONS ' + PKG);
+    assert(who.includes(PKG + '/.PermissionUsage'), 'Health Connect găsește politica de confidențialitate', who);
+    const pol = sh('am start -n ' + PKG + '/.PermissionUsage'); await sleep(2500); shot('16-politica');
+    assert(!/crstefanlab[^ ]*MainActivity/.test(top()) && !/Error: |Exception/.test(pol), 'politica se deschide în browser', pol + top());
     await stop(); await start();
   }
 
@@ -241,4 +246,4 @@ const top = () => sh('dumpsys activity activities | grep -m1 -E "topResumedActiv
   assert(!/AndroidRuntime|FjStore/.test(errs), 'nicio cădere și nicio scriere pierdută', errs); if (errs.trim()) console.log(errs);
 
   await device.close();
-})().catch(e => { fail++; console.error(e); try { shot('eroare'); console.log(sh('logcat -d -v time -t 200 *:W')); } catch (x) { } }).finally(() => { console.log('\n' + pass + ' PASS · ' + fail + ' FAIL'); process.exit(fail ? 1 : 0); });
+})().catch(e => { fail++; console.error(e); try { shot('eroare'); console.log(sh('logcat -d -v time -t 200 *:W')); } catch (x) { } }).finally(() => { gata = true; console.log('\n' + pass + ' PASS · ' + fail + ' FAIL'); process.exit(fail ? 1 : 0); });
