@@ -259,7 +259,7 @@ console.log('▸ Accesoriile');
 console.log('▸ Durerea și felul zilei');
 (function(){
   var h=sets(GANT,3,20,10),r=star(GANT,5,h);
-  var p=C.painAdjustRec(r,{level:'hold',zone:'umar_dr'},'tip');eq(p.action+'|'+p.target,'pain_hold|20 kg × 10 rep (fără progresie)','durere: fără progresie');
+  var p=C.painAdjustRec(r,{level:'hold',zone:'umar_dr'},'tip');eq(p.action+'|'+p.target,'pain_hold|20 kg × 10 rep (ca data trecută)','durere: fără progresie');
   p=C.painAdjustRec(star(GANT,5,h),{level:'watch'},'tip');eq(p.action,'add_kg','durere ușoară: nimic schimbat');
   var e=C.energyAdjustRec(star(GANT,5,h),4,'usor',true);eq(e.action+'|'+e.target,'light|18 kg × 10 rep · fă doar 3 din 4 seturi','zi ușoară: 90%');
   e=C.energyAdjustRec(star(GANT,5,h),4,'mentii',false);eq(e.action,'energy_hold','energie mică: menții');
@@ -365,7 +365,7 @@ console.log('▸ Textul spune exact ținta (v187)');
   var ch=C.targetChange(r.action,r.last,3,12);
   eq(C.changeText(ch,r.action),'două repetări în plus','textul spune „două repetări în plus”, nu „o repetare în plus”');
   eq(C.changeNote(ch),'+2 repetări','eticheta din listă: +2 repetări');
-  assert(r.tip.indexOf('două repetări')>=0&&r.tip.indexOf('pasul obișnuit')>=0,'„De ce așa?” spune câte și de ce: '+r.tip);
+  assert(r.tip.indexOf('două repetări')>=0&&r.tip.indexOf('ca de obicei')>=0,'„De ce așa?” spune câte și de ce: '+r.tip);
   // „câte mai puteai” schimbă pasul, iar textul îl urmează
   r=C.starRec({rows:h.concat([rirN(OHP,3,1)]),name:OHP,target:'8-12',week:4,plannedSets:3,today:TODAY});
   eq(r.target+'|'+C.changeText(C.targetChange(r.action,r.last,3,11),r.action),'3 kg × 11 rep|o repetare în plus','aproape de limită: o repetare, și textul spune una');
@@ -374,7 +374,7 @@ console.log('▸ Textul spune exact ținta (v187)');
   assert(r.tip.indexOf('trei repetări')>=0,'… și „De ce așa?” spune trei: '+r.tip);
   r=C.starRec({rows:sets(OHP,3,3,11),name:OHP,target:'8-12',week:4,plannedSets:3,today:TODAY});
   eq(r.target+'|'+r.tag,'3 kg × 12 rep|+1 REP','la o repetare de capăt: doar una');
-  assert(r.tip.indexOf('o repetare, până la 12, capătul de sus')>=0,'… și spune de ce doar una: '+r.tip);
+  assert(r.tip.indexOf('o repetare, până la 12. Data viitoare crești greutatea.')>=0,'… și spune de ce doar una: '+r.tip);
   // celelalte schimbări, socotite din cifre
   var L={kg:20,reps:8};
   eq(C.changeText(C.targetChange('add_kg',L,22.5,8),'add_kg'),'cu 2,5 kg mai greu','greutate în plus, cu virgulă');
@@ -407,7 +407,7 @@ console.log('▸ Textul spune exact ținta (v187)');
   eq(bad.slice(0,3).join(' | '),'','textul, eticheta și „De ce așa?” spun câte repetări arată cifrele');
 })();
 
-// ── v199. Revii la ce ai făcut în ultimele 8 săptămâni (nu urci câte o repetare de la o ședință mult mai slabă)
+// ── v199. Revii la ce ai făcut în ultimele 8 săptămâni (nu adaugi câte o repetare de la o ședință mult mai slabă)
 console.log('▸ Revii la nivelul recent (v199)');
 (function(){
   var CALF='Ridicări pe vârfuri cu gantere',GOB='Goblet squat';
@@ -539,7 +539,7 @@ console.log('▸ Revii la nivelul recent (v199)');
   var L={reps:10,kg:20};['add_rep','add_kg','over_top','harder','add_set'].forEach(function(a){var r=C.busyAdjustRec({action:a,last:L,target:'x'});eq(r.action+'|'+r.target,'hold|20 kg × 10 rep',a+' → pe loc');});
   ['start','deload','below_min','catch_up'].forEach(function(a){var r={action:a,last:L};eq(C.busyAdjustRec(r)===r,true,a+' rămâne');});eq(C.busyAdjustRec(null),null,'nimic');
   eq(/Perioadă aglomerată/.test(C.busyAdjustRec({action:'add_kg',last:L}).tip),true,'motivul lui, nu „Ai ales să rămâi aici”');
-  var x=C.busyAdjustAcc({type:'at_max',lastStr:'12×8',targetStr:'8 rep × 10 kg'});eq(x.type+'|'+x.targetStr+'|'+x.why,'hold|12 rep × 8 kg|perioadă aglomerată, menții','accesoriu');
+  var x=C.busyAdjustAcc({type:'at_max',lastStr:'12×8',targetStr:'8 rep × 10 kg'});eq(x.type+'|'+x.targetStr+'|'+x.why,'hold|12 rep × 8 kg|perioadă aglomerată, rămâi la fel','accesoriu');
   var d={type:'deload'};eq(C.busyAdjustAcc(d)===d,true,'săptămâna ușoară rămâne');
 })();
 

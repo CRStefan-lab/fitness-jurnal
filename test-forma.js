@@ -150,10 +150,10 @@ function addDays(iso,n){var p=iso.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]+n,12
     await page.evaluate(function(){moveStep(-25);});
     var st3=await page.evaluate(function(){return loadStore().rows.filter(function(x){return x.type==='miscare';}).map(function(x){return x.date+':'+x.reps;});});
     assert(st3.join()==='04.11.2026:40','coborât la zero, rândul zilei dispare',st3);
-    // 150 = acoperit
+    // 150 = destul
     await page.evaluate(function(){moveDay(0);moveStep(30);moveStep(30);moveDay(1);moveStep(30);moveStep(30);closeAziSheet();});
     azi=await txt(page,'#azi-content');
-    assert(new RegExp(L('160 de minute săptămâna asta\\s*·\\s*acoperit','160 minutes this week\\s*·\\s*covered')).test(azi),'de la 150 în sus: „acoperit”',azi.slice(0,500));
+    assert(new RegExp(L('160 de minute săptămâna asta\\s*·\\s*destul','160 minutes this week\\s*·\\s*covered')).test(azi),'de la 150 în sus: „destul”',azi.slice(0,500));
     // Jurnalul spune și el minutele, separat de forță
     var pn=await page.evaluate(function(){showTab('istoric');currentWeekOffset=0;renderVolumePanel();return document.getElementById('volumePanel').innerText;});
     await page.clock.runFor(400);pn=await txt(page,'#volumePanel');

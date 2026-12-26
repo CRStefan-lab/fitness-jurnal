@@ -82,7 +82,7 @@ var PROF={sex:'F',age:40,height:168,weight:70,experience:'incepator',equipment:'
       var i=sessList().findIndex(function(e){return e.star&&!isBodyweightEx(e.name);}),a=sessList().findIndex(function(e){return !e.star&&isRIRRelevant(e.name)&&!isBodyweightEx(e.name);}),o={w:getProgramWeek()};
       openSession(i);[['b',i],['a',a]].forEach(function(x){rirPromptEx=sessList()[x[1]].name;renderSession(x[1]);o[x[0]]=document.getElementById('sesiune-content').innerText.replace(/\s+/g,' ');});return o;});
     assert(r.w===w[1]&&/rămâi la aceeași greutate/.test(r.b)===(w[1]===1),'săptămâna '+w[1]+', exercițiu de bază',r.b);
-    assert(!/rămâi la aceeași greutate/.test(r.a)&&/urci mai mult/.test(r.a),'săptămâna '+w[1]+', accesoriu: crește din prima',r.a);
+    assert(!/rămâi la aceeași greutate/.test(r.a)&&/cu atât adaug mai mult/.test(r.a),'săptămâna '+w[1]+', accesoriu: crește din prima',r.a);
     if(w[1]===1){await p.evaluate(function(){rirPromptEx=sessList().filter(function(e){return e.star;})[0].name;renderSession(0);});await shot(p,'intrebarea');}
     await p.context().close();
   }

@@ -67,7 +67,7 @@ var EXERCISE_DB=[
   {id:'db_ridicari_laterale',name:'Ridicări laterale cu gantere',muscle:'Umeri lateral',pattern:'izo_umeri',equipment:['gantere'],level:1,compound:false,starEligible:false,prio:1,
    yt:'dumbbell lateral raise form',ghid:{vezi:'brațele urcă lateral doar până la umeri, fără balans',start:'Stând, gantere pe lângă corp, coate ușor îndoite.',move:'Ridici lateral până la umeri. Cobori lent.',err:'Îți iei avânt. Ridici mai sus de umeri.',tip:'Greutate mică: ca și cum ai turna apă dintr-un pahar.'}},
   {id:'cable_lateral',name:'Ridicări laterale la cablu',muscle:'Umeri lateral',pattern:'izo_umeri',equipment:['cablu'],level:1,compound:false,starEligible:false,prio:2,
-   yt:'cable lateral raise form',ghid:{vezi:'cablul jos, lângă corp; brațul urcă lateral până la umăr',start:'Cablul jos, lateral față de corp.',move:'Ridici brațul lateral până la umăr.',err:'Corpul se înclină.',tip:'Cablul trage la fel de tare pe tot drumul.'}},
+   yt:'cable lateral raise form',ghid:{vezi:'cablul jos, lângă corp; brațul urcă lateral până la umăr',start:'Cablul jos, lateral față de corp.',move:'Ridici brațul lateral până la umăr.',err:'Corpul se înclină.',tip:'Cablul trage la fel de tare pe toată mișcarea.'}},
 
   // ── IZOLĂRI PIEPT ──
   {id:'db_fluturari',name:'Fluturări gantere bancă înclinată',muscle:'Piept',pattern:'izo_piept',equipment:['gantere','banca'],level:1,compound:false,starEligible:false,prio:1,
@@ -80,11 +80,11 @@ var EXERCISE_DB=[
   // ── TRICEPS ──
   // Dovezi: extensiile DEASUPRA CAPULUI cresc capul lung cu ~45% mai mult
   // decât pushdown-ul și bat pushdown-ul pe TOATE capetele (Maeo 2023, EJSS)
-  {id:'gym_overhead_cablu',sub:'oh',swapNote:'Brațul deasupra capului: capul lung al tricepsului lucrează întins, cel mai bine pentru creștere.',name:'Extensii triceps deasupra capului la cablu',muscle:'Triceps (cap lung)',pattern:'triceps',equipment:['cablu'],level:1,compound:false,starEligible:false,prio:1,
+  {id:'gym_overhead_cablu',sub:'oh',swapNote:'Cu brațul deasupra capului, tricepsul e întins cât lucrează, deci crește mai mult.',name:'Extensii triceps deasupra capului la cablu',muscle:'Triceps (cap lung)',pattern:'triceps',equipment:['cablu'],level:1,compound:false,starEligible:false,prio:1,
    yt:'overhead cable triceps extension form',ghid:{vezi:'cu spatele la cablu, frânghia deasupra capului, coatele lângă urechi',start:'Cu spatele la cablu (setat jos/mediu), frânghia deasupra capului, coatele lângă urechi.',move:'Extinzi brațele complet în față-sus, revii lent lăsând tricepsul să se întindă.',err:'Coatele se deschid în lateral. Trunchiul se apleacă prea mult.',tip:'Cu brațele deasupra capului, tricepsul crește mai mult decât cu ele pe lângă corp (Maeo 2023).'}},
-  {id:'db_extensii_triceps',oneDb:true,sub:'oh',swapNote:'Brațul deasupra capului: capul lung al tricepsului lucrează întins, cel mai bine pentru creștere.',name:'Extensii triceps cu ganteră (deasupra capului)',muscle:'Triceps (cap lung)',pattern:'triceps',equipment:['gantere'],level:1,compound:false,starEligible:false,prio:2,
+  {id:'db_extensii_triceps',oneDb:true,sub:'oh',swapNote:'Cu brațul deasupra capului, tricepsul e întins cât lucrează, deci crește mai mult.',name:'Extensii triceps cu ganteră (deasupra capului)',muscle:'Triceps (cap lung)',pattern:'triceps',equipment:['gantere'],level:1,compound:false,starEligible:false,prio:2,
    yt:'overhead dumbbell triceps extension two hands form',ghid:{vezi:'o singură ganteră ținută cu ambele mâini, coborâtă în spatele capului',start:'O ganteră ținută cu ambele mâini deasupra capului.',move:'Cobori lent în spatele capului (întindere completă), extinzi înapoi sus.',err:'Coatele se deschid lateral.',tip:'Cu brațele deasupra capului, tricepsul crește mai mult decât cu ele pe lângă corp (Maeo 2023). Cobori adânc.'}},
-  {id:'db_skull_crusher',sub:'oh',swapNote:'Brațul deasupra capului: capul lung al tricepsului lucrează întins, cel mai bine pentru creștere.',name:'Skull crusher cu gantere',muscle:'Triceps (cap lung)',pattern:'triceps',equipment:['gantere','banca'],level:2,compound:false,starEligible:false,prio:3,
+  {id:'db_skull_crusher',sub:'oh',swapNote:'Cu brațul deasupra capului, tricepsul e întins cât lucrează, deci crește mai mult.',name:'Skull crusher cu gantere',muscle:'Triceps (cap lung)',pattern:'triceps',equipment:['gantere','banca'],level:2,compound:false,starEligible:false,prio:3,
    yt:'dumbbell skull crusher form',ghid:{banca:'plată',vezi:'culcat pe bancă plată, gantere (nu bară), coborâte pe lângă tâmple',start:'Culcat pe bancă plată (0°), ganterele deasupra pieptului, brațele ușor înclinate spre cap.',move:'Îndoi coatele coborând ganterele pe lângă tâmple/în spatele capului, extinzi înapoi.',err:'Coatele se deschid în lateral. Brațele stau drept în sus și tricepsul se odihnește.',tip:'Ții brațele puțin înclinate spre cap: așa tricepsul lucrează tot timpul.'}},
   {id:'cable_pushdown',sub:'down',swapNote:'Cu brațul jos, capul lung al tricepsului lucrează mai puțin decât deasupra capului.',name:'Extensii triceps la cablu (pushdown)',muscle:'Triceps',pattern:'triceps',equipment:['cablu'],level:1,compound:false,starEligible:false,prio:4,
    yt:'cable triceps pushdown form',ghid:{vezi:'cablul sus, coatele lipite de corp și nemișcate',start:'Cablul sus, coatele lipite de corp.',move:'Extinzi complet în jos, revii controlat.',err:'Coatele se mișcă în față.',tip:'Bun, dar variantele cu brațele deasupra capului cresc tricepsul mai mult (Maeo 2023).'}},
@@ -99,11 +99,11 @@ var EXERCISE_DB=[
   {id:'gym_squat_bara',sub:'sq',swapNote:'Coapsa din față, fesierii și interiorul coapsei, toate odată.',name:'Squat cu bara (back squat)',muscle:'Cvadriceps',pattern:'squat',equipment:['bara'],level:2,compound:true,starEligible:true,prio:1,gymOnly:true,
    yt:'barbell back squat form',ghid:{vezi:'bara pe spate (pe trapez, nu pe gât), în rack cu siguranțe',start:'Bara pe trapez (nu pe gât), în rack cu siguranțe.',move:'Cobori controlat sub paralel dacă mobilitatea permite. Revii.',err:'Genunchii se duc unul spre altul. Călcâiele se ridică.',tip:'Începi doar cu bara goală, până îți iese mișcarea corect.'}},
   {id:'gym_leg_press',sub:'sq',swapNote:'Coapsa din față, fesierii și interiorul coapsei, toate odată.',name:'Presă picioare (leg press)',muscle:'Cvadriceps',pattern:'squat',equipment:['aparate'],level:1,compound:true,starEligible:true,prio:3,
-   yt:'leg press form',ghid:{vezi:'tălpile la lățimea umerilor, genunchii nu se blochează sus',start:'Tălpile la lățimea umerilor pe platformă.',move:'Cobori până genunchii la ~90°, împingi fără să blochezi genunchii.',err:'Întinzi genunchii de tot sus. Spatele de jos se dezlipește de spătar.',tip:'Contează mai mult să mergi pe tot drumul decât să pui mult.'}},
+   yt:'leg press form',ghid:{vezi:'tălpile la lățimea umerilor, genunchii nu se blochează sus',start:'Tălpile la lățimea umerilor pe platformă.',move:'Cobori până genunchii la ~90°, împingi fără să blochezi genunchii.',err:'Întinzi genunchii de tot sus. Spatele de jos se dezlipește de spătar.',tip:'Contează mai mult mișcarea completă decât greutatea mare.'}},
   {id:'db_sumo',oneDb:true,sub:'sq',swapNote:'Coapsa din față, fesierii și interiorul coapsei, toate odată.',name:'Sumo squat cu ganteră',muscle:'Cvadriceps + interior',pattern:'squat',equipment:['gantere'],level:1,compound:true,starEligible:false,prio:4,
    yt:'dumbbell sumo squat form',ghid:{vezi:'picioarele larg, vârfurile spre exterior, gantera ține între picioare',start:'Picioare late, vârfuri la 45°. Gantera cu ambele mâini.',move:'Cobori drept în jos, revii strângând fesierii.',err:'Trunchiul se apleacă prea mult.',tip:'Simți partea din interior a coapselor.'}},
   {id:'bw_squat',reps:'12–25',repsWhy:'long',sub:'sq',swapNote:'Coapsa din față, fesierii și interiorul coapsei, toate odată.',name:'Genuflexiuni bodyweight',muscle:'Cvadriceps',pattern:'squat',equipment:[],level:1,compound:true,starEligible:true,prio:5,
-   yt:'bodyweight squat proper form',ghid:{vezi:'fără greutăți, brațele în față, călcâiele rămân pe podea',start:'Picioare la lățimea umerilor, brațele în față pentru echilibru.',move:'Cobori până coapsele paralele, revii.',err:'Călcâiele se ridică.',tip:'Crești făcând-o mai rar și cu mai multe repetări.'}},
+   yt:'bodyweight squat proper form',ghid:{vezi:'fără greutăți, brațele în față, călcâiele rămân pe podea',start:'Picioare la lățimea umerilor, brațele în față pentru echilibru.',move:'Cobori până coapsele paralele, revii.',err:'Călcâiele se ridică.',tip:'Când devine ușor, mergi mai încet și faci mai multe repetări.'}},
   // v222: genuflexiunea pornită de pe scaun, de la 60 de ani (FROM_60) sau când genuflexiunile sunt încă grele
   {id:'bw_squat_scaun',regressionOf:'bw_squat',reps:'10–20',repsWhy:'long',sub:'sq',swapNote:'Coapsa din față, fesierii și interiorul coapsei, toate odată.',name:'Ridicări de pe scaun',muscle:'Cvadriceps',pattern:'squat',equipment:[],level:1,compound:true,starEligible:true,from60:true,prio:5.5,
    yt:'sit to stand exercise from chair form',ghid:{vezi:'un scaun stabil lipit de perete; se ridică fără mâini, se așază încet',start:'Pe marginea unui scaun stabil, lipit de perete. Tălpile la lățimea umerilor, puțin în spatele genunchilor.',move:'Te apleci puțin în față și te ridici fără mâini. Te așezi încet, în 3 secunde.',err:'Te lași să cazi pe scaun. Genunchii se duc unul spre altul.',tip:'Dacă e greu fără mâini, te sprijini ușor de coapse. Când faci ușor 20, treci la genuflexiuni fără scaun.'}},
@@ -135,7 +135,7 @@ var EXERCISE_DB=[
   {id:'bw_hip_thrust_un_picior',reps:'8–15',unilateral:true,name:'Hip thrust pe un picior',muscle:'Fesieri',pattern:'glute',equipment:[],level:2,compound:true,starEligible:true,prio:2.5,
    yt:'single leg hip thrust bench bodyweight form',ghid:{vezi:'omoplații pe marginea băncii, un singur picior pe podea, celălalt ridicat',start:'Bancă plată (0°) sau canapea, lipită de perete, marginea sub omoplați. Un picior cu talpa pe podea, celălalt ridicat, cu genunchiul îndoit.',move:'Împingi șoldurile sus doar din piciorul de pe podea, până corpul e drept; ții 1 sec, cobori lent. Faci toate repetările pe un picior, apoi pe celălalt.',err:'Șoldul din partea piciorului ridicat cade. Te împingi din spate, nu din fese.',tip:'Bărbia în piept și coastele jos: simți fesele, nu spatele. Prea greu? Cobori pe un picior și urci pe amândouă.'}},
   {id:'bw_hip_thrust',regressionOf:'bw_hip_thrust_un_picior',reps:'12–25',repsWhy:'long',name:'Hip thrust bodyweight pe bancă',muscle:'Fesieri',pattern:'glute',equipment:[],level:1,compound:true,starEligible:true,prio:3,
-   yt:'bodyweight hip thrust bench form',ghid:{vezi:'omoplații pe marginea băncii sau a canapelei, fără greutăți',start:'Bancă plată (0°) sau canapea, marginea sub omoplați, tălpile pe podea.',move:'Împingi șoldurile sus, ții 2 sec contracția.',err:'Prea repede, fără să strângi fesele sus.',tip:'Crești făcând-o mai rar, apoi pe un singur picior.'}},
+   yt:'bodyweight hip thrust bench form',ghid:{vezi:'omoplații pe marginea băncii sau a canapelei, fără greutăți',start:'Bancă plată (0°) sau canapea, marginea sub omoplați, tălpile pe podea.',move:'Împingi șoldurile sus, ții 2 sec contracția.',err:'Prea repede, fără să strângi fesele sus.',tip:'Când devine ușor, mergi mai încet, apoi pe un singur picior.'}},
 
   // ── LUNGE / UNILATERAL ──
   {id:'db_step_back',unilateral:true,name:'Step-back lunges',muscle:'Cvadriceps + fesieri',pattern:'lunge',equipment:['gantere'],level:1,compound:true,starEligible:false,prio:1,
@@ -217,7 +217,7 @@ var EXERCISE_DB=[
   {id:'db_hammer',name:'Hammer curl',muscle:'Biceps + antebraț',pattern:'biceps',equipment:['gantere'],level:1,compound:false,starEligible:false,prio:4,
    yt:'hammer curl form',ghid:{vezi:'palmele față în față tot timpul, fără rotire',start:'Gantere pe lângă corp, palme față în față.',move:'Ridici fără rotire (priza neutră).',err:'Îți iei avânt.',tip:'Lucrează și antebrațul.'}},
   {id:'cable_biceps',name:'Flexii biceps la cablu',muscle:'Biceps',pattern:'biceps',equipment:['cablu'],level:1,compound:false,starEligible:false,prio:5,
-   yt:'cable bicep curl form',ghid:{vezi:'cablul jos, coatele lipite de corp',start:'Cablul jos, bara/mânerul în mâini.',move:'Flexezi complet, cobori controlat.',err:'Coatele se duc în față.',tip:'Cablul trage la fel de tare pe tot drumul.'}},
+   yt:'cable bicep curl form',ghid:{vezi:'cablul jos, coatele lipite de corp',start:'Cablul jos, bara/mânerul în mâini.',move:'Flexezi complet, cobori controlat.',err:'Coatele se duc în față.',tip:'Cablul trage la fel de tare pe toată mișcarea.'}},
 
   // ── CORE ──
   // Dovezi: flexia spinală cu greutate = cel mai bun stimul pt drept abdominal
@@ -281,7 +281,7 @@ var EXERCISE_DB=[
    yt:'kettlebell pullover on floor form',ghid:{vezi:'culcat pe podea, brațele aproape întinse duc kettlebellul peste cap',start:'Culcat pe spate, genunchii îndoiți. Ții kettlebellul de mâner cu două mâini, deasupra pieptului.',move:'Îl duci încet peste cap până aproape de podea, apoi îl aduci înapoi deasupra pieptului.',err:'Spatele de jos se ridică de pe podea. Îndoi mult coatele.',tip:'Strângi abdomenul: mijlocul stă lipit de podea.'}},
   {id:'kb_biceps',name:'Flexii biceps cu kettlebell',muscle:'Biceps',pattern:'biceps',equipment:['kettlebell'],level:1,compound:false,starEligible:false,prio:4.4,
    yt:'two hand kettlebell curl form',ghid:{vezi:'două mâini pe mâner, coatele lipite de corp, fără balans',start:'În picioare, ții kettlebellul cu două mâini de părțile laterale ale mânerului, brațele întinse.',move:'Îndoi coatele și îl aduci spre piept, cobori încet până se întind brațele.',err:'Te legeni ca să-l ridici. Coatele pleacă în față.',tip:'E greu? Ridici mai puține repetări și cobori în 3 secunde.'}},
-  {id:'kb_triceps',twin:'db_extensii_triceps',sub:'oh',swapNote:'Brațul deasupra capului: capul lung al tricepsului lucrează întins, cel mai bine pentru creștere.',name:'Extensii triceps cu kettlebell',muscle:'Triceps (cap lung)',pattern:'triceps',equipment:['kettlebell'],level:1,compound:false,starEligible:false,prio:2.4,
+  {id:'kb_triceps',twin:'db_extensii_triceps',sub:'oh',swapNote:'Cu brațul deasupra capului, tricepsul e întins cât lucrează, deci crește mai mult.',name:'Extensii triceps cu kettlebell',muscle:'Triceps (cap lung)',pattern:'triceps',equipment:['kettlebell'],level:1,compound:false,starEligible:false,prio:2.4,
    yt:'kettlebell overhead triceps extension form',ghid:{vezi:'două mâini pe mâner, coatele sus lângă urechi, coboară doar antebrațele',start:'În picioare sau așezat, ții kettlebellul cu două mâini deasupra capului, brațele întinse.',move:'Îl cobori încet în spatele capului îndoind coatele, apoi întinzi brațele.',err:'Coatele se deschid mult. Spatele se arcuiește.',tip:'Kettlebellul e prea greu pentru triceps? Rămâi la mai puține repetări, fără grabă.'}},
   {id:'kb_calf',twin:'db_calf',name:'Ridicări pe vârfuri cu kettlebell',muscle:'Gambe',pattern:'gambe',equipment:['kettlebell'],level:1,compound:false,starEligible:false,prio:1.4,
    yt:'kettlebell standing calf raise form',ghid:{vezi:'vârfurile pe o treaptă, călcâiele coboară sub nivelul ei',start:'Vârfurile pe o treaptă sau pe o carte groasă, călcâiele în aer. Kettlebellul într-o mână, cu cealaltă te sprijini de perete.',move:'Cobori călcâiele cât poți, apoi urci pe vârfuri. O secundă sus.',err:'Cobori prea puțin. Sari de jos.',tip:'Schimbi mâna cu kettlebellul la fiecare set.'}},
@@ -308,7 +308,7 @@ var EXERCISE_DB=[
    yt:'band pull apart form',ghid:{vezi:'brațele întinse în față, banda se deschide până atinge pieptul',start:'Ții banda în față, la înălțimea pieptului, cu brațele întinse și mâinile cât umerii.',move:'Depărtezi mâinile până banda atinge pieptul, apoi revii încet.',err:'Îndoi coatele. Ridici umerii spre urechi.',tip:'Te gândești că apropii omoplații, nu că tragi cu mâinile.'}},
   {id:'el_biceps',twin:'db_flexii_alternante',name:'Flexii biceps cu banda elastică',muscle:'Biceps',pattern:'biceps',equipment:['elastic'],level:1,compound:false,starEligible:false,prio:4.6,reps:'12–20',
    yt:'resistance band biceps curl standing on band',ghid:{vezi:'tălpile pe bandă, coatele lipite de corp, mâinile urcă spre umeri',start:'Calci pe bandă și ții capetele cu palmele înainte, brațele întinse.',move:'Îndoi coatele și ridici mâinile spre umeri, cobori în două secunde.',err:'Coatele merg în față. Te lași pe spate.',tip:'Coborârea lentă face jumătate din treabă.'}},
-  {id:'el_triceps',sub:'oh',swapNote:'Brațul deasupra capului: capul lung al tricepsului lucrează întins, cel mai bine pentru creștere.',name:'Extensii triceps cu banda, deasupra capului',muscle:'Triceps (cap lung)',pattern:'triceps',equipment:['elastic'],level:1,compound:false,starEligible:false,prio:2.6,reps:'12–20',
+  {id:'el_triceps',sub:'oh',swapNote:'Cu brațul deasupra capului, tricepsul e întins cât lucrează, deci crește mai mult.',name:'Extensii triceps cu banda, deasupra capului',muscle:'Triceps (cap lung)',pattern:'triceps',equipment:['elastic'],level:1,compound:false,starEligible:false,prio:2.6,reps:'12–20',
    yt:'resistance band overhead tricep extension standing on band',ghid:{vezi:'banda sub talpă, pe la spate, mâinile urcă deasupra capului',start:'Calci pe un capăt al benzii și ții celălalt cu amândouă mâinile, în spatele capului.',move:'Întinzi brațele în sus, apoi îndoi încet coatele.',err:'Coatele se deschid în lateral. Mijlocul se arcuiește.',tip:'Coatele stau lângă urechi.'}},
   {id:'el_antirot',sub:'stab',swapNote:'Ții corpul drept, nu îl îndoi: alt fel de lucru pentru abdomen.',unilateral:true,name:'Împins cu banda din lateral',muscle:'Core',pattern:'core',equipment:['elastic'],level:1,compound:false,starEligible:false,prio:4.5,reps:'10–15',
    yt:'pallof press resistance band form',ghid:{vezi:'banda trage din lateral, mâinile merg drept în față, trunchiul nu se rotește',start:'Prinzi banda în ușă, la înălțimea pieptului. Stai cu umărul spre ușă și mâinile la piept.',move:'Întinzi brațele drept în față, stai o secundă, revii la piept.',err:'Banda îți rotește trunchiul. Ții respirația.',tip:'Faci un pas mai departe de ușă ca să fie mai greu.'}},
@@ -379,7 +379,7 @@ var EX_WHY={
   db_impins_orizontal:['Tot pieptul, cu greutăți ceva mai mari','Pieptul de sus lucrează ceva mai puțin'],
   gym_bench_bara:['Cele mai mari greutăți la piept','Doar la sală, cu siguranțele de la rack'],
   gym_chest_press:['Mișcarea e ghidată: ușor și sigur','Doar la sală, la aparatul lui'],
-  bw_flotari:['Oriunde, fără nimic; lucrează și abdomenul','Ridici greutatea corpului: crești pe repetări'],
+  bw_flotari:['Oriunde, fără nimic; lucrează și abdomenul','Ridici greutatea corpului: adaugi repetări'],
   bw_flotari_banca:['Flotările ușoare, bune pentru început','Devin ușoare repede; apoi treci pe podea'],
   bw_flotari_genunchi:['Flotări pe podea, dar cu greutate mai mică','Ai nevoie de ceva moale sub genunchi'],
   bw_flotari_declinate:['Mai grele decât flotările clasice','Cer forță: după ce faci ușor flotări clasice'],
@@ -387,30 +387,30 @@ var EX_WHY={
   db_impins_picioare:['Umerii, fără bancă; lucrează și trunchiul','Greutăți ceva mai mici decât așezat'],
   bara_ohp:['Greutăți mari; lucrează și trunchiul','Mai greu de învățat; spatele se poate arcui'],
   gym_shoulder_press:['Mișcarea e ghidată: ușor și sigur','Doar la sală, la aparatul lui'],
-  bw_pike_pushup:['Umerii fără nimic, oriunde','Cere forță și e greu de dozat'],
+  bw_pike_pushup:['Umerii fără nimic, oriunde','Cere forță și e greu de reglat'],
   bw_pike_genunchi:['Varianta ușoară, bună pentru început','Devine ușoară repede'],
   db_ridicari_laterale:['Partea laterală a umărului, doar cu gantere','Jos, mușchiul aproape nu lucrează'],
   cable_lateral:['Mușchiul lucrează pe toată mișcarea','Îți trebuie un aparat cu cablu'],
-  db_fluturari:['Pieptul lucrează întins, cu greutate mică','Coborât prea jos, umărul poate supăra'],
-  db_fluturari_plat:['Pieptul lucrează întins, pe orice bancă','Coborât prea jos, umărul poate supăra'],
+  db_fluturari:['Pieptul e întins cât lucrează, cu greutate mică','Dacă mergi prea jos, te poate durea umărul'],
+  db_fluturari_plat:['Pieptul e întins cât lucrează, pe orice bancă','Dacă mergi prea jos, te poate durea umărul'],
   gym_pec_deck:['Sigur și ușor de învățat','Doar la sală, la aparatul lui'],
-  gym_overhead_cablu:['Tricepsul lucrează întins, deci crește mai mult','Îți trebuie un aparat cu cablu','triceps'],
-  db_extensii_triceps:['Tricepsul lucrează întins, deci crește mai mult','La greutăți mari, cotul poate supăra','triceps'],
-  db_skull_crusher:['Tricepsul lucrează întins, culcat pe bancă','Coatele pot supăra; cere tehnică'],
+  gym_overhead_cablu:['Tricepsul e întins cât lucrează, deci crește mai mult','Îți trebuie un aparat cu cablu','triceps'],
+  db_extensii_triceps:['Tricepsul e întins cât lucrează, deci crește mai mult','La greutăți mari, te poate durea cotul','triceps'],
+  db_skull_crusher:['Tricepsul e întins cât lucrează, culcat pe bancă','Te pot durea coatele; cere tehnică'],
   cable_pushdown:['Simplu și blând cu coatele','Cu brațul jos, tricepsul crește mai puțin'],
-  bw_flotari_inguste:['Fără nimic; lucrează și pieptul','Cer forță; încheieturile pot supăra'],
+  bw_flotari_inguste:['Fără nimic; lucrează și pieptul','Cer forță; te pot durea încheieturile'],
   bw_dips_banca:['Fără nimic, doar cu un scaun','Umărul din față se întinde mult'],
   db_goblet:['Ușor de învățat; spatele stă drept','Greutatea e cât poți ține în brațe'],
   gym_squat_bara:['Cele mai mari greutăți la picioare','Cere tehnică și rack, la sală'],
   gym_leg_press:['Greutăți mari, cu spatele sprijinit','Doar la sală; trunchiul nu lucrează'],
   db_sumo:['Lucrează mai mult interiorul coapsei','Coapsa din față lucrează ceva mai puțin'],
-  bw_squat:['Oriunde, fără nimic','Devine ușor: crești pe repetări și mai rar'],
+  bw_squat:['Oriunde, fără nimic','Devine ușor: faci mai multe repetări, mai încet'],
   bw_squat_scaun:['Ușor și sigur; aceeași mișcare ca zi de zi','Devine ușor: apoi faci genuflexiuni'],
   bw_bulgarian:['Cel mai greu fără greutăți, un picior pe rând','Cere echilibru și durează dublu'],
   gym_leg_extension:['Doar coapsa din față, foarte țintit','Doar la sală; fesierii nu lucrează'],
   db_rdl:['Spatele coapsei și fesierii, din șold','Cere tehnică: spatele rămâne drept'],
   bara_deadlift:['Tot spatele corpului, cu greutăți mari','Cel mai greu de învățat; riscant fără tehnică'],
-  gym_leg_curl:['Spatele coapsei lucrează întins, deci crește mai mult','Doar la sală; fesierii nu lucrează','spatele coapsei'],
+  gym_leg_curl:['Spatele coapsei e întins cât lucrează, deci crește mai mult','Doar la sală; fesierii nu lucrează','spatele coapsei'],
   bw_glute_bridge:['Oriunde, ușor de învățat','Mai mult fesierii; devine ușor repede'],
   bw_single_bridge:['Mai greu: un picior pe rând','Mai mult fesierii decât spatele coapsei'],
   bw_sliding_leg_curl:['Spatele coapsei, fără aparat','Greu: cere forță și o podea alunecoasă'],
@@ -419,8 +419,8 @@ var EX_WHY={
   bw_hip_thrust_un_picior:['Mai greu fără greutăți: un picior pe rând','Cere echilibru și forță'],
   bw_hip_thrust:['Fesierii, fără greutăți','Devine ușor repede'],
   db_step_back:['Blând cu genunchii; lucrează și echilibrul','Un picior pe rând: durează mai mult'],
-  bw_fandari:['Oriunde, fără nimic','Devine ușor: crești pe repetări'],
-  db_calf:['Gamba lucrează întinsă, pe o treaptă','Îți trebuie o treaptă și de ce să te ții'],
+  bw_fandari:['Oriunde, fără nimic','Devine ușor: adaugi repetări'],
+  db_calf:['Gamba e întinsă cât lucrează, pe o treaptă','Îți trebuie o treaptă și de ce să te ții'],
   gym_calf:['Greutăți mari, stabil','Doar la sală, la aparatul lui'],
   bw_calf:['Oriunde, fără nimic','Devine ușor: treci pe un picior'],
   db_ramat_sprijinit:['Pieptul sprijinit: spatele de jos e ferit','Îți trebuie banca înclinată'],
@@ -428,30 +428,30 @@ var EX_WHY={
   gym_lat_pulldown:['Spatele lat, cu greutatea pe care o alegi','Îți trebuie un aparat cu cablu'],
   gym_seated_row:['Mijlocul spatelui, stabil și sigur','Îți trebuie un aparat cu cablu'],
   bw_row_masa:['Tot spatele, fără greutăți','Cere forță și o masă solidă'],
-  bw_prosop_row:['Oriunde există o ușă','Greu de dozat; verifici întâi ușa'],
+  bw_prosop_row:['Oriunde există o ușă','Greu de reglat; verifici întâi ușa'],
   bw_row_masa_genunchi:['Varianta ușoară, bună pentru început','Devine ușor: întinzi picioarele'],
   bw_tractiuni:['Spatele lat și brațele, cu greutatea corpului','Grele la început: puțini fac 5'],
   db_ramat_un_brat:['Un braț pe rând, cu sprijin','Durează dublu'],
   db_pullover:['Spatele și pieptul, întinse','Spatele lucrează mai puțin decât la un ramat'],
-  gym_reverse_pec_deck:['Umărul din spate, sigur și ușor de dozat','Doar la sală, la aparatul lui'],
+  gym_reverse_pec_deck:['Umărul din spate, sigur și ușor de reglat','Doar la sală, la aparatul lui'],
   db_reverse_fly:['Doar cu gantere, oriunde','Aplecat, spatele de jos ține poziția'],
   db_reverse_fly_banca:['Pieptul sprijinit: nu te ajuți din corp','Îți trebuie banca; greutăți mai mici'],
   cable_face_pull:['Umărul din spate, bun pentru postură','Îți trebuie un aparat cu cablu'],
-  bw_yt_raises:['Fără nimic, pe podea','Mișcare mică; crești doar pe repetări'],
-  bw_snow_angel:['Fără nimic; lucrează și spatele de sus','Crești doar pe repetări și mai rar'],
-  bw_superman:['Spatele de jos, fără nimic','Crești doar pe repetări'],
-  bw_prosop_curl:['Oriunde, fără greutăți','Tu dozezi cât de greu e, deci progresul se vede greu'],
+  bw_yt_raises:['Fără nimic, pe podea','Mișcare mică; adaugi doar repetări'],
+  bw_snow_angel:['Fără nimic; lucrează și spatele de sus','Adaugi doar repetări și mergi mai încet'],
+  bw_superman:['Spatele de jos, fără nimic','Adaugi doar repetări'],
+  bw_prosop_curl:['Oriunde, fără greutăți','Tu alegi cât de greu e, deci progresul se vede mai greu'],
   bw_row_supinat:['Bicepsul și spatele, fără greutăți','Cere forță; bicepsul lucrează mai puțin decât la flexii'],
-  db_incline_curl:['Bicepsul lucrează întins, deci crește mai mult','Ridici mai puțin; nu e bun dacă te doare umărul în față','biceps'],
+  db_incline_curl:['Bicepsul e întins cât lucrează, deci crește mai mult','Ridici mai puțin; nu e bun dacă te doare umărul în față','biceps'],
   db_flexii_alternante:['Doar cu gantere, oriunde, ușor de învățat','Bicepsul lucrează mai puțin întins decât pe bancă înclinată'],
-  gym_preacher_curl:['Bicepsul lucrează întins, mai ales partea de jos','Doar la sală, la banca ei','biceps'],
+  gym_preacher_curl:['Bicepsul e întins cât lucrează, mai ales partea de jos','Doar la sală, la banca ei','biceps'],
   db_hammer:['Lucrează și antebrațul','Bicepsul lucrează mai puțin'],
   cable_biceps:['Mușchiul lucrează pe toată mișcarea','Îți trebuie un aparat cu cablu'],
-  gym_cable_crunch:['Abdomenul cu greutate, ușor de dozat','Îți trebuie un aparat cu cablu'],
+  gym_cable_crunch:['Abdomenul cu greutate, ușor de reglat','Îți trebuie un aparat cu cablu'],
   db_abdomene:['Abdomenul cu greutate, doar cu o ganteră','Gâtul poate obosi'],
   bw_hanging_leg_raise:['Abdomenul de jos, foarte greu','Cere priză și forță la bară'],
-  bw_plank:['Oriunde; abdomenul ține corpul drept','Crești doar pe secunde'],
-  bw_dead_bug:['Blând cu spatele; înveți controlul','Ușor: crești doar pe repetări'],
+  bw_plank:['Oriunde; abdomenul ține corpul drept','Adaugi doar secunde'],
+  bw_dead_bug:['Blând cu spatele; înveți controlul','Ușor: adaugi doar repetări'],
   bw_ridicari_picioare:['Abdomenul de jos, fără nimic','Spatele de jos se poate ridica de pe podea'],
   db_suitcase_carry:['Lateralele abdomenului și priza','Îți trebuie loc să mergi'],
   db_impins_podea:['Pieptul, fără bancă; blând cu umerii','Podeaua oprește mișcarea mai devreme decât banca'],
@@ -473,7 +473,7 @@ var EX_WHY={
   kb_ramat_doua:['Amândouă brațele odată, cu un kettlebell','Spatele de jos ține tot timpul poziția'],
   kb_pullover:['Spatele și pieptul, fără bancă','Podeaua oprește întinderea brațelor'],
   kb_biceps:['Amândouă brațele odată','Greutatea kettlebellului nu se poate potrivi fin'],
-  kb_triceps:['Tricepsul lucrat întins, cu mânerul ușor de ținut','Prea greu cu un kettlebell mare'],
+  kb_triceps:['Tricepsul e întins cât lucrează; mânerul e ușor de ținut','Prea greu cu un kettlebell mare'],
   kb_calf:['Gambele, cu o singură greutate','Îți trebuie o treaptă sau o carte groasă'],
   kb_carry:['Lateralele abdomenului și priza','Îți trebuie loc să mergi'],
   el_impins:['Pieptul, oriunde; alegi cât de tare e banda','La început, când banda e lejeră, mușchiul lucrează mai puțin'],
@@ -490,24 +490,24 @@ var EX_WHY={
   mini_pod:['Fesierii, și din spate, și din lateral','Devine ușor: apoi pui o bandă mai tare'],
   mini_lateral:['Partea laterală a fesierilor, care ține genunchii drepți','Nu ține locul genuflexiunilor'],
   mg_leg_curl:['Spatele coapsei, fără aparat','Cere puțin echilibru la început'],
-  mg_abdomene:['Abdomenul lucrează și întins, blând cu spatele','Mingea se poate mișca la început'],
+  mg_abdomene:['Abdomenul e întins cât lucrează; blând cu spatele','Mingea se poate mișca la început'],
   mg_perete:['Ușoare și sigure: spatele are sprijin','Devin ușoare repede'],
   mg_extensii:['Spatele de jos, cu mișcare mai mare decât pe podea','Mingea alunecă dacă tălpile n-au sprijin'],
   mg_rostogolire:['Abdomenul ține corpul drept; mai ușor decât cu roata','Mijlocul cade dacă mergi prea departe'],
-  md_squat:['Picioarele; mingea te ajută să stai drept','Mingea e ușoară pentru picioare: crești pe repetări'],
-  md_impins_sus:['Umerii, cu amândouă mâinile pe o greutate','Mingea are o singură greutate: crești pe repetări'],
+  md_squat:['Picioarele; mingea te ajută să stai drept','Mingea e ușoară pentru picioare: adaugi repetări'],
+  md_impins_sus:['Umerii, cu amândouă mâinile pe o greutate','Mingea are o singură greutate: adaugi repetări'],
   md_fandari:['Picioarele și echilibrul, un picior pe rând','Greu pentru genunchii care dor'],
   md_rotiri:['Lateralele abdomenului, prin rotație','Nu e bun când te doare spatele de jos'],
   ch_ramat:['Tot spatele; faci un pas și e mai ușor sau mai greu','Prinderea trebuie să țină greutatea ta'],
   ch_flotari:['Pieptul și abdomenul; alegi cât de greu e','Chingile tremură: cere control'],
   ch_squat:['Cobori în siguranță, cu sprijin la mâini','Devin ușoare repede'],
   ch_leg_curl:['Spatele coapsei, foarte bine, fără aparat','Greu la început: bazinul vrea să cadă'],
-  ch_biceps:['Bicepsul, cu greutatea corpului','Mai greu de dozat decât cu gantere'],
+  ch_biceps:['Bicepsul, cu greutatea corpului','Mai greu de reglat decât cu gantere'],
   ch_fata:['Spatele umărului și mijlocul spatelui','Cere control: începi aproape drept'],
-  pr_dips:['Triceps, piept și umeri dintr-o singură mișcare','Greu; poate supăra umărul dacă mergi prea jos'],
+  pr_dips:['Triceps, piept și umeri dintr-o singură mișcare','Greu; te poate durea umărul dacă mergi prea jos'],
   pr_genunchi:['Abdomenul de jos, fără să atârni de o bară','Brațele trebuie să țină tot corpul'],
   pr_ramat:['Tot spatele, cu greutatea corpului','Barele trebuie să fie stabile când tragi'],
-  ro_genunchi:['Foarte bun pentru abdomen, într-un timp scurt','Greu; spatele de jos poate supăra dacă mijlocul cade'],
+  ro_genunchi:['Foarte bun pentru abdomen, într-un timp scurt','Greu; te poate durea spatele de jos dacă mijlocul cade'],
   ro_perete:['Roata, în siguranță: peretele te oprește','Mișcare scurtă; te îndepărtezi pe rând de perete']
 };
 // v230: NUMELE PE ROMÂNEȘTE, doar la afișare (numele din bibliotecă rămâne cheia din jurnal, NU se schimbă). [ce vede omul, numele
@@ -1113,6 +1113,37 @@ function protPerKg(goal){return PROT_KG.hasOwnProperty(goal)?PROT_KG[goal]:1.6;}
 function protOldPerKg(goal){return PROT_KG_OLD.hasOwnProperty(goal)?PROT_KG_OLD[goal]:2;}
 // Un program făcut înainte de v232 are în el cifra veche: proteina coboară, caloriile rămân, diferența trece la carbohidrați
 // (amândouă au 4 kcal pe gram). Întoarce o copie; programul păstrat nu se rescrie.
+// v238: textele principiilor și ale notei de obiectiv, scrise pe înțeles („Cuvintele clare” în CLAUDE.md). Programele făcute înainte au în ele
+// textul vechi; textNow îl schimbă la afișare, după începutul lui. Programul păstrat nu se rescrie.
+var NUT_TXT={
+  slabit:'Mănânci cu cam 20% mai puțin decât consumi, ca să scazi 0,5–0,8 kg pe săptămână. Mai repede, pierzi și din mușchi.',
+  masa:'Mănânci cu cam 10% mai mult decât consumi, ca mușchii să crească încet. Dacă mănânci și mai mult, se adună grăsime.',
+  recomp:'Mănânci cu cam 12% mai puțin decât consumi: scade grăsimea, iar mușchii rămân sau cresc.',
+  fit:'Mănânci cam cât consumi. Greutatea rămâne cam aceeași, iar forța și condiția cresc din antrenament.',
+  post:'Postul intermitent (de exemplu 16 ore de pauză între mese) e doar un mod de a mânca mai puțin. Îl folosești dacă ți se potrivește.',
+  cantar:'Cântărește mâncarea: din ochi greșim cu 30–50%.',
+  lichide:'Renunță la sucuri și alcool: e cel mai simplu fel de a mânca mai puține calorii.'
+};
+function nutFloorTxt(k){return 'Caloriile sunt la cel mai mic nivel sigur ('+k+' pe zi). Mai jos nu coborâm: de aici te ajută pașii și antrenamentul.';}
+function nutProtTxt(rate,g,ref){return 'Proteine la fiecare masă: '+g+' g pe zi ('+String(rate).replace('.',',')+' g pe kilogram'+(ref?', socotite la '+ref+' kg).':' de corp).');}
+var GOAL_NOTE={
+  fit:'Te antrenezi regulat, ridici treptat mai mult, iar greutatea corpului rămâne cam aceeași. E exact ce trebuie.',
+  slabit:'Cât scazi în greutate, e o reușită să ridici la fel de mult la exercițiile de bază: înseamnă că îți păstrezi mușchii.',
+  masa:'La exercițiile de bază ar trebui să ridici treptat mai mult. Dacă stai pe loc mai mult de două săptămâni, uită-te la somn și la mâncare.',
+  recomp:'La exercițiile de bază crești încet, iar talia scade. E exact ce trebuie; ai răbdare.'
+};
+var TXT_OLD=[
+  [/^Deficit ~20%/,NUT_TXT.slabit],[/^Surplus ~10%/,NUT_TXT.masa],[/^Deficit moderat ~12%/,NUT_TXT.recomp],[/^Menținere — mănânci/,NUT_TXT.fit],
+  [/^Post intermitent \(ex/,NUT_TXT.post],[/^Cântărește mâncarea — /,NUT_TXT.cantar],[/^Zero calorii lichide/,NUT_TXT.lichide],
+  [/^În deficit mare: MENȚINEREA/,GOAL_NOTE.slabit],[/^În surplus: progresul/,GOAL_NOTE.masa],[/^Recomp: progres lent/,GOAL_NOTE.recomp],[/^Formă și sănătate: vii regulat/,GOAL_NOTE.fit]
+];
+function textNow(t){
+  t=String(t==null?'':t);var i,m;
+  for(i=0;i<TXT_OLD.length;i++)if(TXT_OLD[i][0].test(t))return TXT_OLD[i][1];
+  if((m=/^Caloriile sunt la pragul minim sigur \((\d+) kcal\)/.exec(t)))return nutFloorTxt(m[1]);
+  if((m=/^Proteine la fiecare masă — ([\d.,]+) g\/kg(?: \(pe greutatea de referință (\d+) kg\)| corp)? = (\d+) g\/zi\.$/.exec(t)))return nutProtTxt(m[1].replace('.',','),m[3],m[2]);
+  return t;
+}
 function nutritionProtNow(n,goal){
   if(!n||n.protKg||!(n.protein>0))return n;
   var o={},k,rate=protPerKg(goal),p=Math.round(n.protein*rate/protOldPerKg(goal));
@@ -1183,19 +1214,13 @@ function calcNutrition(profile){
     waterL:Math.min(4.5,Math.round(profile.weight*0.035*10)/10),
     stepsTarget:steps,
     principles:[
-      kcalAtFloor?'Caloriile sunt la pragul minim sigur ('+kcal+' kcal) — nu coborâm mai jos; progresul vine din pași și antrenament.':
-      isFit?'Menținere — mănânci cam cât consumi. Greutatea stă pe loc; forța și condiția cresc din antrenament.':
-      profile.goal==='slabit'?'Deficit ~20% — pierdere ~0.5-0.8 kg/săpt. Mai rapid = pierzi mușchi.':
-      profile.goal==='masa'?'Surplus ~10% — creștere lentă și curată. Mai mult = grăsime.':
-      'Deficit moderat ~12% — recompoziție: pierzi grăsime, menții/crești mușchiul.',
-      'Proteine la fiecare masă — '+String(proteinPerKg).replace('.',',')+' g/kg'+(refW<profile.weight?' (pe greutatea de referință '+refW+' kg)':' corp')+' = '+protein+' g/zi.'
+      kcalAtFloor?nutFloorTxt(kcal):NUT_TXT[profile.goal]||NUT_TXT.recomp,
+      nutProtTxt(proteinPerKg,protein,refW<profile.weight?refW:0)
     ].concat(isFit?[
       'Fără cântărit mâncarea: farfuria împărțită (jumătate legume, un sfert proteină, un sfert garnitură) ține echilibrul.',
       'Mersul pe jos ține inima în formă: pașii de mai sus sunt ținta ta zilnică.'
     ]:[
-      'Post intermitent (ex. 19:6) = unealtă opțională pentru controlul caloriilor, nu magie.',
-      'Cântărește mâncarea — estimările din ochi sunt greșite cu 30-50%.',
-      'Zero calorii lichide (suc, alcool) — cea mai ușoară economie.'
+      NUT_TXT.post,NUT_TXT.cantar,NUT_TXT.lichide
     ])
   };
 }
@@ -1356,13 +1381,7 @@ function generateProgram(profile){
       gen:GEN,
       generatedAt:null, // se completează la integrare (Date interzis în workflow-uri de test)
       goal:profile.goal,
-      goalNotes:profile.goal==='fit'
-        ?'Formă și sănătate: vii regulat, greutățile urcă încet, greutatea corpului stă cam pe loc. Asta e reușita.'
-        :profile.goal==='slabit'
-        ?'În deficit mare: MENȚINEREA greutăților la exercițiile de bază = succes. Stagnarea nu e alarmă — e mușchi apărat.'
-        :profile.goal==='masa'
-        ?'În surplus: progresul la exercițiile de bază ar trebui constant. Stagnare 2+ săpt. = verifică somn/calorii.'
-        :'Recomp: progres lent la exercițiile de bază + talie în scădere = plan perfect. Răbdare.',
+      goalNotes:GOAL_NOTE[profile.goal]||GOAL_NOTE.recomp,
       weeksStructure:'Săpt 1-2 baseline · 3-4 +rep · 5-6 +kg · 7 +set · 8 deload — identic pentru toate obiectivele'
     }
   };
@@ -1415,7 +1434,7 @@ var BW_HARDER={
   bw_fandari:'cu un rucsac cu cărți în spate',
   bw_squat:'cu un rucsac cu cărți în spate',
   bw_dead_bug:'cu brațele și picioarele mai întinse, mai departe de corp',
-  bw_ridicari_picioare:'mai rar, cu 3 secunde la coborâre',
+  bw_ridicari_picioare:'mai încet, cu 3 secunde la coborâre',
   bw_prosop_curl:'tragi mai tare cu piciorul și cobori în 3 secunde',
   bw_prosop_row:'cu picioarele mai în față, corpul mai culcat',
   mg_leg_curl:'cu un singur picior pe minge',
@@ -1474,7 +1493,7 @@ var API={
   targetFor:targetFor,
   byName:byName,
   NAME_ALIAS:NAME_ALIAS,
-  calcNutrition:calcNutrition,foodGoal:foodGoal,protPerKg:protPerKg,nutritionProtNow:nutritionProtNow,targetsProtNow:targetsProtNow,
+  calcNutrition:calcNutrition,foodGoal:foodGoal,protPerKg:protPerKg,nutritionProtNow:nutritionProtNow,textNow:textNow,targetsProtNow:targetsProtNow,
   GOALS:GOALS,
   allowedDays:allowedDays
 };

@@ -10,6 +10,8 @@ var TYPES={js:'application/javascript',html:'text/html; charset=utf-8',json:'app
 var PROF={sex:'M',age:40,height:178,weight:80,experience:'intermediar',equipment:'home_min',hasBara:true,days:4,goal:'recomp',morningRoutine:true,name:'Test',emphasis:'echilibrat'};
 // Cuvinte pe care un om nou nu le știe. „Plank”, „Superman”, „Kegel” și „yoga” rămân: așa le spune toată lumea.
 var GREU=/\b(squats?|hip thrust|thrust|lunges?|bridge|deadlift|curls?|press|fly|flyes|pull-?over|push-?ups?|pike|dips|crunch|pulldown|pushdown|pec deck|face pull|row|dead bug|dead hang|hinge|raises?|skull|carry|split|full body|upper|lower|push|pull|bodyweight|spotter|rack|core|tempo|bounce|kipping|foam|ischio|stretching|evaz\w*|lomb\w*|lombar\w*|excentric\w*|supinat\w*|quick flicks|preacher|hammer|RCT|EMG|pattern\w*)\b/i;
+// v238 („Cuvintele clare”): expresii care sună ciudat sau se înțeleg în două feluri. „Mai rar” = de mai puține ori, nu mai încet.
+var NECLAR=/slăbi|dai jos|masă slabă|masa slabă|mai rar(?!ă)|crești pe repetări|crești doar pe|capătul de sus|fără progresie|deload|menții (greut|repet|azi)|(mușchi\w*|mușchii) apăra|proiecți|sub bandă|1RM|1:1|stagn|unealtă|surplus|deficit|baseline/i;
 
 (async function(){
   // ── fără ecran: datele ──
@@ -60,7 +62,7 @@ var GREU=/\b(squats?|hip thrust|thrust|lunges?|bridge|deadlift|curls?|press|fly|
     document.querySelectorAll('[aria-label]').forEach(function(e){if(e.getClientRects().length)o.push(e.getAttribute('aria-label'));});
     return o;});};
   var rau={},ecrane=0;
-  async function verific(page,unde){ecrane++;var en=/^engleză/.test(unde);(await vis(page)).forEach(function(t){if((en?/[ăâîșțĂÂÎȘȚ]/:GREU).test(t)&&!rau[t])rau[t]=unde;});
+  async function verific(page,unde){ecrane++;var en=/^engleză/.test(unde);(await vis(page)).forEach(function(t){if(((en?/[ăâîșțĂÂÎȘȚ]/:GREU).test(t)||(!en&&NECLAR.test(t)))&&!rau[t])rau[t]=unde;});
     var over=await page.evaluate(function(){return document.documentElement.scrollWidth-innerWidth;});assert(over<=0,unde+': nimic nu iese din ecran',over);}
   var pr=[['acasă',{}],['sală',{equipment:'gym',days:5,goal:'masa'}],['corpul',{equipment:'bodyweight',hasBara:false,days:3,goal:'slabit',experience:'incepator'}],['kettlebell',{hasBara:false,home:['kettlebell'],kbKg:[12,16],days:3}],['doar bara',{hasBara:true,home:['bara'],days:3}],['gantere, fără bancă',{hasBara:false,home:['gantere'],days:3,experience:'incepator'}],['engleză, kettlebell',{hasBara:false,home:['kettlebell'],kbKg:[12,16],days:3},'en'],['engleză, fără bancă',{hasBara:false,home:['gantere'],days:4},'en'],['engleză',{equipment:'gym',days:5,goal:'masa'},'en'],['engleză, corpul',{equipment:'bodyweight',hasBara:false,days:3,goal:'slabit',experience:'incepator'},'en']];
   await Promise.all(pr.map(async function(q){
@@ -78,6 +80,10 @@ var GREU=/\b(squats?|hip thrust|thrust|lunges?|bridge|deadlift|curls?|press|fly|
     await run('Durere',function(){openCarePain('pain','genunchi_st',encKey(sessList()[0].name));});await run('Spune-i antrenorului',function(){openTellCoach();});
     await p.evaluate(function(){closeAziSheet(true);});
     await run('Plan',function(){sessionOpen=false;showTab('program');});
+    await run('Obiectivul',function(){planGoalSheet();});await run('Cum e făcut programul',function(){planWhySheet();});await run('Cum faci antrenamentul azi',function(){openDayModeSheet();});await p.evaluate(function(){closeAziSheet(true);});
+    await run('Nutriție',function(){showTab('nutritie');});await run('Nutriție, de ce',function(){nutWhySheet();});await p.evaluate(function(){closeAziSheet(true);});
+    await run('Cifrele pe larg',function(){localStorage.setItem('adv_mode','1');nutGo('vechi');var d=document.getElementById('nutScienceCard');if(d)d.open=true;});
+    await run('Jurnalul',function(){nutGo('main');showTab('istoric');document.querySelectorAll('.vol-why').forEach(function(d){d.open=true;});});await run('Bilanțul',function(){showWeeklyDigest(0);});await p.evaluate(function(){document.getElementById('digestModal').classList.remove('show');});
     for(var z=0;z<7;z++)await run('Plan, ziua '+(z+1),function(z){planGo('zi',z);},z);
     var ex=await p.evaluate(function(){var o=[];Object.keys(exercises).forEach(function(k){(exercises[k].list||[]).forEach(function(e){o.push([k,e.name]);});});return o;});
     for(var i=0;i<ex.length;i++)await run('Fișa '+ex[i][1],function(a){planExSheet(a[0],encKey(a[1]));},ex[i]);

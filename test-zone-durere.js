@@ -115,7 +115,7 @@ var MARTI='2026-12-08T17:00:00+02:00',VINERI='2026-12-11T17:00:00+02:00';
   await page.evaluate(function(){openTellCoach();aziSub(null,'tell');openCarePain('pain');});await page.waitForTimeout(200);
   t=await pick(page,'abdomen',null,3);
   assert(/Abdomen: azi păstrezi greutatea de data trecută la ce încarcă zona/.test(t),'3 din 5: greutatea de data trecută la ce încarcă zona',t);
-  assert(/Fără progresie azi: Îndreptări cu bara · Abdomene cu greutate/.test(t),'fără progresie la îndreptările cu bara și la abdomene',t);
+  assert(/Azi rămân la fel: Îndreptări cu bara · Abdomene cu greutate/.test(t),'fără progresie la îndreptările cu bara și la abdomene',t);
   assert(/Abdomenul lucrează și la genuflexiunile și îndreptările cu bara: îl strângi ca să ții spatele drept\./.test(t),'spune de ce îndreptările cu bara (logic, nu pe ghicite)',t);
   t=await pick(page,'abdomen',null,4);
   assert(/Scot azi: Îndreptări cu bara · Abdomene cu greutate/.test(t),'4 din 5: le scoate pe amândouă',t);

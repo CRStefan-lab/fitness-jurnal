@@ -12,7 +12,7 @@ function section(t){console.log('\n▸ '+t);}
 var TYPES={js:'application/javascript',html:'text/html; charset=utf-8',json:'application/json',png:'image/png',woff2:'font/woff2'};
 var GEAR={bars:[{id:'mare',name:'Bara mare',kg:20}],handle:2,plates:[20,10,5,2.5,1.25,1,0.5],dbStep:null};
 var PROFILE={sex:'M',age:35,height:180,weight:83,name:'Test',bodySet:1};
-var FULL_RO='La exercițiile de bază crești după cum ți-a mers data trecută: întâi repetări, iar la capătul de sus, greutate.',SHORT_RO='Azi crești după cum a mers data trecută.';
+var FULL_RO='La exercițiile de bază crești după cum ți-a mers data trecută: întâi faci mai multe repetări, apoi pui mai multă greutate.',SHORT_RO='Azi crești după cum a mers data trecută.';
 var FULL_EN='On your main exercises you progress based on how last time went: reps first, and at the top of the range, weight.',SHORT_EN='Today you progress based on how last time went.';
 
 (async function(){

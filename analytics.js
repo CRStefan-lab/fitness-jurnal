@@ -1826,7 +1826,7 @@ function scaleNext(days,todayIdx){
   for(var k=1;k<=7;k++){var d=(todayIdx+k)%7;if(days.indexOf(d)>=0)return d;}
   return null;
 }
-// Drumul greutății: încotro merge, din cântăririle ultimelor `days` zile (implicit 28).
+// Evoluția greutății: încotro merge, din cântăririle ultimelor `days` zile (implicit 28).
 // points = [{date, weight}]; → {n, a, z, span, perWeek, dir:-1|0|1, enough}
 function weightPath(points,ref,days){
   var rn=dayNum(ref||new Date()),lim=days>0?days:28,by={};

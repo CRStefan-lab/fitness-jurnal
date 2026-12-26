@@ -98,7 +98,7 @@ var NOW='2026-12-14T18:00:00'; // luni
   r=await W({gear:G,prof:{sex:'M',age:30}},'Goblet squat');assert(r.kg==='8','bărbat, 30 de ani, gantere până la 8: 8 kg',r);
   r=await W({prof:{equipment:'gym',hasBara:true},rx:'aparate|cablu'});assert(/pune știftul la a doua greutate de sus/.test(r.lead)&&r.kg==='0','la aparat: știftul',r);
   p=await open({tips:1,prof:{equipment:'bodyweight',hasBara:false}});r=await p.evaluate(function(){return sessList()[0].name;});r=await go(p,r);
-  assert(/Lucrează rar și oprește-te când mai poți 2/.test(r.lead)&&!r.warm,'fără greutate: o singură dată spus',r);await shot(p,'3-corp');await p.context().close();
+  assert(/Lucrează încet și oprește-te când mai poți 2/.test(r.lead)&&!r.warm,'fără greutate: o singură dată spus',r);await shot(p,'3-corp');await p.context().close();
   await browser.close();
   console.log('══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');process.exit(fail?1:0);
 })().catch(function(e){console.log(e);process.exit(1);});
