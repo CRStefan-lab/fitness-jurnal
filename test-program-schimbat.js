@@ -79,7 +79,7 @@ var NOW='2026-12-14T18:00:00'; // luni
     if(!en){
       t=await p.evaluate(function(){var e=sessList().filter(function(x){return x.name==='Goblet squat';})[0];openSession(sessList().indexOf(e));var l=document.querySelector('#sesiune-content .rb-lead').innerText.replace(/\s+/g,' ');sessWhy();return l+'|'+document.getElementById('aziSheet').innerText.replace(/\s+/g,' ');});
       assert(/^Azi: 3 seturi de 8 kg × 9 La fel ca data trecută\.\|.*Două antrenamente scurte pe săptămână: aceleași greutăți/.test(t),'ținta stă pe loc, cu motivul ei',t);await p.evaluate(function(){closeAziSheet(true);});await p.clock.runFor(300);
-      await p.evaluate(function(){closeSession();wkSheet();});await p.clock.runFor(300);t=await sheet(p);assert(/Aceleași greutăți și repetări ca data trecută, în două/.test(t)&&/Tot două antrenamente scurte\. Planul te așteaptă la săptămâna 4/.test(t),'foaia săptămânii',t);await p.evaluate(function(){closeAziSheet(true);});
+      await p.evaluate(function(){closeSession();wkSheet();});await p.clock.runFor(300);t=await sheet(p);assert(/Aceleași greutăți și repetări ca data trecută, în două/.test(t)&&/Tot două antrenamente scurte\. Planul te așteaptă\./.test(t),'foaia săptămânii',t);await p.evaluate(function(){closeAziSheet(true);});
       await plan(p);await p.evaluate(function(){planUndo();});await p.waitForTimeout(150);await p.waitForFunction(function(){return typeof schedule==='object'&&document.querySelector('#azi-content .rb-say');});
       a=await azi(p);assert(a.k===a0.k&&a.say===a0.say&&!(await p.evaluate(function(){return localStorage.getItem('busy_plan')||localStorage.getItem('week_plans');})),'„M-am răzgândit” pune totul la loc',a);
     }
@@ -167,6 +167,22 @@ var NOW='2026-12-14T18:00:00'; // luni
   await p.evaluate(function(){busySheet();busyStart();setWorkoutDate('2026-12-09');});t=await p.evaluate(function(){busySheet();return document.getElementById('aziSheet').innerText.replace(/\s+/g,' ')+'|'+busyRowSub().replace(/<[^>]+>/g,'');});assert(/Ține până duminică, 27\.12/.test(t)&&/\|antrenamente scurte, până/.test(t),'altă dată pe Azi',t);assert(!p.errs.length,'fără erori',p.errs);await p.context().close();
   // doar cu corpul: fără „aceleași greutăți”, repetările cresc ca de obicei
   p=await open({gear:GEAR,hist:H()});await p.evaluate(function(){busySheet();chSet('kit','bw');});t=await sheet(p);assert(/Cât ajută/.test(t)&&!/De ce ajunge/.test(t),'fără greutăți: spus cinstit',t);await go(p);t=await p.evaluate(function(){wkSheet();return [!!busyHold(),document.getElementById('aziSheet').innerText.replace(/\s+/g,' '),aziWhyHtml(aziCtx()).replace(/<[^>]+>/g,''),planWeekNote(thisMondayIso(),4)].join('|');});assert(/^false\|/.test(t)&&/Oprește-te când mai poți două sau trei/.test(t)&&/lucrezi doar cu corpul, iar planul/.test(t)&&/de tot corpul, doar cu corpul/.test(t)&&!/aceleași greutăți/i.test(t),'nicăieri „aceleași greutăți”',t);await p.context().close();
+
+  // a doua verificare: întoarcerea din timp în săptămâna 8, „Schimb ceva” duminica, zilele cu corpul nu ajung „întregi” după două schimbări
+  p=await open({gear:GEAR,hist:H(),cyc:'2026-10-26'});await p.evaluate(function(){localStorage.setItem('plan_wait_from','2026-12-14');location.reload();});await p.waitForTimeout(200);await ready(p);
+  await p.evaluate(function(){busySheet();chSet('mode','none');chSet('from','2026-12-14');chSet('until','2026-12-20');busyStart();wkSheet();});t=await sheet(p);assert(/Pauză\. Planul te așteaptă/.test(t),'pauză în săptămâna ușoară: foaia o spune',t);
+  await at(p,'2026-12-19T18:00:00');await p.evaluate(function(){closeAziSheet(true);busySheet();busyStop();});await at(p,'2026-12-21T18:00:00');assert((await azi(p)).w===1,'întors sâmbătă: săptămâna ușoară nu se repetă');await p.context().close();
+  p=await open({gear:GEAR,hist:H()});await p.evaluate(function(){busySheet();chSet('mode','none');busyStart();});await at(p,'2026-12-20T18:00:00');
+  await p.evaluate(function(){busySheet();chEdit();chSet('until','2027-01-03');});t=await sheet(p);assert(/te așteaptă la săptămâna 4/.test(t),'prelungită duminică: tot la 4',t);await go(p);await at(p,'2027-01-04T18:00:00');assert((await azi(p)).w===4,'și chiar la 4');await p.context().close();
+  p=await open({gear:GEAR,hist:H()});await p.evaluate(function(){busySheet();chSet('mode','full');chSet('kit','bw');busyStart();});await done(p,'14.12.2026','luni~bw');await done(p,'16.12.2026','miercuri~bw');await at(p,'2026-12-17T18:00:00');
+  for(var u2 of ['2027-01-03','2026-12-27'])await p.evaluate(function(u){busySheet();chEdit();chSet('until',u);busyStart();},u2);
+  await at(p,'2026-12-28T18:00:00');assert((await azi(p)).w===4,'doar cu corpul, schimbată de două ori: tot săptămâna 4');await p.context().close();
+  // mutată de om după ce perioada s-a încheiat: a lui rămâne
+  p=await open({gear:GEAR,hist:H()});await p.evaluate(function(){busySheet();chSet('mode','none');chSet('until','2026-12-15');busyStart();});await at(p,'2026-12-16T09:00:00');
+  await p.evaluate(function(){planSt.week=4;planOpenZile();planZiSet(4,0);planZiSet(5,1);planZileSave();busySheet();chSet('mode','none');chSet('from','2027-01-11');chSet('until','2027-01-17');busyStart();});t=await wk(p);assert(/^-,-,miercuri,-,-,vineri,-$/.test(t),'vineri mutat sâmbătă rămâne așa',t);await p.context().close();
+  // la fel când a mutat-o cât ținea încă
+  p=await open({gear:GEAR,hist:H()});await p.evaluate(function(){busySheet();chSet('mode','none');chSet('until','2026-12-15');busyStart();planSt.week=4;planOpenZile();planZiSet(4,0);planZiSet(5,1);planZileSave();});t=await wk(p);await at(p,'2026-12-16T09:00:00');
+  await p.evaluate(function(){busySheet();chSet('mode','none');chSet('from','2027-01-11');chSet('until','2027-01-17');busyStart();});assert(await wk(p)===t&&/,-,\w+,-$/.test(t),'și mutată în timpul pauzei',[t,await wk(p)]);await p.context().close();
 
   // 9. PAZA: pe toate felurile de program, două antrenamente scurte trec măsura de sănătate
   p=await open({});

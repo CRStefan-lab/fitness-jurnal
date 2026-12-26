@@ -4490,7 +4490,7 @@ function wkSheet(){
   for(var k=1;k<=8;k++)h+='<span class="rb-wkb'+(k<w?' past':'')+(k===w?' now':'')+'">'+k+'</span>';
   h+='</div>';
   h+='<p class="rb-say" style="margin-top:14px;min-height:0">'+(man?'Săptămâna ușoară, aleasă pentru că oboseala se adunase.':(dl?'Săptămâna ușoară, ultima din cele 8.':wkPhaseHtml(ret?PLAN_RET:planPhase(w,later))))+'</p>';
-  var bs=ret||dl?null:busyAny(),bm=bs?busyMode(bs):'';if(bm==='full')bs=null; // cu alt echipament crești ca de obicei
+  var bs=ret?null:busyAny(),bm=bs?busyMode(bs):'';if(bm!=='none'&&(dl||bm==='full'||bs&&bs.from===bs.until))bs=bm=''; // cu alt echipament crești ca de obicei
   if(bm==='short')what=[bs.kit==='bw'?'Două antrenamente scurte pe săptămână, doar cu corpul. Oprește-te când mai poți două sau trei repetări.':bs.kit?'Două antrenamente scurte pe săptămână, cu ganterele cele mai apropiate de greutățile tale.':'Aceleași greutăți și repetări ca data trecută, în două antrenamente scurte pe săptămână.','La fel, cele care intră în antrenamentul scurt.'];
   if(ret)what=[ret.week===1?'Greutăți puțin mai mici decât înainte de pauză. Săptămâna viitoare, aproape de cele de atunci.':'Aproape de greutățile de dinainte de pauză. Apoi crești din nou.','La fel: puțin mai ușor, apoi continui de unde ai rămas.'];
   if(ret)h+='<p class="sh-help">'+(planWaits()?'<span>Planul te-a așteptat: săptămânile fără antrenament nu se numără din cele 8.</span> ':'')+'<span>Detaliile sunt la „De ce așa?”, la fiecare exercițiu.</span></p>';
@@ -4499,7 +4499,7 @@ function wkSheet(){
   if(w===1&&later&&!dl&&!ret&&!bk&&!bs)h+='<div><b>De ce azi sunt mai multe seturi</b><span>Săptămâna trecută a fost cea ușoară, cu mai puține seturi și greutăți mai mici. Acum revii la seturile obișnuite.</span></div>';
   if(w===7&&!dl&&!ret&&!bs)h+='<div><b>De ce azi sunt mai multe seturi</b><span>E săptămâna cu un set în plus, înaintea celei ușoare.</span></div>';
   var nx=w>=8?null:planPhase(w+1,later);
-  h+='<div><b>Săptămâna viitoare</b><span>'+(bs&&isoPlus(7)<=bs.until?(bm==='none'?'Tot pauză.':'Tot două antrenamente scurte.')+' Planul te așteaptă la săptămâna '+w+'.':ci.held?(ret&&ret.week===1?'<span>Încă o săptămână de revenire.</span> ':'')+'<span>'+(ret&&ret.week===1?'Apoi continui':'Continui')+' cu săptămâna '+w+', de unde ai rămas.</span>':w>=8?'Începe ciclul '+(ci.cycle+1)+'. Revii la greutățile de dinainte de săptămâna ușoară.':(w===7?'Săptămâna ușoară: jumătate din seturi, ca să te refaci.':wkPhaseHtml(nx)))+'</span></div></div>';
+  h+='<div><b>Săptămâna viitoare</b><span>'+(bs&&isoPlus(7)<=bs.until?(bm==='none'?'Tot pauză.':'Tot două antrenamente scurte.')+' Planul te așteaptă.':ci.held?(ret&&ret.week===1?'<span>Încă o săptămână de revenire.</span> ':'')+'<span>'+(ret&&ret.week===1?'Apoi continui':'Continui')+' cu săptămâna '+w+', de unde ai rămas.</span>':w>=8?'Începe ciclul '+(ci.cycle+1)+'. Revii la greutățile de dinainte de săptămâna ușoară.':(w===7?'Săptămâna ușoară: jumătate din seturi, ca să te refaci.':wkPhaseHtml(nx)))+'</span></div></div>';
   h+='<p class="sh-help"><span>Ești în '+cycleOrdTxt(ci.cycle)+'.</span> <span>Un ciclu = cele 8 săptămâni ale programului: crești șase săptămâni, faci un set în plus în a șaptea și te refaci în a opta. Apoi o iei de la săptămâna 1, de la greutățile la care ai ajuns.</span> <span>O săptămână fără niciun antrenament nu se numără: planul te așteaptă.</span></p>';
   openAziSheet(dl?'Săptămâna ușoară':'Săptămâna '+w+' din 8',faraKg(h,planFaraKg()));
 }
@@ -14180,8 +14180,11 @@ function planZileSave(){
   // ce a fost deja așezat mai devreme în săptămână și a trecut rămâne cum a fost
   if(old&&old.from<from){for(d=old.from;d<from;d++)days[d]=old.days[d];from=old.from;}
   var wp={st:z.st.slice(),days:days,from:from,hold:r.hold,ts:Date.now()};
-  if(old&&old.busy){ // rămâne parte din „Mi s-a schimbat programul”: la întoarcere pleacă și ea
-    wp.busy=1;if(old.was)wp.was=old.was;
+  var bz=busyCur()||busyNext();
+  if(old&&old.busy&&!(bz&&bz.from<=chIsoPlus(z.mon,6)&&bz.until>=z.mon))wp.ex=1; // perioada s-a încheiat: de acum e săptămâna lui
+  else if(old&&old.ex)wp.ex=1;
+  else if(old&&old.busy){ // rămâne parte din „Mi s-a schimbat programul”: la întoarcere pleacă și ea
+    wp.busy=1;if(old.was)wp.was=old.was;if(chNo(z.mon)===8)wp.hold=false;
     if(old.hold&&days.every(function(x,d){return !x||d<from||x.bw||x.k===Analytics.WEEK_SHORT;}))wp.hold=true;
   }
   var reg=regularScheduleFor(z.mon).map(function(x){return x.exDay;}).join('|');
@@ -14273,16 +14276,19 @@ function chIsoPlus(iso,n){return Analytics.isoOfNum(Analytics.dayNum(iso)+n);}
 // Săptămâna de acum: câte antrenamente s-au făcut (full = întregi, cu echipamentul lui) și din ce zi se mai poate schimba ceva
 function chWeekNow(){
   var mon=thisMondayIso(),log=Analytics.weekLog(loadStore().rows,parseRoDate(mon)),t=todayIdx(),o={mon:mon,t:t,done:0,full:0,first:t},wp=weekPlanOf(mon);
-  var base=chBase(mon).map(function(x){return x.exDay;});
+  // variantele simple contează ca antrenament întreg doar dacă așa e ziua lui de obicei sau a aranjat-o el
+  var base=!wp||!(wp.busy||wp.ex)?null:(wp.busy&&wp.was&&!wp.was.ex?scheduleWith(mon,wp.was):regularScheduleFor(mon)).map(function(x){return x.exDay;});
   for(var i=0;i<=t;i++)if(log[i].sets>0){var inf=planDoneInfo(log[i].date);if(inf&&inf.training){
     o.done++;if(i===t)o.first=t+1;
-    var k=Analytics.weekBaseKey(inf.exDay||'');if(!k.sh&&(!k.bw||!(wp&&wp.busy)||base.indexOf(inf.exDay)>=0))o.full++;
+    var k=Analytics.weekBaseKey(inf.exDay||'');if(!k.sh&&(!k.bw||!base||base.indexOf(inf.exDay)>=0))o.full++;
   }}
   return o;
 }
 // Cum arată o săptămână fără schimbarea asta: ce aranjase omul înainte din „Zilele mele” (`was`), altfel zilele obișnuite
+// cât perioada ține sau urmează; după ea, ce arată săptămâna e deja al lui
+function chOn(){return !!(busyCur()||busyNext());}
 function chBase(mon){
-  var wp=weekPlanOf(mon);if(!wp||!wp.busy)return weekScheduleRaw(mon);
+  var wp=weekPlanOf(mon);if(!wp||!wp.busy||!chOn())return weekScheduleRaw(mon);
   return scheduleWith(mon,wp.was&&Analytics.weekPlanValid(wp.was,realWorkKeys())?wp.was:null);
 }
 // La fel, dar săptămâna de acum își păstrează zilele trecute
@@ -14294,16 +14300,18 @@ function chWeek(mon,W){
     var k=Analytics.weekBaseKey(x.exDay);return {k:k.k,bw:k.bw};
   });
 }
-function chNo(mon,held){
-  var plans=getWeekPlans(),m0=thisMondayIso(),h=heldMondays().filter(function(k){return !(k>=m0&&plans[k]&&plans[k].busy);});
-  return Analytics.cyclePos(cycleAnchor(),h.concat((held||[]).filter(function(k){return h.indexOf(k)<0;})),parseRoDate(mon)).week;
+// Numărul din cele 8 al unei săptămâni, cu `plans` ca săptămâni schimbate (fără ele, cele de acum) și încă `held` care nu se numără
+function chNo(mon,held,plans){
+  plans=plans||getWeekPlans();
+  var h={};planWait().waits.concat(ptHeld(),Object.keys(plans).filter(function(k){return plans[k]&&plans[k].hold;}),held||[]).forEach(function(k){h[k]=1;});
+  return Analytics.cyclePos(cycleAnchor(),Object.keys(h),parseRoDate(mon)).week;
 }
 function chExt(mon,d){return Instructor.isDay(ptGet(),Instructor.isoAdd(mon,d),d);}
 function chCalc(c){
-  var W=chWeekNow(),wp=weekPlanOf(W.mon);
+  var W=chWeekNow(),wp=weekPlanOf(W.mon),P=planPlansCopy(),no=function(m,held){return chNo(m,held,P);};chStrip(P); // de la planul fără schimbarea de acum
   var r=Analytics.changePlan({from:c.from,until:c.until,mode:c.mode,kit:c.mode==='none'?null:c.kit,mon:W.mon,first:W.first,done:W.done,full:W.full,curFrom:wp?wp.from:null,
-    week:function(m){return chWeek(m,W);},ext:chExt,no:chNo,ts:Date.now()});
-  r.week=chNo(chIsoPlus(r.until,1),r.held);return r;
+    week:function(m){return chWeek(m,W);},ext:chExt,no:no,ts:Date.now()});
+  r.week=no(chIsoPlus(r.until,1),r.held);return r;
 }
 // Până când ține o durată aleasă dintr-o atingere: săptămânile se termină duminica; de vineri încolo, zilele rămase vin pe deasupra
 function chUntil(from,weeks){var n=Analytics.dayNum(from),d=Analytics.weekdayOf(n);return Analytics.isoOfNum(n-d+7*(weeks+(d<4?0:1))-1);}
@@ -14403,13 +14411,13 @@ function chDraw(top){
 }
 // Zilele unei perioade pornite, citite din săptămânile schimbate (omul le poate muta din „Zilele mele”)
 function chLive(c){
-  var u=Analytics.dayNum(c.until),r={days:[],list:[],held:planHeld().filter(function(k){return k<=c.until&&chIsoPlus(k,6)>=c.from;})};
+  var u=Analytics.dayNum(c.until),r={days:[],list:[],held:planHeld().filter(function(k){return getWeekPlans()[k].busy&&k<=c.until&&chIsoPlus(k,6)>=c.from;})};
   for(var m=Analytics.mondayOf(Analytics.dayNum(c.from));m<=u;m+=7){
     var a=[],mon=Analytics.isoOfNum(m),all=mon>=c.from&&m+6<=u;
     weekScheduleRaw(mon).forEach(function(x,d){var i=Analytics.isoOfNum(m+d);if(i>=c.from&&i<=c.until&&isTrainingExDay(x.exDay)&&!chExt(mon,d)){r.list.push(i);a.push(d);}});
     if(all&&!r.days.length)r.days=a;
   }
-  r.week=chNo(chIsoPlus(c.until,1),planHeld());
+  r.week=chNo(chIsoPlus(c.until,1));
   return r;
 }
 // Scoate din planuri perioada de acum: săptămânile viitoare arată din nou ca înainte de ea, iar cea de acum își păstrează zilele trecute
@@ -14417,9 +14425,11 @@ function chStrip(plans){
   var W=chWeekNow(),old=plans[W.mon];
   Object.keys(plans).forEach(function(k){if(k>W.mon&&plans[k].busy)chPut(plans,k,plans[k].was);});
   if(!old||!old.busy)return;
+  if(!chOn()){delete old.busy;delete old.was;old.ex=1;return;}
   var days=chWeek(W.mon,W),reg=chBase(W.mon),same=days.every(function(x,d){return (Analytics.weekDayKey(x)||'')===(isTrainingExDay(reg[d].exDay)?reg[d].exDay:'');});
   if(same){chPut(plans,W.mon,old.was);return;}
-  plans[W.mon]={st:days.map(function(x){return x?(x.bw===true?2:1):0;}),days:days,from:old.from,hold:!W.full&&!days.some(function(x,d){return x&&d>=W.first&&x.k!==Analytics.WEEK_SHORT;}),ts:Date.now()};
+  plans[W.mon]={st:days.map(function(x){return x?(x.bw===true?2:1):0;}),days:days,from:old.from,ex:1,ts:Date.now(),
+    hold:chNo(W.mon)!==8&&!W.full&&!days.some(function(x,d){return x&&d>=W.first&&x.k!==Analytics.WEEK_SHORT;})}; // săptămâna ușoară se numără oricum
 }
 function chPut(plans,k,was){if(was)plans[k]=was;else delete plans[k];}
 function chAfter(msg,snap,toast){
