@@ -108,7 +108,7 @@ function telefon() {
     for (const m of src.matchAll(/wrap\('(\w+)'/g)) names.add(m[1]);
     for (const m of src.matchAll(/window\.(\w+)=(?:window\.\w+=)?function/g)) names.add(m[1]);
     ['scheduleReminder', 'scheduleBackupReminder', 'saveNotifCfg', 'saveBackupCfg', 'markBackupDone', 'sessUpNext', 'sessList', 'sessDayKey', 'aziCurrentIdx', 'exDoneCount', 'effectiveSets', 'getRestTimerCfg', 'getMelodyId', 'restRunSave', 'tickRestTimer', 'sessRestGo', 'restDiag',
-      'notifBody', 'weekScheduleFor', 'planIso', 'mondayOf', 'isTrainingExDay', 'ssDur', 'ssMin', 'ssPairsOf', 'ssSetting', 'getProgramWeek', 'getNotifCfg', 'getBackupCfg', 'appVerTxt', 'verSeenCheck', 'importApply', 'sanitizeRows', 'sanitizePhotos', 'obRender', 'appAsk', 'setOpen', 'acOpen'].forEach(n => names.add(n));
+      'notifBody', 'weekScheduleFor', 'planIso', 'mondayOf', 'isTrainingExDay', 'ssDur', 'ssMin', 'ssPairsOf', 'ssSetting', 'getProgramWeek', 'getNotifCfg', 'getBackupCfg', 'appVerTxt', 'verSeenCheck', 'importApply', 'sanitizeRows', 'sanitizePhotos', 'obRender', 'appAsk', 'setOpen', 'acOpen', 'missedDismissMap', 'missedLaterMap', 'careNow', 'allExKeys', 'isRIRRelevant', 'programSince', 'ptOnly', 'isPtKey', 'ziNm'].forEach(n => names.add(n));
     const miss = [...names].filter(n => !new RegExp('\\nfunction ' + n + '\\(').test(html));
     assert(names.size > 40 && !miss.length, 'toate funcțiile de care depinde aplicația de Android', miss);
     // o funcție chemată prin variabilă (setInterval(tick,…)) înainte de îmbrăcare ar ocoli-o
@@ -220,6 +220,83 @@ function telefon() {
     await close(p);
   }
 
+  section('Mesajele antrenorului: cel mult trei când lipsești, apoi liniște');
+  {
+    // luni, marți, joi, vineri; ultimul antrenament miercuri 2.12 (mutat); azi e joi 3.12, zi de antrenament nefăcută
+    const plan = p => p.evaluate(() => { const x = FJ.mesaje(Date.now()); return x && x.items.map(i => i.at + ' | ' + i.title + ' | ' + i.body); });
+    const at = async (p, iso) => { await p.clock.setFixedTime(new Date(iso)); };
+    const p = await open();
+    await p.evaluate(() => exercises[schedule[1].exDay].list.forEach(e => addRow({ type: 'antrenament', date: '02.12.2026', day: 'MIERCURI', exercise: e.name, set: 1, reps: 9, kg: 20, note: '' })));
+    assert(await plan(p) === null, 'fără „da”, niciun mesaj');
+    await p.evaluate(() => FJ.mesajeSet(true)); await p.clock.runFor(700);
+    let m = await plan(p);
+    assert(m.length === 3 && /^2026-12-04T18:00 \| Joi n-a ieșit\? Se întâmplă\. \| Azi continuăm: .+, cam \d+/.test(m[0]) && /^2026-12-09T18:00 \| Nu ai nimic de recuperat\. \| Următorul antrenament: .+, cam \d+/.test(m[1]) && /^2026-12-17T18:00 \| Te întorci când poți\. \| Pornim mai ușor, două săptămâni/.test(m[2]), 'a doua zi, după șase zile, după două săptămâni', m);
+    let s = (await calls(p, 'setReminders')).pop();
+    assert(s.items.length === 3 && s.items.every(x => x.id === 'mesaj' && x.action === 'azi'), 'telefonul le are, și cu aplicația închisă', s.items);
+    // cu mementouri: ora lor, cel mult o notificare pe zi, liniște după al treilea
+    await p.evaluate(() => { saveNotifCfg({ enabled: true, time: '07:30', days: [1, 2, 3, 4, 5] }); saveBackupCfg({ enabled: true, time: '22:00', freq: 'daily' }); }); await p.clock.runFor(700);
+    s = (await calls(p, 'setReminders')).pop();
+    const days = s.items.filter(x => x.id !== 'copie').map(x => x.at.slice(0, 10)), msg = s.items.filter(x => x.id === 'mesaj');
+    assert(msg.every(x => x.at.endsWith('T09:00')), 'ora mementoului, dar niciodată înainte de 9', msg.map(x => x.at));
+    assert(new Set(days).size === days.length && !s.items.some(x => x.id === 'copie' && msg.some(y => y.at.slice(0, 10) === x.at.slice(0, 10))), 'în ziua mesajului nu vine altceva', days);
+    assert(s.items.every(x => x.at <= '2026-12-17T23') && s.items.some(x => x.id === 'antrenament'), 'după al treilea, nici mementourile nu mai vin', s.items.map(x => x.at).sort().pop());
+    // deschide aplicația după primul mesaj, fără să se antreneze: el nu mai vine; celelalte două rămân
+    await at(p, '2026-12-05T12:00:00'); m = await plan(p);
+    assert(m.length === 2 && m[0].startsWith('2026-12-09'), 'primul nu se repetă', m);
+    // schimbă zilele planului: ce a plecat deja se ține minte, deci nu primește niciodată mai mult de trei pe absență
+    await p.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+    m = await p.evaluate(() => { missedDismiss('03.12.2026'); missedDismiss('04.12.2026'); return FJ.mesaje(Date.now()); });
+    assert(m.sent === 1 && m.items.length === 2 && m.items[0].at.startsWith('2026-12-13'), '„Sar peste” mută numărătoarea, dar primul mesaj nu mai vine a doua oară', m);
+    // se antrenează: totul pornește de la următoarea zi nefăcută
+    await at(p, '2026-12-07T12:00:00');
+    m = await p.evaluate(() => { exercises[schedule[0].exDay].list.forEach(e => addRow({ type: 'antrenament', date: today(), day: 'LUNI', exercise: e.name, set: 1, reps: 9, kg: 20, note: '' })); return FJ.mesaje(Date.now()); });
+    assert(m.sent === 0 && m.items.length === 3 && m.items[0].at.startsWith('2026-12-09') && m.items[0].title === 'Marți n-a ieșit? Se întâmplă.', 's-a întors: numărătoarea începe din nou', m);
+    // după al treilea, nimic până nu se antrenează, oricât ar deschide aplicația
+    await p.evaluate(() => FJ.set('nativ_mesaje_stare', JSON.stringify({ l: Analytics.dayNum(new Date(2026, 11, 7)), sent: 0, at: ['2026-12-09T09:00', '2026-12-14T09:00', '2026-12-22T09:00'] })));
+    await at(p, '2026-12-28T12:00:00'); m = await p.evaluate(() => FJ.mesaje(Date.now()));
+    assert(m.sent === 3 && !m.items.length, 'al patrulea nu există', m);
+    await close(p);
+  }
+  {
+    const day = async (ls, f) => { const p = await open({ ls }); await p.evaluate(() => { FJ.set('nativ_mesaje', '1'); }); await p.evaluate(() => exercises[schedule[1].exDay].list.forEach(e => addRow({ type: 'antrenament', date: '02.12.2026', day: 'MIERCURI', exercise: e.name, set: 1, reps: 9, kg: 20, note: '' }))); const m = await p.evaluate(f || (() => FJ.mesaje(Date.now()))); await close(p); return m; };
+    let m = await day({ coach_care: JSON.stringify([{ id: 'racit', kind: 'racit', dur: 'sapt', from: '2026-12-03', ask: '2026-12-10', ts: 1 }]) });
+    assert(m.items.length === 3 && m.items[0].at.slice(0, 10) === '2026-12-11', 'răcit: abia după ziua în care îl întreabă dacă i-a trecut', m);
+    m = await day({ coach_care: JSON.stringify([{ id: 'racit', kind: 'racit', dur: 'nustiu', from: '2026-12-03', ask: null, ts: 1 }]) });
+    assert(m.items.length === 1 && /^Te întorci/.test(m.items[0].title), 'răcit, nu știe cât: doar „Te întorci când poți”', m);
+    m = await day({ instr: JSON.stringify({ on: 1, days: [0, 2, 4], own: 0, from: '2026-11-30' }) });
+    assert(m === null, 'doar cu instructorul: antrenorul nu scrie', m);
+    m = await day({}, () => { addRow({ type: 'skip', date: today(), day: 'JOI', exercise: 'Goblet squat', note: 'Fără timp' }); return FJ.mesaje(Date.now()); });
+    assert(m.items[0].title.startsWith('Vineri'), 'ziua sărită cu bună știință nu e o zi ratată', m.items[0]);
+    m = await day({}, () => { const st = loadStore(); st.rows = []; saveStore(st); return FJ.mesaje(Date.now()); });
+    assert(m === null, 'fără niciun antrenament în jurnal, nimic', m);
+  }
+  {
+    // întrebarea: o singură dată, după primul antrenament terminat
+    const p = await open();
+    const fin = () => p.evaluate(() => { const b = sessList(); b.forEach(e => { for (let k = 1; k <= 6; k++) addRow({ type: 'antrenament', date: today(), day: 'JOI', exercise: e.name || e, set: k, reps: 10, kg: 10, note: '' }); }); });
+    const dlg = () => p.evaluate(() => document.getElementById('askDlg').classList.contains('show') ? document.getElementById('askDlg').innerText : '');
+    await saveSet(p); await p.evaluate(() => closeSession()); await p.clock.runFor(4000);
+    assert(!(await dlg()), 'antrenament neterminat: nu întreabă');
+    await fin(); await p.evaluate(() => stopRestTimer()); await boot(p); await p.evaluate(() => showTab('lista')); assert(await p.evaluate(() => !!document.querySelector('#lista-content .rb-ex.rec, #lista-content [onclick*=doneImage]') || !document.querySelector('#lista-content .rb-primary[onclick*=openSession]')), 'ecranul de final');
+    await p.evaluate(() => showTab('azi')); await p.clock.runFor(4000);
+    assert(/Vrei să-ți scriu când lipsești\?/.test(await dlg()) && /Cel mult trei mesaje, apoi liniște/.test(await dlg()), 'după primul antrenament terminat întreabă', await dlg());
+    await shot(p, 'mesaje-intrebare');
+    await p.evaluate(() => appAskEnd(0)); await p.clock.runFor(700);
+    assert(await p.evaluate(() => FJ.get('nativ_mesaje') === '0' && FJ.mesaje(Date.now()) === null), '„Nu acum”: niciun mesaj');
+    await p.evaluate(() => { showTab('lista'); showTab('azi'); }); await p.clock.runFor(4000);
+    assert(!(await dlg()), 'nu întreabă a doua oară');
+    await p.evaluate(() => { showTab('setari'); setGo('memento'); }); await p.waitForTimeout(80);
+    assert(await p.evaluate(() => document.getElementById('fjMesaje').offsetHeight >= 0 && !document.getElementById('fjMesaje').checked), 'Setări → Mementouri: oprite, se pot porni');
+    await p.evaluate(() => document.getElementById('fjMesaje').click()); await p.clock.runFor(700); await p.waitForTimeout(80);
+    assert(await p.evaluate(() => FJ.get('nativ_mesaje') === '1' && document.getElementById('fjMesaje').checked && FJ.mesaje(Date.now()).items.length === 3), 'pornite din Setări');
+    await shot(p, 'mesaje-setari');
+    await p.evaluate(() => { showTab('azi'); showTab('setari'); }); await p.waitForTimeout(80);
+    assert(await p.evaluate(() => /mesajele antrenorului/.test(document.getElementById('set-content').innerText)), 'rândul din Setări le spune');
+    await p.evaluate(() => { showTab('progres'); __tel.opened = 'azi'; __tel.emit('open', { action: 'azi' }); });
+    assert(await p.evaluate(() => curTabName === 'azi'), 'atingerea mesajului duce pe Azi');
+    await close(p);
+  }
+
   section('Copia automată în fișierul ales');
   {
     const p = await open();
@@ -296,7 +373,7 @@ function telefon() {
     await saveSet(p);
     const x = (await calls(p, 'restStart'))[0].text, ro = /[ăâîșț]|\b(setul|Urmează|Pauz|gata|Ceasul)\b/i;
     assert(!ro.test([x.title, x.skip, x.doneTitle, x.chRun, x.chDone].join(' ')) && /^\S+.*: .+, set 2 of \d$/.test(x.next), 'notificarea pauzei', x);
-    const lipsa = await p.evaluate(texts => texts.filter(t => !/ $/.test(t) && /[a-zăâîșț]{3}/i.test(t) && I18N.T(t) === t && t !== 'Fitness Jurnal'), [...src.matchAll(/(?:say\('[^']+',|T\(|ttl:|yes:|no:|text:\[|showToast\()'([^']{4,})'/g)].map(m => m[1]));
+    const lipsa = await p.evaluate(texts => texts.filter(t => !/ $/.test(t) && /[a-zăâîșț]{3}/i.test(t) && I18N.T(t) === t && t !== 'Fitness Jurnal'), [...src.matchAll(/(?:say\('[^']+',|T\(|ttl:|yes:|no:|text:\[|showToast\()'([^']{4,})'/g)].map(m => m[1]).concat([...src.matchAll(/'([^']+ n-a ieșit\? Se întâmplă\.)'/g)].map(m => m[1]), ['Azi continuăm:', 'Următorul antrenament:', 'Nu ai nimic de recuperat.', 'Te întorci când poți.', 'Mesajele antrenorului', 'mesajele antrenorului', 'cel mult trei când lipsești, apoi liniște']));
     assert(!lipsa.length, 'toate textele aplicației de Android au engleză', lipsa);
     for (const v of ['pauza', 'memento', 'despre']) {
       await p.evaluate(v => { stopRestTimer(); setOpen(v); }, v); await p.waitForTimeout(80);

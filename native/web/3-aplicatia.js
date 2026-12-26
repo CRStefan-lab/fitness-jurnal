@@ -114,12 +114,123 @@
     var dur=String(ssDur(ex.duration,ssSetting()?ssMin(ssPairsOf(sch.exDay)):0)||'').replace('~','').trim();
     return T('Azi:')+' '+T(ex.label)+(/\d/.test(dur)?', '+T('cam '+dur):'')+'.'+(getProgramWeek(d)>=8?' '+T('Săptămâna ușoară.'):'');
   }
+  // ── MESAJELE ANTRENORULUI ── Când lipsești, cel mult trei: a doua zi, după șase zile, după două săptămâni. Apoi liniște,
+  // și de la mementouri, până te întorci. Pornesc de la primul antrenament nefăcut de după ultimul făcut, deci se mută
+  // singure când te antrenezi sau schimbi planul. nativ_mesaje = '1' da / '0' nu; nativ_mesaje_stare = {l: ziua ultimului
+  // antrenament, sent: câte feluri au plecat în absența asta, at: ora fiecărui mesaj care urmează}.
+  var MSG_AFTER=[1,6,14],MSG_KEY='nativ_mesaje',MSG_ST='nativ_mesaje_stare';
+  var MSG_DAY=['Luni n-a ieșit? Se întâmplă.','Marți n-a ieșit? Se întâmplă.','Miercuri n-a ieșit? Se întâmplă.','Joi n-a ieșit? Se întâmplă.','Vineri n-a ieșit? Se întâmplă.','Sâmbătă n-a ieșit? Se întâmplă.','Duminică n-a ieșit? Se întâmplă.'];
+  function msgOn(){return N.get(MSG_KEY)==='1'&&Notification.permission==='granted';}
+  function dayAt(d0,n){var d=new Date(d0);d.setDate(d0.getDate()+n);return d;}
+  // „Partea de sus, cam 45 de minute”; null într-o zi fără antrenament
+  function workoutOf(d){
+    var k=weekScheduleFor(planIso(mondayOf(d)))[(d.getDay()+6)%7].exDay,ex=exercises[k];
+    if(!ex||!isTrainingExDay(k)||isPtKey(k))return null;
+    var dur=String(ssDur(ex.duration,ssSetting()?ssMin(ssPairsOf(k)):0)||'').replace('~','').trim();
+    return T(ziNm(ex.label))+(/\d/.test(dur)?', '+T('cam '+dur):'');
+  }
+  // Ora: a mementoului; altfel cu o jumătate de oră înainte de când începi de obicei; altfel 18:00. Niciodată înainte de 9 sau după 20.
+  function msgTime(rows){
+    var c=getNotifCfg(),u=null,m=18*60;
+    if(c.enabled&&/^\d\d:\d\d$/.test(c.time))m=+c.time.slice(0,2)*60+ +c.time.slice(3);
+    else if((u=Analytics.usualStart(rows)))m=Math.round((u.min-30)/15)*15;
+    m=Math.max(9*60,Math.min(20*60,m));
+    return p2(Math.floor(m/60))+':'+p2(m%60);
+  }
+  // Ziua primului antrenament nefăcut de după ultimul făcut, trecută sau viitoare (numărul zilei), sau null
+  function msgMiss(rows,d0,last){
+    var A=Analytics,lists={},no=missedDismissMap(),later=missedLaterMap(),from=last+1,mon=mondayOf(new Date((last+.5)*864e5)),best=null;
+    var cold=careNow().filter(function(e){return e.kind==='racit';})[0];
+    if(cold&&cold.ask)from=Math.max(from,A.dayNum(cold.ask)); // răcit: abia după ziua în care te întreabă dacă ți-a trecut
+    allExKeys().forEach(function(k){lists[k]=(exercises[k].list||[]).map(function(e){return e.name;});});
+    var use=rows.filter(function(r){return r.type!=='antrenament'||isRIRRelevant(r.exercise);}),since=programSince(rows);
+    for(var m=new Date(mon);m<=dayAt(d0,REM_DAYS)&&best===null;m.setDate(m.getDate()+7)){
+      var sch=weekScheduleFor(planIso(m));
+      A.missedDays(use,{ref:new Date(m),whole:true,active:sch.map(function(x){return isTrainingExDay(x.exDay)&&!isPtKey(x.exDay);}),exDayOf:sch.map(function(x){return x.exDay;}),lists:lists,since:since}).missed.forEach(function(x){
+        if(x.paused||no[x.date]||x.n<from)return;
+        var n=later[x.date]?Math.max(x.n,A.dayNum(later[x.date])||0):x.n; // „Îl fac duminică”
+        if(best===null||n<best)best=n;
+      });
+    }
+    return best;
+  }
+  // → {l, sent, items: mesajele care urmează, quiet: ziua de la care e liniște, ca număr} sau null (oprite, fără jurnal, doar cu instructorul)
+  function msgPlan(now){
+    if(!msgOn()||ptOnly())return null;
+    var A=Analytics,rows=loadStore().rows,d0=new Date(now);d0.setHours(0,0,0,0);
+    var tn=A.dayNum(d0),last=null,st={},cold=careNow().some(function(e){return e.kind==='racit'&&!e.ask;});
+    rows.forEach(function(r){var n=A.dayNum(r.date);if(n!=null&&n<=tn&&(last===null||n>last)&&A.sesDay(r,isRIRRelevant))last=n;});
+    if(last===null)return null;
+    try{st=JSON.parse(N.get(MSG_ST)||'{}')||{};}catch(e){}
+    var here=atLocal(d0,p2(new Date(now).getHours())+':'+p2(new Date(now).getMinutes()));
+    var sent=st.l===last?(st.sent||0)+(st.at||[]).filter(function(x){return x<=here;}).length:0;
+    var miss=msgMiss(rows,d0,last),time=msgTime(rows),items=[];
+    if(miss===null)return {l:last,sent:sent,items:[],quiet:Infinity};
+    MSG_AFTER.forEach(function(g,k){
+      // ziua în care ești în aplicație n-are nevoie de mesaj: vezi același lucru pe Azi
+      if(k<sent||miss+g<=tn||(cold&&k<2))return;
+      var d=dayAt(d0,miss+g-tn),w=workoutOf(d),i,nx=w,tx;
+      if(k===0)tx=[MSG_DAY[(dayAt(d0,miss-tn).getDay()+6)%7],w?T('Azi continuăm:')+' '+w+'.':T('Îți arăt cum merge săptămâna mai departe.')];
+      else if(k===1){
+        for(i=1;!nx&&i<14;i++)nx=workoutOf(dayAt(d,i));
+        tx=['Nu ai nimic de recuperat.',nx?T(w?'Azi continuăm:':'Următorul antrenament:')+' '+nx+'.':T('Îți arăt cum merge săptămâna mai departe.')];
+      }else tx=['Te întorci când poți.',T('Pornim mai ușor, două săptămâni. Până atunci nu-ți mai scriu.')];
+      items.push({id:'mesaj',at:atLocal(d,time),title:T(tx[0]),body:tx[1],action:'azi'});
+    });
+    // dacă ai deschis aplicația și după al treilea, mementourile tale mai vin două săptămâni
+    return {l:last,sent:sent,items:items,quiet:Math.max(miss+MSG_AFTER[2],tn+(miss+MSG_AFTER[2]<=tn?MSG_AFTER[2]:0))};
+  }
+  function msgSave(p){
+    if(!p){N.del(MSG_ST);return;}
+    N.set(MSG_ST,JSON.stringify({l:p.l,sent:p.sent,at:p.items.map(function(x){return x.at;})}));
+  }
+  function msgSet(on){
+    if(!on){N.set(MSG_KEY,'0');msgUI();remSoon();return;}
+    Promise.resolve(Notification.permission==='granted'?'granted':Notification.requestPermission()).then(function(p){
+      N.set(MSG_KEY,p==='granted'?'1':'0');
+      if(p!=='granted')N.notifOff();
+      msgUI();remSoon();
+    });
+  }
+  N.mesaje=msgPlan;N.mesajeSet=msgSet;
+  // Întrebarea vine o singură dată, când ieși din ecranul de final al primului antrenament terminat; după primul copac de pe Azi
+  var doneSeen=false;
+  wrap('rbDoneHtml',function(o){return function(c){doneSeen=!currentWorkoutDate;return o(c);};});
+  wrap('showTab',function(o){return function(){
+    var was=doneSeen&&curTabName==='lista',r=o.apply(this,arguments); // ecranul de final stă în fila „lista”
+    if(was&&curTabName!=='lista'&&!sessionOpen){doneSeen=false;setTimeout(msgAsk,3500);}
+    return r;
+  };});
+  function msgAsk(){
+    if(N.get(MSG_KEY)||sessionOpen||document.querySelector('.modal.show'))return;
+    N.set(MSG_KEY,'0'); // fără răspuns = nu; se pornește oricând din Setări → Mementouri
+    appAsk({ttl:'Vrei să-ți scriu când lipsești?',text:['Cel mult trei mesaje, apoi liniște până te întorci. Niciodată reproșuri.'],
+      yes:'Da, scrie-mi',no:'Nu acum',onYes:function(){msgSet(true);}});
+  }
+  function msgUI(){
+    var t=document.getElementById('fjMesaje');if(t)t.checked=msgOn();
+  }
+  document.getElementById('notifConfig').insertAdjacentHTML('afterend','<div class="notif-row"><div style="flex:1">'+
+    '<div class="notif-lbl">Mesajele antrenorului</div><div class="notif-sub">cel mult trei când lipsești, apoi liniște</div></div>'+
+    '<label class="sw"><input type="checkbox" id="fjMesaje" aria-label="Mesajele antrenorului" onchange="FJ.mesajeSet(this.checked)"><span class="slider"></span></label></div>');
+  wrap('setMemTxt',function(o){return function(){
+    var t=o();if(!msgOn())return t;
+    return (t==='oprite'?'':t+', ')+'<span>mesajele antrenorului</span>';
+  };});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)msgUI();}); // voia se poate lua din setările telefonului
+
   function remItems(now){
-    var a=[],c=getNotifCfg(),b=getBackupCfg(),d0=new Date(now);d0.setHours(0,0,0,0);
+    var mp=null;try{mp=msgPlan(now);}catch(e){console.error('mementourile',e);}
+    remMsg=mp;
+    var msgDays={},quiet=mp?mp.quiet:Infinity,tn=Analytics.dayNum(new Date(now));
+    if(mp)mp.items.forEach(function(x){msgDays[x.at.slice(0,10)]=1;});
+    var a=mp?mp.items.slice():[],c=getNotifCfg(),b=getBackupCfg(),d0=new Date(now);d0.setHours(0,0,0,0);
     var doneToday=getRowsForDate(today()).some(function(r){return r.type==='antrenament'||(r.type==='checklist'&&r.exercise==='antrenament'&&r.note==='DA');});
     var last=parseInt(localStorage.getItem('last_backup_ts')||'0',10),bkToday=last>=d0.getTime();
     for(var i=0;i<REM_DAYS;i++){
       var d=new Date(d0);d.setDate(d0.getDate()+i);
+      if(tn+i>=quiet)break;                        // după al treilea mesaj, liniște
+      if(msgDays[atLocal(d,'').slice(0,10)])continue; // cel mult o notificare pe zi: vorbește antrenorul
       if(c.enabled&&/^\d\d:\d\d$/.test(c.time)&&c.days.indexOf(d.getDay())>=0&&!(i===0&&doneToday)){
         var b0=bodyFor(d,i),tx=/^([^]+?)\.(?: ([^]+))?$/.exec(b0)||[b0,b0]; // prima propoziție = titlul: numele aplicației îl scrie oricum Android
         a.push({id:'antrenament',at:atLocal(d,c.time),title:tx[1],body:tx[2]||'',action:''});
@@ -132,10 +243,11 @@
     return a;
   }
   N.mementouri=remItems;
-  var remT=null,remLast='';
+  var remT=null,remLast='',remMsg=null;
   function remSync(){
     clearTimeout(remT);remT=null;
     var items;try{items=remItems(Date.now());}catch(e){console.error('mementourile',e);return;}
+    msgSave(remMsg);
     var s=JSON.stringify(items);if(s===remLast)return;
     remLast=s;
     N.call('setReminders',{items:items,channel:T('Mementouri')}).catch(function(e){remLast='';console.error('mementourile',e);});
@@ -149,7 +261,12 @@
     new Notification('Fitness Jurnal',{body:T('Notificarea de probă a ajuns. Așa arată mementoul de antrenament.')});
   };
   // atingerea mementoului de copie (cu aplicația deschisă sau închisă)
-  function opened(a){if(a==='backup'&&!sessionOpen&&!document.querySelector('.onboarding.show')&&localStorage.getItem('onboarding_done'))setOpen('copie');}
+  // și a unui mesaj al antrenorului
+  function opened(a){
+    if(!a||sessionOpen||document.querySelector('.onboarding.show')||!localStorage.getItem('onboarding_done'))return;
+    if(a==='backup')setOpen('copie');
+    else if(a==='azi')showTab('azi');
+  }
   N.on('open',function(){opened(N.opened());});
 
   // ── COPIA AUTOMATĂ ── Fișierul ales stă într-o cheie a telefonului (un obiect din fereastra de fișiere nu se poate
@@ -240,7 +357,7 @@
   // ── PORNIREA ── (după „load”-ul din index.html)
   window.addEventListener('load',function(){
     _runVer=N.ver;safeRun(verSeenCheck);
-    safeRun(remSync);
+    safeRun(remSync);safeRun(msgUI);
     if(restTimerState.deadline)restSend();
     safeRun(function(){opened(N.opened());});
     // mementourile aduse cu jurnalul din browser: pe telefonul ăsta încă n-au voie
