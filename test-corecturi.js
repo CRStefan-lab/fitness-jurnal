@@ -205,8 +205,14 @@ function rowsFor(p,days,now,weeks,reps){
     var oldRows=rowsFor(pOld,DAYS[4],NOW,7);
     page=await open({prog:pOld,lang:lang,rows:oldRows});
     var azi=await txt(page,'#azi-content');
-    assert(azi.indexOf(L('Am o împărțire mai bună pentru planul tău.','I have a better split for your plan.'))>=0,'Azi: cartonașul propunerii',azi.slice(0,700));
-    assert(azi.replace(/\s+/g,' ').indexOf(L('doar o zi pe săptămână: spatele coapsei.','just one day a week: the back of the thigh.'))>=0,'… cu mușchii care primesc prea puțin',azi.slice(0,700));
+    // v242: la capăt de ciclu e un singur cartonaș despre plan; planul nou se deschide din verificare
+    assert(azi.indexOf(L('Ești la capăt de ciclu și aș schimba ceva în plan.','You\'ve finished a cycle and I\'d change something in the plan.'))>=0,'Azi: un singur cartonaș, al verificării',azi.slice(0,700));
+    await page.evaluate(function(){planCheckSheet();});
+    var ver=await txt(page,'#aziSheet');
+    assert(ver.indexOf(L('Văd planul nou','See the new plan'))>=0&&await page.evaluate(function(){return !document.querySelector('#aziSheet .rb-tog');}),'verificarea duce la planul nou, fără schimbări mărunte',ver.slice(0,600));
+    noRo(ver,'verificarea',en);
+    assert(ver.indexOf(L('Am o împărțire mai bună pentru planul tău.','I have a better split for your plan.'))>=0,'verificarea: planul nou',ver.slice(0,700));
+    assert(ver.replace(/\s+/g,' ').indexOf(L('doar o zi pe săptămână: spatele coapsei.','just one day a week: the back of the thigh.'))>=0,'… cu mușchii care primesc prea puțin',ver.slice(0,700));
     assert(!/stă pe loc de 6 săptămâni|stau pe loc de 6 săptămâni|in place for 6 weeks/.test(azi),'cât e de hotărât programul, cartonașul accesoriilor nu apare',azi.slice(0,500));
     noRo(azi,'ecranul Azi',en);
     await shot(page,lang+'-6-azi-cartonas');

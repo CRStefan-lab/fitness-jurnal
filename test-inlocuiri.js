@@ -10,6 +10,7 @@ var fs=require('fs'),path=require('path');
 var pw;try{pw=require('playwright');}catch(e){console.log('Lipsește Playwright (npm i playwright). Verificările înlocuirilor nu au rulat.');process.exit(1);}
 var ROOT=__dirname,SHOTS=process.env.SHOTS||'';
 var pass=0,fail=0;
+function eq2(a,b,m){assert(JSON.stringify(a)===JSON.stringify(b),m,a);}
 function assert(c,msg,got){if(c){pass++;}else{fail++;console.log('  ✗ '+msg+(got!==undefined?'  → '+JSON.stringify(got).slice(0,600):''));}}
 function section(t){console.log('\n▸ '+t);}
 var TYPES={js:'application/javascript',html:'text/html; charset=utf-8',json:'application/json',png:'image/png',woff2:'font/woff2'};
@@ -76,6 +77,12 @@ function rowsBefore(now){
     var c=await page.evaluate(function(){return rotationCandidate().map(function(x){return x.name+'|'+x.dk;});});
     assert(c.length===2,'exact două accesorii propuse (nu toate cele pe loc)',c);
     var azi=await txt(page,'#azi-content, #tab-azi, main');
+    // v242: la capăt de ciclu accesoriile pe loc sunt în verificarea planului, câte un rând pentru fiecare; după ea, cartonașul lor nu mai vine
+    assert(/capăt de ciclu|finished a cycle/.test(azi),'pe Azi un singur cartonaș, al verificării',azi.slice(0,800));
+    eq2(await page.evaluate(function(){planCheckSheet();var h=document.getElementById('aziSheet').innerHTML;closeAziSheet(true);renderToday();return [(h.match(/planSt\.swapAll=true/g)||[]).length,/coach-card/.test(document.getElementById('azi-content').innerHTML)&&/6 săpt|6 weeks/.test(document.querySelector('.coach-card').innerText)];}),[2,false],'verificarea le are pe amândouă');
+    // cartonașul lor vine când verificarea n-are după ce judeca (o pauză, prea puține săptămâni)
+    await page.evaluate(function(){var x=document.createElement('div');x.id='rotT';x.innerHTML=rotCardHtml(rotationCandidate());document.body.appendChild(x);});await page.waitForTimeout(80);
+    azi=await txt(page,'#rotT');
     assert(azi.indexOf(en?'Two accessories have been stuck for 6 weeks':'Două accesorii stau pe loc de 6 săptămâni')>=0,'pe Azi un singur cartonaș pentru amândouă',azi.slice(0,800));
     assert(/\((marți|joi|tuesday|thursday)\)/i.test(azi),'cartonașul spune ziua fiecăruia',azi.slice(0,800));
     await shot(page,lang+'-1-azi');
