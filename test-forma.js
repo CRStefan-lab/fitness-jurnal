@@ -104,7 +104,7 @@ function addDays(iso,n){var p=iso.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]+n,12
     var page=await open({prog:pNew,lang:lang,now:WED});
     await fill(page,[0,1,2,3]);
     var azi=await txt(page,'#azi-content');
-    assert(azi.indexOf(L('Zi de mers','Walking day'))>=0,'ziua fără antrenament se numește „Zi de mers”',azi.slice(0,300));
+    assert(azi.indexOf(L('Azi e zi de mers','Today is a walking day'))>=0,'ziua fără antrenament se numește „Zi de mers”',azi.slice(0,300));
     assert(azi.indexOf(L('Azi e zi de mers: 30 de minute în pas alert','Today is a walking day: 30 minutes at a brisk pace'))>=0,'antrenorul spune ce e de făcut: 30 de minute în pas alert',azi.slice(0,400));
     assert(!/Zi de recuperare|Recovery day/.test(azi),'nu mai scrie „Zi de recuperare”',azi.slice(0,300));
     var st0=await page.evaluate(function(){
@@ -188,7 +188,7 @@ function addDays(iso,n){var p=iso.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]+n,12
     assert(ow.legacy&&ow.n.join()==='5,5,4,5','zilele de antrenament ale programului standard au aceleași exerciții (5, 5, 4, 5)',ow.n);
     assert(ow.luni[0]==='Împins gantere bancă înclinată 30–45°','primul exercițiu de luni e cel dintotdeauna',ow.luni);
     assert(!ow.walk,'„Pași parcurși” nu mai apare nici aici',ow.walk);
-    assert(azi.indexOf(L('Zi de mers','Walking day'))>=0&&azi.indexOf(L('Am mers','I walked'))>=0,'miercuri = zi de mers, cu „Am mers”',azi.slice(0,300));
+    assert(azi.indexOf(L('Azi e zi de mers','Today is a walking day'))>=0&&azi.indexOf(L('Am mers','I walked'))>=0,'miercuri = zi de mers, cu „Am mers”',azi.slice(0,300));
     assert(!ow.bal,'fără propunerea de echilibru (sub 60 de ani)',ow.bal);
     noRo(azi,'Azi, programul standard',en);
     await page.close();

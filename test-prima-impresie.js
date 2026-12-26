@@ -27,7 +27,7 @@ var TYPES={js:'application/javascript',html:'text/html; charset=utf-8',json:'app
       // ce vede omul la fiecare schimbare a ferestrelor: pornirea, prima pornire
       window.vaz=[];document.addEventListener('DOMContentLoaded',function(){
         var b=document.getElementById('boot'),f=function(){var o=document.getElementById('onboarding'),x=document.getElementById('boot');window.vaz.push([!!x&&!x.classList.contains('bye'),o.classList.contains('show')]);};
-        window.bootLa=b?{svg:!!b.querySelector('svg'),c:[].map.call(b.querySelectorAll('[fill]'),function(e){return e.getAttribute('fill').toLowerCase();}),h:b.getBoundingClientRect().height}:null;
+        window.bootLa=b?{svg:!!b.querySelector('svg'),c:(function(){var f=[].map.call(b.querySelectorAll('[fill]'),function(e){return e.getAttribute('fill').toLowerCase();}),s=[].map.call(b.querySelectorAll('stop'),function(e){return e.getAttribute('stop-color').toLowerCase();});return [s[0],s[3]].concat(f.slice(1),s[1],s[2]);})(),h:b.getBoundingClientRect().height}:null;
         if(b)new MutationObserver(f).observe(b,{attributes:true});
       });
     },Object.assign({app_lang:o.lang||'ro',app_mode:o.dark?'dark':'light',installHintDismissed:'1'},o.ls||{}));
@@ -42,7 +42,7 @@ var TYPES={js:'application/javascript',html:'text/html; charset=utf-8',json:'app
   // ── 1. Pornirea ──
   var p=await open();
   var a=await p.evaluate(function(){return bootLa;});
-  assert(a&&a.svg&&a.h===740&&a.c.length===6,'la prima pornire se vede dealul, pe tot ecranul',a);
+  assert(a&&a.svg&&a.h===740&&a.c.length===8,'la prima pornire se vede dealul, pe tot ecranul',a);
   await p.clock.runFor(1000);
   a=await p.evaluate(function(){return {v:vaz,boot:!!document.getElementById('boot'),ob:document.getElementById('onboarding').classList.contains('show')};});
   assert(a.v.length&&a.v[0][1]===true&&!a.boot&&a.ob,'dealul pleacă abia când „Bun venit” e pe ecran: ecranul Azi nu se vede',a);
@@ -50,12 +50,12 @@ var TYPES={js:'application/javascript',html:'text/html; charset=utf-8',json:'app
   await p.gata();
   p=await open({ls:OM});await p.clock.runFor(1000);
   a=await p.evaluate(function(){var s=JSON.parse(localStorage.getItem('boot_sky'));return {b:!!document.getElementById('boot'),ob:document.getElementById('onboarding').classList.contains('show'),l:s.l.length,d:s.d.length,first:bootLa.c,s:s.l.map(function(x){return x.toLowerCase();}),bk:BACKUP_KEYS.indexOf('boot_sky')};});
-  assert(!a.b&&!a.ob&&a.l===6&&a.d===6&&a.bk<0,'cine are deja aplicația: fără întrebări; culorile pornirii ținute minte doar pe telefon',a);
+  assert(!a.b&&!a.ob&&a.l===8&&a.d===8&&a.bk<0,'cine are deja aplicația: fără întrebări; culorile pornirii ținute minte doar pe telefon',a);
   assert(JSON.stringify(a.first)===JSON.stringify(a.s),'culorile puse de la început sunt chiar cele din desen (Bleumarin)',a);
   a=await p.evaluate(function(){setTheme('padure');var s=JSON.parse(localStorage.getItem('boot_sky')).l;sessionStorage.clear();return s.map(function(x){return x.toLowerCase();});});
   await p.reload();assert(JSON.stringify(await p.evaluate(function(){return bootLa&&bootLa.c;}))===JSON.stringify(a),'altă culoare aleasă → pornirea în culoarea ei');
   await p.evaluate(function(){localStorage.setItem('boot_sky','{"l":["<b>",1]}');sessionStorage.clear();});
-  await p.reload();a=await p.evaluate(function(){return bootLa&&bootLa.c;});assert(a&&a.length===6&&a[0]==='#dbe1ec','o cheie stricată → culorile obișnuite',a);
+  await p.reload();a=await p.evaluate(function(){return bootLa&&bootLa.c;});assert(a&&a.length===8&&a[0]==='#dbe1ec','o cheie stricată → culorile obișnuite',a);
   await p.gata();
   p=await open({dark:true,ls:OM});a=await p.evaluate(function(){return {c:bootLa.c,d:JSON.parse(localStorage.getItem('boot_sky')).d.map(function(x){return x.toLowerCase();})};});
   assert(JSON.stringify(a.c)===JSON.stringify(a.d),'închis: culorile închise din prima clipă',a);await p.gata();
