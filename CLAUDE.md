@@ -463,7 +463,7 @@ v54–v97 „Pro HUD" → v98 „Atelier" → v106–v112 „Caiet de sală" + �
 Amânate de owner sau în așteptarea deciziei lui: numele aplicației (blocant), numele entității și e-mailul de contact din `privacy.html`, monetizarea.
 
 1. **Nume aplicație** — cu ownerul; apoi titlul din index.html și manifest, iconița.
-2. **Aplicația hibridă (Capacitor), NU TWA** — începută pe 23 dec 2026, în `native/` (cum e făcută, construcția și hotărârile: `native/CITESTE.md`). Pauza sună printr-un serviciu în prim-plan, mementourile vin și cu aplicația închisă, jurnalul stă în fișierele aplicației, copia automată are acces de durată la fișierul ales. Se construiește și se încearcă pe telefoane simulate în GitHub Actions, la fiecare push pe `claude/android*`. Jurnalul din browser se aduce din fișierul copiei, la prima pornire. PWA-ul rămâne neschimbat. Nefăcut: pașii din telefon (Health Connect).
+2. **Aplicația hibridă (Capacitor), NU TWA** — începută pe 23 dec 2026, în `native/` (cum e făcută, construcția și hotărârile: `native/CITESTE.md`). Pauza sună printr-un serviciu în prim-plan, mementourile vin și cu aplicația închisă, jurnalul stă în fișierele aplicației, copia automată are acces de durată la fișierul ales. Se construiește și se încearcă pe telefoane simulate în GitHub Actions, la fiecare push pe `claude/android*`. Jurnalul din browser se aduce din fișierul copiei, la prima pornire. Pașii din telefon (Health Connect) se citesc doar cu voia omului, iar când lipsește vin cel mult trei mesaje ale antrenorului. PWA-ul rămâne neschimbat.
 3. **Play Console** — cont de developer, listing (capturi la 375 px, descriere), data safety = „no data collected", chestionarul de conținut.
 4. **După lansare:** reclame doar în aplicația nativă, teste cu utilizatori noi.
 
