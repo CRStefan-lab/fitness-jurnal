@@ -897,7 +897,7 @@ function healthVolumeVerdict(o){
 }
 // ═══ v237 — PLANUL AJUSTAT DE OM (plan_edits) ȘI „VERIFICĂ-MI PLANUL” ═══
 // Ownerul, 26 dec 2026: „aș vrea să pot eu să intru în plan și să mi le modific de acolo”, fără să se schimbe programul altora.
-// plan_edits = {ziua: {out:[numele din program scoase], sets:{numele din program: seturi}, add:[{id, sets, n, t}]}}. Programul însuși nu
+// plan_edits = {ziua: {out:[numele din program scoase], sets:{numele din program: seturi}, add:[{id, sets, n, t, f}]}}. Programul însuși nu
 // se rescrie: schimbările se pun peste el la pornire. Numele = cel ORIGINAL al locului, deci se potrivesc cu exercise_swaps.
 var PE_SETS=[1,5];
 function planEditsClean(raw){
@@ -913,7 +913,7 @@ function planEditsClean(raw){
       .map(function(x){
         var o={id:x.id,sets:Math.max(PE_SETS[0],Math.min(PE_SETS[1],parseInt(x.sets,10)||3))};
         // mutat din altă zi: își păstrează numele (istoricul e pe nume) și ținta de repetări
-        if(typeof x.n==='string'&&x.n&&x.n.length<=80)o.n=x.n;if(typeof x.t==='string'&&/^[\d–\-\/ a-zăâîșț]{1,24}$/i.test(x.t))o.t=x.t;
+        if(typeof x.n==='string'&&x.n&&x.n.length<=80)o.n=x.n;if(o.n&&typeof x.f==='string'&&x.f.indexOf('|')>0&&x.f.length<=120)o.f=x.f;if(typeof x.t==='string'&&/^[\d–\-\/ a-zăâîșț]{1,24}$/i.test(x.t))o.t=x.t;
         return o;
       });
     if(add.length)o.add=add;
@@ -973,6 +973,7 @@ var PC_MANY=4,PC_WINDOW=84,PC_PAIN=90;
 // exp = nu mai e începător; knee(dk) → {id, name} exercițiul pentru spatele coapsei îndoind genunchiul, cu ce are omul | null (pasul 6)
 // load(nume) = ce lucrează (Motor.loadOf), idx = {zi: 0–6}, minutes(items) = cât ține ziua, max = cel mult atâtea minute, small = ținta mușchilor
 // mici: toate din motor.js, date de index.html (pașii 7 și 8)
+// away = ziua (0–6) care îi lipsește mereu omului: acolo nu mutăm nimic
 // → {fixes:[{act:'out'|'swap'|'knee'|'sets'|'move', dk, name, orig, sets, fam, why:'notdone'|'same'|'many'|'twice'|'pain'|'once', x: celălalt exercițiu, xdk, n, mus,
 //    date, id, to, soft}], low:[familiile sub 4 seturi], before și after: {ex, sets, push, pull, legs}}
 // soft = durere ușoară (sub 4 din 10) sau notată o singură dată: o spunem, dar n-o bifăm noi (ownerul, 26 dec 2026: „asta a fost la
@@ -1058,7 +1059,7 @@ function planCheck(o){
       var rdl=y6._d.items.filter(function(e){return e.pattern==='hinge'&&e.sub!=='knee'&&e.sets>3;})[0];
       y6.act='knee';y6.id=kn.id;y6.to=kn.name;y6.toSets=3;
       if(rdl){y6.less={name:rdl.name,orig:rdl.orig||rdl.name,sets:rdl.sets,to:3};}
-      y6._d.items=y6._d.items.map(function(e){return e===rdl?copyWith(e,{sets:3}):e;}).concat([{name:kn.name,orig:kn.name,sets:3,pattern:'hinge',sub:'knee',big:true}]);
+      y6._d.items=y6._d.items.map(function(e){return e===rdl?copyWith(e,{sets:3}):e;}).concat([{name:kn.name,orig:kn.name,sets:3,pattern:'hinge',sub:'knee',big:true,fresh:true}]);
     }
   }
   // 7. un mușchi mare lucrat într-o singură zi, de două exerciții (ACSM 2026: mușchii mari de cel puțin două ori pe săptămână): cel mai mic
@@ -1067,11 +1068,11 @@ function planCheck(o){
   if(o.load&&o.idx)PC_BIG.forEach(function(m){
     function hits(e,full){var l=o.load(e.name)||{};return full?l[m]===1:l[m]>0;}
     var on=days.filter(function(d){return d.items.some(function(e){return hits(e);});});if(on.length!==1)return;
-    var d=on[0],l=d.items.filter(function(e){return hits(e,true);}),e=l.length>1?l.filter(function(x){return !x.star&&!pain[x.name];}).pop():null;
+    var d=on[0],l=d.items.filter(function(e){return hits(e,true);}),e=l.length>1?l.filter(function(x){return !x.star&&!x.fresh&&!pain[x.name];}).pop():null;
     if(!e||d.items.length<4)return;
     var best=null,I=o.idx[d.dk];
     days.forEach(function(q){
-      var J=o.idx[q.dk];if(q===d||I==null||J==null)return;var g=Math.abs(I-J);if(Math.min(g,7-g)<2)return;
+      var J=o.idx[q.dk];if(q===d||I==null||J==null||J===o.away)return;var g=Math.abs(I-J);if(Math.min(g,7-g)<2)return;
       // o zi care lucrează deja partea aceea a corpului (piciorul lângă picioare), ca ziua să rămână de un fel
       var kin=q.items.some(function(x){return x.star&&MOVE_FAMILY[x.pattern]===MOVE_FAMILY[e.pattern];});if(!kin)return;
       var back=q.items.length>=PC_EX?q.items.filter(function(x){return x.pattern==='core'&&!x.star;})[0]||null:null;
@@ -1154,22 +1155,27 @@ function planHistory(rows,days,today,since){
 // de fapt antrenamente, somn sau mâncare. Ordinea: pauză → prea devreme → cât ai venit → cum ai crescut → bine.
 // o = {weeks: săptămânile încheiate, cea mai veche întâi: [{p plănuite, d făcute, x iertată, miss: [zilele (0–6) al căror antrenament n-a
 //        fost făcut nici în altă zi] | null (nu știm), got: {mușchi: seturi}}],
-//   off: 'ret' | 'busy' | 'cold' | null, lifts: [{name, st: 'up' | 'flat' | 'new'}] exercițiile de bază,
+//   off: 'ret' | 'busy' | 'cold' | null, lifts: [{name, st: 'up' | 'flat' | 'down' | 'new'}] exercițiile de bază,
+//   fresh: planul s-a schimbat de curând (săptămânile dinainte nu se judecă),
 //   sleep, energy: media pe două săptămâni (1–10) | null, kcal: 1 când greutatea scade prea repede, cut: greutatea scade cum trebuie,
 //   real, min: cât țin antrenamentele de fapt și în plan, enough: {mușchi: seturi destule}, has: {mușchi: seturi în plan}}
-// → {kind: 'off'|'early'|'day'|'time'|'att'|'rest'|'food'|'cut'|'stall'|'ok', att:{d, p, n, avg}, day:{wd, miss, of} | null,
+// → {kind: 'off'|'early'|'day'|'time'|'att'|'rest'|'food'|'cut'|'stall'|'ok', att:{d, p, n, avg}, day:{wd, miss, of, row} | null,
 //    lifts:{up, flat, n, names}, long, short: [{m, got, has}] mușchii care au primit puțin deși planul îi are, run: de câte săptămâni la rând}
 var RV_WEEKS=8,RV_MIN=3,RV_LOW=0.75,RV_REST=5.5,RV_GAP_DAYS=28,RV_LONG=25;
 function planReview(o){
-  o=o||{};var W=(o.weeks||[]).filter(function(w){return w&&!w.x&&w.p>0;}).slice(-RV_WEEKS),d=0,p=0,out={kind:'ok',off:o.off||null,day:null,short:[],run:0};
+  o=o||{};var W=(o.weeks||[]).filter(function(w){return w&&!w.x&&w.p>0;}).slice(-RV_WEEKS),d=0,p=0,out={kind:'ok',off:o.off||null,day:null,short:[],run:0,fresh:!!o.fresh};
   W.forEach(function(w){d+=Math.min(w.d,w.p);p+=w.p;});
   out.att={d:d,p:p,n:W.length,avg:W.length?Math.round(d/W.length*10)/10:0,need:W.length?Math.round(p/W.length):0};
   // ziua care lipsește: în cel puțin 3 din ultimele 4 săptămâni în care omul s-a antrenat, și mai des decât oricare alta
-  var L=W.filter(function(w){return w.d>0&&w.miss;}).slice(-4),c={};L.forEach(function(w){w.miss.forEach(function(i){c[i]=(c[i]||0)+1;});});
-  var k=Object.keys(c).sort(function(a,b){return c[b]-c[a];});
-  if(L.length>=RV_MIN&&k.length&&c[k[0]]>=3&&(k.length<2||c[k[1]]<c[k[0]]))out.day={wd:+k[0],miss:c[k[0]],of:L.length};
-  var up=0,flat=[],n=0;(o.lifts||[]).forEach(function(x){if(x.st==='new')return;n++;if(x.st==='up')up++;else flat.push(x.name);});
-  out.lifts={up:up,flat:flat.length,n:n,names:flat};
+  var K=W.filter(function(w){return w.miss;}),L=K.filter(function(w){return w.d>0;}).slice(-4),c={};L.forEach(function(w){w.miss.forEach(function(i){c[i]=(c[i]||0)+1;});});
+  var k=Object.keys(c).sort(function(a,b){return c[b]-c[a];}),one=false;
+  if(L.length>=RV_MIN&&k.length&&c[k[0]]>=3&&(k.length<2||c[k[1]]<c[k[0]])){
+    out.day={wd:+k[0],miss:c[k[0]],of:L.length,row:L.every(function(w,i){return w===W[W.length-L.length+i];})}; // row = chiar ultimele, fără săptămâni goale între ele
+    // e cauza doar dacă în rest vii: altfel planul e prea mult, iar ziua e doar una dintre cele care lipsesc
+    var op=0,od=0;K.forEach(function(w){op+=w.p-1;od+=w.p-1-w.miss.filter(function(i){return i!==out.day.wd;}).length;});one=op>0&&od/op>=RV_LOW;
+  }
+  var up=0,flat=[],down=0,n=0;(o.lifts||[]).forEach(function(x){if(x.st==='new')return;n++;if(x.st==='up')up++;else{flat.push(x.name);if(x.st==='down')down++;}});
+  out.lifts={up:up,flat:flat.length,down:down,n:n,names:flat};
   out.long=!!(o.real&&o.min&&o.real>=o.min+RV_LONG);
   // ce ai primit de fapt: media pe săptămână a fiecărui mușchi mare, unde planul are destul
   var G=W.filter(function(w){return w.got;}),E=o.enough||{},H=o.has||{};
@@ -1182,9 +1188,10 @@ function planReview(o){
   var tired=(o.sleep!=null&&o.sleep<RV_REST)||(o.energy!=null&&o.energy<RV_REST);out.tired=tired;
   if(o.off)out.kind='off';
   else if(W.length<RV_MIN||d<6)out.kind='early';
-  else if(out.day)out.kind='day'; // și când celelalte zile ies toate: o zi din patru care lipsește mereu e tot „75 %”
+  else if(one)out.kind='day'; // și când celelalte zile ies toate: o zi din patru care lipsește mereu e tot „75 %”
   else if(d/p<RV_LOW)out.kind=out.long?'time':'att';
-  else if(flat.length>=2&&flat.length*2>=n)out.kind=tired?'rest':o.kcal===1?'food':o.cut?'cut':'stall';
+  // greutatea scade cum trebuie, iar forța se ține = rezultat bun; dacă scade și forța, întâi mâncarea (Murphy și Koehler 2022)
+  else if(flat.length>=2&&flat.length*2>=n)out.kind=tired?'rest':o.kcal===1||(o.cut&&down)?'food':o.cut?'cut':'stall';
   return out;
 }
 // Când o propune antrenorul singur: o dată la capătul fiecărui ciclu, sau mai devreme doar cu un semnal limpede (aceeași zi lipsește mereu, ori
@@ -1194,7 +1201,7 @@ function planReviewDue(o){
   var r=o.rev;if(!r||r.kind==='off'||r.kind==='early')return null;
   if(o.edge!=null)return String(o.doneId)===String(o.edge)?null:'cycle';
   if(o.last&&dayNum(o.ref||new Date())-dayNum(o.last)<RV_GAP_DAYS)return null;
-  if(r.kind==='day')return 'day';
+  if(r.day)return 'day';
   return r.run>=RV_MIN?'short':null;
 }
 // O singură propunere pentru săptămâna care vine, în ordinea importanței

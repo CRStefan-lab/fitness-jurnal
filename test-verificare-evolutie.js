@@ -82,21 +82,21 @@ var UP=function(w){return 10+w*2;},SAT='2026-12-26T10:00:00',END='2026-12-28T10:
 
   section('cauza întâi, pe un program făcut de aplicație');
   var W=await Promise.all([
-    scene('merge bine',{prog:P,rows:S(P,{weeks:8,kg:UP})},['ok',null],[/Merge bine: vii regulat și crești\. Continuă la fel\./,/21 din 21 de antrenamente/,OK],[/Ce aș face eu/]),
+    scene('merge bine',{prog:P,rows:S(P,{weeks:8,kg:UP})},['ok',null],[/Ai venit la toate cele 21 de antrenamente și crești la toate exercițiile de bază\. Planul ți se potrivește, îl păstrăm\./,OK],[/Ce aș face eu/]),
     scene('la capat de ciclu fara nimic de schimbat',{prog:P,rows:S(P,{weeks:8,kg:UP}),cyc:'2026-11-02',now:END},['ok',null],[OK]),
     scene('ziua care lipseste',{prog:P,rows:S(P,{weeks:8,kg:UP,skip:function(w,i){return i===4&&w!==1;}})},['day','day'],[/Vinerea nu prea îți iese: antrenamentul ei a lipsit în fiecare din ultimele 4 săptămâni/,/Pun antrenamentul în altă zi/,/Piept: cam 3 seturi pe săptămână, în plan sunt 6/,OK]),
     scene('prea lungi',{prog:P,rows:S(P,{weeks:8,kg:UP,gap:480000,skip:function(w,i){return i===[0,2,4][w%3]||w===5;}})},['time','short'],[/Antrenamentele ies prea lungi/,/Antrenamente mai scurte/,/pregătește greutatea următoare/])
   ]);
   await Promise.all([
-    scene('prea multe',{prog:P,rows:S(P,{weeks:8,skip:function(w,i){return i===[0,2,4][w%3]||w===5;}})},['att','short'],[/Planul cere mai mult decât ai avut când să faci/,/Mai puține zile/,/Nu schimb exercițiile care stau pe loc/],[/repetări, 3 săptămâni/]),
+    scene('prea multe',{prog:P,rows:S(P,{weeks:8,skip:function(w,i){return i===[0,2,4][w%3]||w===5;}})},['att','short'],[/Planul cere mai mult decât ai avut când să faci/,/Mai puține zile/,/Nu schimb exercițiile care stau pe loc/],[/stau pe loc de 6 săptămâni/,/repetări, 3 săptămâni/]),
     scene('pe loc',{prog:P,rows:S(P,{weeks:8})},['stall',null],[/o parte din exerciții stau pe loc/,/O săptămână ușoară/,/repetări, 3 săptămâni/,/Fac schimbările bifate/]),
-    scene('odihna',{prog:P,rows:S(P,{weeks:8}).concat(many('rating',function(){return {exercise:'sleep',note:'4'};}))},['rest',null],[/Ai nevoie de odihnă, nu de alt plan/,/somn 4,0 din 10/,/O săptămână ușoară/],[/repetări, 3 săptămâni/]),
-    scene('mancarea',{prog:PS,rows:S(PS,{weeks:8}).concat(many('masuratoare',function(i){return {weight:79+5*i/28};}))},['food',null],[/Mănânci prea puțin/,/Mâncarea/],[/repetări, 3 săptămâni/])
+    scene('odihna',{prog:P,rows:S(P,{weeks:8}).concat(many('rating',function(){return {exercise:'sleep',note:'4'};}))},['rest',null],[/Întâi odihna, abia apoi planul/,/somn 4,0 din 10/,/O săptămână ușoară/],[/repetări, 3 săptămâni/]),
+    scene('mancarea',{prog:PS,rows:S(PS,{weeks:8}).concat(many('masuratoare',function(i){return {weight:79+5*i/28};}))},['food',null],[/Greutatea scade prea repede/,/Mâncarea/],[/repetări, 3 săptămâni/])
   ]);
   await Promise.all([
-    scene('scade in greutate',{prog:PS,rows:S(PS,{weeks:8}).concat(many('masuratoare',function(i){return {weight:80+1.6*i/28};}))},['cut',null],[/Merge cum trebuie/],[/Ce aș face eu/]),
-    scene('devreme',{prog:P,rows:S(P,{weeks:2,kg:UP})},['early',null],[/E devreme să judec după rezultate/,OK]),
-    scene('dupa o pauza',{prog:P,rows:S(P,{weeks:6,kg:UP,last:-7}).concat(S(P,{weeks:1,last:21}))},['off',null],[/Te-ai întors după o pauză/],[/Ce aș face eu/,/Fac schimbările/]),
+    scene('scade in greutate',{prog:PS,rows:S(PS,{weeks:8}).concat(many('masuratoare',function(i){return {weight:80+1.6*i/28};}))},['cut',null],[/Merge cum trebuie/,/forța s-a păstrat la exercițiile de bază/],[/Ce aș face eu/]),
+    scene('devreme',{prog:P,rows:S(P,{weeks:2,kg:UP})},['early',null],[/Planul tău e bun pentru început\. Fă-l trei săptămâni/]),
+    scene('dupa o pauza',{prog:P,rows:S(P,{weeks:6,kg:UP,last:-7}).concat(S(P,{weeks:1,last:21}))},['off',null],[/Bine ai revenit\. Planul te-a așteptat/],[/Ce aș face eu/,/Fac schimbările/]),
     scene('aglomerat',{prog:P,rows:S(P,{weeks:8,kg:UP}),ls:{busy_plan:JSON.stringify({from:'2026-12-21',until:'2027-01-03'})}},['off',null],[/Ești în perioada aglomerată/])
   ]);
   await Promise.all([
@@ -113,7 +113,12 @@ var UP=function(w){return 10+w*2;},SAT='2026-12-26T10:00:00',END='2026-12-28T10:
   eq(await p.evaluate(function(){var o=JSON.parse(localStorage.getItem('plan_rev')),d=function(n){o.n=n;localStorage.setItem('plan_rev',JSON.stringify(o));var c=revCandidate();return c&&c.why;};return [d('2026-12-01'),d('2026-11-30')];}),[null,'day'],'patru săptămâni de liniște');
   eq(await p.evaluate(function(){localStorage.removeItem('plan_rev');localStorage.setItem('coach_tips','0');var c=revCandidate();localStorage.removeItem('coach_tips');return [c,BACKUP_KEYS.indexOf('plan_rev')>=0];}),[null,true],'cu propunerile oprite tace; în copie');
   await check(p);eq(await p.evaluate(function(){return revCandidate();}),null,'deschisă de el din Plan: nu o mai propune');
-  await p.locator('#aziSheet .rb-prow').first().click();await tick(p);assert(await p.evaluate(function(){return planSt.view==='zile';}),'„Pun antrenamentul în altă zi” deschide zilele');
+  assert(await p.evaluate(function(){return !!document.querySelector('#aziSheet .rb-primary.rv-one');}),'un singur lucru de făcut: el e butonul plin');
+  await p.locator('#aziSheet .rb-primary').click();await tick(p);var z=await p.evaluate(function(){return [planSt.view,planSt.zile.scope,planSt.zile.stAll,document.getElementById('prog-content').innerText.replace(/\s+/g,' '),[].some.call(document.querySelectorAll('#prog-content .rb-primary'),function(b){return b.disabled;})];});
+  eq(z.slice(0,3),['zile','mereu',[1,0,1,0,0,0,0]],'„Pun antrenamentul în altă zi” deschide „De acum încolo”, cu vinerea scoasă');assert(/Vinerea nu prea îți iese, așa că am scos-o\./.test(z[3])&&/Alege mai sus ziua în care poți/.test(z[3])&&z[4],'spune ce să alegi și nu se poate păstra fără zi',z[3]);await shot(p,'alta-zi');
+  await p.evaluate(function(){planZiSet(5,1);});await tick(p);await p.evaluate(function(){planZileSave();});await p.waitForTimeout(300);await tick(p);
+  eq(await p.evaluate(function(){localStorage.removeItem('plan_rev');return [getPermPlan().days,revNow().kind,revNow().fresh,revCandidate()];}),[[0,2,5],'early',true,null],'după mutare nu acuză sâmbăta: planul e nou');
+  await p.evaluate(function(){planUndo();}).catch(function(){});await p.waitForTimeout(300);await ready(p);eq(await kind(p),['day','day'],'„M-am răzgândit” aduce înapoi și judecata');
   await close(p,'propunerea');
 
   section('planul standard: mutarea unui exercițiu');
@@ -140,7 +145,7 @@ var UP=function(w){return 10+w*2;},SAT='2026-12-26T10:00:00',END='2026-12-28T10:
   assert(P1.vineri.some(function(x){return x.indexOf(LG+':3 8/pic')===0;})&&P1.marti.some(function(x){return x.indexOf(AB+':4')===0;})&&!P1.marti.some(function(x){return x.indexOf(LG)===0;}),'fandările vineri, abdomenele marți, cu ținta lor',P1);
   eq(await p.evaluate(function(n){return loadStore().rows.filter(function(r){return r.exercise===n;}).length;},LG),24,'jurnalul lor rămâne');
   assert(await p.evaluate(function(n){var i=exercises.vineri.list.findIndex(function(e){return e.name===n;});return !!getLastPerformance(n)&&i>=0;},LG),'antrenorul știe ce a făcut la ele data trecută');
-  t=await check(p);assert(OK.test(t)&&/57 de seturi/.test(t),'a doua oară nu mai e nimic de schimbat',t);
+  t=await check(p);assert(OK.test(t)&&!/seturi pe săptămână/.test(t),'a doua oară nu mai e nimic de schimbat',t);
   await p.evaluate(function(){planGo('ex');planEditsSheet();});t=await sheet(p);assert((t.match(/mutat aici din altă zi/g)||[]).length===2,'„Schimbările mele” spune mutările, câte un rând',t);await shot(p,'schimbarile-mele');
   await p.evaluate(function(n){planEditBack('vineri','move',encKey(n));},LG).catch(function(){});await p.waitForTimeout(300);await ready(p);
   P1=await plan(p);assert(P1.marti.some(function(x){return x.indexOf(LG)===0;})&&!P1.vineri.some(function(x){return x.indexOf(LG)===0;}),'„Cum era”: înapoi marți, o singură dată',P1);
@@ -152,6 +157,66 @@ var UP=function(w){return 10+w*2;},SAT='2026-12-26T10:00:00',END='2026-12-28T10:
   var ov=await p.evaluate(function(){var o=JSON.parse(localStorage.getItem('target_overrides'));return Object.keys(o).map(function(k){var a=k.split('|');return [o[k].until,planItem(a[0],a[1]).target===o[k].target];});});
   eq(ov,[['2027-01-16',true],['2027-01-16',true]],'doar două, până pe 16 ianuarie');
   await p.evaluate(function(){planUndo();}).catch(function(){});await p.waitForTimeout(300);await ready(p);eq(await p.evaluate(function(){return Object.keys(getTargetOverrides()).length;}),0,'și se întoarce');await close(p,'intervalul');
+
+  p=await open({prog:P,rows:S(P,{weeks:8})});
+  for(var q4=0;q4<2;q4++){await check(p);if(q4===0)await act(p,'#aziSheet .rb-primary');}
+  eq(await p.evaluate(function(){return _pc.fixes.length;}),0,'a doua oară: cel mult două deodată, cu tot cu cele deja schimbate');
+  await p.evaluate(function(){planCheckSheet();[].filter.call(document.querySelectorAll('#aziSheet button'),function(b){return /O săptămână ușoară/.test(b.innerText);})[0].click();});await tick(p);
+  eq(await p.evaluate(function(){return [localStorage.getItem('manual_deload_until'),/Pornesc săptămâna ușoară\?/.test(document.getElementById('askDlg').innerText)];}),[null,true],'săptămâna ușoară întreabă întâi');
+  await p.evaluate(function(){appAskEnd(1);});await tick(p);t=(await check(p)).replace(/\s+/g,' ');assert(/Ești în săptămâna ușoară ține până/.test(t),'și se poate opri de aici',t);await close(p,'săptămâna ușoară');
+
+  section('greșelile găsite la probă');
+  // exercițiul pus abia acum nu se mută în aceeași verificare; cifrele din foaie sunt ale planului care iese
+  p=await open({rows:RS,cyc:'2026-11-02',now:END,ls:{plan_edits:JSON.stringify({vineri:{out:[STD.vineri.list.filter(function(e){return /deadlift|Îndreptări cu bara/i.test(e.name);})[0].name]}})}});
+  t=(await check(p)).replace(/\s+/g,' ');var say=t.match(/(\d+) (?:de )?seturi pe săptămână.*Împins (\d+), tras (\d+), picioare (\d+)/);await act(p,'#aziSheet .rb-primary');
+  eq(await p.evaluate(function(){var s=planSums(coverDays()),n=[].concat.apply([],coverDays()).map(function(e){return e.name;});return [s.sets,s.push,s.pull,s.legs,new Set(n).size===n.length];}),say.slice(1).map(Number).concat(true),'planul care iese are cifrele din foaie, fără dubluri');await close(p,'dublat');
+  // înlocuit fiindcă doare, apoi mutat: rămâne înlocuit și la „Revin la planul antrenorului”, „Cum era” îl duce acasă o singură dată
+  p=await open({rows:RS,cyc:'2026-11-02',now:END,ls:{exercise_swaps:JSON.stringify({['marti|'+LG]:'bw_fandari'}),swap_why:JSON.stringify({['marti|'+LG]:{w:'doare'}})}});
+  var SN=G.EXERCISE_DB.filter(function(x){return x.id==='bw_fandari';})[0].name;await check(p);
+  eq(await p.evaluate(function(n){return _pc.fixes.some(function(y){return y.act==='move'&&y.name===n;});},SN),true,'mută varianta, nu originalul');await act(p,'#aziSheet .rb-primary');
+  await p.evaluate(function(){planEditsSheet();});t=await sheet(p);assert(/Fandări în loc\s+vineri · mutat aici din altă zi/.test(t),'spus ca mutat',t);
+  var where=function(n){return p.evaluate(function(n){return planWorkouts().filter(function(d){return !!planItem(d,n);});},n);};eq([await where(SN),await where(LG)],[['vineri'],[]],'o singură dată, vineri');
+  await p.evaluate(function(n){planEditBack('vineri','move',encKey(n));},SN).catch(function(){});await p.waitForTimeout(300);await ready(p);eq([await where(SN),await where(LG)],[['marti'],[]],'„Cum era”: marți, tot înlocuit');
+  await p.evaluate(function(){planUndo();}).catch(function(){});await p.waitForTimeout(300);await ready(p);await p.evaluate(function(){planEditsClear();}).catch(function(){});await p.waitForTimeout(300);await ready(p);
+  eq([await where(SN),await where(LG)],[['marti'],[]],'„Revin la planul antrenorului” nu aduce înapoi ce doare');await close(p,'înlocuit și mutat');
+  // „Cum era” nu trece de cinci: ziua plină dă înapoi perechea sau spune de ce nu se poate
+  p=await open({rows:RS,cyc:'2026-11-02',now:END});await check(p);await act(p,'#aziSheet .rb-primary');
+  await p.evaluate(function(n){planEditBack('marti','move',encKey(n));},AB).catch(function(){});await p.waitForTimeout(300);await ready(p);
+  eq([await where(AB),await where(LG),await p.evaluate(function(){return Math.max.apply(null,coverDays().map(function(l){return l.length;}));})],[['vineri'],['marti'],5],'se întorc amândouă');
+  await close(p,'ziua plină');
+  // răcit la capăt de ciclu: ce era de propus rămâne pentru după
+  p=await open({prog:B,rows:S(B,{weeks:30,kg:UP}),cyc:'2026-07-13',now:END,ls:{coach_care:JSON.stringify([{id:'racit',kind:'racit',dur:'zile',from:'2026-12-27',ask:'2026-12-31',ts:1}])}});
+  await check(p);eq(await p.evaluate(function(){return [revNow().off,localStorage.getItem('plan_rev'),!!levelUpCandidate()];}),['cold',null,true],'răcit: nimic nu se însemnează ca văzut');await close(p,'răcit');
+  // nu mutăm nimic în ziua care lipsește
+  p=await open({rows:hist(STD,STDS,{weeks:8,kg:UP,skip:function(w,i){return i===4;}}),cyc:'2026-11-02',now:END});await check(p);
+  eq(await p.evaluate(function(){return [revNow().day.wd,_pc.fixes.some(function(y){return y.act==='move'&&y.xdk==='vineri';})];}),[4,false],'vinerea lipsește: nimic nu se mută acolo');await close(p,'ziua care lipsește');
+
+  section('la întâmplare: cifrele din foaie, nicio dublură, cel mult cinci pe zi');
+  await Promise.all([{rows:RS,cyc:'2026-11-02',now:END},{prog:prog({days:4}),rows:[]},{prog:P,rows:[]},{prog:prog({days:3,equipment:'dumbbells_bench',experience:'incepator'}),rows:[]}].map(async function(o,i){
+    var p=await open(o),bad=await p.evaluate(function(seed){
+      var S0=planSay,D0=planDone,out=[],R=function(n){seed=(seed*16807)%2147483647;return seed%n;},ks=coverKeys(),mv=0;planSay=function(){};planDone=function(){};
+      for(var t=0;t<60;t++){
+        var ed={},sw={},ids=ProgramGenerator.EXERCISE_DB;
+        ks.forEach(function(dk){planBase[dk].forEach(function(e){var r=R(9),d=ed[dk]=ed[dk]||{};
+          if(r===0&&(d.out||[]).length<2)(d.out=d.out||[]).push(e.name);else if(r===1)(d.sets=d.sets||{})[e.name]=1+R(5);
+          else if(r===2){var b=ProgramGenerator.byName(e.name)||{},l=ids.filter(function(x){return x.pattern===b.pattern&&!coverModel(ed,sw).some(function(q){return q.some(function(z){return z.name===x.name;});});});if(l.length)sw[dk+'|'+e.name]=l[R(l.length)].id;}
+        });});
+        localStorage.setItem('plan_edits',JSON.stringify(Analytics.planEditsClean(ed)));localStorage.setItem('exercise_swaps',JSON.stringify(sw));
+        // aplicat ca la pornire
+        var M=coverModel(planEditsGet(),sw);swapOriginalByDay={};planAddBy={};planOutBy={};
+        ks.forEach(function(dk,i){var e2=planEditsGet()[dk]||{};planOutBy[dk]=e2.out||[];exercises[dk].list=Analytics.planEditsApply(planBase[dk].map(function(e){return Object.assign({target:'8–12'},e);}),e2,function(){return null;}).list.map(function(e){var id=sw[dk+'|'+e.name],b=id&&exById(id);if(b){(swapOriginalByDay[dk]=swapOriginalByDay[dk]||{})[b.name]=e.name;return Object.assign({},e,{name:b.name});}return e;});});
+        planCheckSheet();if(!_pc.fixes.length)continue;
+        _pc.on=_pc.on.map(function(v){return R(4)?v:!v;});planCheckFit();if(!_pc.on.some(Boolean))continue;
+        mv+=_pc.fixes.some(function(y,i){return _pc.on[i]&&y.act==='move';})?1:0;
+        var h=planCheckHtml().split('rb-pcsum')[1].replace(/<[^>]+>/g,' ').replace(/\s+/g,' '),w=h.match(/(\d+) (?:de )?seturi pe săptămână.*Împins (\d+), tras (\d+), picioare (\d+)/),fx=JSON.stringify(_pc.fixes.filter(function(y,i){return _pc.on[i];}).map(function(y){return [y.act,y.dk,y.name,y.to||y.xdk];}));
+        planCheckDo();var m=coverModel(planEditsGet(),getSwaps()),s=planSums(m),n=[].concat.apply([],m).map(function(e){return e.name;}),n0=[].concat.apply([],M).map(function(e){return e.name;});
+        var dub=n.filter(function(x,i){return n.indexOf(x)!==i&&n0.filter(function(y){return y===x;}).length<2;});
+        if(!w||[s.sets,s.push,s.pull,s.legs].join()!==w.slice(1).join()||dub.length||m.some(function(l,i){return l.length>planDayCap()&&l.length>M[i].length;})||JSON.stringify(m)===JSON.stringify(M))out.push([t,fx,w&&w.slice(1).join(),[s.sets,s.push,s.pull,s.legs].join(),dub]);
+      }
+      planSay=S0;planDone=D0;return [out.length,out.slice(0,3)];
+    },1234+i*77);
+    eq(bad,[0,[]],'șaizeci de planuri stricate de om, programul '+i);await close(p,'la întâmplare '+i);
+  }));
 
   section('ce a scos omul');
   var k=P.schedule[0],SQ=P.exercises[k].list[0].name;

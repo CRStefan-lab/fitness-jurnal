@@ -196,7 +196,7 @@ function hist(){
   eq([P.luni.length,P.joi.length],[4,4],'celelalte zile');eq(P.vineri,['Hip thrust cu bara pe bancă plată:3*','Împins gantere bancă orizontală 0°:3*','Ramat un braț sprijinit pe bancă:3','Step-back lunges:3','Leg curl cu prosop pe podea:3'],'vineri');
   eq(await p.evaluate(function(){return [planItem('vineri','Step-back lunges').target,planItem('marti','Abdomene cu greutate').target];}),[STD.marti.list.filter(function(e){return e.name==='Step-back lunges';})[0].target,STD.vineri.list.filter(function(e){return e.name===ABD;})[0].target],'ținta merge cu exercițiul mutat');
   eq(await p.evaluate(function(){return exercises.vineri.list[4].target;}),'10–15','ținta exercițiului nou');
-  await p.evaluate(function(){planCheckSheet();});t=await sheet(p);assert(/Planul în sine e bun așa/.test(t)&&/57 de seturi/.test(t),'a doua oară e bun',t);await p.evaluate(function(){closeAziSheet(true);});
+  await p.evaluate(function(){planCheckSheet();});t=await sheet(p);assert(/Planul în sine e bun așa/.test(t)&&await p.evaluate(function(){return planSums(coverDays()).sets;})===57,'a doua oară e bun',t);await p.evaluate(function(){closeAziSheet(true);});
   section('la scos: ce pierzi, apoi „nu pot să-l fac”');
   await exSheet(p,'marti','Goblet squat');await tap(p,'#aziSheet .rb-opt','Îl scot din plan');t=await sheet(p);await shot(p,'22-l-as-pastra');await wide(p,'l-aș păstra');
   assert(/Eu l-aș păstra/.test(t)&&/coapsele rămân cu 3 seturi pe săptămână\. Sub 4, rezultatele vin mai încet/.test(t)&&/Îl scot totuși/.test(t),'spune ce pierzi',t);
@@ -221,7 +221,7 @@ function hist(){
   eq([P.luni.length,P.marti.length,P.joi.length,P.vineri.length],[4,4,3,5],'planul promis');assert(/Plank/.test(P.marti.join())&&P.marti.join().indexOf(ABD)<0,'plank în locul abdomenelor, în ziua nouă',P.marti);
   eq(await p.evaluate(function(){return loadStore().rows.length;}),hist().length,'jurnalul întreg');
   t=await body(p);assert(/Am făcut 7 schimbări/.test(t),'mesajul');await shot(p,'10-dupa-verificare');
-  await p.evaluate(function(){planCheckSheet();});t=await sheet(p);assert(/Planul în sine e bun așa/.test(t)&&/53 de seturi pe săptămână/.test(t),'a doua oară nu mai e nimic',t);await shot(p,'11-e-bun');
+  await p.evaluate(function(){planCheckSheet();});t=await sheet(p);assert(/Planul în sine e bun așa/.test(t)&&await p.evaluate(function(){return planSums(coverDays()).sets;})===53,'a doua oară nu mai e nimic',t);await shot(p,'11-e-bun');
   await p.evaluate(function(){closeAziSheet(true);});await act(p,'.rb-undo','M-am răzgândit');eq(await plan(p),P0,'înapoi, dintr-o atingere');
   // antrenamentul merge pe planul scurtat, iar copia îl duce
   eq(await p.evaluate(function(){return [BACKUP_KEYS.indexOf('plan_edits')>=0,PLAN_KEYS.indexOf('plan_edits')>=0];}),[true,true],'în copie și în „M-am răzgândit”');
@@ -231,7 +231,7 @@ function hist(){
   p=await open({ls:{workout_time:'30',plan_edits:JSON.stringify({marti:{out:[SUMO]}})}});t=await body(p);assert(!/Adaug un exercițiu|Verifică-mi/.test(t)&&/30 de minute/.test(t),'la 30 de minute: spus de ce lipsesc',t.slice(0,400));
   t=await exSheet(p,'marti','Goblet squat');assert(!/Îl scot din plan/.test(t),'nici în foaie');await p._ctx.close();
   var g=JSON.parse(JSON.stringify(G.generateProgram({sex:'F',age:35,height:165,weight:62,experience:'incepator',equipment:'home_min',hasBara:false,days:3,goal:'fit',emphasis:'echilibrat',morningRoutine:false})));
-  p=await open({prog:g});await p.evaluate(function(){planCheckSheet();});t=await sheet(p);assert(/Planul în sine e bun așa/.test(t),'program nou: e bun',t);
+  p=await open({prog:g});await p.evaluate(function(){planCheckSheet();});t=await sheet(p);assert(/Planul tău e bun pentru început/.test(t),'program nou: e bun',t);
   var k0=await p.evaluate(function(){return planWorkouts()[0];});
   await p.evaluate(function(k){closeAziSheet(true);planAddSheet(k);},k0);t=await sheet(p);assert(/deja 4 exerciții/.test(t),'începător: patru',t);
   await p.evaluate(function(k){closeAziSheet(true);planOutDo(k,encKey(exercises[k].list[1].name));},k0).catch(function(){});await p.waitForTimeout(300);await ready(p);
