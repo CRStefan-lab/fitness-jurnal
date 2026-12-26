@@ -146,7 +146,7 @@ var NOW='2026-12-15T18:00:00'; // marți
   console.log('▶ Doar cu el: planul așteaptă');
   p=await open({instr:IN({own:0,from:'2026-12-14'}),hist:[['10.12.2026','Goblet squat',10,12]]});
   var w0=await p.evaluate(function(){return getProgramWeek();});await run(p,function(){showTab('program');});t=await txt(p,'#prog-content');
-  assert(/Te antrenezi cu instructorul: marți, joi/.test(t)&&!/Perioadă aglomerată|Zilele mele|Unde ești/.test(t),'Planul arată doar ce contează',t.slice(0,400));
+  assert(/Te antrenezi cu instructorul: marți, joi/.test(t)&&!/Mi s-a schimbat programul|Zilele mele|Unde ești/.test(t),'Planul arată doar ce contează',t.slice(0,400));
   p=await open({now:'2027-01-05T18:00:00',instr:IN({own:0,from:'2026-12-14'}),hist:[['10.12.2026','Goblet squat',10,12]]});
   eq(await p.evaluate(function(){return getProgramWeek();}),w0,'după trei săptămâni, aceeași săptămână a planului');
 

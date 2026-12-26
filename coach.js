@@ -549,14 +549,14 @@ function easierDue(o){
 // săpt. 7, revenirea la nivelul recent, ziua ușoară și durerea rămân ale lor. hold = {until} sau null.
 var HOLD_UP=['add_rep','add_kg','over_top','harder'];
 // v225: perioada aglomerată = la fel, pentru toate exercițiile (și fără setul în plus din săptămâna 7)
-var BUSY_TIP='Perioadă aglomerată: aceleași greutăți și aceleași repetări ca data trecută. Așa îți păstrezi forța cu puține antrenamente.';
+var BUSY_TIP='Două antrenamente scurte pe săptămână: aceleași greutăți și aceleași repetări ca data trecută. Așa îți păstrezi forța cu puține antrenamente.';
 function busyAdjustRec(r){
   if(!r||!r.last||(HOLD_UP.indexOf(r.action)<0&&r.action!=='add_set'))return r;
   return Object.assign(holdAdjustRec(Object.assign({},r,{action:'add_rep'}),{}),{tip:BUSY_TIP});
 }
 function busyAdjustAcc(a){
   var b=energyAdjustAcc(a,'mentii',true);
-  return b===a?a:Object.assign(b,{why:'perioadă aglomerată, rămâi la fel'});
+  return b===a?a:Object.assign(b,{why:'antrenament scurt, rămâi la fel'});
 }
 function holdAdjustRec(r,hold){
   if(!r||!hold||!r.last||HOLD_UP.indexOf(r.action)<0)return r;

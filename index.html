@@ -1537,7 +1537,10 @@ a.rb-rowlink{box-sizing:border-box;text-decoration:none}
 .ob-bun{padding-top:calc(env(safe-area-inset-top) + 34px)}
 .rb-exro{margin:0 0 8px;font-size:15.5px;line-height:1.4;color:var(--muted)}
 .rb-tip{margin:0 0 10px}
-.rb-bsw{display:flex;gap:8px}.rb-bsw .rb-pill{flex:1;padding-left:6px;padding-right:6px}
+.rb-chact{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.rb-chact .rb-pill{flex:1 1 auto}
+.rb-chd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.rb-chd label{display:block;font-size:14px;color:var(--muted)}
+.rb-chd input{display:block;width:100%;min-width:0;box-sizing:border-box;min-height:46px;margin-top:4px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--s2);color:var(--text);font:600 16px/1.2 inherit;font-family:inherit}
 .rb-ivrow{margin-top:0;border-top:0}
 .rb-warml{white-space:nowrap}
 #onboarding.show~#aziSheet{z-index:1600} /* v223: foaia „Altă greutate” deschisă din întrebările de la început */
@@ -3431,6 +3434,22 @@ function realWorkKeys(){
   baseSchedule.forEach(function(s){if(isTrainingExDay(s.exDay)&&!seen[s.exDay]){seen[s.exDay]=1;out.push(s.exDay);}});
   return out;
 }
+// v243: „doar gantere” (hotel, la altcineva, sală mică): aceeași mișcare, fără bancă și fără aparate; ce nu are variantă cu
+// gantere se face cu corpul. Exercițiile care merg deja așa rămân.
+function rbGanOk(x){return x.equipment.every(function(q){return q==='gantere';});}
+function rbGanList(src){
+  var DB=ProgramGenerator.EXERCISE_DB,pool=rbBwPool().map(function(x){return Object.assign({},x,{prio:(x.prio||0)+100,starEligible:false});});
+  pool=DB.filter(function(x){return x.equipment.length&&rbGanOk(x)&&!x.gymOnly&&x.ghid&&!limAvoid(x);}).concat(pool);
+  var items=rbItemsInfo(src.list).map(function(it){var d=exDbOf(it.name);if(it.needsEq&&d&&rbGanOk(d))it.needsEq=false;return it;});
+  var out=Analytics.bodyweightList(items,pool,rbBwOpts()).map(function(b){
+    var orig=src.list.filter(function(e){return e.name===b.from;})[0];
+    if(b.kept)return orig;
+    var db=DB.filter(function(x){return x.id===b.id;})[0];
+    if(ghidEx&&!ghidEx.some(function(g){return g.name===db.name;}))ghidEx.push({name:db.name,tag:db.equipment.length?'gantere':'bodyweight',start:db.ghid.start,move:db.ghid.move,err:db.ghid.err,tip:db.ghid.tip});
+    return {star:b.star||(!!orig.star&&db.equipment.length>0),name:b.name,sets:orig.sets,target:db.reps||(db.equipment.length?(b.unilateral?'8–12/parte':'8–12'):altTargetOf(orig,db)),exId:b.id,bwFor:b.from};
+  });
+  return out.length?out:src.list.slice();
+}
 function buildSynthWorkouts(){
   if(!window.ProgramGenerator)return;
   var keys=realWorkKeys(),t30=workoutTime()===30;
@@ -3446,10 +3465,12 @@ function buildSynthWorkouts(){
     var shortDay={label:'Tot corpul, scurt',icon:'',duration:t30?'~20 min':'~25 min',list:rbEnsureStar(sl),synth:'scurt'};
     put(Analytics.WEEK_SHORT,shortDay,keys[0]);
     put(Analytics.WEEK_SHORT+'~bw',{label:'Tot corpul, fără echipament',icon:'',duration:shortDay.duration,list:rbEnsureStar(rbBwList(shortDay)),synth:'scurt-bw'},keys[0]);
+    put(Analytics.WEEK_SHORT+'~gan',{label:'Tot corpul, cu gantere',icon:'',duration:shortDay.duration,list:rbEnsureStar(rbGanList(shortDay)),synth:'scurt-gan'},keys[0]);
   }
   keys.forEach(function(k){
     var src=exercises[k];
     put(k+'~bw',{label:src.label+', fără echipament',icon:src.icon||'',duration:src.duration,list:rbEnsureStar(rbBwList(src)),synth:'bw',base:k},k);
+    put(k+'~gan',{label:src.label+', cu gantere',icon:src.icon||'',duration:src.duration,list:rbEnsureStar(rbGanList(src)),synth:'gan',base:k},k);
   });
 }
 
@@ -4724,8 +4745,8 @@ function ziFaraKg(){var dk=todayExDay();return isTrainingExDay(dk)?listFaraKg(se
 function faraKg(h,on){if(on)FARA_KG.forEach(function(p){h=h.split(p[0]).join(p[1]);});return h;}
 function aziFocusLine(week){
   var later=laterCycle(currentWorkoutDate?parseRoDate(currentWorkoutDate):null),i=Math.max(1,Math.min(7,week))-1,bk=planBack();
-  if(busyNow())return 'Perioadă aglomerată: antrenament scurt, cu aceleași greutăți ca data trecută.';
-  if(busyBack())return 'Perioada aglomerată s-a încheiat. Continuăm cu săptămâna '+week+'.';
+  var ch=busyAny();if(ch&&busyMode(ch)!=='none')return busyLine(ch);
+  if(busyBack())return 'Revii la planul întreg. Continuăm cu săptămâna '+week+'.';
   if(bk)return aziBackLine(bk,week);
   var ab=absNow();if(ab&&ab.last!=null)return ABS_LINE;
   if(later&&i===0)return 'Revii la greutățile pe care le aveai înainte de săptămâna ușoară.';
@@ -4770,6 +4791,7 @@ function aziSentence(c){
     if(c.totalSetsExpected===0)return 'Ai sărit tot azi. Exercițiile se reiau data viitoare.';
     var nd=aziNextDay();return nd?'<span>Gata pe azi.</span> <span>Ne vedem '+nd+'.</span>':'Gata pe azi. Odihnă bună.'; // v240: cifrele sunt în blocul „Antrenamentul”
   }
+  if(!training&&!walked&&!cdToday()&&busyAny()&&busyMode(busyAny())==='none')return '<span>Pauză până</span> '+planUntilHtml(busyAny().until)+'. <span>Planul te așteaptă la săptămâna '+c.coachWeek+'.</span>';
   if(!training&&!walked&&!cdToday()){var ab=absCardOn();if(ab&&ab.last!=null)return ABS_LINE;} // v242
   if(!training&&cdToday())return '<span>Mișcarea de azi e făcută.</span> <span>'+(c.ex.list.length?'Mai ai puțină mișcare ușoară, fără greutăți.':'Odihna face parte din plan.')+'</span>';
   if(!training&&!walked&&cdMain()){var cn=cdPlan(cdMain(),today());return '<span>Azi e zi de mișcare:</span> <span>'+roCount(cn.min,'minut','minute')+'</span> <span>'+CD_ON[cdMain()]+'</span>'+(c.ex.list.length?'<span>, apoi puțină mișcare ușoară</span>':'')+'.';}
@@ -4803,7 +4825,7 @@ function aziWhyHtml(c){
   else a.push((s?'Somnul e '+s+' din 5':'Somnul nu e notat')+', '+(e?'energia '+e+' din 5':'energia nu e notată')+'.');
   a.push('Unul slab (1 sau 2): păstrezi greutățile.');a.push('Amândouă slabe: zi ușoară.');a.push('Niciunul: mergi pe program.');
   // v195: în săptămânile în care crești, aici stă regula întreagă (pe Azi a rămas fraza scurtă)
-  if(busyNow())a.push('Ești într-o perioadă aglomerată: greutățile rămân cele de acum, iar programul te așteaptă la săptămâna '+c.coachWeek+'.');
+  if(busyNow())a.push('Mi-ai spus că ți s-a schimbat programul: greutățile rămân cele de acum, iar programul te așteaptă la săptămâna '+c.coachWeek+'.');
   else if(aziGrowWeek(c.coachWeek)){a.push('Săptămâna '+c.coachWeek+' din 8.');a.push(AZI_GROW);a.push('Cât anume, scrie la fiecare exercițiu.');}
   else a.push('Săptămâna '+c.coachWeek+' din 8: '+aziFocus(c.coachWeek)+'.');
   if(planBack())a.push('Săptămânile fără antrenament nu se numără din cele 8.');
@@ -4845,7 +4867,7 @@ function openTellCoach(){
     h+=ssTellHtml();
   }
   if(!currentWorkoutDate&&currentWorkoutDay===null&&(ptD||ptOn()))h+=ptD?tellItem('Azi sunt fără instructor','îți propun eu antrenamentul','ptX(0)'):tellItem('Azi sunt cu instructorul','el hotărăște exercițiile, tu le notezi','ptX(1)');
-  if(planBwAllowed()&&!currentWorkoutDate&&!ptD&&!ptOnly())h+=tellItem('Nu am echipamentul','variante doar cu corpul, pentru cât timp spui','aziSub(null,\'tell\');openCareSimple(\'echip\')');
+  if(!currentWorkoutDate&&!ptD&&!ptOnly())h+=tellItem('Mi s-a schimbat programul',busyRowSub(),'aziSub(null,\'tell\');busySheet(1)');
   h+=tellItem('Altceva','scrii tu, în câteva cuvinte','aziSub(null,\'tell\');tellNote()');
   h+='</div>';
   careSt=null;
@@ -5150,10 +5172,11 @@ function careSayPain(){
   if(curTabName==='program')initProgram();
   if(sessionOpen&&curCut){stopRestTimer();sessNextAfter();}
 }
-// „Sunt răcit sau bolnav" și „Nu am echipamentul": răspunsul antrenorului + pentru cât timp
+// „Sunt răcit sau bolnav": răspunsul antrenorului + pentru cât timp. Din v243 „Nu am echipamentul” e în „Mi s-a schimbat
+// programul” (busySheet); ce era spus înainte (`echip` în coach_care) rămâne și se întoarce din „Ți-a trecut?”.
 function openCareSimple(kind){
   var cur=careGet(kind);
-  careSt={sheet:kind,dur:cur?cur.dur:(kind==='echip'?'azi':'zile')};
+  careSt={sheet:kind,dur:cur?cur.dur:'zile'};
   careSheetRender();
 }
 function careColdHtml(){
@@ -5222,52 +5245,11 @@ function careDayIsBw(iso){
   var n=Analytics.dayNum(iso),m=Analytics.mondayOf(n),wp=weekPlanOf(Analytics.isoOfNum(m)),d=n-m;
   return !!(wp&&d>=wp.from&&wp.days[d]&&wp.days[d].bw);
 }
-function careGearAnswer(st){
-  var todayN=Analytics.dayNum(new Date()),P=careGearApply(Analytics.careGearDays(st.dur,todayN),true),o={ok:true,text:'',note:'',P:P};
-  var has=P.length&&P[0].n===todayN,rest=P.filter(function(x){return x.n!==todayN;});
-  var daysH=careDaysHtml(rest.map(function(x){return x.n;}));
-  if(!P.length){
-    if(st.dur==='nustiu')o.text='<span>De la antrenamentul următor primești variante doar cu corpul, până îmi spui că ai din nou echipamentul.</span>';
-    else{o.ok=false;o.text='<span>'+(st.dur==='azi'?'Azi nu ai un antrenament cu echipament. Alege pentru cât timp.':'În zilele astea nu ai antrenamente cu echipament: nu e nimic de schimbat.')+'</span>';}
-    return o;
-  }
-  if(has){
-    o.text='<span>Azi faci varianta doar cu corpul.</span>'+(rest.length?' <span>La fel</span> '+daysH+'.':'');
-    var l=(exercises[P[0].key]&&exercises[P[0].key].list)||[];
-    o.note='<span>Azi:</span> '+careNamesHtml(l.map(function(x){return x.name;}))+'<br>';
-  }else o.text='<span>Primești variante doar cu corpul</span> '+daysH+'.';
-  if(st.dur==='nustiu')o.text+=' <span>Apoi la fel, până îmi spui că ai din nou echipamentul.</span>';
-  o.note+='<span>Zilele le vezi și le schimbi în Plan, la „Zilele mele”.</span>';
-  return o;
-}
-function careGearHtml(){
-  var st=careSt,a=careGearAnswer(st);
-  var h=careAnswerHtml(a.text,a.note);
-  h+='<div class="rb-lab"><span>Pentru cât timp</span></div>'+careChips(CARE_DUR_LBL,st.dur,'dur',2);
-  return h+(a.ok?'<button class="rb-primary c" style="margin-top:14px" onclick="careSayGear()">Așa fac</button>':'')+'<button class="rb-textbtn" onclick="tellBack()">Înapoi</button>';
-}
-function careSayGear(){
-  var st=careSt;if(!st||!careGearAnswer(st).ok)return;
-  var old=careStored().filter(function(x){return x.kind==='echip';})[0];
-  var snap=planRemember();
-  if(old)careGearRevert(old);
-  var e=Analytics.careNew({kind:'echip',dur:st.dur},new Date(),Date.now());
-  var ch=careGearApply(Analytics.careGearDays(st.dur,Analytics.dayNum(new Date())));
-  e.days=ch.map(function(x){return x.iso;});e.wk=thisMondayIso();
-  careUpsert(e);
-  careSt=null;closeAziSheet(true);
-  if(ch.length)planSay('<span>Fără echipament:</span> '+careDaysHtml(ch.map(function(x){return x.n;}))+' <span>'+(ch.length===1?'e pe varianta doar cu corpul.':'sunt pe varianta doar cu corpul.')+'</span>',snap);
-  refreshAfterDayPlan();
-  if(ch.length){careCutToday(true);renderToday();}
-  if(sessionOpen)showTab('azi');
-  showToast(ch.length?'Țin minte. Primești variante doar cu corpul.':'Țin minte. De la antrenamentul următor, variante doar cu corpul.',null,true);
-}
 function careSheetRender(){
   var st=careSt;if(!st)return;
   var mc=document.querySelector('#aziSheet .modal-content'),open=document.getElementById('aziSheet').classList.contains('show'),y=mc&&open?mc.scrollTop:0;
   if(st.sheet==='pain')careSheetOpen(st.kind==='lovit'?'Unde te-ai lovit?':'Unde te doare?',carePainHtml());
-  else if(st.sheet==='racit')careSheetOpen('Sunt răcit sau bolnav',careColdHtml());
-  else careSheetOpen('Nu am echipamentul',careGearHtml());
+  else careSheetOpen('Sunt răcit sau bolnav',careColdHtml());
   if(mc)mc.scrollTop=y;
 }
 // „Ți-a trecut?": ce ține minte antrenorul, cu „A trecut" / „Încă nu" / „Mai am ceva de spus"
@@ -5444,6 +5426,7 @@ function aziMemItems(c){
     else b=careSubHtml(e,true)+' · <span>vezi în Plan</span>';
     out.push({a:careWho(e),b:b,f:'openCare(\''+e.id+'\')'});
   });
+  if(!c.dateOverride&&!c.dayOverride&&(busyAny()||busyNext()))out.push({a:'Program schimbat',b:busyRowSub(),f:'busySheet()'});
   var picked=dayModePicked();
   if(picked&&isTrainingExDay(c.sch.exDay))out.push({a:'Felul zilei',b:'ales de tine: '+({normal:'normal',mentii:'la fel ca data trecută',usor:'ușor',pauza:'pauză'}[picked]),f:picked==='normal'?'openDayModeSheet()':'openCare(\'zi\')'});
   if(tellShortNames().length)out.push({a:'Puțin timp azi',b:'doar exercițiile principale',f:'openCare(\'timp\')'});
@@ -5493,12 +5476,12 @@ function aziCardHtml(c){
   var an=currentWorkoutDate||currentWorkoutDay!==null?null:anulFresh();if(an)return anulCardHtml(an); // o dată pe an, până îl deschizi sau spui „Nu acum”
   if(ptDayNow()||ptOnly())return aziCoachCardHtml(false); // cu instructorul, antrenorul nu propune nimic despre program
   if(absCardOn())return aziCoachCardHtml(false); // v242: în ziua în care revii nu vin alte propuneri
-  var deloadSuggest=coachTipsOn()&&!absRested()?checkAutoDeloadSuggest():null,h='';
+  var deloadSuggest=coachTipsOn()&&!absRested()&&!busyAny()?checkAutoDeloadSuggest():null,h='';
   if(deloadSuggest){
     h='<div class="note"><strong>Corpul cere o pauză.</strong> Stai pe loc la '+deloadSuggest.stagnant+' exerciții de bază'+deloadWhyTxt(deloadSuggest)+'. O săptămână ușoară acum înseamnă progres mai rapid după.';
     return h+'<div class="btn-row note-btns"><button class="btn btn-acc" onclick="acceptManualDeload()">Da, o săptămână ușoară</button><button class="btn btn-ghost" onclick="dismissDeloadSuggest()">Nu acum</button></div></div>';
   }
-  var fatigueSuggest=coachTipsOn()?checkFatigueDeload():null;
+  var fatigueSuggest=coachTipsOn()&&!busyAny()?checkFatigueDeload():null;
   if(fatigueSuggest){
     h='<div class="note"><strong>'+(fatigueSuggest.count===3?'A treia zi ușoară sau de pauză în două săptămâni.':fatigueSuggest.count+' zile ușoare sau de pauză în două săptămâni.')+'</strong> Corpul n-a apucat să se odihnească. O săptămână ușoară acum te ajută mai mult decât încă o zi făcută cu forța.';
     return h+'<div class="btn-row note-btns"><button class="btn btn-acc" onclick="acceptManualDeload()">Da, o săptămână ușoară</button><button class="btn btn-ghost" onclick="dismissDeloadSuggest()">Nu acum</button></div></div>';
@@ -10846,7 +10829,7 @@ function stagDismissed(name){try{var m=JSON.parse(localStorage.getItem('stag_dis
 function stagnantStarCount(){return uniqueStars().filter(function(s){var ls=longStagFor(s.name);return ls&&ls.stagnant;}).length;}
 function stagCandidate(){
   if(isManualDeload()||getProgramWeek()>=8)return null;
-  if(busyNow()||busyEnded(42))return null; // v225: n-a crescut fiindcă așa a ales, nu fiindcă stă pe loc
+  if(busyAny()||busyEnded(42))return null; // v225: n-a crescut fiindcă așa a ales, nu fiindcă stă pe loc
   var dk=schedule[getEffectiveDayIdx()].exDay,list=(exercises[dk]&&exercises[dk].list)||[];
   for(var i=0;i<list.length;i++){
     var e=list[i];if(!e.star||e.rangeUntil||stagDismissed(e.name)||skipData[e.name]!==undefined)continue;
@@ -11010,7 +10993,7 @@ function absInfo(){
   return _absC.v;
 }
 function absNow(){
-  if(_recOtherDay||currentWorkoutDate||careColdOn()||ptDayNow()||ptOnly()||busyNow())return null;
+  if(_recOtherDay||currentWorkoutDate||careColdOn()||ptDayNow()||ptOnly()||(busyAny()&&busyMode(busyAny())!=='full'))return null;
   return absInfo().now;
 }
 // Cartonașele: după antrenamentul de azi, absența s-a încheiat și celelalte propuneri pot veni din nou (absRested: fără săptămâna ușoară,
@@ -11204,6 +11187,7 @@ function aziCoachCardHtml(deloadShown){
   var ab=absCardOn();if(ab)return absCardHtml(ab)||(rd?randDueCardHtml(rd):'');
   var mc=missedCandidate();if(mc)return missedCardHtml(mc);
   if(rd)return randDueCardHtml(rd);
+  if(busyAny())return ''; // v243: cât programul omului e schimbat, antrenorul nu mai propune altă schimbare
   if(!deloadShown&&!currentWorkoutDate&&currentWorkoutDay===null){var c=stagCandidate();if(c)return stagCardHtml(c);}
   var pf=ppFixCandidate();if(pf)return ppFixCardHtml(pf);
   if(!currentWorkoutDate&&currentWorkoutDay===null){
@@ -11313,7 +11297,7 @@ function randProgHtml(){
 // ═══ v176: VARIANTA DE 30 DE MINUTE, PROPUSĂ LA TIMP (Analytics.shortPlanDue: două săptămâni încheiate sub trei sferturi din plan) ═══
 function formLs(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
 function shortCandidate(){
-  if(busyNow()||busyNext())return null;
+  if(busyAny()||busyNext())return null;
   return Analytics.shortPlanDue({weeks:weekStreakInfo().weeks,time:workoutTime(),dismissedUntil:formLs('short_dismiss'),ref:new Date()});
 }
 function shortCardHtml(c){
@@ -13160,7 +13144,7 @@ function planMainHtml(){
   var dsum=planDaysHtml(tdays);
   if(!only)h+=planRow('planOpenZile()','Zilele mele',tp?'<span>schimbate până</span> '+planUntilHtml(tp.until)+': '+dsum:'<span>'+n+' pe săptămână</span>: '+dsum);
   if(!only)h+=planRow('planTimeSheet()','Timp pe antrenament',min?'<span>cam '+roCount(min,'minut','minute')+'</span>'+(workoutTime()===30?', <span>doar exercițiile principale</span>':'')+(ssSetting()?', <span>cu superseturi</span>':''):'programul întreg');
-  if(!only)h+=planRow('busySheet()','Perioadă aglomerată',busyRowSub());
+  if(!only)h+=planRow('busySheet()','Mi s-a schimbat programul',busyRowSub());
   h+=planRow('planGearSheet()','Echipament',gearRowTxt(p));
   if(!only&&isCustomProgram&&dpProfileReady()){var lm=myLimits(p);h+=planRow('planLimitsSheet()','Ce nu poți face',lm.length?lm.map(function(k){return '<span>'+LIMIT_LC[k]+'</span>';}).join(', '):'nimic notat');}
   var wk=planWorkouts(),ne=0;wk.forEach(function(k){ne+=exercises[k].list.length;});
@@ -14215,7 +14199,7 @@ function planDropFuturePlans(){
   var plans=planPlansCopy(),mon=thisMondayIso();
   Object.keys(plans).forEach(function(k){if(k>=mon)delete plans[k];});
   saveWeekPlans(plans);
-  if(busyNow()||busyNext())localStorage.removeItem('busy_plan'); // programul nou pornește întreg
+  if(busyAny()||busyNext())localStorage.removeItem('busy_plan'); // programul nou pornește întreg
 }
 function planZileSaveAll(){
   var z=planSt.zile,ai=planAllInfo(z.stAll);
@@ -14240,76 +14224,200 @@ function planRegenDays(count,sel,bw,goal){
   planSay((goal?'<span>Obiectiv nou: '+planLc(planGoalLbl(goal))+'.</span> ':'')+'<span>Plan refăcut pe '+roCount(count,'zi','zile')+' pe săptămână. Ce ai notat până acum rămâne.</span>'+lost,snap);
   planReload();
 }
-// ═══ v225 — PERIOADĂ AGLOMERATĂ (ownerul, 23 dec 2026: „Toate șase, pe rând”) ═══
-// 2, 4 sau 8 săptămâni cu două antrenamente scurte de tot corpul, cu aceleași greutăți. Săptămânile sunt săptămâni schimbate
-// obișnuite (`week_plans`, cu `hold` și `busy:1`; Analytics.busyPlan), deci programul așteaptă și fiecare se poate schimba din „Zilele
-// mele”; `busy_plan` = {from, until} spune doar cât ține: nicio creștere (Coach.busyAdjustRec), fraza de pe Azi, fără „pe loc”.
+// ═══ v225, v243 — „MI S-A SCHIMBAT PROGRAMUL” (ownerul, 26 dec 2026: „Da, toate cinci, pe rând”) ═══
+// Un singur loc pentru o deplasare, o lună încărcată sau zile fără echipament: spui o dată de când până când, câte antrenamente poți
+// și ce ai la îndemână; planul se potrivește și revine singur. Înlocuiește „Perioadă aglomerată” (v225) și „Nu am echipamentul” (v146).
+// Săptămânile sunt săptămâni schimbate obișnuite (`week_plans`, cu `busy:1`; Analytics.changePlan), deci fiecare se poate schimba din
+// „Zilele mele”; `busy_plan` = {from, until, mode:'full'|'none' (lipsă = două scurte), kit:'bw'|'g'} spune cât ține și ce fel e.
+var BUSY_SUB='pleci, ai mult de lucru sau n-ai echipamentul',CH_KIT={bw:'doar cu corpul',g:'doar cu gantere'};
 var _bsRaw=null,_bsObj=null;
 function busyGet(){var raw=formLs('busy_plan');if(raw!==_bsRaw){_bsRaw=raw;try{_bsObj=JSON.parse(raw||'null');}catch(e){_bsObj=null;}}return _bsObj;}
 function busyIso(){return currentWorkoutDate||todayISO();}
-function busyNow(){return Analytics.busyAt(busyGet(),busyIso());}
-// pornită, dar de lunea viitoare
+function busyMode(b){return b&&(b.mode==='full'||b.mode==='none')?b.mode:'short';}
+// orice schimbare care ține azi / doar cele două antrenamente scurte (nimic nu crește, Coach.busyAdjustRec)
+function busyAny(){return Analytics.busyAt(busyGet(),busyIso());}
+function busyNow(){var b=busyAny();return b&&busyMode(b)==='short'?b:null;}
+// spusă, dar încă nu a început
 function busyNext(){var b=busyGet();return b&&b.from>todayISO()?b:null;}
 // S-a încheiat de cel mult `days` zile
 function busyEnded(days){var b=busyGet();if(!b||!b.until||b.until>=todayISO())return null;return Analytics.dayNum(new Date())-Analytics.dayNum(parseRoDate(b.until))<=days?b:null;}
-// primul antrenament de după: o dată, fraza spune de unde continui
+// primul antrenament de după: o dată, fraza spune de unde continui (nu și după o schimbare de o zi sau două)
 function busyBack(){
-  var b=currentWorkoutDate?null:busyEnded(6);if(!b)return null;
+  var b=currentWorkoutDate?null:busyEnded(6);if(!b||Analytics.dayNum(b.until)-Analytics.dayNum(b.from)<3)return null;
   return loadStore().rows.some(function(r){return r.type==='antrenament'&&isRIRRelevant(r.exercise)&&r.date!==today()&&isoOfDate(parseRoDate(r.date))>b.until;})?null:b;
 }
-function busyWhy(){return {text:'Perioadă aglomerată: aceleași greutăți și repetări ca data trecută. Așa îți păstrezi forța cu puține antrenamente; crești din nou când revii la planul întreg.'};}
-var _bsW=2;
-function busyCalc(w){
-  var mon=thisMondayIso(),log=Analytics.weekLog(loadStore().rows,parseRoDate(mon)),t=todayIdx(),done=0,today=false,usual=[],bw=[];
-  for(var i=0;i<=t;i++)if(log[i].sets>0){var inf=planDoneInfo(log[i].date);if(inf&&inf.training){done++;if(i===t)today=true;}}
-  regularScheduleFor(mon).forEach(function(x,d){if(isTrainingExDay(x.exDay)){usual.push(d);if(/~bw$/.test(x.exDay))bw.push(d);}});
-  return Analytics.busyPlan({weeks:w,mon:mon,today:t,doneToday:today,done:done,easy:deloadNow(),usual:usual,bw:bw,base:planStOf(weekScheduleRaw(mon)),ts:Date.now()});
+function busyWhy(){return {text:'Două antrenamente scurte pe săptămână: aceleași greutăți și repetări ca data trecută. Așa îți păstrezi forța cu puține antrenamente; crești din nou când revii la planul întreg.'};}
+// fraza de pe Azi cât ține
+function busyLine(b){
+  if(b.kit)return busyMode(b)==='short'?'Antrenament scurt, '+CH_KIT[b.kit]+'.':'Azi lucrezi '+CH_KIT[b.kit]+'.';
+  return 'Antrenament scurt, cu aceleași greutăți ca data trecută.';
+}
+var _ch=null; // ce alegi acum în foaie: {from, until, mode, kit, tell}
+function chIsoPlus(iso,n){return Analytics.isoOfNum(Analytics.dayNum(iso)+n);}
+// Săptămâna de acum: câte antrenamente s-au făcut și din ce zi se mai poate schimba ceva
+function chWeekNow(){
+  var mon=thisMondayIso(),log=Analytics.weekLog(loadStore().rows,parseRoDate(mon)),t=todayIdx(),o={mon:mon,t:t,done:0,first:t};
+  for(var i=0;i<=t;i++)if(log[i].sets>0){var inf=planDoneInfo(log[i].date);if(inf&&inf.training){o.done++;if(i===t)o.first=t+1;}}
+  return o;
+}
+// O săptămână fără schimbarea asta: cum e aranjată (cea de acum își păstrează zilele trecute)
+function chWeek(mon,W){
+  var wp=weekPlanOf(mon),raw=weekScheduleRaw(mon),reg=wp&&wp.busy?regularScheduleFor(mon):raw;
+  return raw.map(function(x,d){
+    x=wp&&wp.busy&&!(mon===W.mon&&d<W.first)?reg[d]:x;
+    if(!isTrainingExDay(x.exDay))return null;
+    var k=Analytics.weekBaseKey(x.exDay);return {k:k.k,bw:k.bw};
+  });
+}
+function chNo(mon,held){
+  var plans=getWeekPlans(),m0=thisMondayIso(),h=heldMondays().filter(function(k){return !(k>=m0&&plans[k]&&plans[k].busy);});
+  return Analytics.cyclePos(cycleAnchor(),h.concat(held||[]),parseRoDate(mon)).week;
+}
+function chCalc(c){
+  var W=chWeekNow(),wp=weekPlanOf(W.mon);
+  var r=Analytics.changePlan({from:c.from,until:c.until,mode:c.mode,kit:c.mode==='none'?null:c.kit,mon:W.mon,first:W.first,done:W.done,easy:deloadNow(),curFrom:wp?wp.from:null,
+    week:function(m){return chWeek(m,W);},no:chNo,ts:Date.now()});
+  r.week=chNo(chIsoPlus(r.until,1),r.held);return r;
+}
+// Până când ține o durată aleasă dintr-o atingere: săptămânile se termină duminica; de vineri încolo, zilele rămase vin pe deasupra
+function chUntil(from,weeks){var n=Analytics.dayNum(from),d=Analytics.weekdayOf(n);return Analytics.isoOfNum(n-d+7*(weeks+(d<4?0:1))-1);}
+function chStart(){
+  var W=chWeekNow(),f=chIsoPlus(W.mon,W.first);
+  return (deloadNow()||W.done>=2)?chIsoPlus(W.mon,7):f;
 }
 function busyDayHtml(iso){return planUntilHtml(iso);}
-function busySheet(){aziBusyDraw();}
-function aziBusyDraw(){
-  var b=busyNow()||busyNext(),sh=exercises[Analytics.WEEK_SHORT],h='';
-  if(!sh){openAziSheet('Perioadă aglomerată','<p class="sh-help">Pentru programul tău nu pot face un antrenament scurt.</p>');return;}
-  if(!b)h+='<p class="sh-help">Când ai multe pe cap, nu trebuie să te oprești. Două antrenamente scurte pe săptămână îți păstrează forța.</p>';
-  h+='<div class="rb-setrow first" style="margin-top:14px"><span>Două antrenamente</span><span>cam '+planShortMin()+' de minute fiecare</span></div>';
-  h+='<div class="rb-setrow"><span>Exercițiile</span><span>'+roCount(sh.list.length,'exercițiu mare','exerciții mari')+', tot corpul</span></div>';
-  h+='<div class="rb-setrow"><span>Greutățile</span><span>rămân cele de acum</span></div>';
-  h+='<div class="rb-setrow"><span>Programul</span><span>te așteaptă la săptămâna '+(b||!deloadNow()?getProgramWeek():1)+'</span></div>';
-  if(b){
-    h+='<p class="rb-pbox rb-pflow" style="margin-top:14px">'+(busyNow()?'':'<span>Pornește</span> '+busyDayHtml(b.from)+'. ')+'<span>Ține până</span> '+busyDayHtml(b.until)+'. <span>Apoi revii singur la planul întreg.</span></p>';
-    h+='<button class="rb-pill" style="margin-top:14px" onclick="busyStop()">'+(busyNow()?'Revin de luni la planul întreg':'Renunț la ea')+'</button>';
+function busySheet(tell){
+  var b=busyAny()||busyNext(),W=chWeekNow();
+  if(b)_ch={from:b.from,until:b.until,mode:busyMode(b),kit:b.kit||null,on:true,tell:!!tell};
+  else if(tell&&W.first===W.t&&isTrainingExDay(schedule[W.t].exDay)&&planBwAllowed())_ch={from:todayISO(),until:todayISO(),mode:'full',kit:'bw',tell:true};
+  else{var f=chStart();_ch={from:f,until:chUntil(f,2),mode:'short',kit:null,tell:!!tell};}
+  chDraw(true);
+}
+// Echipamentul obișnuit e mai mult decât gantere? Altfel „Doar gantere” n-ar schimba nimic
+function chKitOpts(){
+  if(!planBwAllowed())return [];
+  var gan=realWorkKeys().some(function(k){return exercises[k].list.some(function(e){var d=exDbOf(e.name);return isRIRRelevant(e.name)&&d&&!rbGanOk(d);});});
+  return [['','Ca până acum']].concat(gan?[['g','Cu gantere']]:[],[['bw','Doar cu corpul']]);
+}
+function chPills(items,sel,key,cols){
+  return '<div class="rb-chips rb-cg" style="grid-template-columns:repeat('+(cols||items.length)+',minmax(0,1fr))">'+items.map(function(x){var on=x[0]===sel;return '<button class="rb-pill'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="chSet(\''+key+'\',\''+x[0]+'\')">'+x[1]+'</button>';}).join('')+'</div>';
+}
+function chSet(k,v){
+  var c=_ch,min=todayISO();if(!c)return;
+  if(k==='dur'){if(v==='azi')c.from=c.until=min;else{if(c.from===c.until&&c.from===min)c.from=c.mode==='short'?chStart():min;c.until=chUntil(c.from,+v);}}
+  else if(k==='from'||k==='until'){
+    if(!/^\d{4}-\d\d-\d\d$/.test(v||''))return chDraw();
+    if(v<min)v=min;c[k]=v;
+    if(c.until<c.from){if(k==='from')c.until=v;else c.from=v;}
+    if(Analytics.dayNum(c.until)-Analytics.dayNum(c.from)>=Analytics.CHANGE_MAX)c.until=chIsoPlus(c.from,Analytics.CHANGE_MAX-1);
+  }else c[k]=v||null;
+  chDraw();
+}
+function chEdit(){
+  var c=_ch,W=chWeekNow(),f=chIsoPlus(W.mon,W.first);c.on=false;c.edit=true;
+  if(c.from<f)c.from=f;
+  if(c.until<c.from)c.until=c.from;
+  chDraw(true);
+}
+function chRow(a,b){return '<div class="rb-setrow"><span>'+a+'</span><span>'+b+'</span></div>';}
+// Ce se întâmplă: aceleași rânduri înainte de „Pornesc” și cât ține
+function chRowsHtml(c,r){
+  var h='';
+  if(c.mode==='none')h+=chRow('Antrenamentele','pauză');
+  else if(c.mode==='short'){
+    h+=chRow('Antrenamentele',r.days.length?planDaysHtml(r.days):roCount(r.n,'antrenament scurt','antrenamente scurte'));
+    h+=chRow('Durata','cam '+planShortMin()+' de minute, tot corpul');
+  }else h+=chRow('Antrenamentele',c.from===c.until?'cel obișnuit':'în zilele tale');
+  if(c.mode!=='none'&&c.kit)h+=chRow('Exercițiile',CH_KIT[c.kit]);
+  else if(c.mode==='short')h+=chRow(planFaraKg()?'Repetările':'Greutățile','rămân cele de acum');
+  if(r.held.length||c.on)h+=chRow('Programul','te așteaptă la săptămâna '+(c.on?chNo(chIsoPlus(c.until,1),planHeld()):r.week));
+  return h;
+}
+function chSayHtml(c){
+  var n=Analytics.dayNum(c.until)-Analytics.dayNum(c.from)+1;
+  if(c.mode==='none')return '<p class="sh-help">'+(n>28?'După vreo patru săptămâni fără antrenament începi să pierzi din forță. Dacă poți, alege două antrenamente scurte: așa o păstrezi.':'O pauză de câteva săptămâni nu strică: forța rămâne aproape întreagă. Dacă poți totuși, două antrenamente scurte sunt mai bune.')+'</p>';
+  return c.mode==='short'?'<details class="ss-more"><summary>De ce ajunge</summary><p class="rb-pnote">Forța se câștigă greu, dar se păstrează ușor: chiar și cu un antrenament pe săptămână rămâne până la 32 de săptămâni, dacă greutățile rămân aceleași. După 60 de ani e nevoie de două, cu 2–3 seturi la fiecare exercițiu (Spiering 2021). De aceea sunt două.</p></details>':'';
+}
+function chDraw(top){
+  var c=_ch,h='',mc=document.querySelector('#aziSheet .modal-content'),y=mc&&!top?mc.scrollTop:0,r;
+  if(!c)return;
+  if(c.on){
+    var now=busyAny(),late=c.mode==='short'&&now&&c.until>chIsoPlus(thisMondayIso(),6);
+    r=chLive(c);
+    h+='<p class="rb-pbox rb-pflow" style="margin-top:14px">'+(now?'':'<span>Pornește</span> '+busyDayHtml(c.from)+'. ')+(c.from===c.until?'<span>Ține doar o zi.</span>':'<span>Ține până</span> '+busyDayHtml(c.until)+'.')+' <span>Apoi revii singur la planul întreg.</span></p>'+chRowsHtml(c,r);
+    h+='<div class="rb-chact"><button class="rb-pill" onclick="chEdit()">Schimb ceva</button><button class="rb-pill" onclick="busyStop()">'+(late?'Revin de luni la planul întreg':now?'Revin la planul întreg':'Renunț la ea')+'</button></div>'+(c.mode==='short'?chSayHtml(c):'');
   }else{
-    var c=busyCalc(_bsW);
-    h+='<div class="rb-lab"><span>Pentru cât timp</span></div><div class="rb-bsw">'+Analytics.BUSY_WEEKS.map(function(n){return '<button class="rb-pill'+(n===_bsW?' on':'')+'" aria-pressed="'+(n===_bsW)+'" onclick="_bsW='+n+';aziBusyDraw()"><span>'+n+' săptămâni</span></button>';}).join('')+'</div>';
-    h+='<p class="rb-pnote"><span>'+(c.now?(Object.keys(c.plans).length>_bsW?'Începe acum, cu zilele rămase, și ține până':'Începe acum și ține până'):'Începe de luni și ține până')+'</span> '+busyDayHtml(c.until)+'. <span>De obicei</span> '+planDaysHtml(c.days)+'.</p>';
-    h+='<button class="rb-primary c" style="margin-top:14px" onclick="busyStart()">Pornesc</button>';
+    var min=todayISO(),kits=chKitOpts(),one=min===c.from&&min===c.until,short=!!exercises[Analytics.WEEK_SHORT],W=chWeekNow(),durs=[['1','O săptămână'],['2','2 săptămâni'],['4','4 săptămâni']],sel='';
+    if(W.first===W.t&&isTrainingExDay(schedule[W.t].exDay))durs.unshift(['azi','Doar azi']);
+    if(one)sel='azi';else ['1','2','4'].forEach(function(w){if(chUntil(c.from,+w)===c.until)sel=w;});
+    r=chCalc(c);
+    h+='<p class="sh-help">Îmi spui o singură dată. Eu potrivesc planul, apoi totul revine singur.</p>';
+    h+='<div class="rb-lab"><span>Cât ține</span></div>'+chPills(durs,sel,'dur',durs.length===4?2:3);
+    h+='<div class="rb-chd"><label><span>De pe</span><input type="date" value="'+c.from+'" min="'+min+'" onchange="chSet(\'from\',this.value)"></label><label><span>Până pe</span><input type="date" value="'+c.until+'" min="'+c.from+'" onchange="chSet(\'until\',this.value)"></label></div>';
+    h+='<div class="rb-lab"><span>Câte antrenamente poți</span></div>'+chPills([['full','Ca până acum']].concat(short?[['short',one?'Unul scurt':'Două scurte']]:[],[['none','Niciunul']]),c.mode,'mode');
+    if(kits.length&&c.mode!=='none')h+='<div class="rb-lab"><span>Ce ai la îndemână</span></div>'+chPills(kits,c.kit||'','kit');
+    if(r.ch){
+      h+='<div class="rb-lab"><span>Cum rămâne planul</span></div>'+(r.from>c.from&&r.from>min?chRow('Pornește',busyDayHtml(r.from)):'')+chRowsHtml(c,r)+chRow('Planul întreg revine',busyDayHtml(chIsoPlus(c.until,1)));
+      h+='<button class="rb-primary c" style="margin-top:16px" onclick="busyStart()">'+(c.edit?'Păstrez':'Pornesc')+'</button>'+chSayHtml(c);
+    }else h+='<p class="sh-help" style="margin-top:16px">'+(c.mode==='full'&&!c.kit?(kits.length?'Alege ce se schimbă: câte antrenamente poți sau ce ai la îndemână.':'Alege câte antrenamente poți.'):'În zilele astea planul e deja așa: nu e nimic de schimbat.')+'</p>';
   }
-  h+='<details class="ss-more"><summary>De ce ajunge</summary><p class="rb-pnote">Forța se câștigă greu, dar se păstrează ușor: chiar și cu un antrenament pe săptămână rămâne până la 32 de săptămâni, dacă greutățile rămân aceleași. După 60 de ani e nevoie de două, cu 2–3 seturi la fiecare exercițiu (Spiering 2021). De aceea sunt două.</p></details>';
-  openAziSheet('Perioadă aglomerată',h);
-  if(!b)document.getElementById('aziSheet').classList.add('noact');
+  if(c.tell)h+='<button class="rb-textbtn" onclick="tellBack()">Înapoi</button>';
+  openAziSheet('Mi s-a schimbat programul',h);
+  if(!c.on)document.getElementById('aziSheet').classList.add('noact');
+  if(mc)mc.scrollTop=y;
+}
+// Zilele unei perioade pornite, citite din săptămânile schimbate (omul le poate muta din „Zilele mele”)
+function chLive(c){
+  var m=Analytics.dayNum(c.from),days=[],n=0;m=Analytics.mondayOf(m);
+  for(;m<=Analytics.dayNum(c.until);m+=7){
+    var a=[];weekScheduleRaw(Analytics.isoOfNum(m)).forEach(function(x,d){var i=Analytics.isoOfNum(m+d);if(i>=c.from&&i<=c.until&&isTrainingExDay(x.exDay)){n++;a.push(d);}});
+    if(a.length>days.length)days=a;
+  }
+  return {days:days,n:n,held:[]};
+}
+// Scoate din planuri perioada de acum: săptămânile viitoare pleacă, iar cea de acum își păstrează doar zilele trecute
+function chStrip(plans){
+  var W=chWeekNow(),old=plans[W.mon];
+  Object.keys(plans).forEach(function(k){if(k>W.mon&&plans[k].busy)delete plans[k];});
+  if(!old||!old.busy)return;
+  var days=chWeek(W.mon,W),reg=regularScheduleFor(W.mon),same=days.every(function(x,d){return (Analytics.weekDayKey(x)||'')===(isTrainingExDay(reg[d].exDay)?reg[d].exDay:'');});
+  if(same)delete plans[W.mon];
+  else plans[W.mon]={st:days.map(function(x){return x?(x.bw===true?2:1):0;}),days:days,from:old.from,hold:!W.done&&!days.some(function(x,d){return x&&d>=W.first&&x.k!==Analytics.WEEK_SHORT;}),ts:Date.now()};
+}
+function chAfter(msg,snap,toast){
+  closeAziSheet(true);planSt.week=null;
+  planAfterDays(msg,snap,toast);
+  careCutToday(true);renderToday();
+  if(sessionOpen)showTab('azi');
 }
 function busyStart(){
-  var c=busyCalc(_bsW),plans=planPlansCopy(),mon=thisMondayIso(),snap=planRemember();
-  Object.keys(plans).forEach(function(k){if(k>mon)delete plans[k];});
-  Object.keys(c.plans).forEach(function(k){plans[k]=c.plans[k];});
+  var c=_ch;if(!c)return;
+  var r=chCalc(c),plans=planPlansCopy(),snap=planRemember();if(!r.ch)return;
+  // „Nu am echipamentul”, spus înainte de v243: schimbarea de acum îi ia locul
+  careStored().filter(function(e){return e.kind==='echip';}).forEach(function(e){if(careGearRevert(e)){plans=planPlansCopy();r=chCalc(c);}careRemove(e.id);});
+  chStrip(plans);
+  Object.keys(r.plans).forEach(function(k){plans[k]=r.plans[k];});
   saveWeekPlans(plans);
-  localStorage.setItem('busy_plan',JSON.stringify({from:c.from,until:c.until}));
-  closeAziSheet(true);planSt.week=null;
-  planAfterDays('Perioadă aglomerată: două antrenamente scurte pe săptămână, până pe '+isoToRo(c.until).slice(0,5)+'. Apoi revii singur la planul întreg.',snap);
+  var b={from:r.from,until:c.until};if(c.mode!=='short')b.mode=c.mode;if(c.kit&&c.mode!=='none')b.kit=c.kit;
+  localStorage.setItem('busy_plan',JSON.stringify(b));
+  var u=isoToRo(c.until).slice(0,5),t=c.mode==='none'?'Pauză':c.mode==='short'?'Antrenamente scurte'+(b.kit?', '+CH_KIT[b.kit]:''):'Antrenamente '+CH_KIT[b.kit];
+  chAfter('<span>'+t+(c.from===c.until?(c.from===todayISO()?', doar azi':', doar pe '+u):r.from>todayISO()?', din '+isoToRo(r.from).slice(0,5)+' până pe '+u:', până pe '+u)+'.</span> <span>Apoi revii singur la planul întreg.</span>',snap,c.tell?'Am potrivit planul.':'');
 }
-// Săptămâna de acum rămâne scurtă (ce e făcut e făcut); cele viitoare revin la planul întreg
+// Două antrenamente scurte: săptămâna de acum rămâne scurtă. Restul se întorc imediat, cu zilele rămase
 function busyStop(){
-  var b=busyGet(),on=busyNow(),plans=planPlansCopy(),mon=thisMondayIso(),snap=planRemember();
-  Object.keys(plans).forEach(function(k){if(plans[k].busy&&(on?k>mon:k>=mon))delete plans[k];});
+  var b=busyGet(),on=busyAny(),W=chWeekNow(),plans=planPlansCopy(),sun=chIsoPlus(W.mon,6),snap=planRemember();
+  var late=on&&busyMode(b)==='short'&&b.until>sun,end;
+  if(late){Object.keys(plans).forEach(function(k){if(plans[k].busy&&k>W.mon)delete plans[k];});end=sun;}
+  else{chStrip(plans);end=chIsoPlus(W.mon,W.first-1);}
   saveWeekPlans(plans);
-  if(on){var d=parseRoDate(mon);d.setDate(d.getDate()+6);localStorage.setItem('busy_plan',JSON.stringify({from:b.from,until:isoOfDate(d)}));}
+  if(on&&end>=b.from)localStorage.setItem('busy_plan',JSON.stringify(Object.assign({},b,{until:end})));
   else localStorage.removeItem('busy_plan');
-  closeAziSheet(true);
-  planAfterDays(on?'De luni revii la planul întreg. Săptămâna asta rămâne scurtă.':'Săptămânile sunt din nou ca de obicei.',snap);
+  chAfter(late?'De luni revii la planul întreg. Săptămâna asta rămâne scurtă.':on?'Ai revenit la planul întreg.':'Săptămânile sunt din nou ca de obicei.',snap,_ch&&_ch.tell?'Am potrivit planul.':'');
 }
 function busyRowSub(){
-  var b=busyNow()||busyNext();
-  return b?'<span>'+(busyNow()?'două antrenamente scurte, până':'începe de luni și ține până')+'</span> '+busyDayHtml(b.until):'două antrenamente scurte, cât ai multe pe cap';
+  var b=busyAny()||busyNext();if(!b)return BUSY_SUB;
+  var m=busyMode(b),t=m==='none'?'pauză':m==='short'?'antrenamente scurte'+(b.kit?', '+CH_KIT[b.kit]:''):CH_KIT[b.kit];
+  return '<span>'+t+(b.from===b.until?'':', până')+'</span> '+(b.from===b.until?(b.from===todayISO()?'<span>doar azi</span>':busyDayHtml(b.from)):busyDayHtml(b.until));
 }
 // ── Timp pe antrenament ──
 function planTimeSheet(){
@@ -14331,7 +14439,9 @@ function planWeekNote(mon,w){
   var wp=weekPlanOf(mon);if(!wp)return '';
   var n=0,sh=0;wp.days.forEach(function(x,d){if(x&&d>=wp.from){n++;if(x.k===Analytics.WEEK_SHORT)sh++;}});
   var t;
-  if(wp.busy&&wp.hold)t='Perioadă aglomerată: antrenamente scurte, de tot corpul, cu aceleași greutăți.';
+  var kd=wp.busy?wp.days.filter(function(x){return x&&x.k!==Analytics.WEEK_SHORT&&x.bw;})[0]:null;
+  if(wp.busy&&sh)t='Antrenamente scurte, de tot corpul, cu aceleași greutăți.'+(wp.hold?' Săptămâna '+w+' o reiei după aceea.':'');
+  else if(kd)t='Antrenamente '+CH_KIT[kd.bw==='g'?'g':'bw']+'.'+(wp.hold?' Săptămâna '+w+' o reiei după aceea.':'');
   else if(wp.hold)t=n?'Săptămână scurtă, cu antrenamente de tot corpul. Săptămâna '+w+' o reiei după aceea.':'Săptămână de pauză. Săptămâna '+w+' o reiei după aceea.';
   else t=sh?'Săptămână schimbată de tine. Un antrenament e scurt, de tot corpul.':'Săptămână schimbată de tine.';
   return '<p class="rb-pnote" style="padding:0 0 8px">'+faraKg(t,planFaraKg())+'</p>';

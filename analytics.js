@@ -1306,8 +1306,10 @@ function arrangeWeek(o){
     hold:realTaken===0&&full===0,shortLast:shorts>0&&lastDay>=0&&days[lastDay].k===WEEK_SHORT};
 }
 // Cheia din program a unei zile așezate: „luni", „luni~bw", „~scurt", „~scurt~bw"
-function weekDayKey(x){return x?String(x.k)+(x.bw?'~bw':''):null;}
-function weekBaseKey(key){key=String(key||'');var b=key.replace(/~bw$/,'');return {k:b,bw:b!==key,sh:b===WEEK_SHORT};}
+// bw: true = varianta doar cu corpul (~bw), 'g' = varianta doar cu gantere (~gan, v243)
+var KIT_BW={bw:true,g:'g'};
+function weekDayKey(x){return x?String(x.k)+(x.bw==='g'?'~gan':x.bw?'~bw':''):null;}
+function weekBaseKey(key){key=String(key||'');var b=key.replace(/~(bw|gan)$/,'');return {k:b,bw:/~gan$/.test(key)?'g':b!==key,sh:b===WEEK_SHORT};}
 // O săptămână schimbată, așa cum e păstrată: {st:[7], days:[7 × null|{k,bw}], from, hold}; keys = antrenamentele care există acum
 function weekPlanValid(wp,keys){
   if(!wp||!wp.st||!wp.days||wp.st.length!==7||wp.days.length!==7)return false;
@@ -1321,10 +1323,12 @@ function weekPlanValid(wp,keys){
   }
   return true;
 }
-// ═══ v225: PERIOADĂ AGLOMERATĂ. 2, 4 sau 8 săptămâni cu două antrenamente scurte de tot corpul (WEEK_SHORT) în locul planului:
-// aceleași greutăți, nicio creștere, programul de 8 săptămâni stă pe loc (`hold`). Forța se ține până la 32 de săptămâni cu puține
-// seturi, dacă greutatea rămâne; după 60 de ani, cu două zile și 2–3 seturi (Spiering 2021): de aici două zile a câte 3 seturi.
-var BUSY_WEEKS=[2,4,8],BUSY_PER_WEEK=2;
+// ═══ v225, v243: „MI S-A SCHIMBAT PROGRAMUL”. Omul spune o dată de când până când, câte antrenamente poate și ce are la îndemână:
+//   'short' = două antrenamente scurte de tot corpul (WEEK_SHORT) pe săptămână, cu aceleași greutăți, nicio creștere. Forța se ține
+//   până la 32 de săptămâni cu puține seturi, dacă greutatea rămâne; după 60 de ani, cu două zile și 2–3 seturi (Spiering 2021):
+//   de aici două zile a câte 3 seturi. 'full' = zilele lui, cu alt echipament (kit). 'none' = pauză.
+// O săptămână fără niciun antrenament întreg, cu echipamentul lui, nu se numără din cele 8 (`hold`).
+var BUSY_PER_WEEK=2,CHANGE_MAX=56;
 // Zilele: `need` din zilele obișnuite de la `from` încolo, cât mai depărtate una de alta (ca mușchii să se refacă); întâi cele mai devreme
 function busyDays(usual,from,need){
   var c=(usual||[]).filter(function(d){return d>=from;}).sort(function(a,b){return a-b;}),i,j,best=null,g,bg=-1;
@@ -1337,24 +1341,35 @@ function busyDays(usual,from,need){
   if(a>6)return [];
   return a+3<=6?[a,a+3]:(a+2<=6?[a,a+2]:(best||[a]));
 }
-// o: {weeks, mon: lunea de acum 'aaaa-ll-zz', today: 0–6, doneToday, done: antrenamente făcute deja săptămâna asta, easy: e săptămâna
-// ușoară, usual: [zilele obișnuite], bw: [zilele fără echipament], base: [starea de acum pe zile, 0/1/2]}
-// → {from, until, days: [zilele unei săptămâni obișnuite din perioadă], now: începe săptămâna asta, plans: {luni: săptămâna schimbată}}
-function busyPlan(o){
-  var n=BUSY_WEEKS.indexOf(o.weeks)>=0?o.weeks:2,m0=dayNum(o.mon),bw=o.bw||[],plans={};
-  var first=Math.min(7,(o.today||0)+(o.doneToday?1:0)),need=BUSY_PER_WEEK-(o.done||0);
-  var nowDays=(!o.easy&&need>0&&first<7)?busyDays(o.usual,first,need):[],now=nowDays.length>0;
-  function put(k,days,from,hold){
-    var st=[0,0,0,0,0,0,0],d=[null,null,null,null,null,null,null],i;
-    for(i=0;i<from;i++)st[i]=(o.base&&o.base[i])||0;
-    days.forEach(function(x){var b=bw.indexOf(x)>=0;st[x]=b?2:1;d[x]={k:WEEK_SHORT,bw:b};});
-    plans[isoOfNum(m0+7*k)]={st:st,days:d,from:from,hold:hold,busy:1,ts:o.ts||0};
+// o: {from, until (ISO, cu ambele zile), mode:'short'|'full'|'none', kit: null | 'bw' doar corpul | 'g' doar gantere, mon: lunea de acum,
+// first: prima zi (0–6) care se mai poate schimba săptămâna asta (7 = niciuna), done: antrenamente făcute săptămâna asta, easy: e
+// săptămâna ușoară, week(luni) → [7 × null | {k, bw}] = cum arată săptămâna fără schimbare, no(luni, [luni care nu se numără]) →
+// numărul ei în ciclu, curFrom: de unde era deja schimbată săptămâna asta}. → {from, until, plans: {luni: săptămâna schimbată}, days: [zilele unei săptămâni întregi], n: câte
+// antrenamente rămân în perioadă, ch: câte zile se schimbă, held: [lunile care nu se numără]}
+function changePlan(o){
+  var m0=dayNum(o.mon),u=dayNum(o.until),f=Math.max(dayNum(o.from),m0+o.first),out={from:isoOfNum(f),until:o.until,plans:{},days:[],n:0,ch:0,held:[]};
+  if(u<f)return out;
+  if(o.mode==='short'&&f<m0+7&&(o.easy||(o.done||0)>=BUSY_PER_WEEK)){f=m0+7;out.from=isoOfNum(f);if(u<f)return out;} // săptămâna ușoară se termină întâi
+  for(var m=mondayOf(f);m<=u;m+=7){
+    var cur=m===m0,mon=isoOfNum(m),was=o.week(mon),a=Math.max(f-m,0),b=Math.min(u-m,6),days=was.slice(),i,ch=0;
+    if(o.mode==='short'){
+      var usual=[],out1=cur?(o.done||0):0;
+      was.forEach(function(x,d){if(!x)return;if(d>=a&&d<=b)usual.push(d);else if(d>b||(cur&&d>=o.first)||!cur)out1++;});
+      for(i=a;i<=b;i++)days[i]=null;
+      // o săptămână prinsă doar în parte nu primește zile noi: doar din cele obișnuite
+      busyDays(usual,a,BUSY_PER_WEEK-out1).filter(function(d){return d<=b&&(b===6||usual.indexOf(d)>=0);}).forEach(function(d){days[d]={k:WEEK_SHORT,bw:o.kit?KIT_BW[o.kit]:(was[d]?was[d].bw:false)};});
+    }else for(i=a;i<=b;i++){if(o.mode==='none')days[i]=null;else if(days[i]&&o.kit)days[i]={k:days[i].k,bw:days[i].bw===true?true:KIT_BW[o.kit]};}
+    for(i=a;i<=b;i++){if(days[i])out.n++;if(weekDayKey(days[i])!==weekDayKey(was[i]))ch++;}
+    if(a===0&&b===6)out.days=out.days.length?out.days:days.map(function(x,d){return x?d:-1;}).filter(function(d){return d>=0;});
+    if(!ch)continue;
+    out.ch+=ch;
+var whole=(cur&&o.done>0)||days.some(function(x,d){return x&&x.k!==WEEK_SHORT&&weekDayKey(x)===weekDayKey(was[d])&&(!cur||d>=o.first);});
+    // săptămâna ușoară rămâne în numărătoare și făcută altfel: și pauza, și variantele mai simple țin loc de ea
+    var hold=!whole&&(o.mode==='short'||o.no(mon,out.held)!==8);
+    if(hold)out.held.push(mon);
+    out.plans[mon]={st:days.map(function(x){return x?(x.bw===true?2:1):0;}),days:days,from:cur?Math.min(a,o.curFrom==null?7:o.curFrom):0,hold:hold,busy:1,ts:o.ts||0};
   }
-  // de vineri încolo, zilele rămase vin pe deasupra săptămânilor alese
-  if(now)put(0,nowDays,first,!(o.done>0));
-  var s=now&&(o.today||0)<4?0:1,week=busyDays(o.usual,0,BUSY_PER_WEEK);
-  for(var k=1;k<s+n;k++)put(k,week,0,true);
-  return {from:isoOfNum(m0+(now?first:7)),until:isoOfNum(m0+7*(s+n)-1),days:week,now:now,plans:plans};
+  return out;
 }
 // {from, until} dacă perioada ține la data dată (ISO), altfel null
 function busyAt(b,iso){return b&&typeof b==='object'&&/^\d{4}-\d\d-\d\d$/.test(b.from||'')&&/^\d{4}-\d\d-\d\d$/.test(b.until||'')&&b.from<=iso&&iso<=b.until?b:null;}
@@ -2790,7 +2805,7 @@ var API={
   navyBF:navyBF,bodyCompTable:bodyCompTable,
   weightTrend:weightTrend,pullPush:pullPush,
   PLAN_UNDO_HOURS:PLAN_UNDO_HOURS,planSnapshot:planSnapshot,planUndoValid:planUndoValid,planRestoreOps:planRestoreOps,planMinutes:planMinutes,weekLog:weekLog,weekMoves:weekMoves,
-  WEEK_SHORT:WEEK_SHORT,BUSY_WEEKS:BUSY_WEEKS,busyDays:busyDays,busyPlan:busyPlan,busyAt:busyAt,arrangeWeek:arrangeWeek,weekDayKey:weekDayKey,weekBaseKey:weekBaseKey,weekPlanValid:weekPlanValid,shortWorkout:shortWorkout,trimWorkout:trimWorkout,supersetPairs:supersetPairs,supersetBlock:supersetBlock,supersetSaved:supersetSaved,supersetRest:supersetRest,supersetOrder:supersetOrder,
+  WEEK_SHORT:WEEK_SHORT,CHANGE_MAX:CHANGE_MAX,busyDays:busyDays,changePlan:changePlan,busyAt:busyAt,arrangeWeek:arrangeWeek,weekDayKey:weekDayKey,weekBaseKey:weekBaseKey,weekPlanValid:weekPlanValid,shortWorkout:shortWorkout,trimWorkout:trimWorkout,supersetPairs:supersetPairs,supersetBlock:supersetBlock,supersetSaved:supersetSaved,supersetRest:supersetRest,supersetOrder:supersetOrder,
   bodyweightList:bodyweightList,bwRankOf:bwRankOf,waitWeeks:waitWeeks,waitFrom:waitFrom,waitBack:waitBack,cyclePos:cyclePos,cycleMonday:cycleMonday,
   CARE_DURS:CARE_DURS,CARE_SINCE:CARE_SINCE,isoOfNum:isoOfNum,painLvl5:painLvl5,painFromLvl5:painFromLvl5,careIsPain:careIsPain,careId:careId,careValid:careValid,
   careClean:careClean,careNew:careNew,careEndNum:careEndNum,careGearDays:careGearDays,careGearExtend:careGearExtend,careDue:careDue,careDefer:careDefer,

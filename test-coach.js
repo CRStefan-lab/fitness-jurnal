@@ -538,8 +538,8 @@ console.log('▸ Revii la nivelul recent (v199)');
   console.log('\n▸ v225 — Perioadă aglomerată: nimic nu crește, nimic nu scade');
   var L={reps:10,kg:20};['add_rep','add_kg','over_top','harder','add_set'].forEach(function(a){var r=C.busyAdjustRec({action:a,last:L,target:'x'});eq(r.action+'|'+r.target,'hold|20 kg × 10 rep',a+' → pe loc');});
   ['start','deload','below_min','catch_up'].forEach(function(a){var r={action:a,last:L};eq(C.busyAdjustRec(r)===r,true,a+' rămâne');});eq(C.busyAdjustRec(null),null,'nimic');
-  eq(/Perioadă aglomerată/.test(C.busyAdjustRec({action:'add_kg',last:L}).tip),true,'motivul lui, nu „Ai ales să rămâi aici”');
-  var x=C.busyAdjustAcc({type:'at_max',lastStr:'12×8',targetStr:'8 rep × 10 kg'});eq(x.type+'|'+x.targetStr+'|'+x.why,'hold|12 rep × 8 kg|perioadă aglomerată, rămâi la fel','accesoriu');
+  eq(/Două antrenamente scurte/.test(C.busyAdjustRec({action:'add_kg',last:L}).tip),true,'motivul lui, nu „Ai ales să rămâi aici”');
+  var x=C.busyAdjustAcc({type:'at_max',lastStr:'12×8',targetStr:'8 rep × 10 kg'});eq(x.type+'|'+x.targetStr+'|'+x.why,'hold|12 rep × 8 kg|antrenament scurt, rămâi la fel','accesoriu');
   var d={type:'deload'};eq(C.busyAdjustAcc(d)===d,true,'săptămâna ușoară rămâne');
 })();
 
