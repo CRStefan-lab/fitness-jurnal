@@ -52,7 +52,7 @@ var TYPES={js:'application/javascript',html:'text/html; charset=utf-8',json:'app
     var en=!!o.lang,n=en?'en-':'',p=await open(o),yes=en?'Keep it':'E bine așa',back=en?'I changed my mind':'M-am răzgândit';
     assert(await box(p)===null,'fără nicio schimbare, niciun cartonaș');
     await set(p,'recomp');var b=await box(p);await shot(p,n+'1-cartonas');
-    assert(b&&(en?/Goes away by itself on Sunday at 06:12\./.test(b.t)&&!/[ăâîșț]/.test(b.t):/Dispare singur duminică, la 06:12\./.test(b.t)),'termenul: duminică, la 06:12',b);
+    assert(b&&(en?/change your mind until Sunday at 06:12\. Then this message goes away and the plan stays\./.test(b.t)&&!/[ăâîșț]/.test(b.t):/Te poți răzgândi până duminică, la 06:12\. Apoi mesajul dispare, iar planul rămâne\./.test(b.t)),'termenul: duminică, la 06:12',b);
     assert(b&&b.btn.length===2&&b.btn[0].t===back&&b.btn[1].t===yes,'două răspunsuri',b);
     assert(b&&b.btn.every(function(x){return x.h>=44;})&&b.btn[0].y===b.btn[1].y&&b.over<=0,'butoanele pe un rând, ușor de atins, nimic în afara ecranului',b);
     await tap(p,yes);await shot(p,n+'2-inchis');

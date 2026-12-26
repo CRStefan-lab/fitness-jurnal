@@ -40,7 +40,7 @@ var RO=/[ăâîșț]/i;
   async function tap(page,root,t){var ok=await page.evaluate(function(a){var b=[].slice.call(document.querySelectorAll(a[0]+' button')).filter(function(x){return x.offsetParent&&!x.disabled&&x.innerText.replace(/\s+/g,' ').indexOf(a[1])>=0;})[0];if(b)b.click();return !!b;},[root,t]);assert(ok,'butonul „'+t+'”');await page.waitForTimeout(60);}
   async function reload(page,fn,arg){await Promise.all([page.waitForNavigation(),page.evaluate(fn,arg)]);await ready(page);}
   var state=function(page){return page.evaluate(function(){var o={g:nutGoal(),n:{},ex:{},lim:myLimits(),sw:getSwaps(),why:swapWhyGet(),undo:!!localStorage.getItem('plan_undo')};planWorkouts().forEach(function(k){o.ex[k]=exercises[k].list.map(function(e){return e.name+' '+e.sets;});});var a=Motor.audit(coverDays().map(coverEx),nutGoal(),coverExp());Motor.MUSCLES.forEach(function(m){o.n[m]=a.muscles[m].sets;});o.min=planMin();return o;});};
-  var over=function(page,sel){return page.evaluate(function(s){var o=[],W=innerWidth;[].forEach.call(document.querySelectorAll(s+' *'),function(e){if(e.ownerSVGElement)return;var r=e.getBoundingClientRect();if(r.width&&r.right>W+1)o.push(e.className+':'+e.textContent.slice(0,30));});return o.slice(0,3);},sel);};
+  var over=function(page,sel){return page.evaluate(function(s){var o=[],W=innerWidth;[].forEach.call(document.querySelectorAll(s+' *'),function(e){if(e instanceof SVGElement)return;var r=e.getBoundingClientRect();if(r.width&&r.right>W+1)o.push(e.className+':'+e.textContent.slice(0,30));});return o.slice(0,3);},sel);};
   var p,r,t,a,b;
 
   // 1. Obiectivul reface planul; sănătate și scădere în greutate au același plan
@@ -66,15 +66,15 @@ var RO=/[ăâîșț]/i;
     await p.evaluate(function(){showTab('program');planGo('ex');planCoverSheet();});t=await sheet(p);
     assert(en?/I aim for about 6 sets/.test(t)&&!RO.test(t):/țintesc cam 6 seturi/.test(t),L+': foaia',t);
     assert(!(await over(p,'#aziSheet')).length,L+': încape',await over(p,'#aziSheet'));
-    assert((t.match(en?/on target|covered|trained|only helps/g:/la țintă|destul|lucrat|doar ca ajutor/g)||[]).length>=8,L+': verdict la fiecare mușchi',t);
+    assert((t.match(en?/\d+ sets?|no sets/g:/\d+ seturi?|\d+ set\b|niciun set/g)||[]).length>=8,L+': verdict la fiecare mușchi',t);
     await shot(p,L+'-acopera');
     // scot exercițiul pentru spatele coapsei: întâi „Eu l-aș păstra”, apoi abaterea și „Pun la loc”
     r=await p.evaluate(function(){var o=null;planWorkouts().forEach(function(k){exercises[k].list.forEach(function(e){var b=exDbOf(e.name);if(!o&&b.pattern==='hinge')o=[k,encKey(e.name),e.name];});});return o;});
     await p.evaluate(function(r){closeAziSheet();planOutSheet(r[0],r[1]);},r);t=await sheet(p);
-    assert(en?/I would keep it/.test(t)&&/Under 4, results come slowly/.test(t)&&!RO.test(t):/Eu l-aș păstra/.test(t)&&/spatele coapsei rămâne (cu \d set|fără niciun set)/.test(t),L+': ce pierzi dacă îl scoți',t);
+    assert(en?/I would keep it/.test(t)&&/Under 4, results come more slowly/.test(t)&&!RO.test(t):/Eu l-aș păstra/.test(t)&&/spatele coapsei rămâne (cu \d set|fără niciun set)/.test(t),L+': ce pierzi dacă îl scoți',t);
     await reload(p,function(r){planOutDo(r[0],r[1]);},r);
     t=await p.evaluate(function(){return document.querySelector('#prog-content .rb-prows').innerText.replace(/\s+/g,' ');});assert(en?/after your changes, the back of the thigh/.test(t):/după schimbările tale, spatele coapsei/.test(t),L+': rândul spune abaterea',t);
-    await p.evaluate(function(){planCoverSheet();});t=await sheet(p);assert(en?/After your changes/.test(t)&&/Put it back/.test(t)&&!RO.test(t):/După schimbările tale, spatele coapsei a rămas/.test(t)&&/Pun la loc/.test(t),L+': abaterea, cu reparația ei',t);
+    await p.evaluate(function(){planCoverSheet();});t=await sheet(p);assert(en?/After your changes/.test(t)&&/Put it back/.test(t)&&!RO.test(t):/După schimbările tale, spatele coapsei rămâne/.test(t)&&/Pun la loc/.test(t),L+': abaterea, cu reparația ei',t);
     await shot(p,L+'-abatere');
     await Promise.all([p.waitForNavigation(),tap(p,'#aziSheet',en?'Put it back':'Pun la loc')]);await ready(p);
     assert(await p.evaluate(function(){return !planGap()&&!planEditsCount();}),L+': reparat');
@@ -90,7 +90,7 @@ var RO=/[ăâîșț]/i;
     await tap(p,'#aziSheet',en?'Swap it for another':'Îl schimb cu altul');t=await sheet(p);
     assert(en?!RO.test(t)&&/It hurts when I do it/.test(t):/Mă doare când îl fac/.test(t)&&/Nu-mi place/.test(t),L+': motivele',t);await shot(p,L+'-dece');
     await tap(p,'#aziSheet',en?"I don't like it":'Nu-mi place');t=await sheet(p);
-    assert(en?/I would keep it/.test(t)&&!RO.test(t):/Eu l-aș păstra/.test(t)&&/nu pierzi nimic din plan/.test(t),L+': „nu-mi place” → ce cred eu și o variantă',t);await shot(p,L+'-nuplace');
+    assert(en?/I would keep it/.test(t)&&!RO.test(t):/Eu l-aș păstra/.test(t)&&/Dacă tot nu vrei, ăsta e cel mai apropiat/.test(t),L+': „nu-mi place” → ce cred eu și o variantă',t);await shot(p,L+'-nuplace');
     assert(await p.evaluate(function(){return document.querySelectorAll('#aziSheet .rb-opt').length===1&&document.querySelectorAll('#aziSheet .rb-primary').length===1;}),L+': o singură variantă, un singur buton plin');
     await p.evaluate(function(){aziSheetDismiss();});
     for(var w of en?["I don't have the equipment",'too hard','I run out of time']:['N-am cu ce','E prea greu','Nu apuc']){await tap(p,'#aziSheet',w);t=await sheet(p);assert(t.length>60&&(!en||!RO.test(t)),L+': '+w,t);await shot(p,L+'-'+w.slice(0,8));await p.evaluate(function(){aziSheetDismiss();});}
@@ -101,7 +101,7 @@ var RO=/[ăâîșț]/i;
     await p.evaluate(function(){document.querySelector('#aziSheet .rb-opt').click();});
     await Promise.all([p.waitForNavigation(),tap(p,'#aziSheet',en?'Put it in':'Îl pun în loc')]);await ready(p);
     a=await state(p);assert(Object.keys(a.why).length&&a.why[Object.keys(a.why)[0]].w==='doare',L+': motivul ținut minte',a.why);
-    await p.evaluate(function(){planEditsSheet();});t=await sheet(p);assert(en?/because it hurts/.test(t)&&!RO.test(t):/fiindcă te doare/.test(t)&&/Revin la planul antrenorului/.test(t),L+': „Schimbările mele” spune de ce',t);await shot(p,L+'-schimbari');
+    await p.evaluate(function(){planEditsSheet();});t=await sheet(p);assert(en?/because it hurts/.test(t)&&!RO.test(t):/fiindcă te doare/.test(t)&&!/Revin la planul antrenorului/.test(t),L+': „Schimbările mele” spune de ce',t);await shot(p,L+'-schimbari');
     await reload(p,function(){planEditsClear();});b=await state(p);assert(JSON.stringify(a.sw)===JSON.stringify(b.sw),L+': ce nu poți rămâne schimbat',b.sw);
     assert(!p.errs.length,L+': fără erori',p.errs);await p.context().close();
   }
@@ -114,7 +114,7 @@ var RO=/[ăâîșț]/i;
     await p.evaluate(function(){obLimit('genunchi');});t=await ob(p);assert(en?/Next/.test(t):/Mai departe/.test(t),L+': bifat → Mai departe',t);
     await p.evaluate(function(){obNext();obBack();});t=await ob(p);assert(en?/anything you can't do/.test(t):/nu poți face/.test(t),L+': Înapoi duce la întrebare',t);
     await p.evaluate(function(){obNext();obNext();obSet('time',0);});await p.waitForTimeout(80);t=await ob(p);await shot(p,L+'-plan');
-    assert(en?/Every big muscle/.test(t)&&!RO.test(t):/Fiecare mușchi mare/.test(t),L+': „Planul tău” spune ce acoperă',t);
+    assert(en?/Your whole body gets enough work|a good start/.test(t)&&!RO.test(t):/Tot corpul e lucrat destul|E un început bun/.test(t),L+': „Planul tău” spune ce acoperă',t);
     assert(!(await over(p,'#onboarding')).length,L+': încape',await over(p,'#onboarding'));
     await reload(p,function(){obDone();});r=await state(p);
     var ids=await p.evaluate(function(){var o=[];planWorkouts().forEach(function(k){exercises[k].list.forEach(function(e){o.push(exDbOf(e.name).id);});});return o;});
@@ -128,7 +128,44 @@ var RO=/[ăâîșț]/i;
 
   // 6. Două zile și 30 de minute: spus cinstit; programul adus la zi are motivele noi
   p=await open({nou:1});await p.evaluate(function(){obNext();obSet('goal','masa');obSet('gear','bodyweight');obNext();obSet('exp','incepator');obNext();obSt.days=[1,0,0,1,0,0,0];obSt.dt=1;obNext();obSet('time',30);});t=await ob(p);
-  assert(/În timpul ăsta nu încape tot/.test(t),'două zile scurte la masă: spune ce nu încape',t);await p.context().close();
+  assert(/E un început bun\. Mai puțin lucrat rămâne/.test(t),'două zile scurte la masă: spune ce nu încape',t);await p.context().close();
+
+  // 7. „E prea greu”: niciodată ceva mai greu; „Încerc mai ușor” chiar coboară ținta
+  p=await open({prof:{experience:'incepator',equipment:'gym',home:undefined}});
+  r=await p.evaluate(function(){var bad=[];planWorkouts().forEach(function(k){exercises[k].list.forEach(function(e){var o=swapOptions(e.name,k,99,1);if(!o)return;var a=planSwapBest(o,'greu','',k,e.name);if(a&&(a.risky||(a.level||1)>1||(o.cur.level===1&&!o.cur.risky&&ProgramGenerator.stepDown(o.cur.id).indexOf(a.id)<0)))bad.push(e.name+' → '+a.name);
+    ['cum','timp','place'].forEach(function(w){var q=planSwapBest(o,w,'',k,e.name);if(q&&q.risky)bad.push(w+': '+q.name);});});});return bad;});
+  assert(!r.length,'„E prea greu” și celelalte motive nu propun nimic mai greu sau riscant',r);
+  r=await p.evaluate(function(){var k=planWorkouts()[0],e=exercises[k].list.filter(function(x){return !ProgramGenerator.noKg(exDbOf(x.name));})[0];
+    var d=function(n){var t=new Date(Date.now()-n*864e5);return ('0'+t.getDate()).slice(-2)+'.'+('0'+(t.getMonth()+1)).slice(-2)+'.'+t.getFullYear();},st=loadStore();
+    [[21,20,12],[7,12,10]].forEach(function(q){[1,2,3].forEach(function(s){st.rows.push({date:d(q[0]),day:'LUNI',type:'antrenament',exercise:e.name,set:s,reps:q[2],kg:q[1],note:'',ts:Date.now()-q[0]*864e5});});});saveStore(st);
+    var was=Coach.recentBest(exRows(e.name),e.name,today());planEasier(encKey(e.name));return [was&&was.kg,catchSkipOf(e.name)===(was&&was.date),document.querySelector('#aziSheet').classList.contains('show')];});
+  assert(r[0]===20&&r[1]&&!r[2],'„Încerc mai ușor”: antrenorul nu mai revine la cifrele de dinainte',r);
+  assert(!p.errs.length,'fără erori',p.errs);await p.context().close();
+
+  // 8. Exercițiul care doare iese din orice plan refăcut și se poate pune la loc; înlocuirile rămân la schimbarea echipamentului
+  p=await open({prof:{experience:'intermediar',equipment:'gym',goal:'masa'}});
+  r=await p.evaluate(function(){var o=null;planWorkouts().forEach(function(k){exercises[k].list.forEach(function(e){var b=exDbOf(e.name);if(!o&&b.pattern==='push_h')o=[k,encKey(e.name),e.name,b.id];});});return o;});
+  await p.evaluate(function(r){showTab('program');planExSheet(r[0],r[1],0);_swW='doare';planSwapPick(r[0],r[1],'doare','umar');},r);
+  await p.evaluate(function(){document.querySelector('#aziSheet .rb-opt').click();});
+  await Promise.all([p.waitForNavigation(),tap(p,'#aziSheet','Îl pun în loc')]);await ready(p);
+  assert(await p.evaluate(function(id){return myAvoid().indexOf(id)>=0;},r[3]),'exercițiul care doare e ținut minte');
+  for(var g of ['fit','slabit','masa']){await reload(p,function(g){planSetGoal(g);},g);
+    assert(await p.evaluate(function(id){return !planWorkouts().some(function(k){return exercises[k].list.some(function(e){return exDbOf(e.name).id===id;});});},r[3]),g+': exercițiul care doare nu se întoarce în plan');}
+  await p.evaluate(function(){planLimitsSheet();});t=await sheet(p);assert(/te doare când îl faci/.test(t),'îl găsești la „Ce nu poți face”',t);
+  await p.evaluate(function(id){planAvoidTog(id);},r[3]);await reload(p,function(){planLimitsSave();});
+  assert(await p.evaluate(function(){return !myAvoid().length;}),'„te doare” se poate lua înapoi');
+  assert(!p.errs.length,'fără erori',p.errs);await p.context().close();
+
+  // 9. La masă musculară „prea puțin” începe de la pragul obiectivului; peste 60 de ani, întrebat la început
+  p=await open({prof:{experience:'intermediar',equipment:'gym',goal:'masa'}});
+  r=await p.evaluate(function(){var o=[];planWorkouts().forEach(function(k){exercises[k].list.forEach(function(e){var c=coverLoss(k,e.name,null);if(c.m)o.push([k,encKey(e.name),c.m,c.n]);});});return o.filter(function(x){return x[3]>=4;})[0]||null;});
+  if(r){await p.evaluate(function(r){showTab('program');planOutSheet(r[0],r[1]);},r);t=await sheet(p);assert(/Eu l-aș păstra/.test(t)&&/Sub 7, rezultatele/.test(t),'masă: pragul e 7, nu 4',t);
+    await reload(p,function(r){planOutDo(r[0],r[1]);},r);await p.evaluate(function(){planCheckSheet();});t=await sheet(p);assert(!/E bun așa/.test(t),'„Verifică-mi planul” nu spune „e bun” când un mușchi a rămas sub prag',t);}
+  assert(!p.errs.length,'fără erori',p.errs);await p.context().close();
+  p=await open({nou:1});await p.evaluate(function(){obNext();obSet('goal','fit');obSet('gear','bodyweight');obNext();obSet('exp','incepator');});await tap(p,'#onboarding','Am peste 60 de ani');
+  await p.evaluate(function(){obNext();obNext();obSet('time',0);});await reload(p,function(){obDone();});
+  r=await p.evaluate(function(){var q=getProfile();return [q.age,q.over60,nutBodyOk(),JSON.stringify(JSON.parse(localStorage.getItem('custom_program')).morningRoutines).indexOf('morn_echilibru')>=0,planWorkouts().some(function(k){return exercises[k].list.some(function(e){return exDbOf(e.name).id==='bw_squat_scaun';});})];});
+  assert(r[0]===65&&r[1]===1&&!r[2]&&r[3]&&r[4],'peste 60: echilibru dimineața și ridicări de pe scaun; vârsta exactă o spune la Nutriție',r);await p.context().close();
 
   await browser.close();
   console.log('\n'+pass+' trec, '+fail+' FAIL');process.exit(fail?1:0);

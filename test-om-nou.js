@@ -123,7 +123,7 @@ var PROF={sex:'F',age:40,height:168,weight:70,experience:'incepator',equipment:'
   assert(!nu.length,'lucrurile din casă sunt scrise',nu);
   // v231: la cele cu echipament, doar unde numele chiar cere scaunul; atunci fișa spune și greutatea, și scaunul;
   // din v233 și ușa de care se prind banda sau chingile
-  nu=DB.filter(function(x){var ancora=/^(elastic|chingi)$/.test(x.equipment[0])&&(x.casa||[]).join()==='usa';return x.equipment.length&&!ancora&&!!x.casa!==/scaun/i.test(x.name);}).map(function(x){return x.name;});assert(!nu.length,'cu echipament: lucrul din casă apare doar dacă e în nume',nu);
+  nu=DB.filter(function(x){var ancora=/^(elastic|chingi)$/.test(x.equipment[0])&&(x.casa||[]).join()==='usa';return x.equipment.length&&!ancora&&!!x.casa!==/scaun|^Box squat/i.test(x.name);}).map(function(x){return x.name;});assert(!nu.length,'cu echipament: lucrul din casă apare doar dacă e în nume',nu);
   p=await open({gear:G,tips:1,cyc:'2026-12-07'});t=await p.evaluate(function(){var d=document.createElement('div');return ['Ramat cu kettlebell, cu mâna pe scaun','Ramat cu o ganteră, cu mâna pe scaun'].map(function(n){d.innerHTML=exEqTxt(exDbOf(n));return d.textContent;});});
   assert(/^Un kettlebell\. Din casă: .*scaun solid\.$/.test(t[0])&&/^Gantere\. Din casă: .*scaun solid\.$/.test(t[1]),'fișa spune și greutatea, și scaunul',t);await p.context().close();
 

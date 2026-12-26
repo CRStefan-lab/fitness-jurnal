@@ -1949,6 +1949,7 @@ function startProfile(ans,old){
     emphasis:old.emphasis==='glute'?'glute':'echilibrat',morningRoutine:old.morningRoutine!==false
   };
   if(home){out.home=home;if(ans.kbMin>0&&home.indexOf('kettlebell')>=0)out.kbMin=ans.kbMin;}
+  if(!ok&&ans.over60){out.over60=1;out.age=65;} // a bifat „Am peste 60 de ani”; vârsta exactă o spune la Nutriție
   if(Array.isArray(ans.limits)&&ans.limits.length)out.limits=ans.limits.slice();
   return out;
 }

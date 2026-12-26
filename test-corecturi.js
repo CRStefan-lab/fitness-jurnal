@@ -147,7 +147,7 @@ function rowsFor(p,days,now,weeks,reps){
     await page.evaluate(function(){planSt.swapAll=false;planExSheet('joi',encodeURIComponent('Ramat gantere sprijinit pe bancă înclinată'),1);});
     var sh=await txt(page,'#aziSheet');
     assert(sh.indexOf(L('Nu apar aici:','Not shown here:'))>=0&&sh.indexOf(L('Tracțiuni la helcometru (îl ai luni)','(you have it on Monday)'))>=0,'foaia spune ce lipsește și în ce zi e',sh.slice(-500));
-    assert(sh.indexOf(L('Un exercițiu stă într-o singură zi pe săptămână, ca antrenorul să-i poată urmări creșterea fără să amestece două ținte.','An exercise sits on a single day of the week, so the coach can track its progress without mixing two targets.'))>=0,'… și de ce',sh.slice(-400));
+    assert(sh.indexOf(L('De obicei un exercițiu stă într-o singură zi pe săptămână, ca să-i pot urmări creșterea.','Usually an exercise stays on one day a week, so I can track its progress.'))>=0,'… și de ce',sh.slice(-400));
     noRo(sh,'foaia cu variante',en);
     await page.evaluate(function(){var n=document.querySelectorAll('#aziSheetBody .rb-pnote');if(n.length)n[n.length-1].scrollIntoView({block:'end'});});
     await shot(page,lang+'-2-variante-nu-apar-aici');
@@ -205,15 +205,16 @@ function rowsFor(p,days,now,weeks,reps){
     var oldRows=rowsFor(pOld,DAYS[4],NOW,7);
     page=await open({prog:pOld,lang:lang,rows:oldRows});
     var azi=await txt(page,'#azi-content');
-    assert(azi.indexOf(L('Planul tău poate fi mai bine împărțit.','Your plan can be better balanced.'))>=0,'Azi: cartonașul propunerii',azi.slice(0,700));
-    assert(azi.replace(/\s+/g,' ').indexOf(L('o singură zi pe săptămână: coapsele, spatele coapsei.','just one day a week: the thighs, the back of the thigh.'))>=0,'… cu mușchii care primesc prea puțin',azi.slice(0,700));
+    assert(azi.indexOf(L('Am o împărțire mai bună pentru planul tău.','I have a better split for your plan.'))>=0,'Azi: cartonașul propunerii',azi.slice(0,700));
+    assert(azi.replace(/\s+/g,' ').indexOf(L('doar o zi pe săptămână: coapsele, spatele coapsei.','just one day a week: the thighs, the back of the thigh.'))>=0,'… cu mușchii care primesc prea puțin',azi.slice(0,700));
     assert(!/stă pe loc de 6 săptămâni|stau pe loc de 6 săptămâni|in place for 6 weeks/.test(azi),'cât e de hotărât programul, cartonașul accesoriilor nu apare',azi.slice(0,500));
     noRo(azi,'ecranul Azi',en);
     await shot(page,lang+'-6-azi-cartonas');
-    await page.evaluate(function(){progUpdOpen();});
+    await page.evaluate(function(){progUpdOpen();});await shot(page,lang+'-7-planul-nou');
+    await page.evaluate(function(){document.querySelectorAll('#aziSheet details').forEach(function(d){d.open=true;});});
     sh=await txt(page,'#aziSheet');
     var one1=sh.replace(/\s+/g,' '),up=one1.toUpperCase();
-    assert(up.indexOf(L('MUȘCHII MARI, PE SĂPTĂMÂNĂ','THE BIG MUSCLES, PER WEEK'))>=0&&one1.indexOf(L('Un antrenament cam 45 de minute cam 35 de minute','One workout about 45 minutes about 35 minutes'))>=0,'foaia: mușchii mari și durata, înainte și după',one1.slice(0,900));
+    assert(up.indexOf(L('ȚI-AM ÎMPĂRȚIT PLANUL MAI BINE.','I HAVE BALANCED YOUR PLAN BETTER.'))>=0&&one1.indexOf(L('Un antrenament 45 de minute 35 de minute','One workout 45 minutes 35 minutes'))>=0,'foaia: mușchii mari și durata, înainte și după',one1.slice(0,900));
     var cmp=await page.evaluate(function(){var o={};document.querySelectorAll('#aziSheet .rb-cmp>div').forEach(function(d){var s=d.querySelectorAll('span');if(s.length>2&&d.querySelector('b'))o[d.querySelector('b').textContent]=d.lastChild.innerText.replace(/\s+/g,' ');});return o;});
     assert(Object.keys(cmp).length===5&&Object.keys(cmp).every(function(k){return /\d/.test(cmp[k])&&(en?/2 days/:/2 zile/).test(cmp[k]);}),'planul nou: fiecare mușchi mare în două zile',cmp);
     assert(up.indexOf(L('LUNI · PARTEA DE SUS A','MONDAY · UPPER A'))>=0&&up.indexOf(L('VINERI · PARTEA DE JOS B','FRIDAY · LOWER B'))>=0,'… și planul întreg, pe zile',one1.slice(600,1600));
@@ -234,7 +235,7 @@ function rowsFor(p,days,now,weeks,reps){
     var keep=await page.evaluate(function(){var p=JSON.parse(localStorage.getItem('custom_program'));return {gen:p.meta.gen||null,marti:p.exercises.marti.list.map(function(e){return e.name;}),dm:localStorage.getItem('prog_update_dismiss'),card:!!progUpdCandidate()};});
     assert(keep.gen===null&&keep.marti.indexOf('Goblet squat')>=0&&!keep.card&&/^2027-01-31$/.test(keep.dm||''),'programul a rămas neschimbat, propunerea e amânată 8 săptămâni',keep);
     azi=await txt(page,'#azi-content');
-    assert(azi.indexOf(L('Planul tău poate fi mai bine împărțit.','Your plan can be better balanced.'))<0,'cartonașul nu mai apare',azi.slice(0,300));
+    assert(azi.indexOf(L('Am o împărțire mai bună pentru planul tău.','I have a better split for your plan.'))<0,'cartonașul nu mai apare',azi.slice(0,300));
 
     // din Plan: rândul propunerii → „Trec pe programul adus la zi” → „M-am răzgândit”
     await page.evaluate(function(){localStorage.removeItem('prog_update_dismiss');showTab('program');planSt.view='main';initProgram();});
@@ -242,7 +243,7 @@ function rowsFor(p,days,now,weeks,reps){
     assert(plan.indexOf(L('Planul nou','The new plan'))>=0&&plan.indexOf(L('făcut după studiile de acum','built on current studies'))>=0,'Plan: rândul „Planul nou”',plan.slice(0,600));
     noRo(plan,'Planul',en);
     await shot(page,lang+'-9-plan-propunere');
-    await page.evaluate(function(){progUpdOpen();});await page.clock.runFor(300);
+    await page.evaluate(function(){progUpdOpen();document.querySelectorAll('#aziSheet details').forEach(function(d){d.open=true;});});await page.clock.runFor(300);
     await page.evaluate(function(){progUpdAccept();});
     await ready(page);
     var aft=await page.evaluate(function(){var p=JSON.parse(localStorage.getItem('custom_program'));return {gen:p.meta.gen,marti:exercises.marti.list.map(function(e){return e.name;}),joi:exercises.joi.list.map(function(e){return e.name;}),vineri:exercises.vineri.list.map(function(e){return e.name;}),card:!!progUpdCandidate(),undo:!!localStorage.getItem('plan_undo'),rows:loadStore().rows.length,tab:curTabName};});
@@ -287,7 +288,7 @@ function rowsFor(p,days,now,weeks,reps){
       var cs=await page.evaluate(function(){var c=progUpdCandidate();return c?{swaps:c.swaps,dropped:c.dropped.map(function(x){return x.orig;}),n:progUpdCount(c.diff),days:c.diff.days.map(function(d){return d.key+':'+d.changes.map(function(x){return x.name+'<'+(x.old||'');}).join(';');})}:null;});
       assert(cs&&cs.swaps['luni|'+first]===alt&&Object.keys(cs.swaps).length===1,'înlocuirea de luni rămâne',cs);
       assert(cs&&cs.dropped.join()==='Ramat gantere sprijinit pe bancă înclinată','cea de vineri nu se mai potrivește',cs&&cs.dropped);
-      await page.evaluate(function(){progUpdOpen();});
+      await page.evaluate(function(){progUpdOpen();document.querySelectorAll('#aziSheet details').forEach(function(d){d.open=true;});});
       sh=await txt(page,'#aziSheet');
       assert(sh.indexOf('Una dintre înlocuirile făcute de tine nu se mai potrivește cu programul nou. Celelalte rămân.')>=0,'foaia spune că una dintre înlocuiri nu se mai potrivește',sh.slice(-700));
       await page.evaluate(function(){progUpdAccept();});
@@ -304,7 +305,7 @@ function rowsFor(p,days,now,weeks,reps){
       (function(){var l=p5.exercises.miercuri.list,i=names(p5,'miercuri').indexOf('Ramat la cablu șezând (seated row)');if(i<0)throw new Error('miercuri: '+names(p5,'miercuri').join(' | '));var e=G.byName('Ramat gantere sprijinit pe bancă înclinată');l[i]={star:l[i].star,name:e.name,sets:l[i].sets,target:l[i].target,exId:e.id,risky:false};})();
       var wp={};wp['2026-11-30']={st:[1,1,1,1,1,0,0],days:[{k:'luni'},{k:'marti'},{k:'miercuri'},{k:'joi'},{k:'vineri'},null,null],ts:1};wp['2026-11-23']={st:[1,1,1,1,1,0,0],days:[{k:'luni'},{k:'marti'},{k:'miercuri'},{k:'joi'},{k:'vineri'},null,null],ts:1};
       page=await open({prog:p5,days:DAYS[5],rows:rowsFor(p5,DAYS[5],NOW,7),extra:{week_plans:JSON.stringify(wp)}});
-      await page.evaluate(function(){progUpdOpen();});
+      await page.evaluate(function(){progUpdOpen();document.querySelectorAll('#aziSheet details').forEach(function(d){d.open=true;});});
       sh=await txt(page,'#aziSheet');
       var one=sh.replace(/\s+/g,' '),upp=one.toUpperCase();
       assert(upp.indexOf('MARȚI · TRAS')>=0&&upp.indexOf('MIERCURI · PICIOARE')>=0&&one.indexOf('Mușchii lor primesc destule seturi de la exercițiile rămase.')>=0,'5 zile: planul nou, pe zile, și ce iese',one.slice(0,1500));
