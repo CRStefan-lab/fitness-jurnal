@@ -1921,5 +1921,16 @@ console.log('▶ v234: ce intră în cele 150 de minute, ce e o zi de antrenamen
   eq(A.sesDay({type:'antrenament',exercise:'Squat'},S),true,'forța da');eq(A.sesDay({type:'antrenament',exercise:'Somn'},S),false,'ce nu e forță nu');eq(A.sesDay(null),false,'rând lipsă');
 })();
 
+console.log('\n── v235: tot istoricul, pentru un AI');
+(function(){
+  function R(d,ex,set,reps,kg,o){var r={type:'antrenament',date:d,exercise:ex,set:set,reps:reps,kg:kg};for(var k in o||{})r[k]=o[k];return r;}
+  var h=A.exportHistory([R('02.01.2027','Goblet squat',2,8,20),R('02.01.2027','Goblet squat',1,9,22.5),R('29.12.2026','Goblet squat',1,8,20,{dl:1}),R('29.12.2026','Goblet squat',2,8,20,{dl:1}),
+    R('30.12.2026','Plank',1,30,''),R('30.12.2026','Plank',2,35,0),R('31.12.2026','Ramat cu banda',1,12,'',{b:2}),{type:'rir',date:'02.01.2027',exercise:'Goblet squat',reps:2},R('aiurea','Plank',1,9,9)]);
+  eq(h.map(function(x){return x.name;}).join(),'Goblet squat,Plank,Ramat cu banda','fiecare exercițiu o dată, în ordinea în care a apărut');
+  eq(h[0].days.map(function(d){return d.date+' '+d.txt+' '+d.tag;}).join(' | '),'29.12.2026 20 kg × 8, 8 dl | 02.01.2027 22,5 kg × 9; 20 kg × 8 ','zilele în ordine, și peste Anul Nou; seturile în ordine, strânse pe greutate');
+  eq(h[1].days.length+' '+h[1].days[0].txt,'1 30, 35','fără greutate: doar cifrele; o dată stricată nu intră');eq(h[2].days[0].txt,'banda 2 × 12','banda elastică');
+  eq(A.exportHistory([R('02.01.2027','Squat',1,8,40,{in:1})])[0].days[0].tag,'in','setul făcut cu instructorul');eq(A.exportHistory([]).length,0,'jurnal gol');
+})();
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);

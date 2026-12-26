@@ -3,8 +3,9 @@
 //   - în Progres, Jurnalul are un singur rând, cu numele lui („Jurnal”), sus, sub cifre: se vede fără derulare pe orice telefon;
 //     eticheta mică „Jurnal” și rândul „Toate antrenamentele” de la capătul paginii nu mai există;
 //   - rândul deschide Jurnalul, iar „Înapoi la Progres” te întoarce;
-//   - Jurnalul se deschide pe săptămână și pe zilele ei: prima zi e pe primul ecran; „Ce ai lucrat”, rezumatul săptămânii și
-//     exportul pentru AI vin după zile, în ordinea asta;
+//   - Jurnalul se deschide pe săptămână și pe zilele ei: prima zi e pe primul ecran; „Ce ai lucrat” și rezumatul săptămânii vin după;
+//   - v235 (ownerul, 26 dec 2026: exportul pentru AI „nu prea se observă, partea de buton nici nu arată”): „Export pentru AI” e un
+//     buton cu chenar, sus în Jurnal, spus și în descrierea Jurnalului din Progres și în Setări; toate deschid aceeași foaie;
 //   - la fel în engleză; fără jurnal (om nou), rândul nu apare (n-ar avea ce arăta).
 //   node test-jurnal-vedere.js        (are nevoie de Playwright cu Chromium)
 var fs=require('fs'),path=require('path');
@@ -71,7 +72,7 @@ var SIZES=[[320,568],[360,640],[360,740],[375,812],[412,915]];
   function jur(){
     var c=document.getElementById('tab-istoric'),top=function(sel){var e=c.querySelector(sel);return e&&e.offsetHeight?Math.round(e.getBoundingClientRect().top+scrollY):null;};
     var st=[].filter.call(c.querySelectorAll('.stitle'),function(e){return e.offsetHeight;}).map(function(e){return e.innerText.trim();});
-    return {shown:c.classList.contains('act')||c.offsetHeight>0,h1:c.querySelector('h1').innerText.trim(),nav:top('.week-nav'),day:top('#hist-content .hist-card'),vol:top('#volumePanel'),ai:top('.ai-panel'),
+    return {shown:c.classList.contains('act')||c.offsetHeight>0,h1:c.querySelector('h1').innerText.trim(),nav:top('.week-nav'),day:top('#hist-content .hist-card'),vol:top('#volumePanel'),ai:top('#jurAiBtn'),
       rez:(function(){var b=[].filter.call(c.querySelectorAll('button'),function(e){return /showWeeklyDigest/.test(e.getAttribute('onclick')||'');})[0];return b?Math.round(b.getBoundingClientRect().top+scrollY):null;})(),titles:st,y:scrollY};
   }
 
@@ -83,7 +84,7 @@ var SIZES=[[320,568],[360,640],[360,740],[375,812],[412,915]];
     assert(p.row&&p.tag==='BUTTON','rândul Jurnalului e un buton',p.tag);
     if(!p.row){await o.ctx.close();continue;}
     assert(p.title===(li?'Journal':'Jurnal'),'rândul poartă numele ecranului pe care îl deschide',p.title);
-    assert(p.sub===(li?'all your workouts · fix a set here':'toate antrenamentele tale · aici corectezi un set'),'dedesubt scrie ce găsești acolo',p.sub);
+    assert(p.sub===(li?'all your workouts · fix a set · export for AI':'toate antrenamentele tale · corectezi un set · export pentru AI'),'dedesubt scrie ce găsești acolo',p.sub);
     assert(p.titlePx>=18,'numele e scris mare (cel puțin 18 px)',p.titlePx);
     assert(p.h>=58,'rândul e înalt cât un buton (cel puțin 58 px)',p.h);
     assert(p.chev===2,'are semnul Jurnalului și săgeata',p.chev);
@@ -105,7 +106,7 @@ var SIZES=[[320,568],[360,640],[360,740],[375,812],[412,915]];
     var j=await page.evaluate(jur);
     assert(j.shown&&j.h1===(li?'Journal':'Jurnal'),'s-a deschis Jurnalul',j.h1);
     assert(j.nav!==null&&j.day!==null&&j.vol!==null&&j.rez!==null&&j.ai!==null,'săptămâna, zilele, „Ce ai lucrat”, rezumatul și exportul sunt toate acolo',j);
-    assert(j.nav<j.day&&j.day<j.vol&&j.vol<j.rez&&j.rez<j.ai,'ordinea: săptămâna, zilele, „Ce ai lucrat”, rezumatul săptămânii, exportul pentru AI',j);
+    assert(j.ai<j.nav&&j.nav<j.day&&j.day<j.vol&&j.vol<j.rez,'ordinea: exportul pentru AI, săptămâna, zilele, „Ce ai lucrat”, rezumatul săptămânii',j);
     assert(j.titles.indexOf(li?'History':'Istoricul')<0,'titlul „Istoricul” nu mai e nevoie (antetul spune deja „Jurnal”)',j.titles);
     for(var k=0;k<SIZES.length;k++){
       await page.setViewportSize({width:SIZES[k][0],height:SIZES[k][1]});await page.waitForTimeout(200);
@@ -114,6 +115,34 @@ var SIZES=[[320,568],[360,640],[360,740],[375,812],[412,915]];
       assert(jz.day!==null&&jz.day+56<=nt2,'pe '+SIZES[k].join('×')+' prima zi a săptămânii e pe primul ecran',{day:jz.day,nav:nt2});
     }
     await page.setViewportSize({width:375,height:812});await page.waitForTimeout(200);
+
+    section(tag+'„Export pentru AI”: butonul, foaia, copierea');
+    await page.evaluate(function(){window.scrollTo(0,0);window._cp='';Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:function(t){window._cp=t;return Promise.resolve();}}});});
+    var XT=li?'Export for AI':'Export pentru AI';
+    var xb=await page.evaluate(function(){var b=document.getElementById('jurAiBtn'),s=getComputedStyle(b);return {tag:b.tagName,t:b.querySelector('b').innerText,px:parseFloat(getComputedStyle(b.querySelector('b')).fontSize),h:b.offsetHeight,bw:parseFloat(s.borderTopWidth),fill:s.borderTopColor===getComputedStyle(b.querySelector('b')).color};});
+    assert(xb.tag==='BUTTON'&&xb.t===XT&&xb.px>=17&&xb.h>=58&&xb.bw>=1&&xb.fill,'arată ca un buton: chenar în culoarea temei, nume mare',xb);
+    for(var q=0;q<SIZES.length;q++){
+      await page.setViewportSize({width:SIZES[q][0],height:SIZES[q][1]});
+      await page.click('#jurAiBtn');await page.waitForTimeout(350);
+      var sh=await page.evaluate(function(){var m=document.querySelector('#aziSheet .modal-content'),b=document.getElementById('aiCopyBtn').getBoundingClientRect(),p=document.getElementById('aiSeeBtn').getBoundingClientRect();return {t:document.getElementById('aziSheetTtl').innerText.trim(),copy:Math.round(b.bottom),see:Math.round(p.bottom),h:innerHeight,over:m.scrollWidth-m.clientWidth,plin:m.querySelectorAll('.rb-primary').length};});
+      assert(sh.t===XT&&sh.copy<=sh.h&&sh.see<=sh.h&&sh.over<=0&&sh.plin===1,'pe '+SIZES[q].join('×')+' foaia arată amândouă butoanele fără derulare',sh);
+      await page.evaluate(function(){closeAziSheet();});await page.waitForTimeout(250);
+    }
+    await page.setViewportSize({width:375,height:812});
+    await page.click('#jurAiBtn');await page.waitForTimeout(300);
+    await page.click('#aiSeeBtn');var bx=await page.evaluate(function(){var b=document.getElementById('exportBox');return {vis:b.offsetHeight>0,t:b.textContent};});
+    assert(bx.vis&&bx.t.length>1000,'„Îl văd înainte” arată textul',bx.t.length);
+    await page.click('#aiSeeBtn');assert(await page.evaluate(function(){return document.getElementById('exportBox').offsetHeight===0;}),'atins iar, îl ascunde');
+    await page.click('#aiCopyBtn');await page.waitForTimeout(200);
+    var cp=await page.evaluate(function(){return {t:_cp,b:document.getElementById('aiCopyBtn').innerText.trim()};});
+    assert(cp.t===bx.t,'se copiază exact textul arătat',[cp.t.length,bx.t.length]);
+    assert(cp.b===(li?'Copied. Now paste it into the AI':'Copiat. Acum îl lipești în AI'),'butonul spune că s-a copiat și ce urmează',cp.b);
+    assert(['03.11.2026','10.11.2026','17.11.2026','24.11.2026','01.12.2026','08.12.2026'].every(function(d,i){return cp.t.indexOf(d+': 22 kg × '+(i?'9, 9, 9, 9':'8, 8, 8, 8'))>0;}),'textul are toate antrenamentele, set cu set, nu doar rezumatul');
+    await page.evaluate(function(){closeAziSheet();});await page.waitForTimeout(250);
+    await page.evaluate(function(){setOpen('main');});await page.waitForTimeout(300);
+    var sr=await page.evaluate(function(){var b=[].filter.call(document.querySelectorAll('#set-content button'),function(e){return e.getAttribute('onclick')==='aiSheet()';});if(b.length===1)b[0].click();return [b.length,b[0]&&b[0].querySelector('span').firstChild.nodeValue,document.getElementById('aziSheet').classList.contains('show')];});
+    assert(sr[0]===1&&sr[1]===XT&&sr[2],'și din Setări, cu același nume, aceeași foaie',sr);
+    await page.evaluate(function(){closeAziSheet();showTab('progres');window.scrollTo(0,120);jurOpen();});await page.waitForTimeout(300);
     await page.click('#tab-istoric .rb-back');await page.waitForTimeout(300);
     var back=await page.evaluate(function(){return {tab:curTabName,y:Math.round(scrollY)};});
     assert(back.tab==='progres'&&Math.abs(back.y-120)<=2,'„Înapoi la Progres” te întoarce unde erai',back);
@@ -125,7 +154,7 @@ var SIZES=[[320,568],[360,640],[360,740],[375,812],[412,915]];
   var e=await open({lang:'ro',empty:true});
   await e.page.evaluate(function(){showTab('progres');});await e.page.waitForTimeout(300);
   var pe=await e.page.evaluate(function(){return {row:!!document.querySelector('#tab-progres .pg-jur'),open:/jurOpen\(\)/.test(document.getElementById('tab-progres').innerHTML)};});
-  assert(!pe.row&&!pe.open,'fără antrenamente, Progres nu arată un Jurnal gol',pe);
+  assert(!pe.row&&!pe.open&&await e.page.evaluate(function(){setOpen('main');return !document.querySelector('#set-content [onclick="aiSheet()"]');}),'fără antrenamente, Progres nu arată un Jurnal gol',pe);
   assert(e.errors.length===0,'fără erori în pagină (om nou)',e.errors);
   await e.ctx.close();
 

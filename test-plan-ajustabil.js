@@ -49,8 +49,9 @@ section('regulile: verificarea');
   var D=info(STD),c=A.planCheck({days:D});
   eq(c.fixes.map(function(f){return f.name+':'+f.why;}),['Sumo squat cu ganteră:same','Fluturări gantere bancă înclinată:many','Deadlift cu bara (când ești pregătit):twice'],'programul standard, fără istoric');
   eq([c.before.sets,c.after.sets,c.after.push,c.after.pull,c.after.legs],[62,53,10,7,15],'seturile');
-  c=A.planCheck({days:D,pain:{'Pullover cu ganteră pe bancă plată':{date:'05.11.2026',lvl:3}}});
+  c=A.planCheck({days:D,pain:{'Pullover cu ganteră pe bancă plată':{date:'05.11.2026',lvl:3,n:2}}});
   eq(c.fixes.slice(-1).map(function(f){return [f.act,f.why,f.soft];}),[['out','pain',true]],'durerea ușoară: spusă, nebifată');
+  eq([[6,1],[6,2]].map(function(x){return A.planCheck({days:D,pain:{'Pullover cu ganteră pe bancă plată':{date:'05.11.2026',lvl:x[0],n:x[1]}}}).fixes.slice(-1)[0].soft;}),[true,false],'notată o singură dată: nebifată; de două ori: bifată');
   c=A.planCheck({days:D,mode:'growth'});eq(c.fixes.map(function(f){return f.why;}),['twice'],'la „Masă musculară” nu scoate doar fiindcă sunt multe');
   c=A.planCheck({days:D,hist:{trained:{luni:5,marti:2},done:{'Împins gantere bancă înclinată':5}}});
   assert(c.fixes.some(function(f){return f.why==='notdone'&&f.dk==='luni';})&&!c.fixes.some(function(f){return f.why==='notdone'&&f.dk==='marti';}),'„nu l-ai mai făcut” doar în ziua făcută de cel puțin trei ori',c.fixes);
@@ -60,7 +61,7 @@ section('regulile: verificarea');
   var worst=9;for(var m=0;m<64;m++){var tr={},dn={};D.forEach(function(d,i){tr[d.dk]=4;d.items.forEach(function(e,j){if((m*7+i*5+j*3)%4)dn[e.name]=1;});});var q=A.planCheck({days:D,hist:{trained:tr,done:dn}});worst=Math.min(worst,q.after.push,q.after.pull,q.after.legs);D.forEach(function(d){worst=Math.min(worst,d.items.length-q.fixes.filter(function(f){return f.dk===d.dk&&f.act==='out';}).length+1);});}
   assert(worst>=4,'paza, pe 64 de istorice',worst);
   var h=A.planHistory([{type:'antrenament',date:'01.12.2026',exercise:'A'},{type:'antrenament',date:'01.12.2026',exercise:'B'},{type:'antrenament',date:'01.01.2026',exercise:'C'},{type:'durere',date:'02.12.2026',exercise:'umar',ex:'A',reps:'5'},{type:'durere',date:'03.12.2026',exercise:'umar',ex:'',reps:'5'}],[{dk:'luni',names:['A','B','C']}],A.dayNum('26.12.2026'),0);
-  eq(h,{hist:{trained:{luni:1},done:{A:1,B:1}},pain:{A:{date:'02.12.2026',lvl:5}}},'istoricul');
+  eq(h,{hist:{trained:{luni:1},done:{A:1,B:1}},pain:{A:{date:'02.12.2026',lvl:5,n:1}}},'istoricul');
 })();
 function done(){console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');process.exit(fail?1:0);}
 if(process.env.ONLY==='reguli')done();
@@ -76,7 +77,7 @@ function hist(){
     var d=new Date(2026,10,23+w*7+K[dk],18,0),ro=String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear(),k=0;
     STD[dk].list.forEach(function(e){if(e.name===DEAD)return;for(var s=1;s<=e.sets;s++)out.push({type:'antrenament',date:ro,day:N[K[dk]],exercise:e.name,set:s,reps:12,kg:10,ts:d.getTime()+k*540000,sts:d.getTime()+(k++)*540000});});
   });
-  out.push({type:'durere',date:'26.11.2026',day:'JOI',exercise:'umar_st',reps:'3',note:'',ex:PULL,ts:1},{type:'durere',date:'11.12.2026',day:'VINERI',exercise:'sold',reps:'6',note:'',ex:ABD,ts:2});
+  out.push({type:'durere',date:'26.11.2026',day:'JOI',exercise:'umar_st',reps:'3',note:'',ex:PULL,ts:1},{type:'durere',date:'11.12.2026',day:'VINERI',exercise:'sold',reps:'6',note:'',ex:ABD,ts:2},{type:'durere',date:'18.12.2026',day:'VINERI',exercise:'sold',reps:'4',note:'',ex:ABD,ts:3});
   return out;
 }
 (async function(){

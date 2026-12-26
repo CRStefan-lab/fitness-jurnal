@@ -958,11 +958,12 @@ var PC_MANY=4,PC_WINDOW=84,PC_PAIN=90;
 // VERIFICAREA PLANULUI. Caută doar ce se poate scoate sau schimba, nu adaugă nimic (vezi „Scopul aplicației”), și nu lasă
 // niciodată împinsul, trasul sau picioarele sub 4 seturi, tras mai puțin decât împins, ori o zi cu mai puțin de trei exerciții.
 // o = {days:[{dk, items:[{name, orig, sets, star, pattern, sub, big, half, risky, own}]}], mode:'health'|'growth',
-//   hist:{trained:{zi: antrenamente în fereastră}, done:{nume: de câte ori}}, pain:{nume: {date, lvl 1–10}}, alt(name, dk) → {id, name} | null}
+//   hist:{trained:{zi: antrenamente în fereastră}, done:{nume: de câte ori}}, pain:{nume: {date, lvl 1–10, n: de câte ori}}, alt(name, dk) → {id, name} | null}
 // own = pus acolo de om (adăugat sau înlocuit): nu spunem „nu l-ai mai făcut” despre el.
 // → {fixes:[{act:'out'|'swap', dk, name, orig, sets, fam, why:'notdone'|'same'|'many'|'twice'|'pain', x: celălalt exercițiu, xdk, n, mus,
 //    date, id, to, soft}], low:[familiile sub 4 seturi], before și after: {ex, sets, push, pull, legs}}
-// soft = durere ușoară (sub 4 din 10): o spunem, dar n-o bifăm noi
+// soft = durere ușoară (sub 4 din 10) sau notată o singură dată: o spunem, dar n-o bifăm noi (ownerul, 26 dec 2026: „asta a fost la
+// un singur exercițiu”)
 function planCheck(o){
   o=o||{};var fixes=[],days=(o.days||[]).map(function(d){return {dk:d.dk,items:d.items.slice()};});
   var health=o.mode!=='growth',hist=o.hist||{trained:{},done:{}},pain=o.pain||{};
@@ -1024,7 +1025,7 @@ function planCheck(o){
   // care lucrează altfel
   days.forEach(function(d){d.items.slice().forEach(function(e){
     var p=pain[e.name];if(!p)return;
-    var more=0,x={date:p.date,soft:p.lvl<4};days.forEach(function(q){q.items.forEach(function(y){if(y!==e&&y.pattern===e.pattern)more++;});});
+    var more=0,x={date:p.date,soft:p.lvl<4||!(p.n>1)};days.forEach(function(q){q.items.forEach(function(y){if(y!==e&&y.pattern===e.pattern)more++;});});
     if(more>=2&&!e.star&&!e.big&&can(d,[e])){
       var r=pp(),q=(e.pattern==='pull'||e.pattern==='spate_post')?e.sets:0;
       if(r.t-q>=r.p||pp0.t<pp0.p){drop(d,e,'pain',x);return;}
@@ -1044,7 +1045,9 @@ function planHistory(rows,days,today,since){
   (rows||[]).forEach(function(r){
     if(!r)return;var n=dayNum(r.date);if(n==null||n>today)return;
     if(r.type==='antrenament'&&today-n<=PC_WINDOW&&!(n<since)){(by[r.date]=by[r.date]||{})[r.exercise]=1;}
-    if(r.type==='durere'&&r.ex&&+r.reps>0&&today-n<=PC_PAIN&&(!pain[r.ex]||dayNum(pain[r.ex].date)<n))pain[r.ex]={date:r.date,lvl:+r.reps};
+    if(r.type==='durere'&&r.ex&&+r.reps>0&&today-n<=PC_PAIN){
+      var p=pain[r.ex]=pain[r.ex]||{date:r.date,lvl:0,n:0};p.n++;p.lvl=Math.max(p.lvl,+r.reps);if(dayNum(p.date)<n)p.date=r.date;
+    }
   });
   Object.keys(by).forEach(function(d){Object.keys(by[d]).forEach(function(e){done[e]=(done[e]||0)+1;});});
   (days||[]).forEach(function(x){trained[x.dk]=Object.keys(by).filter(function(d){return x.names.filter(function(n){return by[d][n];}).length>=2;}).length;});
@@ -2726,6 +2729,31 @@ function copyCheck(o){
 }
 API.CARDIO_KINDS=CARDIO_KINDS;API.CARDIO_HOME=CARDIO_HOME;API.CARDIO_MAIN=CARDIO_MAIN;API.CARDIO_M=CARDIO_M;API.cardioDur=cardioDur;API.cardioAsk=cardioAsk;API.cardioSpec=cardioSpec;API.cardioAny=cardioAny;API.cardioClean=cardioClean;
 API.cardioFields=cardioFields;API.cardioVals=cardioVals;API.cardioList=cardioList;API.cardioNext=cardioNext;API.cardioPace=cardioPace;
+// v235: tot istoricul, pe exerciții, pentru textul dat unui AI. rows = rândurile din jurnal → [{name, days:[{date, txt, tag}]}],
+// exercițiile în ordinea în care au apărut, zilele de la prima la ultima; seturile la rând cu aceeași greutate se strâng:
+// „22 kg × 9, 9, 8; 20 kg × 10”. tag = 'dl' (săptămâna ușoară), 'lt' (zi ușoară), 'rv' (după pauză), 'in' (cu instructorul) sau ''.
+function exportHistory(rows){
+  var by={},names=[];
+  (rows||[]).forEach(function(r){
+    if(r.type!=='antrenament'||!r.exercise)return;
+    var d=parseRo(r.date);if(!d)return;
+    var x=by[r.exercise];if(!x){x=by[r.exercise]={name:r.exercise,first:+d,map:{}};names.push(r.exercise);}
+    x.first=Math.min(x.first,+d);
+    (x.map[r.date]=x.map[r.date]||{date:r.date,n:+d,sets:[]}).sets.push(r);
+  });
+  return names.map(function(n){return by[n];}).sort(function(a,b){return a.first-b.first;}).map(function(x){
+    return {name:x.name,days:Object.keys(x.map).map(function(k){return x.map[k];}).sort(function(a,b){return a.n-b.n;}).map(function(d){
+      var g=[],tag='';
+      d.sets.sort(function(a,b){return a.set-b.set;}).forEach(function(r){
+        var kg=parseFloat(r.kg)||0,l=(r.b?'banda '+r.b:'')+(kg?(r.b?' + ':'')+String(kg).replace('.',',')+' kg':''),p=g[g.length-1];
+        if(p&&p.l===l)p.r.push(r.reps);else g.push({l:l,r:[r.reps]});
+        if(!tag)tag=r.dl?'dl':(r.lt?'lt':(r.rv?'rv':(r.in===1?'in':'')));
+      });
+      return {date:d.date,txt:g.map(function(q){return (q.l?q.l+' × ':'')+q.r.join(', ');}).join('; '),tag:tag};
+    })};
+  });
+}
+API.exportHistory=exportHistory;
 API.textSig=textSig;API.copyRead=copyRead;API.copyCheck=copyCheck;API.COPY_OWN_MISS=COPY_OWN_MISS;
 if(typeof module!=='undefined'&&module.exports){module.exports=API;}
 else{root.Analytics=API;}

@@ -2218,10 +2218,17 @@ body:not(.rz-on) :is(#tab-program,#tab-progres,#tab-nutritie,#tab-setari,#tab-is
 .vol-facts .vol-note{font-size:16px}
 .vol-facts .vol-note b{font-weight:400;color:var(--muted)}
 .jur-rez{margin-top:22px}
-.jur-ai{margin-bottom:16px}
-.jur-ai .rb-lab{border:0}
-.jur-ai .rb-pnote{padding:0 0 12px}
-.jur-ai .export-box{margin:12px 0 0}
+/* v235: exportul pentru AI, buton cu chenar sus în Jurnal, și foaia lui */
+.jur-xai{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:60px;margin:14px 0 0;padding:8px 14px;border:1.5px solid var(--acc);border-radius:12px;background:none;color:var(--acc);text-align:left}
+.jur-xai>svg{flex:none}
+.jur-xai>span{flex:1;min-width:0}
+.jur-xai b{display:block;font-size:17px;font-weight:700;line-height:1.25}
+.jur-xai small{display:block;margin-top:1px;font-size:14px;font-weight:400;line-height:1.3;color:var(--muted)}
+.xai-steps{margin:4px 0 16px;padding:0;list-style:none;counter-reset:xai}
+.xai-steps li{position:relative;padding:7px 0 7px 38px;font-size:16px;line-height:1.35;counter-increment:xai}
+.xai-steps li:before{content:counter(xai);position:absolute;left:0;top:5px;width:25px;height:25px;border:1.5px solid var(--acc);border-radius:50%;color:var(--acc);font-size:14px;font-weight:700;line-height:25px;text-align:center}
+#aziSheet .xai-see{width:100%;margin-top:10px}
+#aziSheet .export-box{margin:12px 0 0;font-size:13px}
 /* rezumatul săptămânii și corectarea unui set */
 .modal-ttl{margin-bottom:10px}
 .modal-sub{font-size:14px}
@@ -2606,7 +2613,9 @@ b.innerHTML='<div class="b-land"><svg viewBox="0 -213 390 343"><path fill="'+c[0
 
 <div id="tab-istoric" class="sec">
 <section class="rb-head cool rb-bleed"><button class="rb-back" onclick="jurBack()"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>Înapoi la Progres</button><div class="rb-ttl"><svg width="44" height="34" viewBox="0 0 44 34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l3 3 5-6M8 22l3 3 5-6M22 10h14M22 23h14"/></svg><span><h1>Jurnal</h1><small>tot ce ai notat, pe săptămâni</small></span></div></section>
-  <!-- v201: Jurnalul se deschide pe săptămână și pe zilele ei (pentru ele vii aici); ce ai lucrat, rezumatul și exportul pentru AI vin după -->
+  <!-- v235: exportul pentru AI e un buton adevărat, sus (înainte: o etichetă mică și două butoane la capătul paginii); se deschide în foaia lui -->
+  <button class="jur-xai" id="jurAiBtn" onclick="aiSheet()"><svg class="xai" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4.5h15a3 3 0 0 1 3 3v9.5a3 3 0 0 1-3 3H13l-5.5 4.5V20h-1a3 3 0 0 1-3-3V7.5a3 3 0 0 1 3-3z"/><path d="M14 8.2l1.2 2.9 2.9 1.2-2.9 1.2L14 16.4l-1.2-2.9-2.9-1.2 2.9-1.2z"/></svg><span><b>Export pentru AI</b><small>îl lipești în Claude sau ChatGPT</small></span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+  <!-- v201: Jurnalul se deschide pe săptămână și pe zilele ei (pentru ele vii aici); ce ai lucrat și rezumatul vin după -->
   <div class="week-nav rb-calnav">
     <button id="weekPrev" onclick="changeWeek(-1)" aria-label="Săptămâna anterioară"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg></button>
     <b><span id="weekTitle">Săptămâna curentă</span><small id="weekRange"></small></b>
@@ -2617,13 +2626,6 @@ b.innerHTML='<div class="b-land"><svg viewBox="0 -213 390 343"><path fill="'+c[0
   <div id="volumePanel"></div>
 
   <div class="rb-prows jur-rez"><div class="rb-prow"><button class="rb-rowlink" onclick="showWeeklyDigest(currentWeekOffset)"><span>Rezumatul săptămânii<small>cifrele, cum te-ai simțit și ce urmează</small></span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button></div></div>
-
-  <div class="ai-panel jur-ai">
-    <div class="rb-lab"><span>Tot istoricul, pentru un AI</span><span>Claude sau altul</span></div>
-    <p class="rb-pnote">Un text cu tot ce ai notat. Îl lipești acolo și întrebi ce vrei.</p>
-    <div class="rb-two"><button class="rb-pill" onclick="copyExport()">Copiez textul</button><button class="rb-pill" onclick="doExport()">Îl văd</button></div>
-    <div class="export-box" id="exportBox" style="display:none">Apasă butonul pentru a genera exportul complet.</div>
-  </div>
 </div>
 
 <div id="tab-setari" class="sec">
@@ -12179,6 +12181,7 @@ function setMainHtml(){
   if(adv)h+='<p class="rb-pnote">Le găsești în Progres, la „Pentru avansați”, și în Nutriție, jos.</p>';
   h+=lab('Tot ce am notat',acSt.h?'pe telefon și în fișierul tău':'stă doar pe telefonul tău')+'<div class="rb-prows">';
   h+=planRow('setGo(\'copie\')','Copie de siguranță',(acSt.h?'<span>automată</span> · ':'')+'<span>'+setBkTxt()+'</span>');
+  if(loadStore().rows.some(function(r){return r.type==='antrenament';}))h+=planRow('aiSheet()','Export pentru AI','istoricul tău, ca text, pentru Claude sau ChatGPT');
   h+=planRow('document.getElementById(\'fileImport\').click()','Aduc datele înapoi','dintr-o copie făcută înainte');
   h+=planRow('setResetSheet()','Iau totul de la capăt','șterge tot ce ai notat')+'</div>';
   h+=lab('Despre')+'<div class="rb-prows">';
@@ -13833,7 +13836,7 @@ function progMainHtml(){
     h+='<div class="rb-stats"><div>'+RB_SETS+'<b>'+tot.workouts+'</b><small>'+(tot.workouts===1?'antrenament':'antrenamente')+'</small></div><div>'+(tot.sets?RB_MEDAL+'<b>'+tot.records+'</b><small>'+(tot.records===1?'record':'recorduri')+'</small></div><div>'+RB_KG:RB_CLOCK)+third+'</div></div>';
     // v201 (ownerul, 8 dec 2026: „se găsește foarte greu jurnalul… e scris mic și nu-ți sugerează că dacă apeși pe el apare ceva”): Jurnalul are un singur
     // rând, cu numele lui, sus, imediat sub cifre (înainte era ultimul lucru din Progres, sub eticheta mică „Jurnal”, cu alt nume: „Toate antrenamentele”)
-    h+='<button class="rb-rowlink pg-jur" onclick="jurOpen()">'+RB_LIST+'<span><b>Jurnal</b><small><span>toate antrenamentele tale</span> · <span class="nw">aici corectezi un set</span></small></span>'+RB_CHEV+'</button>';
+    h+='<button class="rb-rowlink pg-jur" onclick="jurOpen()">'+RB_LIST+'<span><b>Jurnal</b><small><span>toate antrenamentele tale</span> · <span class="nw">corectezi un set</span> · <span class="nw">export pentru AI</span></small></span>'+RB_CHEV+'</button>';
   }
   if(any)h+=rzCardHtml();
   h+='</section>';
@@ -15892,6 +15895,7 @@ function buildActiveStagnations(){
   return out;
 }
 
+var EXPORT_TAG={dl:'săptămâna ușoară',lt:'zi ușoară',rv:'după pauză',in:'cu instructorul'};
 function buildWeekSummary(){
   var b=getWeekBounds(currentWeekOffset);
   var rows=getRowsForWeek(currentWeekOffset);
@@ -16005,6 +16009,17 @@ function buildWeekSummary(){
   }
   if(!anyWeekData) out+='  (fără antrenamente înregistrate încă)\n';
   out+='\n';
+
+  // === TOATE ANTRENAMENTELE, pe exerciții (v235: ecranul spune „toate antrenamentele”, dar textul avea doar 8 săptămâni, pe scurt) ===
+  var hist=Analytics.exportHistory(allTraining);
+  if(hist.length){
+    out+='📚 TOATE ANTRENAMENTELE, PE EXERCIȚII (de la primul la ultimul; greutate × repetări la fiecare set, la exercițiile ținute pe loc secunde)\n';
+    hist.forEach(function(x){
+      out+='▸ '+x.name+'\n';
+      x.days.forEach(function(d){out+='  '+d.date+': '+d.txt+(d.tag?' ('+EXPORT_TAG[d.tag]+')':'')+'\n';});
+    });
+    out+='\n';
+  }
 
   // === SĂPTĂMÂNA AFIȘATĂ — DETALIAT ===
   out+='🔍 SĂPTĂMÂNA AFIȘATĂ — DETALIAT ('+formatRoDate(b.monday)+' — '+formatRoDate(new Date(b.sunday.getTime()-86400000))+')\n';
@@ -16149,28 +16164,46 @@ function buildWeekSummary(){
   return out;
 }
 
-function doExport(){
-  var text=buildWeekSummary();
-  var box=document.getElementById('exportBox');
-  box.textContent=text;
-  box.style.display='block';
-  showToast('Rezumat generat ✓');
+// v235 (ownerul, 26 dec 2026: „nu prea se observă, se găsește greu, partea de buton nici nu arată”): exportul are foaia lui,
+// deschisă din Jurnal (butonul de sus) și din Setări → „Tot ce am notat”. Același nume peste tot: „Export pentru AI”.
+function aiText(){var t=buildWeekSummary();return I18N.on?I18N.T(t):t;}
+function aiSheet(){
+  var h='<p class="rb-lead">Un AI poate citi tot ce ai notat și îți spune unde ai crescut, unde stagnezi și ce să schimbi.</p>';
+  h+='<ol class="xai-steps"><li>Copiezi textul de aici.</li><li>Deschizi Claude, ChatGPT sau alt AI.</li><li>Îl lipești și trimiți. Întrebarea e deja scrisă la sfârșit.</li></ol>';
+  h+='<button class="rb-primary c" id="aiCopyBtn" onclick="copyExport()">Copiez textul</button>';
+  h+='<button class="rb-pill xai-see" id="aiSeeBtn" onclick="doExport()" aria-expanded="false">Îl văd înainte</button>';
+  h+='<div class="export-box" id="exportBox" data-noi18n hidden></div>';
+  h+='<p class="rb-pnote">Cuprinde toate antrenamentele, măsurătorile și durerile notate și, pe scurt, programul tău. Pleacă de pe telefon doar când îl lipești tu undeva.</p>';
+  openAziSheet('Export pentru AI',h);
 }
-
+function doExport(){
+  var box=document.getElementById('exportBox'),b=document.getElementById('aiSeeBtn');if(!box)return;
+  var open=box.hidden;
+  if(open)box.textContent=aiText();
+  box.hidden=!open;
+  if(open)box.scrollIntoView({block:'center'});
+  b.textContent=open?'Ascund textul':'Îl văd înainte';b.setAttribute('aria-expanded',open?'true':'false');
+}
+function aiCopied(ok){
+  var b=document.getElementById('aiCopyBtn');
+  if(b&&ok)b.textContent='Copiat. Acum îl lipești în AI';
+  if(ok)showToast('Copiat. Îl lipești în Claude, ChatGPT sau alt AI.');
+  else showToast('Nu s-a putut copia','var(--red)');
+}
 function copyExport(){
-  var text=document.getElementById('exportBox').textContent;
-  if(!text||document.getElementById('exportBox').style.display==='none'){text=buildWeekSummary();if(I18N.on)text=I18N.T(text);document.getElementById('exportBox').textContent=text;}
+  var text=aiText();
   if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(function(){showToast('Copiat! Lipește lui Claude');}).catch(function(){fallbackCopy(text);});
+    navigator.clipboard.writeText(text).then(function(){aiCopied(true);}).catch(function(){fallbackCopy(text);});
   }else{fallbackCopy(text);}
 }
 
 function fallbackCopy(text){
-  var ta=document.createElement('textarea');
+  var ta=document.createElement('textarea'),ok=false;
   ta.value=text;ta.style.position='fixed';ta.style.left='-9999px';
   document.body.appendChild(ta);ta.select();
-  try{document.execCommand('copy');showToast('Copiat! Lipește lui Claude');}catch(e){showToast('Nu s-a putut copia','var(--red)');}
+  try{ok=document.execCommand('copy');}catch(e){}
   document.body.removeChild(ta);
+  aiCopied(ok);
 }
 
 // ═══════════════════════════════════════════════════════════════
