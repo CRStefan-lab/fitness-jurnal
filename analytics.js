@@ -2568,6 +2568,31 @@ function copyCheck(o){
 }
 API.CARDIO_KINDS=CARDIO_KINDS;API.CARDIO_HOME=CARDIO_HOME;API.CARDIO_MAIN=CARDIO_MAIN;API.CARDIO_M=CARDIO_M;API.cardioDur=cardioDur;API.cardioAsk=cardioAsk;API.cardioSpec=cardioSpec;API.cardioAny=cardioAny;API.cardioClean=cardioClean;
 API.cardioFields=cardioFields;API.cardioVals=cardioVals;API.cardioList=cardioList;API.cardioNext=cardioNext;API.cardioPace=cardioPace;
+// v235: tot istoricul, pe exerciții, pentru textul dat unui AI. rows = rândurile din jurnal → [{name, days:[{date, txt, tag}]}],
+// exercițiile în ordinea în care au apărut, zilele de la prima la ultima; seturile la rând cu aceeași greutate se strâng:
+// „22 kg × 9, 9, 8; 20 kg × 10”. tag = 'dl' (săptămâna ușoară), 'lt' (zi ușoară), 'rv' (după pauză), 'in' (cu instructorul) sau ''.
+function exportHistory(rows){
+  var by={},names=[];
+  (rows||[]).forEach(function(r){
+    if(r.type!=='antrenament'||!r.exercise)return;
+    var d=parseRo(r.date);if(!d)return;
+    var x=by[r.exercise];if(!x){x=by[r.exercise]={name:r.exercise,first:+d,map:{}};names.push(r.exercise);}
+    x.first=Math.min(x.first,+d);
+    (x.map[r.date]=x.map[r.date]||{date:r.date,n:+d,sets:[]}).sets.push(r);
+  });
+  return names.map(function(n){return by[n];}).sort(function(a,b){return a.first-b.first;}).map(function(x){
+    return {name:x.name,days:Object.keys(x.map).map(function(k){return x.map[k];}).sort(function(a,b){return a.n-b.n;}).map(function(d){
+      var g=[],tag='';
+      d.sets.sort(function(a,b){return a.set-b.set;}).forEach(function(r){
+        var kg=parseFloat(r.kg)||0,l=(r.b?'banda '+r.b:'')+(kg?(r.b?' + ':'')+String(kg).replace('.',',')+' kg':''),p=g[g.length-1];
+        if(p&&p.l===l)p.r.push(r.reps);else g.push({l:l,r:[r.reps]});
+        if(!tag)tag=r.dl?'dl':(r.lt?'lt':(r.rv?'rv':(r.in===1?'in':'')));
+      });
+      return {date:d.date,txt:g.map(function(q){return (q.l?q.l+' × ':'')+q.r.join(', ');}).join('; '),tag:tag};
+    })};
+  });
+}
+API.exportHistory=exportHistory;
 API.textSig=textSig;API.copyRead=copyRead;API.copyCheck=copyCheck;API.COPY_OWN_MISS=COPY_OWN_MISS;
 if(typeof module!=='undefined'&&module.exports){module.exports=API;}
 else{root.Analytics=API;}
