@@ -236,21 +236,22 @@ public class FjPlugin extends Plugin {
 
     // ── Pașii (Health Connect, Android 14+) ──
 
-    /** can = telefonul îi poate da; ok = omul a dat voie; days = {„aaaa-ll-zz”: pași}, doar cu voia dată. */
+    /** can = telefonul îi poate da; ok = omul a dat voie; days = {„aaaa-ll-zz”: pași}, doar cu voia dată. Cu days: 0 nu se citește nimic. */
     @PluginMethod
     public void steps(PluginCall call) {
-        if (Build.VERSION.SDK_INT < 34) {
+        if (Build.VERSION.SDK_INT < 34 || !Steps.present(getContext())) {
             call.resolve(new JSObject().put("can", false).put("ok", false));
             return;
         }
-        if (!Steps.allowed(getContext())) {
-            call.resolve(new JSObject().put("can", true).put("ok", false));
+        int days = call.getInt("days", 0);
+        if (!Steps.allowed(getContext()) || days < 1) {
+            call.resolve(new JSObject().put("can", true).put("ok", Steps.allowed(getContext())));
             return;
         }
         try {
             Steps.read(
                 getContext(),
-                Math.max(1, Math.min(28, call.getInt("days", 7))),
+                Math.min(28, days),
                 io,
                 new Steps.Answer() {
                     @Override
@@ -292,7 +293,7 @@ public class FjPlugin extends Plugin {
                         new Intent(HealthConnectManager.ACTION_MANAGE_HEALTH_PERMISSIONS)
                             .putExtra(Intent.EXTRA_PACKAGE_NAME, getContext().getPackageName())
                     );
-            } catch (ActivityNotFoundException e) {
+            } catch (ActivityNotFoundException | SecurityException e) {
                 call.reject("fără Health Connect");
                 return;
             }

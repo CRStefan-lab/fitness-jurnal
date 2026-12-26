@@ -7,10 +7,12 @@
         <include domain="file" path="jurnal/" />
         <exclude domain="file" path="jurnal/k_nativ_notif_cerut" />
         <exclude domain="file" path="jurnal/k_nativ_fisier" />
+        <exclude domain="file" path="jurnal/k_nativ_pasi" />
     </cloud-backup>
     <device-transfer>
         <include domain="file" path="jurnal/" />
         <exclude domain="file" path="jurnal/k_nativ_notif_cerut" />
         <exclude domain="file" path="jurnal/k_nativ_fisier" />
+        <exclude domain="file" path="jurnal/k_nativ_pasi" />
     </device-transfer>
 </data-extraction-rules>

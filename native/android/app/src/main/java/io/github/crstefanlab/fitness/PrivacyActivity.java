@@ -15,7 +15,7 @@ public class PrivacyActivity extends Activity {
         super.onCreate(b);
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://crstefan-lab.github.io/fitness-jurnal/privacy.html")));
-        } catch (ActivityNotFoundException e) {
+        } catch (ActivityNotFoundException | SecurityException e) {
             Log.w("PrivacyActivity", "niciun browser", e);
         }
         finish();

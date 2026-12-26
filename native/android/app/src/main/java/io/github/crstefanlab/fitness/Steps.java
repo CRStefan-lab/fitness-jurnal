@@ -35,6 +35,10 @@ final class Steps {
 
     private Steps() {}
 
+    static boolean present(Context c) {
+        return c.getSystemService(HealthConnectManager.class) != null;
+    }
+
     static boolean allowed(Context c) {
         return c.checkSelfPermission(READ) == PackageManager.PERMISSION_GRANTED;
     }
@@ -42,10 +46,6 @@ final class Steps {
     /** {„aaaa-ll-zz”: pași} pentru ultimele `days` zile, cu azi; zilele fără nimic notat lipsesc. */
     static void read(Context c, int days, Executor ex, Answer a) {
         HealthConnectManager m = c.getSystemService(HealthConnectManager.class);
-        if (m == null) {
-            a.failed("fără Health Connect");
-            return;
-        }
         LocalDate today = LocalDate.now();
         AggregateRecordsRequest<Long> req = new AggregateRecordsRequest.Builder<Long>(
             new LocalTimeRangeFilter.Builder()
@@ -68,7 +68,7 @@ final class Steps {
                             Long n = r.get(StepsRecord.STEPS_COUNT_TOTAL);
                             if (n != null) o.put(r.getStartTime().toLocalDate().toString(), n.longValue());
                         }
-                    } catch (JSONException e) {
+                    } catch (JSONException | RuntimeException e) {
                         a.failed(String.valueOf(e.getMessage()));
                         return;
                     }

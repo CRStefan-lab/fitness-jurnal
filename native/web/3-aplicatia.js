@@ -226,8 +226,9 @@
 
   // ── PAȘII ── (punctul 5 din „greu de lăsat”) Vin singuri din Health Connect, doar dacă omul a spus „da”. Apar în ziua de mers și în
   // „Mișcarea săptămânii”. Nu intră singuri la cele 150 de minute: contează cât de alert mergi, nu doar câți pași faci. Se citesc cu
-  // aplicația deschisă și stau doar în memorie: nici în jurnal, nici în copii. nativ_pasi: '1' = da, '0' = nu; lipsă = încă n-am întrebat.
-  var PAS_KEY='nativ_pasi',pas={can:false,ok:false,days:{}},pasT=0;
+  // aplicația deschisă și stau doar în memorie: nici în jurnal, nici în copii. nativ_pasi: '1' = da, '0' = nu; lipsă = încă n-am întrebat
+  // (întrebarea stă pe Azi cel mult trei zile de mers, `nativ_pasi_vaz`; apoi rămâne doar rândul din foaie).
+  var PAS_KEY='nativ_pasi',PAS_VAZ='nativ_pasi_vaz',pas={can:false,ok:false,days:{}},pasT=0;
   function pasOn(){return pas.ok&&N.get(PAS_KEY)==='1';}
   function pasFmt(n){return '<span data-noi18n>'+n.toLocaleString(window.APP_LANG==='en'?'en-US':'ro-RO')+'</span>';}
   function pasTxt(n){return pasFmt(n)+' <span>'+(n===1?'pas':roCount(n,'','pași').replace(/^\d+ /,''))+'</span>';}
@@ -238,10 +239,17 @@
   }
   function pasRead(){
     var key=JSON.stringify([pas.can,pasOn(),pas.days]);pasT=Date.now();
-    return N.call('steps',{days:8}).then(function(r){
+    return N.call('steps',{days:N.get(PAS_KEY)==='1'?8:0}).then(function(r){
       pas={can:!!(r&&r.can),ok:!!(r&&r.ok),days:(r&&r.days)||{}};
       if(JSON.stringify([pas.can,pasOn(),pas.days])!==key)pasDraw();
     },function(e){console.warn('pașii',e&&e.message||e);});
+  }
+  function pasAskNow(){
+    if(N.get(PAS_KEY)!==null)return false;
+    var v=(N.get(PAS_VAZ)||'').split(',').filter(Boolean),t=todayISO();
+    if(v.indexOf(t)>=0)return true;
+    if(v.length>=3)return false;
+    v.push(t);N.set(PAS_VAZ,v.join(','));return true;
   }
   function pasDraw(){
     if(document.getElementById('fjPasi'))moveSheetRefresh();
@@ -253,39 +261,44 @@
     var n=pasOn()?pasSum().azi:0;
     if(n)h=h.replace(/(<b>Mersul<\/b><small>[^]*?<\/small>)/,function(x){return x+'<small class="fj-pas"><span>Azi:</span> '+pasTxt(n)+'</small>';});
     // întrebarea vine o dată, sub „Mersul”, după primul antrenament, fără alt rând lângă ea
-    if(N.get(PAS_KEY)===null&&!noIv&&aziHasWorked()&&/<b>Mersul/.test(h)&&!/rb-ivrow/.test(h))
-      h+='<div class="rb-move rb-ivrow">'+rbRow('Vrei să-ți văd pașii?','îi citesc din telefon, nu pleacă de pe el','FJ.pasi.ask()')+'</div>';
+    if(!noIv&&aziHasWorked()&&/<b>Mersul/.test(h)&&!/rb-ivrow/.test(h)&&pasAskNow())
+      h+='<div class="rb-move fj-pasq">'+rbRow('Vrei să-ți văd pașii?','îi citesc din telefon, nu pleacă de pe el','FJ.pasi.ask()')+'</div>';
     return h;
   };});
   wrap('moveSheetHtml',function(o){return function(){
     var h=o();if(!pas.can)return h;
     var i=h.indexOf('</div>',h.indexOf('rb-mvq'))+6,x=''; // imediat sub „+10 / +20 / +30”
     if(pasOn()){
-      var s=pasSum(),g=customNutrition&&customNutrition.stepsTarget;
+      var s=pasSum(),gol=!s.azi&&!s.med;
       x='<div class="rb-lab" id="fjPasi"><span>Pașii</span><span>din telefon</span></div>'+
-        '<div class="rb-prw"><span>Azi</span><b>'+(s.azi?pasTxt(s.azi):'<span>niciunul încă</span>')+'</b></div>'+
-        (s.med?'<div class="rb-prw"><span>În medie, pe zi</span><b>'+pasTxt(s.med)+'</b></div>':'')+
-        (g?'<div class="rb-prw"><span>Reperul tău</span><b data-noi18n>'+(window.APP_LANG==='en'?String(g).replace(/\./g,','):g)+'</b></div>':'')+
-        '<p class="rb-pnote">Nu se adaugă singuri la cele 150 de minute: contează cât de alert mergi, nu doar câți pași faci. <button class="rb-inl" onclick="FJ.pasi.off()">Nu mai arăta pașii</button></p>';
-    }else x='<div class="rb-move" id="fjPasi">'+rbRow('Pașii din telefon','îi vezi aici și în zilele de mers','FJ.pasi.ask()')+'</div>';
+        '<div class="rb-prw"><span>Azi</span><b>'+(s.azi?pasTxt(s.azi):'<span>încă nu am primit</span>')+'</b></div>'+
+        (s.med?'<div class="rb-prw"><span>Media ultimelor zile</span><b>'+pasTxt(s.med)+'</b></div>':'')+
+        '<p class="rb-pnote">'+(gol?'Unele telefoane numără abia de acum înainte. Dacă nici mâine nu apare nimic, pornește legătura cu Health Connect din aplicația ta de pași sau din a ceasului.'
+          :'<span>O mie de pași în plus pe zi ajută, și dacă pornești de la puțin.</span> <span>Pașii nu intră singuri la minute: ai mers și în pas alert? Trece minutele mai sus.</span>')+'</p>'+
+        '<button class="rb-inl fj-pasoff" onclick="FJ.pasi.off()">Nu mai arăta pașii</button>';
+    }else x='<div class="rb-move" id="fjPasi">'+rbRow('Pașii din telefon','azi și media ultimelor zile','FJ.pasi.ask()')+'</div>';
     return h.slice(0,i)+x+h.slice(i);
   };});
   function pasAsk(){
-    appAsk({ttl:'Pașii din telefon',text:['Îți arăt câți pași ai făcut, în zilele de mers. Îi citesc doar cât ai aplicația deschisă, nu îi salvez și nu îi trimit nimănui.'],
+    appAsk({ttl:'Pașii din telefon',text:['Îți arăt câți pași ai făcut azi și în ultimele zile. Îi citesc doar cât ai aplicația deschisă, nu îi salvez și nu îi trimit nimănui.'],
       yes:'Da, arată-mi',no:'Nu acum',onYes:function(){
+        var t0=Date.now();
         N.call('askSteps').then(function(r){
           N.set(PAS_KEY,r&&r.ok?'1':'0');
-          if(!(r&&r.ok)){pasNo();pasDraw();return;}
-          pasRead().then(function(){pasDraw();if(!pasSum().azi)showToast('Gata. Pașii apar pe măsură ce mergi.',null,true);});
+          if(!(r&&r.ok)){
+            // după două refuzuri Android nici nu mai întreabă (răspunde pe loc): rămân setările lui
+            if(Date.now()-t0<600)pasNo();else showToast('Bine. Îi pornești când vrei din „Mișcarea săptămânii”.',null,true);
+            pasDraw();return;
+          }
+          pasRead().then(function(){pasDraw();if(!pasSum().azi)showToast('Gata. Unele telefoane numără abia de acum înainte.',null,true);});
         },pasNo);
       },onNo:function(){if(N.get(PAS_KEY)===null)N.set(PAS_KEY,'0');pasDraw();}});
   }
-  // după două refuzuri Android nu mai întreabă: rămâne ecranul lui de setări
   function pasNo(){
     appAsk({ttl:'Telefonul nu mi-a dat voie',text:['Poți da voie pentru pași din setările telefonului, la „Health Connect”.'],yes:'Deschide setările',no:'Nu acum',
-      onYes:function(){N.set(PAS_KEY,'1');N.call('stepsSettings').catch(function(){showToast('Telefonul nu are Health Connect.',null,true);});}});
+      onYes:function(){N.set(PAS_KEY,'1');pasT=0;N.call('stepsSettings').catch(function(){showToast('Telefonul nu are Health Connect.',null,true);});}});
   }
-  N.pasi={ask:pasAsk,off:function(){N.set(PAS_KEY,'0');pasDraw();showToast('Bine. Îi pornești la loc tot de aici.',null,true);},read:pasRead,sum:pasSum};
+  N.pasi={ask:pasAsk,off:function(){N.set(PAS_KEY,'0');pas.days={};pasDraw();showToast('Bine. Îi pornești la loc tot de aici.',null,true);},read:pasRead,sum:pasSum};
   document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-pasT>20000)pasRead();});
 
   function remItems(now){
@@ -386,7 +399,7 @@
   st.textContent='html.nativ #restTimerBgRow,html.nativ #set-content [onclick*="restTimerBg"]{display:none!important}'+
     // întrebarea și mesajele despre fișier, peste ecranele de la prima pornire
     'html.nativ #askDlg{z-index:1510}html.nativ .toast{z-index:1511}'+
-    'html.nativ .fj-pas{margin-top:2px;color:var(--text)}';
+    'html.nativ .fj-pas{margin-top:2px;color:var(--text)}html.nativ .fj-pasq{border:0;margin:0;padding:10px 0}html.nativ .fj-pasoff{display:block;min-height:40px;margin-top:4px;text-decoration:none}';
   document.head.appendChild(st);
   function say(sel,txt){var el=document.querySelector(sel);if(el)el.textContent=txt;else console.error('Aplicația de Android: lipsește '+sel);}
   var np=document.createElement('p');np.className='rb-pnote';np.id='fjPauza';(document.getElementById('restTestBtn')||document.body).insertAdjacentElement('afterend',np);
