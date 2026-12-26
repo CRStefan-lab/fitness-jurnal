@@ -479,11 +479,12 @@ function missedDays(rows,opts){
 // o.n = ziua sărită · o.ref = azi · o.week = 7 × {active, done, groups} (luni–duminică; groups = mușchii de bază ai antrenamentului
 // făcut în ziua aceea, sau ai celui plănuit) · o.missedGroups · o.stars = [{name, group}] · o.todayTrained · o.deload
 // · o.has = {n: {nume: 1}} exercițiile pe care o zi le are deja. Rezultat: {kind, n, why, adds:[{n, name}]}.
-// v242 — TE PRIMEȘTE ÎNAPOI. O zi sărită are cartonașul ei; de la două antrenamente nefăcute la rând, omul a lipsit, iar aplicația nu-i
+// v242 — TE PRIMEȘTE ÎNAPOI. O zi sărită are cartonașul ei; de la două antrenamente nefăcute la rând și o săptămână fără
+// niciun antrenament, omul a lipsit, iar aplicația nu-i
 // mai cere nimic înapoi: îl primește și îi spune doar ce urmează. o = {missed: zilele nefăcute (missedDays pe ultimele săptămâni),
 // trained: zilele (numere) cu antrenament, dinainte de azi, ref: azi}. O zi pusă pe pauză de om nu e nefăcută.
 // → {now: null | {missed, last: ultimul antrenament | null dacă n-a fost niciunul, days}, runs: {data: 1} zilele de care nu mai întrebăm}
-var ABSENCE_MIN=2;
+var ABSENCE_MIN=2,ABSENCE_DAYS=7;
 function absence(o){
   o=o||{};
   var ref=dayNum(o.ref||new Date()),tr=(o.trained||[]).filter(function(n){return n<ref;}).sort(function(a,b){return a-b;}),by={},runs={},now=null;
@@ -493,6 +494,7 @@ function absence(o){
   });
   Object.keys(by).forEach(function(k){
     if(by[k].length<ABSENCE_MIN)return;
+    if(+k&&(+k<tr.length?tr[+k]:ref)-tr[+k-1]<ABSENCE_DAYS)return;
     by[k].sort(function(a,b){return a.n-b.n;}).forEach(function(m){runs[m.date]=1;});
     if(+k===tr.length)now={missed:by[k],last:tr.length?tr[tr.length-1]:null,days:tr.length?ref-tr[tr.length-1]:null};
   });

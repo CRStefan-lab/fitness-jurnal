@@ -12,15 +12,17 @@ function assert(c,msg,got){if(c){pass++;}else{fail++;console.log('  ✗ '+msg+(g
   var N=function(d){return A.dayNum(d);},M=function(d,p){return {date:d,n:N(d),exDay:'A',weekday:0,paused:!!p};};
   var a=A.absence({missed:[M('14.10.2026')],trained:[N('12.10.2026')],ref:'15.10.2026'});
   assert(!a.now&&!Object.keys(a.runs).length,'o zi sărită nu e absență',a);
-  a=A.absence({missed:[M('16.10.2026'),M('14.10.2026')],trained:[N('09.10.2026'),N('12.10.2026')],ref:'17.10.2026'});
-  assert(a.now&&a.now.days===5&&a.now.missed[1].date==='16.10.2026'&&a.runs['14.10.2026'],'două la rând: absență, cu zilele în ordine',a);
+  a=A.absence({missed:[M('16.10.2026'),M('14.10.2026')],trained:[N('09.10.2026'),N('12.10.2026')],ref:'18.10.2026'});
+  assert(!a.now&&!a.runs['14.10.2026'],'două la rând, dar în mai puțin de o săptămână: încă nu',a);
+  a=A.absence({missed:[M('16.10.2026'),M('14.10.2026')],trained:[N('09.10.2026'),N('12.10.2026')],ref:'19.10.2026'});
+  assert(a.now&&a.now.days===7&&a.now.missed[1].date==='16.10.2026'&&a.runs['14.10.2026'],'două la rând: absență, cu zilele în ordine',a);
   a=A.absence({missed:[M('12.10.2026'),M('16.10.2026')],trained:[N('14.10.2026')],ref:'17.10.2026'});
   assert(!a.now&&!Object.keys(a.runs).length,'două sărite, cu un antrenament între ele: nu e absență',a);
   a=A.absence({missed:[M('12.10.2026'),M('14.10.2026')],trained:[N('09.10.2026'),N('16.10.2026')],ref:'17.10.2026'});
   assert(!a.now&&a.runs['12.10.2026']&&a.runs['14.10.2026'],'după ce ai revenit: absența s-a încheiat, zilele ei nu se mai cer',a);
-  a=A.absence({missed:[M('12.10.2026'),M('14.10.2026')],trained:[N('09.10.2026'),N('15.10.2026')],ref:'15.10.2026'});
+  a=A.absence({missed:[M('12.10.2026'),M('14.10.2026')],trained:[N('09.10.2026'),N('16.10.2026')],ref:'16.10.2026'});
   assert(!!a.now,'antrenamentul de azi nu schimbă fraza la mijlocul lui',a);
-  a=A.absence({missed:[M('12.10.2026',1),M('14.10.2026')],trained:[N('09.10.2026')],ref:'15.10.2026'});
+  a=A.absence({missed:[M('12.10.2026',1),M('14.10.2026')],trained:[N('09.10.2026')],ref:'16.10.2026'});
   assert(!a.now,'pauza aleasă de om nu se numără',a);
   a=A.absence({missed:[M('12.10.2026'),M('14.10.2026')],trained:[],ref:'15.10.2026'});
   assert(a.now&&a.now.last===null&&a.now.days===null,'niciun antrenament încă',a);
@@ -120,11 +122,11 @@ if(!pw)return done();
   p=await open({now:'2026-10-31T18:00:00',days:W3.concat(['2026-10-30'])});r=await see(p,'dupa-revenire');
   assert(!/nefăcut/.test(r.all)&&!/Bine ai revenit/.test(r.say),'a doua zi după revenire: nimic în urmă',[r.say,r.card]);await p.context().close();
 
-  // sâmbătă, cu miercuri și vineri nefăcute: azi e loc pentru cel de vineri
-  p=await open({now:'2026-10-24T18:00:00',days:W3.slice(0,7)});r=await see(p,'azi-e-loc');
+  // sâmbătă, cu toată săptămâna nefăcută: azi e loc pentru cel de vineri
+  p=await open({now:'2026-10-24T18:00:00',days:W3.slice(0,6)});r=await see(p,'azi-e-loc');
   assert(/^Mergem mai departe azi/.test(r.card)&&/Nu azi/.test(r.card),'zi liberă potrivită: azi',r.card);await p.context().close();
   // duminică: luni sunt aceiași mușchi, deci mergem mai departe luni, fără „Îl fac azi”
-  p=await open({now:'2026-10-25T18:00:00',days:W3.slice(0,7)});r=await see(p,'duminica');
+  p=await open({now:'2026-10-25T18:00:00',days:W3.slice(0,6)});r=await see(p,'duminica');
   assert(/^Mergem mai departe mâine/.test(r.card)&&!/Îl fac azi/.test(r.card),'duminică: de luni',r.card);await p.context().close();
 
   // o săptămână goală: spune și unde a așteptat planul

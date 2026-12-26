@@ -5492,7 +5492,7 @@ function openInstallTip(){
 function aziCardHtml(c){
   var an=currentWorkoutDate||currentWorkoutDay!==null?null:anulFresh();if(an)return anulCardHtml(an); // o dată pe an, până îl deschizi sau spui „Nu acum”
   if(ptDayNow()||ptOnly())return aziCoachCardHtml(false); // cu instructorul, antrenorul nu propune nimic despre program
-  if(absNow())return aziCoachCardHtml(false); // v242: în ziua în care revii nu vin alte propuneri
+  if(absCardOn())return aziCoachCardHtml(false); // v242: în ziua în care revii nu vin alte propuneri
   var deloadSuggest=coachTipsOn()?checkAutoDeloadSuggest():null,h='';
   if(deloadSuggest){
     h='<div class="note"><strong>Corpul cere o pauză.</strong> Stai pe loc la '+deloadSuggest.stagnant+' exerciții de bază'+deloadWhyTxt(deloadSuggest)+'. O săptămână ușoară acum înseamnă progres mai rapid după.';
@@ -10987,8 +10987,8 @@ function missedPlanFor(m,todayTrained){
   return Analytics.missedPlan({n:m.date,ref:new Date(),week:week,missedGroups:exDayGroups(m.exDay),stars:stars,has:has,todayTrained:todayTrained,deload:deloadNow(),next:nx});
 }
 // ── v242: TE PRIMEȘTE ÎNAPOI (Analytics.absence) ──
-// Înainte, după zece zile fără antrenament, Azi arăta exact ca după o zi sărită. De la două antrenamente nefăcute la rând, fraza e una
-// singură, nu se mai cere nimic în urmă și nu vine nicio altă propunere. În ziua de antrenament vorbește doar fraza („Încep” e sub ea);
+// Înainte, după zece zile fără antrenament, Azi arăta exact ca după o zi sărită. De la două antrenamente nefăcute la rând și o săptămână fără
+// niciunul, fraza e una singură, nu se mai cere nimic în urmă și nu vine nicio altă propunere. În ziua de antrenament vorbește doar fraza („Încep” e sub ea);
 // în zilele libere, cartonașul spune ce urmează. De la 14 zile sau după o săptămână goală rămân frazele lor (aziRetLine, aziBackLine).
 var ABS_LINE='Bine ai revenit. Nu ai nimic de recuperat.',ABS_KEEP='În mai puțin de două săptămâni forța nu scade, deci pornim de la aceleași greutăți.';
 var _absC={k:'',v:null};
@@ -11013,6 +11013,8 @@ function absNow(){
   if(_recOtherDay||currentWorkoutDate||currentWorkoutDay!==null||careColdOn()||ptDayNow()||ptOnly()||busyNow())return null;
   return absInfo().now;
 }
+// Cartonașele: după antrenamentul de azi, absența s-a încheiat și celelalte propuneri pot veni din nou
+function absCardOn(){var t=today();return loadStore().rows.some(function(r){return r.date===t&&r.type==='antrenament';})?null:absNow();}
 // Antrenamentul cu care mergem mai departe: cel de mâine, dacă mâine e zi de antrenament; altfel cel nefăcut săptămâna asta, dacă azi e
 // loc pentru el (Analytics.missedPlan); altfel următorul din plan
 function absNext(ab){
@@ -11185,7 +11187,7 @@ function aziCoachCardHtml(deloadShown){
     if(rd)return randDueCardHtml(rd);if(currentWorkoutDate||currentWorkoutDay!==null)return '';
     var bq=balCandidate();if(bq)return balCardHtml(bq);var fq=formCandidate();return fq?formCardHtml(fq):'';
   }
-  var ab=absNow();if(ab)return absCardHtml(ab)||(rd?randDueCardHtml(rd):'');
+  var ab=absCardOn();if(ab)return absCardHtml(ab)||(rd?randDueCardHtml(rd):'');
   var mc=missedCandidate();if(mc)return missedCardHtml(mc);
   if(rd)return randDueCardHtml(rd);
   if(!deloadShown&&!currentWorkoutDate&&currentWorkoutDay===null){var c=stagCandidate();if(c)return stagCardHtml(c);}

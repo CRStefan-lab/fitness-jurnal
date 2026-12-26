@@ -35,6 +35,8 @@ var TYPES={js:'application/javascript',html:'text/html; charset=utf-8',json:'app
       ['03.11.2026','10.11.2026','17.11.2026','24.11.2026','01.12.2026'].forEach(function(d){names.forEach(function(n,i){
         for(var s=1;s<=3;s++){t+=150000;rows.push({type:'antrenament',date:d,day:'MARȚI',exercise:n,set:s,reps:10,kg:KG[i],note:'',ts:t,sts:t});}
       });t+=6*864e5;});
+      // vineri e făcută: o singură zi sărită, nu o absență (v242, test-te-primeste.js)
+      [1,2,3].forEach(function(n){rows.push({date:'04.12.2026',day:'VINERI',type:'antrenament',exercise:'Hip thrust cu bara',set:n,reps:10,kg:40,note:'',ts:Date.parse('2026-12-04T18:00:00')+n*150000,sts:Date.parse('2026-12-04T18:00:00')+n*150000});});
       if(a.pain)rows.push({type:'durere',date:'04.12.2026',day:'VINERI',exercise:a.pain.zone,set:'',reps:3,kg:'',note:'',ts:Date.parse('2026-12-04T10:00:00')});
       S('fitness_jurnal_v1',JSON.stringify({version:1,rows:rows}));
     },o);
