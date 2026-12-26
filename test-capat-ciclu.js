@@ -91,7 +91,7 @@ var UP=function(w){return 10+w*2;},SAT='2026-12-26T10:00:00',END='2026-12-28T10:
   await p.fill('#formWaist','20');t=await next(p);assert(/Unde ești azi/.test(t),'o talie imposibilă nu trece');
   await p.fill('#formWaist','92,5');await p.fill('#formPulse','66');t=await next(p);
   eq(await p.evaluate(function(){return loadStore().rows.filter(function(r){return r.date==='26.12.2026'&&(r.waist||r.exercise==='puls');}).map(function(r){return +(r.waist||r.reps);}).sort();}),[66,92.5],'reperele sunt scrise pe azi');
-  assert(/Ai progresat peste tot/.test(t)&&/96\s*→\s*92,5 cm/.test(t)&&/72\s*→\s*66/.test(t)&&/84\s*→\s*81,5 kg/.test(t),'atunci și acum',t);await fits(p,'atunci');await shot(p,'atunci');
+  assert(/Ai progresat peste tot/.test(t)&&/96\s*→\s*92,5 cm/.test(t)&&/72\s*→\s*66/.test(t)&&/84\s*→\s*81,5 kg/.test(t),'atunci și acum',t);await fits(p,'atunci');await p.clock.runFor(6000);await p.waitForTimeout(500);await shot(p,'atunci');
   await p.evaluate(function(){rzClose();});await tick(p);assert(CARD.test(await cards(p)),'închis la mijloc: cartonașul rămâne');
   t=await openCap(p);await next(p);t=await next(p);assert(/Atunci și acum/.test(t),'a doua oară reperele nu se mai cer',t);
   t=await next(p);assert(/Vii regulat și crești la toate/.test(t)&&/îl păstrăm/.test(t)&&/Gata/.test(t)&&!/Ce aș schimba/.test(t),'merge bine: planul rămâne',t);
