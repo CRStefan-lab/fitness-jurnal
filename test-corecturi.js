@@ -208,8 +208,8 @@ function rowsFor(p,days,now,weeks,reps){
     // v244: la capăt de ciclu e un singur cartonaș despre plan; planul nou se deschide din verificare
     assert(azi.indexOf(L('Ești la capătul celor 8 săptămâni.','You\'ve reached the end of the 8 weeks.'))>=0,'Azi: un singur cartonaș, al capătului de ciclu',azi.slice(0,700));
     await page.evaluate(function(){planCheckSheet();});
-    var ver=await txt(page,'#aziSheet');
-    assert(ver.indexOf(L('Văd planul nou','See the new plan'))>=0&&await page.evaluate(function(){return !document.querySelector('#aziSheet .rb-tog');}),'verificarea duce la planul nou, fără schimbări mărunte',ver.slice(0,600));
+    var ver=await txt(page,'#prog-content');await page.evaluate(function(){vfStep(1);});ver+='\n'+await txt(page,'#prog-content');
+    assert(ver.indexOf(L('Văd planul nou','See the new plan'))>=0&&await page.evaluate(function(){return _vf.items.length===1&&_vf.items[0].kind==='remake';}),'verificarea duce la planul nou, fără schimbări mărunte',ver.slice(0,600));
     noRo(ver,'verificarea',en);
     assert(ver.indexOf(L('Am o împărțire mai bună pentru planul tău.','I have a better split for your plan.'))>=0,'verificarea: planul nou',ver.slice(0,700));
     assert(ver.replace(/\s+/g,' ').indexOf(L('doar o zi pe săptămână: spatele coapsei.','just one day a week: the back of the thigh.'))>=0,'… cu mușchii care primesc prea puțin',ver.slice(0,700));

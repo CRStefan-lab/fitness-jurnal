@@ -137,6 +137,17 @@ function hist(){
   async function tap(page,sel,txt){await page.locator(sel,txt?{hasText:txt}:{}).first().click();await tick(page);}
   function plan(page){return page.evaluate(function(){var o={};['luni','marti','joi','vineri'].forEach(function(k){o[k]=exercises[k].list.map(function(e){return e.name+':'+e.sets+(e.star?'*':'');});});return o;});}
   async function sheet(page){await tick(page);return page.evaluate(function(){var s=document.getElementById('aziSheet');return s.classList.contains('show')?s.innerText:'';});}
+  // verificarea planului, de la verdict la săptămâna de la sfârșit; pick(cheia, răspunsul propus) = răspunsul (implicit cel propus: „da”, la o durere ușoară „nu”)
+  var DO='#prog-content .vf-a .rb-primary';
+  async function prog0(page){await tick(page);return page.evaluate(function(){return document.getElementById('prog-content').innerText;});}
+  async function check(page,pick){
+    await page.evaluate(function(){showTab('program');planCheckSheet();});var t=await prog0(page),st;
+    for(var g=0;g<20;g++){
+      st=await page.evaluate(function(){if(_vf.pg==='v')vfStep(1);var i=vfCur();return _vf.pg==='z'||!i?null:[i.k,i.y&&i.y.soft?'nu':'da'];});t+='\n'+await prog0(page);
+      if(!st)return t;await page.evaluate(function(a){vfAnswer(a);},pick?pick(st[0],st[1]):st[1]);
+    }
+    return t;
+  }
   async function body(page){return page.evaluate(function(){return document.getElementById('prog-content').innerText;});}
   async function wide(page,msg){var r=await page.evaluate(function(){var w=innerWidth,bad=[];document.querySelectorAll('#aziSheet.show *, #prog-content *').forEach(function(e){var b=e.getBoundingClientRect();if(b.width&&b.right>w+1&&!/rb-bleed/.test(e.className))bad.push(e.className||e.tagName);if(e.children.length===0&&e.textContent.trim()&&b.width&&parseFloat(getComputedStyle(e).fontSize)<13)bad.push('mic: '+e.textContent.slice(0,30));});return bad;});eq(r,[],msg+': încape, nicio literă sub 13 px');}
   async function shot(page,n){if(!SHOTS)return;await tick(page);await page.screenshot({path:path.join(SHOTS,n+'.png')});}
@@ -188,15 +199,15 @@ function hist(){
 
   section('planul recomandat, dintr-o atingere');
   p=await open({rows:hist().filter(function(r){return r.type!=='durere'||r.date==='26.11.2026';}).concat([{type:'durere',date:'27.11.2026',day:'VINERI',exercise:'umar_st',reps:'0',note:'',ex:'',ts:9}]),w:360,h:640});
-  P0=await plan(p);await p.evaluate(function(){planCheckSheet();});t=await sheet(p);await shot(p,'20-recomandat');await wide(p,'planul recomandat');
-  assert((t.match(/\n(Scot|Mut|Pun) |: \d+ seturi, nu/g)||[]).length===6&&/57 de seturi pe săptămână, acum sunt 62/.test(t.replace(/\s+/g,' '))&&!/durere/.test(t),'șase lucruri, fără durerea trecută',t);
-  assert(/Ridicări pe vârfuri: 4 seturi, nu 3/.test(t)&&/trece la 3 seturi/.test(t),'seturile spuse',t);
-  await act(p,'#aziSheet .rb-primary');P=await plan(p);await shot(p,'21-planul-nou');
+  P0=await plan(p);t=await check(p);await shot(p,'20-recomandat');await wide(p,'planul recomandat');
+  assert(await p.evaluate(function(){return _pc.fixes.length;})===6&&/57 de seturi pe săptămână, acum sunt 62/.test(t.replace(/\s+/g,' '))&&!/durere/.test(t),'șase lucruri, fără durerea trecută',t);
+  assert(/Ridicări pe vârfuri\s+mai multe seturi, acum 3\s+4 seturi/.test(t)&&/faci 3 seturi, ca ziua să nu se lungească/.test(t),'seturile spuse',t);
+  await act(p,DO);P=await plan(p);await shot(p,'21-planul-nou');
   eq(P.marti,['Goblet squat:4*','Îndreptări românești cu gantere:4*','Ridicări pe vârfuri:4',ABD+':4'],'marți');
   eq([P.luni.length,P.joi.length],[4,4],'celelalte zile');eq(P.vineri,['Hip thrust cu bara pe bancă plată:3*','Împins gantere bancă orizontală 0°:3*','Ramat un braț sprijinit pe bancă:3','Step-back lunges:3','Leg curl cu prosop pe podea:3'],'vineri');
   eq(await p.evaluate(function(){return [planItem('vineri','Step-back lunges').target,planItem('marti','Abdomene cu greutate').target];}),[STD.marti.list.filter(function(e){return e.name==='Step-back lunges';})[0].target,STD.vineri.list.filter(function(e){return e.name===ABD;})[0].target],'ținta merge cu exercițiul mutat');
   eq(await p.evaluate(function(){return exercises.vineri.list[4].target;}),'10–15','ținta exercițiului nou');
-  await p.evaluate(function(){planCheckSheet();});t=await sheet(p);assert(/Planul în sine e bun așa/.test(t)&&await p.evaluate(function(){return planSums(coverDays()).sets;})===57,'a doua oară e bun',t);await p.evaluate(function(){closeAziSheet(true);});
+  t=await check(p);assert(/Planul tău rămâne așa/.test(t)&&await p.evaluate(function(){return planSums(coverDays()).sets;})===57,'a doua oară e bun',t);await p.evaluate(function(){planGo('ex');});
   section('la scos: ce pierzi, apoi „nu pot să-l fac”');
   await exSheet(p,'marti','Goblet squat');await tap(p,'#aziSheet .rb-opt','Îl scot din plan');t=await sheet(p);await shot(p,'22-l-as-pastra');await wide(p,'l-aș păstra');
   assert(/Eu l-aș păstra/.test(t)&&/coapsele rămân cu 3 seturi pe săptămână\. Sub 4, rezultatele vin mai încet/.test(t)&&/Îl scot totuși/.test(t),'spune ce pierzi',t);
@@ -210,19 +221,19 @@ function hist(){
   eq(p._errors,[],'fără erori');await p._ctx.close();
 
   section('verifică-mi planul');
-  p=await open({rows:hist()});await p.evaluate(function(){planCheckSheet();});t=await sheet(p);await shot(p,'9-verificare');await wide(p,'verificarea');
+  p=await open({rows:hist()});t=await check(p);await shot(p,'9-verificare');await wide(p,'verificarea');
   eq(await p.evaluate(function(){return _pc.fixes.length;}),7,'șapte lucruri');assert(/56 de seturi pe săptămână, acum sunt 62/.test(t.replace(/\s+/g,' ')),'seturile',t);
   assert(/cam 1\d\d de minute, planul e făcut pentru 50/.test(t.replace(/\s+/g,' ')),'cât țin de fapt',t);
-  eq(await p.evaluate(function(){return _pc.fixes.map(function(f,i){return f.name+'|'+f.act+'|'+f.why+'|'+_pc.on[i];});}),[FLUT+'|out|many|true',SUMO+'|out|same|true','Step-back lunges|move|once|true','Ridicări pe vârfuri|sets|few|true',PULL+'|out|pain|false',DEAD+'|knee|notdone|true',ABD+'|swap|pain|true'],'ce propune; durerea ușoară nebifată');
-  eq(await p.evaluate(function(){return document.querySelectorAll('#aziSheet .rb-primary').length;}),1,'un singur buton plin');
-  await tap(p,'#aziSheet .rb-tog >> nth=0');t=await sheet(p);assert(/59 de seturi pe săptămână/.test(t),'socoteala urmează bifele',t);await tap(p,'#aziSheet .rb-tog >> nth=0');
-  await tap(p,'#aziSheet .rb-tog >> nth=4');t=await sheet(p);assert(/53 de seturi/.test(t),'cu tot cu pullover: 53',t);
-  await act(p,'#aziSheet .rb-primary');P=await plan(p);
+  eq(await p.evaluate(function(){return _pc.fixes.map(function(f,i){return f.name+'|'+f.act+'|'+f.why+'|'+_pc.on[i];}).sort();}),[FLUT+'|out|many|true',SUMO+'|out|same|true','Step-back lunges|move|once|true','Ridicări pe vârfuri|sets|few|true',PULL+'|out|pain|false',DEAD+'|knee|notdone|true',ABD+'|swap|pain|true'].sort(),'ce propune; la durerea ușoară antrenorul lasă cum e');
+  eq(await p.evaluate(function(){return document.querySelectorAll('#prog-content .rb-primary').length;}),1,'un singur buton plin');
+  t=await check(p,function(k,v){return k.indexOf(FLUT)>=0?'nu':v;});assert(/59 de seturi pe săptămână/.test(t),'socoteala urmează răspunsurile',t);
+  await p.evaluate(function(){localStorage.removeItem('plan_rev');});t=await check(p,function(){return 'da';});assert(/53 de seturi/.test(t),'cu tot cu pullover: 53',t);
+  await act(p,DO);P=await plan(p);
   eq([P.luni.length,P.marti.length,P.joi.length,P.vineri.length],[4,4,3,5],'planul promis');assert(/Plank/.test(P.marti.join())&&P.marti.join().indexOf(ABD)<0,'plank în locul abdomenelor, în ziua nouă',P.marti);
   eq(await p.evaluate(function(){return loadStore().rows.length;}),hist().length,'jurnalul întreg');
-  t=await body(p);assert(/Am făcut 7 schimbări/.test(t),'mesajul');await shot(p,'10-dupa-verificare');
-  await p.evaluate(function(){planCheckSheet();});t=await sheet(p);assert(/Planul în sine e bun așa/.test(t)&&await p.evaluate(function(){return planSums(coverDays()).sets;})===53,'a doua oară nu mai e nimic',t);await shot(p,'11-e-bun');
-  await p.evaluate(function(){closeAziSheet(true);});await act(p,'.rb-undo','M-am răzgândit');eq(await plan(p),P0,'înapoi, dintr-o atingere');
+  t=await body(p);assert(/Am făcut 8 schimbări/.test(t),'mesajul: șapte la exerciții și perechile');await shot(p,'10-dupa-verificare');
+  t=await check(p);assert(/Planul tău rămâne așa/.test(t)&&await p.evaluate(function(){return planSums(coverDays()).sets;})===53,'a doua oară nu mai e nimic',t);await shot(p,'11-e-bun');
+  await p.evaluate(function(){planGo('main');});await act(p,'.rb-undo','M-am răzgândit');eq(await plan(p),P0,'înapoi, dintr-o atingere');
   // antrenamentul merge pe planul scurtat, iar copia îl duce
   eq(await p.evaluate(function(){return [BACKUP_KEYS.indexOf('plan_edits')>=0,PLAN_KEYS.indexOf('plan_edits')>=0];}),[true,true],'în copie și în „M-am răzgândit”');
   eq(p._errors,[],'fără erori');await p._ctx.close();
@@ -231,7 +242,7 @@ function hist(){
   p=await open({ls:{workout_time:'30',plan_edits:JSON.stringify({marti:{out:[SUMO]}})}});t=await body(p);assert(!/Adaug un exercițiu|Verifică-mi/.test(t)&&/30 de minute/.test(t),'la 30 de minute: spus de ce lipsesc',t.slice(0,400));
   t=await exSheet(p,'marti','Goblet squat');assert(!/Îl scot din plan/.test(t),'nici în foaie');await p._ctx.close();
   var g=JSON.parse(JSON.stringify(G.generateProgram({sex:'F',age:35,height:165,weight:62,experience:'incepator',equipment:'home_min',hasBara:false,days:3,goal:'fit',emphasis:'echilibrat',morningRoutine:false})));
-  p=await open({prog:g});await p.evaluate(function(){planCheckSheet();});t=await sheet(p);assert(/Planul tău e bun pentru început/.test(t),'program nou: e bun',t);
+  p=await open({prog:g});t=await check(p);assert(/Planul tău e bun pentru început/.test(t),'program nou: e bun',t);
   var k0=await p.evaluate(function(){return planWorkouts()[0];});
   await p.evaluate(function(k){closeAziSheet(true);planAddSheet(k);},k0);t=await sheet(p);assert(/deja 4 exerciții/.test(t),'începător: patru',t);
   await p.evaluate(function(k){closeAziSheet(true);planOutDo(k,encKey(exercises[k].list[1].name));},k0).catch(function(){});await p.waitForTimeout(300);await ready(p);
@@ -249,10 +260,10 @@ function hist(){
   await p.evaluate(function(){planAddSheet('luni');});await en('plin');
   await p.evaluate(function(){planAddSheet('joi');});await en('adaug');
   for(var i=0;i<10;i++){await p.evaluate(function(k){planAddList('joi',k);},i);await en('grupa '+i);}
-  await p.evaluate(function(){closeAziSheet(true);planCheckSheet();});await en('verificarea');await shot(p,'en-2');
-  await act(p,'#aziSheet .rb-primary');t=await body(p);assert(!RO_LEFT.test(t),'după',t.match(/[^\n]*[ăâîșțĂÂÎȘȚ][^\n]*/g));
+  await p.evaluate(function(){closeAziSheet(true);});t=await check(p,function(){return 'da';});assert(!RO_LEFT.test(t),'verificarea',t.match(/[^\n]*[ăâîșțĂÂÎȘȚ][^\n]*/g));await wide(p,'verificarea');await shot(p,'en-2');
+  await act(p,DO);t=await body(p);assert(!RO_LEFT.test(t),'după',t.match(/[^\n]*[ăâîșțĂÂÎȘȚ][^\n]*/g));
   await p.evaluate(function(){planGo('main');});t=await body(p);assert(!RO_LEFT.test(t)&&/swap, remove, add/.test(t),'Planul',t.match(/[^\n]*[ăâîșțĂÂÎȘȚ][^\n]*/g));await p.evaluate(function(){planGo('ex');});
-  await p.evaluate(function(){planEditsSheet();});await en('schimbările mele');await p.evaluate(function(){planCheckSheet();});await en('e bun');
+  await p.evaluate(function(){planEditsSheet();});await en('schimbările mele');t=await check(p);assert(!RO_LEFT.test(t),'e bun',t);
   eq(p._errors,[],'fără erori');await p._ctx.close();
   await browser.close();done();
 })().catch(function(e){console.log(e);process.exit(1);});

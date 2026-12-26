@@ -60,7 +60,6 @@ var UP=function(w){return 10+w*2;},SAT='2026-12-26T10:00:00',END='2026-12-28T10:
   async function ready(page){await page.waitForFunction(function(){return typeof planCheckSheet==='function'&&document.readyState==='complete';});await page.clock.runFor(900);}
   async function tick(page){await page.clock.runFor(400);await page.waitForTimeout(40);}
   async function sheet(page){await tick(page);return page.evaluate(function(){var s=document.getElementById('aziSheet');return s.classList.contains('show')?s.innerText:'';});}
-  async function check(page){await page.evaluate(function(){showTab('program');planCheckSheet();});return sheet(page);}
   async function kind(page){return page.evaluate(function(){var c=revCandidate();return [revNow().kind,c?c.why:null];});}
   async function shot(page,n){if(!SHOTS)return;await tick(page);await page.screenshot({path:path.join(SHOTS,n+'.png')});}
   async function wide(page,msg){var r=await page.evaluate(function(){var bad=[];document.querySelectorAll('#aziSheet.show *, #prog-content *, .coach-card *').forEach(function(e){var b=e.getBoundingClientRect();if(b.width&&b.right>innerWidth+1&&!/rb-bleed/.test(e.className))bad.push(e.className||e.tagName);if(e.children.length===0&&e.textContent.trim()&&b.width&&parseFloat(getComputedStyle(e).fontSize)<13)bad.push('mic: '+e.textContent);});return bad.slice(0,5);});eq(r,[],'încape și se citește: '+msg);}
@@ -105,11 +104,11 @@ var UP=function(w){return 10+w*2;},SAT='2026-12-26T10:00:00',END='2026-12-28T10:
   assert(CARD.test(t)&&!/stă pe loc/.test(t),'lunea ciclului nou: tot un singur cartonaș',t);
   await openCap(p);await next(p);await next(p);
   t=await next(p);assert(/Ai păstrat ce puteai la început/.test(t)&&/îți spun la sfârșit/.test(t)&&/4 din \d/.test(t),'reperele se pot sări; cinstit: n-a crescut nimic',t);
-  t=await next(p);assert(/nu mai cresc/.test(t)&&/Ce aș schimba/.test(t),'cauza, apoi schimbările',t);await fits(p,'antrenorul');await shot(p,'antrenor');
+  t=await next(p);assert(/(nu mai cresc|stau pe loc)/.test(t)&&/Ce aș schimba/.test(t),'cauza, apoi schimbările',t);await fits(p,'antrenorul');await shot(p,'antrenor');
   eq(await p.evaluate(function(){return document.querySelectorAll('.cap-ch li').length<=3;}),true,'cel mult trei la vedere');
   eq(await p.evaluate(function(){return JSON.stringify(localStorage.getItem('target_overrides')||'');}),'""','nimic nu s-a schimbat încă');
-  var before=await plan(p);await p.evaluate(function(){document.querySelector('.rz-bar .rb-primary').click();});t=await sheet(p);
-  assert(/nu mai cresc/.test(t)&&await p.evaluate(function(){return curTabName==='program'&&!document.body.classList.contains('rz-on');}),'„Văd și hotărăsc” deschide foaia din Plan',t);eq(await plan(p),before,'planul rămâne până hotărăști');
+  var before=await plan(p);await p.evaluate(function(){document.querySelector('.rz-bar .rb-primary').click();});await tick(p);t=await p.evaluate(function(){return document.getElementById('prog-content').innerText;});
+  assert(/Verificarea planului/.test(t)&&/Văd cele \d propuneri/.test(t)&&await p.evaluate(function(){return curTabName==='program'&&planSt.view==='verif'&&!document.body.classList.contains('rz-on');}),'„Văd și hotărăsc” deschide verificarea din Plan',t);eq(await plan(p),before,'planul rămâne până hotărăști');
   await p.evaluate(function(){closeAziSheet();});await tick(p);t=await cards(p);assert(!CARD.test(t)&&!/stă pe loc|săptămână ușoară/.test(t),'apoi liniște',t);
   await p.clock.setFixedTime(new Date('2027-01-08T18:00:00'));await p.reload();await ready(p);t=await cards(p);assert(!/stă pe loc|săptămână ușoară|capăt de ciclu/i.test(t),'și în săptămâna 2',t);
   await p.evaluate(function(){showTab('progres');rzOpen('c1');rzMode('lung');});await tick(p);t=await p.evaluate(function(){return document.getElementById('progres-content').innerText;});assert(/Înapoi la Progres/.test(t),'din Progres te întorci în Progres');

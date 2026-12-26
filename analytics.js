@@ -996,14 +996,14 @@ var PC_MANY=4,PC_WINDOW=84,PC_PAIN=90;
 // exp = nu mai e începător; knee(dk) → {id, name} exercițiul pentru spatele coapsei îndoind genunchiul, cu ce are omul | null (pasul 6)
 // load(nume) = ce lucrează (Motor.loadOf), idx = {zi: 0–6}, minutes(items) = cât ține ziua, max = cel mult atâtea minute, small = ținta mușchilor
 // mici: toate din motor.js, date de index.html (pașii 7 și 8)
-// away = ziua (0–6) care îi lipsește mereu omului: acolo nu mutăm nimic
+// away = ziua (0–6) care îi lipsește mereu omului: acolo nu mutăm nimic; cap = câte exerciții încap într-o zi (4 la începători; fără el, 5)
 // → {fixes:[{act:'out'|'swap'|'knee'|'sets'|'move', dk, name, orig, sets, fam, why:'notdone'|'same'|'many'|'twice'|'pain'|'once', x: celălalt exercițiu, xdk, n, mus,
 //    date, id, to, soft}], low:[familiile sub 4 seturi], before și after: {ex, sets, push, pull, legs}}
 // soft = durere ușoară (sub 4 din 10) sau notată o singură dată: o spunem, dar n-o bifăm noi (ownerul, 26 dec 2026: „asta a fost la
 // un singur exercițiu”)
 function planCheck(o){
   o=o||{};var fixes=[],days=(o.days||[]).map(function(d){return {dk:d.dk,items:d.items.slice()};});
-  var health=o.mode!=='growth',hist=o.hist||{trained:{},done:{}},pain=o.pain||{};
+  var health=o.mode!=='growth',hist=o.hist||{trained:{},done:{}},pain=o.pain||{},cap=o.cap||PC_EX;
   function fam(){var f={push:0,pull:0,legs:0};days.forEach(function(d){d.items.forEach(function(e){var k=MOVE_FAMILY[e.pattern];if(e.big&&f[k]!=null)f[k]+=e.sets;});});return f;}
   // tras / împins, ca în Jurnal: fără umărul lateral și fără brațe
   function pp(){var t=0,p=0;days.forEach(function(d){d.items.forEach(function(e){if(e.pattern==='pull'||e.pattern==='spate_post')t+=e.sets;else if(e.pattern==='push_h'||e.pattern==='push_v'||e.pattern==='izo_piept')p+=e.sets;});});return {t:t,p:p};}
@@ -1041,7 +1041,7 @@ function planCheck(o){
     var n=l.length,left=n;
     // întâi izolările, abia apoi cele împărțite cu alt mușchi (pulloverul lucrează și spatele)
     l.filter(function(x){return !x.e.big&&!x.e.star;}).sort(function(a,b){return (a.e.half?1:0)-(b.e.half?1:0);})
-      .forEach(function(x){if(left>=PC_MANY&&can(x.d,[x.e])){drop(x.d,x.e,'many',{mus:m,n:n});left--;}});
+      .forEach(function(x){if(left>=PC_MANY&&can(x.d,[x.e])){drop(x.d,x.e,'many',{mus:m,n:n,at:l.map(function(q){return q.d.dk;})});left--;}});
   });
   // 4. o mișcare grea și riscantă pe care o ai deja, mai ușor de făcut bine, în altă zi, într-o zi de cinci exerciții
   days.forEach(function(d){
@@ -1098,8 +1098,8 @@ function planCheck(o){
       var J=o.idx[q.dk];if(q===d||I==null||J==null||J===o.away)return;var g=Math.abs(I-J);if(Math.min(g,7-g)<2)return;
       // o zi care lucrează deja partea aceea a corpului (piciorul lângă picioare), ca ziua să rămână de un fel
       var kin=q.items.some(function(x){return x.star&&MOVE_FAMILY[x.pattern]===MOVE_FAMILY[e.pattern];});if(!kin)return;
-      var back=q.items.length>=PC_EX?q.items.filter(function(x){return x.pattern==='core'&&!x.star;})[0]||null:null;
-      if(q.items.length>=PC_EX&&!back)return;
+      var back=q.items.length>=cap?q.items.filter(function(x){return x.pattern==='core'&&!x.star;})[0]||null:null;
+      if(q.items.length>=cap&&!back)return;
       var after=q.items.filter(function(x){return x!==back;}).concat([e]),less=null,left=d.items.filter(function(x){return x!==e;}).concat(back?[back]:[]);
       if(back&&o.minutes&&o.minutes(left)>o.max)return;
       if(o.minutes&&o.minutes(after)>o.max){
@@ -1217,11 +1217,27 @@ function planReview(o){
   else if(flat.length>=2&&flat.length*2>=n)out.kind=tired?'rest':o.kcal===1||(o.cut&&down)?'food':o.cut?'cut':'stall';
   return out;
 }
+// ÎN CE ZI PUI ANTRENAMENTUL CARE NU-ȚI IESE. o = {days: zilele de antrenament (0–6), away: ziua care lipsește, got: [7 × de câte ori s-a
+// antrenat în ziua aceea în ultimele săptămâni], skip: zilele cu instructorul: nu se pot alege, dar sunt tot antrenament}
+// → [{d, run: cele mai multe zile la rând cu ea, got}], întâi cea recomandată: fără trei zile la rând, apoi o zi în care a mai venit
+function dayChoices(o){
+  var base=(o.days||[]).filter(function(d){return d!==o.away;}),got=o.got||[],skip=o.skip||[],out=[];
+  for(var d=0;d<7;d++){
+    if(d===o.away||base.indexOf(d)>=0||skip.indexOf(d)>=0)continue;
+    var on=base.concat(skip,[d]),run=0,i,k;
+    for(i=0;i<7;i++){for(k=0;k<7&&on.indexOf((i+k)%7)>=0;k++);run=Math.max(run,k);}
+    out.push({d:d,run:run,got:got[d]||0,s:Math.max(0,run-2)*10-Math.min(got[d]||0,4)*2+((d-o.away+7)%7)*.1});
+  }
+  out.sort(function(a,b){return a.s-b.s;});
+  return out.map(function(x){return {d:x.d,run:x.run,got:x.got};});
+}
 // Când o propune antrenorul singur: o dată la capătul fiecărui ciclu, sau mai devreme doar cu un semnal limpede (aceeași zi lipsește mereu, ori
 // un mușchi mare primește prea puțin trei săptămâni la rând), dar nu mai des de o dată la patru săptămâni.
-// o = {edge: capătul de ciclu | null, doneId, last: ziua ultimei verificări ('aaaa-ll-zz'), ref, rev: planReview} → null | 'cycle' | 'day' | 'short'
+// o = {edge: capătul de ciclu | null, doneId, last: ziua ultimei verificări ('aaaa-ll-zz'), ref, rev: planReview,
+// late: o propunere amânată a ajuns la termen} → null | 'later' | 'cycle' | 'day' | 'short'
 function planReviewDue(o){
   var r=o.rev;if(!r||r.kind==='off'||r.kind==='early')return null;
+  if(o.late)return 'later'; // o propunere amânată a ajuns la termen
   if(o.edge!=null)return String(o.doneId)===String(o.edge)?null:'cycle';
   if(o.last&&dayNum(o.ref||new Date())-dayNum(o.last)<RV_GAP_DAYS)return null;
   if(r.day)return 'day';
@@ -2909,7 +2925,7 @@ var API={
   PAIN_ZONES:PAIN_ZONES,painZoneLabel:painZoneLabel,painFromText:painFromText,validRating:validRating,migrateDayNotes:migrateDayNotes,
   painAffects:painAffects,zonesFor:zonesFor,painZoneDoctorFirst:painZoneDoctorFirst,painLevel:painLevel,activePains:activePains,painFor:painFor,
   stagnationAdvice:stagnationAdvice,missedDays:missedDays,missedPlan:missedPlan,ABSENCE_MIN:ABSENCE_MIN,absence:absence,formBase:formBase,FORM_BASE_DAYS:FORM_BASE_DAYS,
-  ratingAvg:ratingAvg,deloadSignal:deloadSignal,cycleEdge:cycleEdge,levelUpDue:levelUpDue,levelProgress:levelProgress,holdOffer:holdOffer,holdActive:holdActive,HOLD_OFFER:HOLD_OFFER,HOLD_DAYS:HOLD_DAYS,LEVEL_UP:LEVEL_UP,rotationPick:rotationPick,rotationEdgeId:rotationEdgeId,rotationPlan:rotationPlan,rotationPending:rotationPending,programUpdateDue:programUpdateDue,programDayMap:programDayMap,programDiff:programDiff,programCarrySwaps:programCarrySwaps,PROGRAM_REASONS:PROGRAM_REASONS,swapAlternatives:swapAlternatives,planEditsClean:planEditsClean,planEditsApply:planEditsApply,planEditsDuration:planEditsDuration,realMinutes:realMinutes,planCheck:planCheck,planOutAdvice:planOutAdvice,planHistory:planHistory,planReview:planReview,planReviewDue:planReviewDue,PE_SETS:PE_SETS,swapStart:swapStart,stagnationCauses:stagnationCauses,measurementDue:measurementDue,energyVsTraining:energyVsTraining,weeklyVerdict:weeklyVerdict,
+  ratingAvg:ratingAvg,deloadSignal:deloadSignal,cycleEdge:cycleEdge,levelUpDue:levelUpDue,levelProgress:levelProgress,holdOffer:holdOffer,holdActive:holdActive,HOLD_OFFER:HOLD_OFFER,HOLD_DAYS:HOLD_DAYS,LEVEL_UP:LEVEL_UP,rotationPick:rotationPick,rotationEdgeId:rotationEdgeId,rotationPlan:rotationPlan,rotationPending:rotationPending,programUpdateDue:programUpdateDue,programDayMap:programDayMap,programDiff:programDiff,programCarrySwaps:programCarrySwaps,PROGRAM_REASONS:PROGRAM_REASONS,swapAlternatives:swapAlternatives,planEditsClean:planEditsClean,planEditsApply:planEditsApply,planEditsDuration:planEditsDuration,realMinutes:realMinutes,planCheck:planCheck,planOutAdvice:planOutAdvice,planHistory:planHistory,planReview:planReview,planReviewDue:planReviewDue,dayChoices:dayChoices,PE_SETS:PE_SETS,swapStart:swapStart,stagnationCauses:stagnationCauses,measurementDue:measurementDue,energyVsTraining:energyVsTraining,weeklyVerdict:weeklyVerdict,
   deloadEnd:deloadEnd,isoOf:isoOf,extendOverride:extendOverride,lowEnergy:lowEnergy,dayModeAuto:dayModeAuto,easyDays:easyDays,kcalAdvice:kcalAdvice,KCAL_ZONES:KCAL_ZONES,GOALS:GOALS,
   volumeMeasure:volumeMeasure,volumeStatus:volumeStatus,familyVolume:familyVolume,healthVolumeVerdict:healthVolumeVerdict,VOL_FAMILIES:VOL_FAMILIES,MOVE_FAMILY:MOVE_FAMILY,
   navyBF:navyBF,bodyCompTable:bodyCompTable,

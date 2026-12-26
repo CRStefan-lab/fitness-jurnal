@@ -13,6 +13,7 @@ var TYPES={js:'application/javascript',html:'text/html; charset=utf-8',json:'app
 // [nume, cum se deschide, are antetul ecranelor de detaliu]
 var SCR=[
   ['Plan',function(){showTab('program');},0],['Exercițiile mele',function(){planGo('ex');},1],['O zi din plan',function(){planGo('main');planDay(1);},1],['Zilele mele',function(){planGo('main');planOpenZile();},1],
+  ['Verificarea planului',function(){planGo('main');planCheckSheet();},1],['O propunere',function(){vfStep(1);},1],['Săptămâna, zi cu zi',function(){vfAll();vfOpen(1);},1],
   ['Progres',function(){showTab('progres');progGo('main');},0],['Toate exercițiile',function(){progGo('all');},1],['Un exercițiu',function(){progSt.ex='Goblet squat';progGo('ex');},1],['Greutatea',function(){progGo('greutate');},1],
   ['Măsurători',function(){progGo('masuratori');},1],['Poze',function(){progGo('poze');},1],['Forma ta',function(){progGo('forma');},1],['Repere',function(){progGo('repere');},1],
   ['Harta',function(){progGo('harta');},1],['Forță estimată',function(){progGo('forta');},1],['Procent de grăsime',function(){progGo('grasime');},1],

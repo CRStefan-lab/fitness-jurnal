@@ -2000,6 +2000,14 @@ console.log('\n▸ v244: verificarea planului după evoluție');
   eq([D({}),D({edge:'3'}),D({edge:3,doneId:'3'}),D({edge:'3',doneId:'2',last:'2026-12-20'})],[null,'cycle',null,'cycle'],'o dată pe capăt de ciclu');
   eq([D({rev:{kind:'day',day:{wd:4},run:0}}),D({rev:{kind:'day',day:{wd:4},run:0},last:'2026-11-29'}),D({rev:{kind:'att',day:{wd:4},run:0},last:'2026-11-28'}),D({rev:{kind:'att',run:3}}),D({rev:{kind:'att',run:2}}),D({rev:{kind:'stall',run:0}})],['day',null,'day','short',null,null],'la un semnal, nu mai des de patru săptămâni');
   eq([D({edge:'3',rev:{kind:'off',run:3}}),D({edge:'3',rev:{kind:'early',run:3}})],[null,null],'fără după ce judeca, tace');
+  // o propunere amânată („Amân”) ajunsă la termen vine și fără capăt de ciclu, dar nu când n-are după ce judeca
+  eq([D({late:true}),D({late:true,edge:'3',doneId:'3'}),D({late:true,last:'2026-12-20'}),D({late:true,rev:{kind:'off',run:0}})],['later','later','later',null],'amânată, la termen');
+  // în ce zi pui antrenamentul care nu-ți iese: fără trei la rând, apoi unde ai mai venit; niciodată ziua lipsă, una ocupată sau a instructorului
+  function C(o){return A.dayChoices(o).map(function(x){return x.d+':'+x.run;});}
+  eq(C({days:[0,1,3,4],away:4}),['5:2','6:3','2:4'],'luni, marți, joi, fără vineri: sâmbăta');
+  eq(C({days:[0,2,4],away:4,got:[0,0,0,0,0,0,3]})[0],'6:2','o zi în care a mai venit, dacă nu face trei la rând');
+  eq(C({days:[0,1,3,4],away:4,skip:[5]}),['6:4','2:4'],'zilele cu instructorul nu se oferă, dar se numără la rând');
+  eq(C({days:[0,1,2,3,4,5,6],away:4}),[],'nicio zi liberă');
   // exercițiul mutat: numele și ținta merg cu el
   eq(A.planEditsClean({luni:{add:[{id:'x',sets:3,n:'Nume vechi',t:'8–12'},{id:'y',sets:3,n:5,t:'<b>'}]}}),{luni:{add:[{id:'x',sets:3,n:'Nume vechi',t:'8–12'},{id:'y',sets:3}]}},'ce se păstrează la mutare');
 })();
