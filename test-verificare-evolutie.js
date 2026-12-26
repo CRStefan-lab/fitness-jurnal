@@ -89,7 +89,7 @@ var UP=function(w){return 10+w*2;},SAT='2026-12-26T10:00:00',END='2026-12-28T10:
   ]);
   await Promise.all([
     scene('prea multe',{prog:P,rows:S(P,{weeks:8,skip:function(w,i){return i===[0,2,4][w%3]||w===5;}})},['att','short'],[/Planul cere mai mult decât ai avut când să faci/,/Mai puține zile/,/Nu schimb exercițiile care stau pe loc/],[/stau pe loc de 6 săptămâni/,/repetări, 3 săptămâni/]),
-    scene('pe loc',{prog:P,rows:S(P,{weeks:8})},['stall',null],[/o parte din exerciții stau pe loc/,/O săptămână ușoară/,/repetări, 3 săptămâni/,/Fac schimbările bifate/]),
+    scene('pe loc',{prog:P,rows:S(P,{weeks:8})},['stall',null],[/o parte din exerciții nu mai cresc/,/O săptămână ușoară/,/repetări, 3 săptămâni/,/Fac schimbările bifate/]),
     scene('odihna',{prog:P,rows:S(P,{weeks:8}).concat(many('rating',function(){return {exercise:'sleep',note:'4'};}))},['rest',null],[/Întâi odihna, abia apoi planul/,/somn 4,0 din 10/,/O săptămână ușoară/],[/repetări, 3 săptămâni/]),
     scene('mancarea',{prog:PS,rows:S(PS,{weeks:8}).concat(many('masuratoare',function(i){return {weight:79+5*i/28};}))},['food',null],[/Greutatea scade prea repede/,/Mâncarea/],[/repetări, 3 săptămâni/])
   ]);
@@ -184,6 +184,27 @@ var UP=function(w){return 10+w*2;},SAT='2026-12-26T10:00:00',END='2026-12-28T10:
   await p.evaluate(function(n){planEditBack('marti','move',encKey(n));},AB).catch(function(){});await p.waitForTimeout(300);await ready(p);
   eq([await where(AB),await where(LG),await p.evaluate(function(){return Math.max.apply(null,coverDays().map(function(l){return l.length;}));})],[['vineri'],['marti'],5],'se întorc amândouă');
   await close(p,'ziua plină');
+  // mutat, apoi înlocuit fiindcă doare: nici „Cum era”, nici „Revin…” nu readuc ce doare
+  for(var q5=0;q5<2;q5++){
+    p=await open({rows:RS,cyc:'2026-11-02',now:END});await check(p);await act(p,'#aziSheet .rb-primary');
+    await p.evaluate(function(n){_swW='doare';planSt.swapAll=false;planSwapWrite('vineri',n,'bw_fandari');location.reload();},LG).catch(function(){});await p.waitForTimeout(300);await ready(p);
+    eq([await where(SN),await where(LG)],[['vineri'],[]],'înlocuit vineri');
+    await p.evaluate(function(a){if(a[0])planEditsClear();else planEditBack('vineri','move',encKey(a[1]));},[q5,LG]).catch(function(){});await p.waitForTimeout(300);await ready(p);
+    eq([await where(SN),await where(LG)],[['marti'],[]],['„Cum era”','„Revin la planul antrenorului”'][q5]+': varianta merge cu el acasă');await close(p,'mutat și înlocuit '+q5);
+  }
+  // scos fiindcă doare: rămâne scos; adăugat în altă zi și pus la loc: nu apare de două ori
+  p=await open({rows:RS,cyc:'2026-11-02',now:END});await p.evaluate(function(n){_outW='doare';planOutDo('marti',encKey(n));},LG).catch(function(){});await p.waitForTimeout(300);await ready(p);
+  await p.evaluate(function(){planEditsClear();}).catch(function(){});await p.waitForTimeout(300);await ready(p);eq(await where(LG),[],'scos fiindcă doare: nu revine');await close(p,'scos, doare');
+  p=await open({rows:RS,cyc:'2026-11-02',now:END,ls:{plan_edits:JSON.stringify({vineri:{out:[AB]},joi:{add:[{id:G.byName(AB).id,sets:3}]}})}});eq(await where(AB),['joi'],'adăugat joi');
+  await p.evaluate(function(n){planEditBack('vineri','out',encKey(n));},AB).catch(function(){});await p.waitForTimeout(300);await ready(p);eq(await where(AB),['vineri'],'pus la loc: o singură dată');await close(p,'dublat la întoarcere');
+  // zile schimbate înainte de actualizare; copie veche pe alt telefon; schimbate și puse la loc
+  var TD=function(d,t){return JSON.stringify({days:d,ts:new Date(t).getTime()});},F=S(P,{weeks:8,kg:UP,skip:function(w,i){return i===4;}});
+  p=await open({prog:P,rows:F,ls:{training_days:TD([0,2,5],'2026-12-24T10:00:00')}});eq(await p.evaluate(function(){return [revNow().kind,revCandidate()];}),['early',null],'vinerea mutată acum două zile: sâmbăta nu e acuzată');await close(p,'mutată înainte');
+  p=await open({prog:P,rows:F,ls:{training_days:TD([0,2,4],'2026-10-01T10:00:00')}});eq((await kind(p))[0],'day','zilele alese demult: se judecă');
+  eq(await p.evaluate(function(){var f=function(d){localStorage.setItem('training_days',JSON.stringify({days:d,ts:Date.now()}));planSigSync();return revNow().kind;};return [f([0,2,5]),f([0,2,4])];}),['early','day'],'schimbate și puse la loc: judecata rămâne');await close(p,'puse la loc');
+  // rămân la mai puține zile: nu e fundătură
+  p=await open({prog:prog({days:4}),rows:[]});await p.evaluate(function(){showTab('program');planOpenZile('mereu',getPermPlan().days[3]);});await tick(p);
+  await p.locator('#prog-content button',{hasText:'Rămân la 3 zile'}).click();await tick(p);assert(await p.evaluate(function(){var b=[].filter.call(document.querySelectorAll('#prog-content .rb-primary'),function(b){return /Păstrez/.test(b.innerText);})[0];return b&&!b.disabled&&/3 zile pe săptămână/.test(document.getElementById('prog-content').innerText);}),'spune ce înseamnă și se poate păstra');await close(p,'mai puține');
   // răcit la capăt de ciclu: ce era de propus rămâne pentru după
   p=await open({prog:B,rows:S(B,{weeks:30,kg:UP}),cyc:'2026-07-13',now:END,ls:{coach_care:JSON.stringify([{id:'racit',kind:'racit',dur:'zile',from:'2026-12-27',ask:'2026-12-31',ts:1}])}});
   await check(p);eq(await p.evaluate(function(){return [revNow().off,localStorage.getItem('plan_rev'),!!levelUpCandidate()];}),['cold',null,true],'răcit: nimic nu se însemnează ca văzut');await close(p,'răcit');
