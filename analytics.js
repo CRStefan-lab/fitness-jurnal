@@ -457,7 +457,7 @@ function missedDays(rows,opts){
   var doneBy={};
   Object.keys(names).forEach(function(k){var d=doneExDay(+k);if(d)(doneBy[d]=doneBy[d]||[]).push(+k);});
   var missed=[];
-  for(var n=mon;n<refN;n++){
+  for(var n=mon,end=opts.whole?mon+7:refN;n<end;n++){ // whole: toată săptămâna lui ref (una încheiată)
     var wd=weekdayOf(n);
     if(!active[wd]||names[n]||skipped[n])continue;
     if(sinceN!=null&&n<=sinceN)continue;
@@ -479,6 +479,25 @@ function missedDays(rows,opts){
 // o.n = ziua sărită · o.ref = azi · o.week = 7 × {active, done, groups} (luni–duminică; groups = mușchii de bază ai antrenamentului
 // făcut în ziua aceea, sau ai celui plănuit) · o.missedGroups · o.stars = [{name, group}] · o.todayTrained · o.deload
 // · o.has = {n: {nume: 1}} exercițiile pe care o zi le are deja. Rezultat: {kind, n, why, adds:[{n, name}]}.
+// v242 — TE PRIMEȘTE ÎNAPOI. O zi sărită are cartonașul ei; de la două antrenamente nefăcute la rând, omul a lipsit, iar aplicația nu-i
+// mai cere nimic înapoi: îl primește și îi spune doar ce urmează. o = {missed: zilele nefăcute (missedDays pe ultimele săptămâni),
+// trained: zilele (numere) cu antrenament, dinainte de azi, ref: azi}. O zi pusă pe pauză de om nu e nefăcută.
+// → {now: null | {missed, last: ultimul antrenament | null dacă n-a fost niciunul, days}, runs: {data: 1} zilele de care nu mai întrebăm}
+var ABSENCE_MIN=2;
+function absence(o){
+  o=o||{};
+  var ref=dayNum(o.ref||new Date()),tr=(o.trained||[]).filter(function(n){return n<ref;}).sort(function(a,b){return a-b;}),by={},runs={},now=null;
+  (o.missed||[]).forEach(function(m){
+    if(!m||m.paused||m.n>=ref)return;
+    var k=tr.filter(function(n){return n<=m.n;}).length;(by[k]=by[k]||[]).push(m);
+  });
+  Object.keys(by).forEach(function(k){
+    if(by[k].length<ABSENCE_MIN)return;
+    by[k].sort(function(a,b){return a.n-b.n;}).forEach(function(m){runs[m.date]=1;});
+    if(+k===tr.length)now={missed:by[k],last:tr.length?tr[tr.length-1]:null,days:tr.length?ref-tr[tr.length-1]:null};
+  });
+  return {now:now,runs:runs};
+}
 function missedPlan(o){
   o=o||{};
   var ref=dayNum(o.ref||new Date()),mon=mondayOf(ref),week=o.week||[],mg=o.missedGroups||[],stars=o.stars||[],has=o.has||{},miss=o.n!=null?dayNum(o.n):null;
@@ -2654,6 +2673,17 @@ function formPulse(v,prev){
   var p=Math.round(parseFloat(prev));
   return {v:n,d:(p>=FORM_PULSE[0]&&p<=FORM_PULSE[1])?n-p:null,st:n>100?'high':'ok'};
 }
+// v242 — DE UNDE PORNEȘTI: talia și pulsul din primele două săptămâni, ca la capătul celor opt să fie cu ce se compara (înainte se
+// cereau prima dată abia atunci). De a doua zi după primul antrenament, cel mult până în ziua 14; „Nu acum” = nu mai întreabă.
+// Pulsul singur (talia e deja notată) se cere doar dimineața, când se poate măsura. → null | {waist, pulse} = ce mai lipsește
+var FORM_BASE_DAYS=14;
+function formBase(o){
+  o=o||{};var ref=dayNum(o.ref||new Date()),h=o.hist||{};
+  if(o.no||o.firstN==null||o.startN==null||o.firstN>=ref||ref-o.startN>=FORM_BASE_DAYS)return null;
+  var w=!(h.waist||[]).length,p=!(h.pulse||[]).length;
+  if(!w&&!(p&&o.hour<12))return null;
+  return {waist:w,pulse:p};
+}
 function formBalanceAsk(age){return +age>=FORM_BAL_AGE;}
 // Ce s-a notat la verificări, de la cea mai veche: rândurile `forma` (exercise 'puls' = bătăi pe minut, 'echilibru' = 1 ține
 // 10 secunde / 0 încă nu) și talia din măsurători → {pulse:[{n,v}], balance:[{n,v}], waist:[{n,v}], last: ultima zi cu ceva notat}
@@ -2749,7 +2779,7 @@ var API={
   e1rm:e1rm,bestPerSession:bestPerSession,longStagnation:longStagnation,
   PAIN_ZONES:PAIN_ZONES,painZoneLabel:painZoneLabel,painFromText:painFromText,validRating:validRating,migrateDayNotes:migrateDayNotes,
   painAffects:painAffects,zonesFor:zonesFor,painZoneDoctorFirst:painZoneDoctorFirst,painLevel:painLevel,activePains:activePains,painFor:painFor,
-  stagnationAdvice:stagnationAdvice,missedDays:missedDays,missedPlan:missedPlan,
+  stagnationAdvice:stagnationAdvice,missedDays:missedDays,missedPlan:missedPlan,ABSENCE_MIN:ABSENCE_MIN,absence:absence,formBase:formBase,FORM_BASE_DAYS:FORM_BASE_DAYS,
   ratingAvg:ratingAvg,deloadSignal:deloadSignal,cycleEdge:cycleEdge,levelUpDue:levelUpDue,levelProgress:levelProgress,holdOffer:holdOffer,holdActive:holdActive,HOLD_OFFER:HOLD_OFFER,HOLD_DAYS:HOLD_DAYS,LEVEL_UP:LEVEL_UP,rotationPick:rotationPick,rotationEdgeId:rotationEdgeId,rotationPlan:rotationPlan,rotationPending:rotationPending,programUpdateDue:programUpdateDue,programDayMap:programDayMap,programDiff:programDiff,programCarrySwaps:programCarrySwaps,PROGRAM_REASONS:PROGRAM_REASONS,swapAlternatives:swapAlternatives,planEditsClean:planEditsClean,planEditsApply:planEditsApply,planEditsDuration:planEditsDuration,realMinutes:realMinutes,planCheck:planCheck,planOutAdvice:planOutAdvice,planHistory:planHistory,PE_SETS:PE_SETS,swapStart:swapStart,stagnationCauses:stagnationCauses,measurementDue:measurementDue,energyVsTraining:energyVsTraining,weeklyVerdict:weeklyVerdict,
   deloadEnd:deloadEnd,isoOf:isoOf,extendOverride:extendOverride,lowEnergy:lowEnergy,dayModeAuto:dayModeAuto,easyDays:easyDays,kcalAdvice:kcalAdvice,KCAL_ZONES:KCAL_ZONES,GOALS:GOALS,
   volumeMeasure:volumeMeasure,volumeStatus:volumeStatus,familyVolume:familyVolume,healthVolumeVerdict:healthVolumeVerdict,VOL_FAMILIES:VOL_FAMILIES,MOVE_FAMILY:MOVE_FAMILY,
