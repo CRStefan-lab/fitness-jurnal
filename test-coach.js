@@ -543,5 +543,14 @@ console.log('▸ Revii la nivelul recent (v199)');
   var d={type:'deload'};eq(C.busyAdjustAcc(d)===d,true,'săptămâna ușoară rămâne');
 })();
 
+// v241: „E prea greu”: o singură dată mai puțin, pe ce se poate pune; fără greutate mai mică → mai puține repetări
+(function(){
+  var near=function(k){var l=[4,6,8,10,12,14,16],d=null,u=null;l.forEach(function(x){if(x<=k)d=x;if(u==null&&x>=k)u=x;});return {down:d,up:u};};
+  eq(JSON.stringify(C.easeOf(12,10,near)),'{"kg":10,"reps":10}','12 kg → 10 kg');eq(JSON.stringify(C.easeOf(4,10,near)),'{"kg":4,"reps":7}','cea mai ușoară gantera → 7 repetări');eq(C.easeOf(0,15).reps,11,'fără greutate: 15 → 11');
+  eq(C.easeAdjustRec({action:'add_kg',last:{kg:20,reps:8},target:'22 kg × 8 rep'}).target,'17 kg × 8 rep','la bază');eq(C.easeAdjustRec({action:'deload',last:{kg:20,reps:8}}).action,'deload','săptămâna ușoară rămâne');
+  var a=C.easeAdjustAcc({type:'add_rep',lastStr:'12×8',targetStr:'14 rep × 8 kg'},near);eq(a.type+'|'+a.targetStr,'ease|12 rep × 6 kg','la accesorii');
+  eq(C.changeNote(C.targetChange('ease',{kg:12,reps:10},10,10)),'mai ușor','eticheta din listă');
+})();
+
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);

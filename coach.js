@@ -199,6 +199,7 @@ function changeNote(ch){
   if(ch.kind==='deload')return 'săptămâna ușoară';
   if(ch.kind==='light')return '90%';
   if(ch.kind==='return')return 'după pauză';
+  if(ch.kind==='lighter'||ch.kind==='fewer')return 'mai ușor';
   return 'la fel';
 }
 
@@ -635,6 +636,26 @@ function returnAdjustAcc(a,ret){
   return {type:'return',bw:!!a.bw,lastReps:a.lastReps,lastStr:a.lastStr,targetStr:Math.max(1,Math.round(+lm[1]*f))+' rep',why:'după pauză: mai puține repetări',pain:a.pain};
 }
 
+// „E PREA GREU” (v241), spus de om în Plan: o singură dată, cam 85% din greutatea de data trecută, la aceleași repetări; dacă n-are o
+// greutate mai mică (sau exercițiul e fără greutate), cam 70% din repetări. Ședința INTRĂ în calcule: de la ea se crește mai departe.
+var EASE={kg:0.85,reps:0.7};
+function easeOf(kg,reps,nearOf){
+  kg=parseFloat(kg)||0;reps=parseInt(reps,10)||0;
+  if(kg>0){var w=Math.round(kg*EASE.kg*2)/2,n=nearOf?nearOf(w):null;if(n)w=n.down<kg-1e-9&&n.down>0?n.down:kg;if(w<kg-1e-9)return {kg:Math.round(w*100)/100,reps:reps};}
+  return {kg:kg,reps:Math.max(1,Math.min(reps-1,Math.round(reps*EASE.reps)))};
+}
+function easeAdjustRec(r,nearOf){
+  if(!r||!r.last||['deload','start','light'].indexOf(r.action)>=0)return r;
+  var t=easeOf(r.last.kg,r.last.reps,nearOf);if(!(t.reps>0))return r;
+  return {action:'ease',tag:'MAI UȘOR',last:r.last,pain:r.pain,target:(t.kg>0?t.kg+' kg × ':'')+t.reps+' rep',tip:'Mai puțin decât data trecută, fiindcă ți-a fost prea greu.'};
+}
+function easeAdjustAcc(a,nearOf){
+  if(!a||a.type==='deload'||a.type==='light')return a;
+  var m=a.bw?[0,String(a.lastReps),'0']:String(a.lastStr||'').match(/(\d+)×([\d.]+)/);if(!m)return a;
+  var t=easeOf(m[2],m[1],nearOf);if(!(t.reps>0))return a;
+  return {type:'ease',bw:!!a.bw,lastReps:a.lastReps,lastStr:a.lastStr,targetStr:t.reps+' rep'+(t.kg>0?' × '+t.kg+' kg':''),why:'ți-a fost prea greu',pain:a.pain};
+}
+
 // Stagnare pe termen scurt: ultimele două ședințe normale, kg ≤ și repetări ≤, într-o săptămână care cerea progres.
 // weekOf(date) → săptămâna programului la data aceea; laterOf(date) → true din ciclul 2
 function stagnation(rows,exerciseName,todayRo,weekOf,laterOf){
@@ -665,7 +686,7 @@ function stagnation(rows,exerciseName,todayRo,weekOf,laterOf){
 // v162: ținta se pune doar în greutăți care se pot încărca (bara sau mânerul + discurile omului).
 // near = {down, up}: cele mai apropiate greutăți care se pot pune. Săptămâna și ziua ușoară → în jos (nu mai greu decât
 // s-a cerut), creșterea de greutate → în sus (să fie o creștere adevărată), altfel cea mai apropiată (la egalitate, în jos).
-var LOAD_DOWN=['deload','light','return'],LOAD_UP=['add_kg','harder','at_max'];
+var LOAD_DOWN=['deload','light','return','ease'],LOAD_UP=['add_kg','harder','at_max'];
 function roundToLoad(kg,near,action){
   kg=parseFloat(kg);if(!(kg>0)||!near)return kg;
   var d=near.down,u=near.up;
@@ -692,7 +713,7 @@ return {
   bwRec:bwRec,bwAccRec:bwAccRec,starRec:starRec,holdAdjustRec:holdAdjustRec,busyAdjustRec:busyAdjustRec,busyAdjustAcc:busyAdjustAcc,HOLD_UP:HOLD_UP,accessoryRec:accessoryRec,
   rirValue:rirValue,rirNote:rirNote,lastRIRNum:lastRIRNum,e1rm:e1rm,repsAt:repsAt,jumpPlan:jumpPlan,bodyLoad:bodyLoad,steppedDown:steppedDown,easierDue:easierDue,repStep:repStep,OVER_TOP:OVER_TOP,
   DELOAD:DELOAD,deloadSets:deloadSets,deloadKg:deloadKg,
-  painAdjustRec:painAdjustRec,painAdjustAcc:painAdjustAcc,energyAdjustRec:energyAdjustRec,energyAdjustAcc:energyAdjustAcc,returnAdjustRec:returnAdjustRec,returnAdjustAcc:returnAdjustAcc,
+  painAdjustRec:painAdjustRec,painAdjustAcc:painAdjustAcc,energyAdjustRec:energyAdjustRec,energyAdjustAcc:energyAdjustAcc,returnAdjustRec:returnAdjustRec,returnAdjustAcc:returnAdjustAcc,easeOf:easeOf,easeAdjustRec:easeAdjustRec,easeAdjustAcc:easeAdjustAcc,EASE:EASE,
   recentBest:recentBest,catchUp:catchUp,RECENT_DAYS:RECENT_DAYS,RECENT_GAP:RECENT_GAP,
   stagnation:stagnation,repWords:repWords,targetChange:targetChange,changeText:changeText,changeNote:changeNote
 };

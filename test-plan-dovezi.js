@@ -133,14 +133,24 @@ var RO=/[ăâîșț]/i;
   // 7. „E prea greu”: niciodată ceva mai greu; „Încerc mai ușor” chiar coboară ținta
   p=await open({prof:{experience:'incepator',equipment:'gym',home:undefined}});
   r=await p.evaluate(function(){var bad=[];planWorkouts().forEach(function(k){exercises[k].list.forEach(function(e){var o=swapOptions(e.name,k,99,1);if(!o)return;var a=planSwapBest(o,'greu','',k,e.name);if(a&&(a.risky||(a.level||1)>1||(o.cur.level===1&&!o.cur.risky&&ProgramGenerator.stepDown(o.cur.id).indexOf(a.id)<0)))bad.push(e.name+' → '+a.name);
-    ['cum','timp','place'].forEach(function(w){var q=planSwapBest(o,w,'',k,e.name);if(q&&q.risky)bad.push(w+': '+q.name);});});});return bad;});
+    ['cum','timp','place'].forEach(function(w){var q=planSwapBest(o,w,'',k,e.name);if(q&&(q.risky||ProgramGenerator.STEP_UP[o.cur.id]===q.id))bad.push(w+': '+q.name);});});});return bad;});
   assert(!r.length,'„E prea greu” și celelalte motive nu propun nimic mai greu sau riscant',r);
   r=await p.evaluate(function(){var k=planWorkouts()[0],e=exercises[k].list.filter(function(x){return !ProgramGenerator.noKg(exDbOf(x.name));})[0];
     var d=function(n){var t=new Date(Date.now()-n*864e5);return ('0'+t.getDate()).slice(-2)+'.'+('0'+(t.getMonth()+1)).slice(-2)+'.'+t.getFullYear();},st=loadStore();
     [[21,20,12],[7,12,10]].forEach(function(q){[1,2,3].forEach(function(s){st.rows.push({date:d(q[0]),day:'LUNI',type:'antrenament',exercise:e.name,set:s,reps:q[2],kg:q[1],note:'',ts:Date.now()-q[0]*864e5});});});saveStore(st);
-    var was=Coach.recentBest(exRows(e.name),e.name,today());planEasier(encKey(e.name));return [was&&was.kg,catchSkipOf(e.name)===(was&&was.date),document.querySelector('#aziSheet').classList.contains('show')];});
-  assert(r[0]===20&&r[1]&&!r[2],'„Încerc mai ușor”: antrenorul nu mai revine la cifrele de dinainte',r);
+    var was=Coach.recentBest(exRows(e.name),e.name,today());planEasier(encKey(e.name));var wk=getProgramWeek(),x=e.star?getRecommendation(e.name,3,3):getAccessoryRec(e.name,findExerciseMeta(e.name)),tg=x&&(x.target||x.targetStr)||'';return [was&&was.kg,catchSkipOf(e.name)===(was&&was.date),document.querySelector('#aziSheet').classList.contains('show'),+(tg.match(/([\d.]+)\s*kg/)||[])[1],tg,(x.whyList||[]).map(function(q){return q.text;}).join(' ')];});
+  assert(r[0]===20&&r[1]&&!r[2]&&r[3]>0&&r[3]<12&&/prea greu/.test(r[5]),'„Încerc mai ușor”: antrenorul nu mai revine la cifrele de dinainte',r);
   assert(!p.errs.length,'fără erori',p.errs);await p.context().close();
+
+  // 7b. Fără greutăți, peste 60: durerea nu dă niciodată treapta mai grea; „e singurul care lucrează direct” doar când e adevărat
+  for(var pr0 of [{experience:'incepator',equipment:'bodyweight',home:undefined,age:65},{experience:'intermediar',equipment:'gym',goal:'masa',days:4}]){
+    p=await open({prof:pr0});
+    r=await p.evaluate(function(){var bad=[];planWorkouts().forEach(function(k){exercises[k].list.forEach(function(e){var o=swapOptions(e.name,k,99,1),c=exDbOf(e.name);if(!o)return;
+      ['doare','cum','place'].forEach(function(w){var a=planSwapBest(o,w,w==='doare'?'umar':'',k,e.name);if(a&&ProgramGenerator.STEP_UP[c.id]===a.id)bad.push(w+': '+e.name+' → '+a.name);});
+      planOutSheet(k,encKey(e.name));var t=document.getElementById('aziSheet').innerText,m=/E singurul din planul tău care lucrează direct (.+?)\./.exec(t.replace(/\s+/g,' '));
+      if(m){var mm=Object.keys(COVER).filter(function(q){return COVER[q][1]===m[1];})[0],n=0;planWorkouts().forEach(function(q){exercises[q].list.forEach(function(z){if(Motor.volumeOf([[coverEx([z])[0]]]).direct[mm])n++;});});if(n!==1)bad.push('singurul? '+e.name+' '+m[1]+' '+n);}});});return bad;});
+    assert(!r.length,'variantele la durere și „e singurul”',r);assert(!p.errs.length,'fără erori',p.errs);await p.context().close();
+  }
 
   // 8. Exercițiul care doare iese din orice plan refăcut și se poate pune la loc; înlocuirile rămân la schimbarea echipamentului
   p=await open({prof:{experience:'intermediar',equipment:'gym',goal:'masa'}});
