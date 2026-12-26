@@ -2005,6 +2005,7 @@ console.log('\n▸ v244: verificarea planului după evoluție');
 })();
 console.log('\n▸ atunci și acum (v245)');
 (function(){
+  var eq=function(a,b,m){assert(JSON.stringify(a)===JSON.stringify(b),m+' → '+JSON.stringify(a));};
   var n=function(s){return A.dayNum(s);},L=function(a){return a.map(function(x){return {n:n(x[0]),v:x[1]};});},F='2026-11-02',T='2026-12-28',R='2026-12-26';
   function TN(a,ref){var r=A.thenNow(L(a),F,T,ref||R);return r?[r.a?r.a.v:null,r.z.v,r.d]:null;}
   eq(TN([['2026-10-20',97],['2026-11-03',96],['2026-12-20',92.5]]),[96,92.5,-3.5],'cea mai apropiată de început și ultima');

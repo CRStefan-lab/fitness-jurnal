@@ -86,11 +86,12 @@ var UP=function(w){return 10+w*2;},SAT='2026-12-26T10:00:00',END='2026-12-28T10:
   assert(CARD.test(t),'săptămâna 8: cartonașul',t);eq((t.match(/Nu acum/g)||[]).length,1,'un singur cartonaș');
   t=await p.evaluate(function(){return document.getElementById('azi-content').innerText;});assert(!/Ciclul 1 s-a încheiat|Capătul celor 8/.test(t),'fără al doilea anunț la „Țin minte”');await shot(p,'azi');
   t=await openCap(p);assert(/Ciclul 1/.test(t),'coperta',t);await fits(p,'coperta');
+  await next(p);await p.waitForTimeout(1500);await p.clock.runFor(1500);t=await pg(p);assert(/Ai venit de\s+32/.test(t)&&/În 7 din 7 săptămâni/.test(t),'întâi de câte ori ai venit',t);
   t=await next(p);assert(/Unde ești azi\?/.test(t)&&/data trecută: 96 cm/.test(t),'reperele',t);await fits(p,'reperele');await shot(p,'repere');
   await p.fill('#formWaist','20');t=await next(p);assert(/Unde ești azi/.test(t),'o talie imposibilă nu trece');
-  await p.fill('#formWaist','92,5');await p.fill('#formPulse','66');t=await next(p);assert(/Ai venit de/.test(t),'mai departe',t);
+  await p.fill('#formWaist','92,5');await p.fill('#formPulse','66');t=await next(p);
   eq(await p.evaluate(function(){return loadStore().rows.filter(function(r){return r.date==='26.12.2026'&&(r.waist||r.exercise==='puls');}).map(function(r){return +(r.waist||r.reps);}).sort();}),[66,92.5],'reperele sunt scrise pe azi');
-  t=await next(p);assert(/Ai progresat peste tot/.test(t)&&/96\s*→\s*92,5 cm/.test(t)&&/72\s*→\s*66/.test(t)&&/84\s*→\s*81,5 kg/.test(t),'atunci și acum',t);await fits(p,'atunci');await shot(p,'atunci');
+  assert(/Ai progresat peste tot/.test(t)&&/96\s*→\s*92,5 cm/.test(t)&&/72\s*→\s*66/.test(t)&&/84\s*→\s*81,5 kg/.test(t),'atunci și acum',t);await fits(p,'atunci');await shot(p,'atunci');
   await p.evaluate(function(){rzClose();});await tick(p);assert(CARD.test(await cards(p)),'închis la mijloc: cartonașul rămâne');
   t=await openCap(p);await next(p);t=await next(p);assert(/Atunci și acum/.test(t),'a doua oară reperele nu se mai cer',t);
   t=await next(p);assert(/Vii regulat și crești la toate/.test(t)&&/îl păstrăm/.test(t)&&/Gata/.test(t)&&!/Ce aș schimba/.test(t),'merge bine: planul rămâne',t);
@@ -102,15 +103,23 @@ var UP=function(w){return 10+w*2;},SAT='2026-12-26T10:00:00',END='2026-12-28T10:
   section('Pe loc: cauza, schimbările, foaia lor');
   p=await open(run({now:MON1,rows:rows(LOC).concat(hist(U,S,LOC).filter(function(r){return !NOW(r);}))}));t=await cards(p);
   assert(CARD.test(t)&&!/stă pe loc/.test(t),'lunea ciclului nou: tot un singur cartonaș',t);
-  await openCap(p);await next(p);t=await next(p);assert(/Ai venit de/.test(t),'reperele se pot sări',t);
-  t=await next(p);assert(/Ai păstrat ce puteai la început/.test(t)&&/îți spun la sfârșit/.test(t),'cinstit: n-a crescut nimic',t);
+  await openCap(p);await next(p);await next(p);
+  t=await next(p);assert(/Ai păstrat ce puteai la început/.test(t)&&/îți spun la sfârșit/.test(t)&&/4 din \d/.test(t),'reperele se pot sări; cinstit: n-a crescut nimic',t);
   t=await next(p);assert(/nu mai cresc/.test(t)&&/Ce aș schimba/.test(t),'cauza, apoi schimbările',t);await fits(p,'antrenorul');await shot(p,'antrenor');
   eq(await p.evaluate(function(){return document.querySelectorAll('.cap-ch li').length<=3;}),true,'cel mult trei la vedere');
   eq(await p.evaluate(function(){return JSON.stringify(localStorage.getItem('target_overrides')||'');}),'""','nimic nu s-a schimbat încă');
   var before=await plan(p);await p.evaluate(function(){document.querySelector('.rz-bar .rb-primary').click();});t=await sheet(p);
   assert(/nu mai cresc/.test(t)&&await p.evaluate(function(){return curTabName==='program'&&!document.body.classList.contains('rz-on');}),'„Văd și hotărăsc” deschide foaia din Plan',t);eq(await plan(p),before,'planul rămâne până hotărăști');
-  await p.evaluate(function(){closeAziSheet();});await tick(p);t=await cards(p);assert(!CARD.test(t)&&!/stă pe loc/.test(t),'apoi liniște',t);
+  await p.evaluate(function(){closeAziSheet();});await tick(p);t=await cards(p);assert(!CARD.test(t)&&!/stă pe loc|săptămână ușoară/.test(t),'apoi liniște',t);
+  await p.clock.setFixedTime(new Date('2027-01-08T18:00:00'));await p.reload();await ready(p);t=await cards(p);assert(!/stă pe loc|săptămână ușoară|capăt de ciclu/i.test(t),'și în săptămâna 2',t);
+  await p.evaluate(function(){showTab('progres');rzOpen('c1');rzMode('lung');});await tick(p);t=await p.evaluate(function(){return document.getElementById('progres-content').innerText;});assert(/Înapoi la Progres/.test(t),'din Progres te întorci în Progres');
   await close(p,'pe loc');
+
+  section('Cifrele scăzute, venit rar, schimbarea din Plan spusă la fel ca în foaie');
+  p=await open(run({rows:rows({weeks:8,last:21,kg:function(w){return 30-w;}})}));await openCap(p);await next(p);await next(p);t=await next(p);assert(/La ultimul antrenament ți-a ieșit mai puțin/.test(t)&&!/Ai păstrat/.test(t),'a scăzut: nu spune că ai păstrat',t);await shot(p,'scazut');await close(p,'scăzut');
+  p=await open(run({rows:rows(Object.assign({},BUN,{skip:function(w,i){return i>1;}}))}));await openCap(p);t=await next(p);assert(/Ai venit de/.test(t)&&!/În 0 din/.test(t),'venit rar: fără „0 din”',t);await close(p,'rar');
+  p=await open(run({now:'2026-12-26T10:00:00',rows:rows(LOC),ls:{manual_deload_until:'2026-12-27'}}));await openCap(p);await next(p);await next(p);await next(p);t=await next(p);assert(!/Ești în săptămâna ușoară\n/.test(t),'starea de acum nu e o schimbare propusă',t);
+  await p.evaluate(function(){rzMode('lung');});await tick(p);t=await p.evaluate(function(){return document.getElementById('progres-content').innerText;});assert(/Văd și hotărăsc/.test(t)&&/Înapoi la Azi/.test(t),'pe o pagină: același drum spre hotărâre',t.slice(-400));await close(p,'ușoară');
 
   section('„Nu acum”, propunerile oprite, prea puține antrenamente, ciclul la mijloc');
   p=await open(run({}));await p.evaluate(function(){showTab('azi');capDismiss();});t=await cards(p);assert(!CARD.test(t)&&!/reper/i.test(t),'„Nu acum”: tace',t);
