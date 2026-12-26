@@ -2003,5 +2003,18 @@ console.log('\n▸ v244: verificarea planului după evoluție');
   // exercițiul mutat: numele și ținta merg cu el
   eq(A.planEditsClean({luni:{add:[{id:'x',sets:3,n:'Nume vechi',t:'8–12'},{id:'y',sets:3,n:5,t:'<b>'}]}}),{luni:{add:[{id:'x',sets:3,n:'Nume vechi',t:'8–12'},{id:'y',sets:3}]}},'ce se păstrează la mutare');
 })();
+section('atunci și acum (v245)');
+(function(){
+  var n=function(s){return A.dayNum(s);},L=function(a){return a.map(function(x){return {n:n(x[0]),v:x[1]};});},F='2026-11-02',T='2026-12-28',R='2026-12-26';
+  function TN(a,ref){var r=A.thenNow(L(a),F,T,ref||R);return r?[r.a?r.a.v:null,r.z.v,r.d]:null;}
+  eq(TN([['2026-10-20',97],['2026-11-03',96],['2026-12-20',92.5]]),[96,92.5,-3.5],'cea mai apropiată de început și ultima');
+  eq(TN([['2026-10-20',97],['2026-12-20',92.5]]),[97,92.5,-4.5],'una de dinainte cu cel mult trei săptămâni');
+  eq(TN([['2026-08-20',99],['2026-12-20',92.5]]),[null,92.5,null],'una veche nu e „la început”');
+  eq(TN([['2026-11-29',94],['2026-12-26',92]]),[94,92,-2],'în prima jumătate, cu trei săptămâni între ele');
+  eq(TN([['2026-12-10',94],['2026-12-26',92]]),[null,92,null],'din a doua jumătate: nu e început');
+  eq(TN([['2026-11-03',96]]),null,'fără nimic recent: nu se spune nimic');
+  eq(TN([['2026-11-03',96],['2027-02-20',90]],'2027-03-01'),null,'rezumat deschis târziu: ce e după ciclu nu contează');
+  eq(TN([]),null,'fără măsurători');
+})();
 console.log('\n══════ REZULTAT: '+pass+' PASS · '+fail+' FAIL ══════');
 if(fail)process.exit(1);

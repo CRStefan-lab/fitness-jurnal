@@ -198,6 +198,8 @@ function addDays(iso,n){var p=iso.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]+n,12
     var p52=gen({age:52});
     page=await open({prog:p52,lang:lang,now:END,rows:[{type:'masuratoare',date:'03.12.2026',day:'',weight:80,waist:null,neck:38,hip:null,chest:null,biceps:null,thigh:null,calf:null,note:'dimineața',ts:5}]});
     await fill(page,[0,1,2,3,4,5,6,7]);
+    assert(/capătul celor 8 săptămâni|end of the 8 weeks/.test(await card(page)),'în săptămâna 8 un singur cartonaș; reperele se cer în rezumat (v245, test-capat-ciclu.js)');
+    await page.evaluate(function(){window.capNow=function(){return null;};}); // cum arată singur, când ciclul n-are ce povesti
     var cd=await card(page);
     assert(cd.indexOf(L('Verificarea de formă.','Fitness check.'))>=0,'în săptămâna 8 apare cartonașul „Verificarea de formă”',cd);
     assert(cd.indexOf(L('talia, pulsul de dimineață și echilibrul','waist, morning heart rate and balance'))>=0,'la 52 de ani cuprinde și echilibrul',cd);
@@ -270,6 +272,7 @@ function addDays(iso,n){var p=iso.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]+n,12
     var p40=gen({age:40});
     page=await open({prog:p40,lang:lang,now:END});
     await fill(page,[0,1,2,3,4,5,6,7]);
+    await page.evaluate(function(){window.capNow=function(){return null;};});
     cd=await card(page);
     assert(cd.indexOf(L('talia și pulsul de dimineață','waist and morning heart rate'))>=0&&!/echilibrul|balance/.test(cd),'la 40 de ani: doar talia și pulsul',cd);
     await page.evaluate(function(){formOpen();});
@@ -287,6 +290,7 @@ function addDays(iso,n){var p=iso.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]+n,12
     await page.close();
     page=await open({lang:lang,now:END});
     await fill(page,[0,1,2,3,4,5,6,7]);
+    await page.evaluate(function(){window.capNow=function(){return null;};});
     await page.evaluate(function(){if(revCandidate())revDismiss();}); // v244: întâi verificarea planului, dacă are ceva de spus
     cd=await card(page);
     assert(cd.indexOf(L('Verificarea de formă.','Fitness check.'))>=0,'și programul standard primește verificarea la capăt de ciclu',cd);

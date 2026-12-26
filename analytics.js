@@ -1836,8 +1836,9 @@ function summaryList(rows,ref,isStrength,cycles){
   // v170: ciclurile de 8 săptămâni încheiate ([{n, from, to}], to = lunea ciclului următor), cu rezumatul lor
   (cycles||[]).forEach(function(c){
     var f=dayNum(c.from),t=dayNum(c.to);if(f==null||t==null||t<=f||!(c.n>0))return;
-    var it={key:'c'+c.n,kind:'cycle',n:c.n,from:fromDayNum(f),to:fromDayNum(t),due:fromDayNum(t)};
-    if(t<=rn)out.ready.push(it);
+    var du=c.due!=null?dayNum(c.due):t; // v245: ciclul de acum, ajuns în săptămâna 8, vine de luni (nu abia după ce se încheie)
+    var it={key:'c'+c.n,kind:'cycle',n:c.n,from:fromDayNum(f),to:fromDayNum(t),due:fromDayNum(du)};
+    if(du<=rn)out.ready.push(it);
   });
   // v218: „Anul tău”: fiecare an cu cel puțin YEAR_MIN zile de antrenament, gata de la 1 ianuarie; în listă „vine” doar în decembrie
   yearList(rows,rn,isStrength).forEach(function(o){
@@ -2818,6 +2819,17 @@ function formHistory(rows,meas){
   });
   return out;
 }
+// v245 — ATUNCI ȘI ACUM: o măsură (talia, pulsul, greutatea) la începutul și la capătul unei perioade. list = [{n, v}] în ordinea
+// zilelor; from, to = zilele perioadei; ref = azi. „Atunci” = cea mai apropiată de început (cel mult trei săptămâni înainte, prima jumătate
+// după), „acum” = ultima, din ultimele trei săptămâni. Între ele trec cel puțin trei săptămâni; altfel doar „acum”. → {a|null, z, d} | null
+var THEN_DAYS=21;
+function thenNow(list,from,to,ref){
+  var f=dayNum(from),t=dayNum(to),rn=Math.min(dayNum(ref||new Date()),t+13),z=null,a=null,mid=f+(t-f)/2;
+  (list||[]).forEach(function(x){if(x&&x.n<=rn&&x.n>Math.min(rn,t)-THEN_DAYS)z=x;});
+  if(!z)return null;
+  (list||[]).forEach(function(x){if(x&&x.n>=f-THEN_DAYS&&x.n<=mid&&z.n-x.n>=THEN_DAYS&&(!a||Math.abs(x.n-f)<Math.abs(a.n-f)))a=x;});
+  return {a:a,z:z,d:a?Math.round((z.v-a.v)*10)/10:null};
+}
 // Se propune la capătul ciclului (ca rotația), o dată pe capăt (doneId = capătul la care s-a făcut ultima), nu în zilele
 // de după o verificare făcută din Progres și nu cât e amânată
 function formCheckDue(o){
@@ -2917,7 +2929,7 @@ var API={
   PLATES_ALL:PLATES_ALL,PLATES_DEFAULT:PLATES_DEFAULT,plateLoad:plateLoad,loadableNear:loadableNear,loadStep:loadStep,plateSpec:plateSpec,plateShort:plateShort,loadMax:loadMax,PLATE_COUNT_MAX:PLATE_COUNT_MAX,findWeightNext:findWeightNext,firstWeight:firstWeight,gearClean:gearClean,barFor:barFor,
   GYM_GEAR:GYM_GEAR,DB_STEPS:DB_STEPS,FIXED_ALL:FIXED_ALL,KB_ALL:KB_ALL,gearDefault:gearDefault,placeNames:placeNames,isoPlus:isoPlus,placesClean:placesClean,placeNow:placeNow,placeById:placeById,placeChoose:placeChoose,placeDaysLeft:placeDaysLeft,placeAdd:placeAdd,placeDel:placeDel,
   MOVE_TARGET:MOVE_TARGET,MOVE_WALK:MOVE_WALK,MOVE_DAY_MAX:MOVE_DAY_MAX,moveMinutes:moveMinutes,moveWeek:moveWeek,moveCounts:moveCounts,walkIntervals:walkIntervals,moveWeeksOk:moveWeeksOk,returns:returns,
-  FORM_BAL_AGE:FORM_BAL_AGE,FORM_PULSE:FORM_PULSE,FORM_WAIST:FORM_WAIST,formWaist:formWaist,formPulse:formPulse,formBalanceAsk:formBalanceAsk,formHistory:formHistory,formCheckDue:formCheckDue,
+  FORM_BAL_AGE:FORM_BAL_AGE,FORM_PULSE:FORM_PULSE,FORM_WAIST:FORM_WAIST,formWaist:formWaist,formPulse:formPulse,formBalanceAsk:formBalanceAsk,formHistory:formHistory,thenNow:thenNow,formCheckDue:formCheckDue,
   SHORT_RATIO:SHORT_RATIO,shortPlanDue:shortPlanDue,energyByTraining:energyByTraining,
   weekStreak:weekStreak,returnInfo:returnInfo,RETURN_GAP:RETURN_GAP,RETURN_RESTART:RETURN_RESTART,cycleCompare:cycleCompare,usualStart:usualStart,personalMilestones:personalMilestones,
   noteList:noteList,noteState:noteState,noteOffer:noteOffer,noteCame:noteCame
