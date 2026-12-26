@@ -12,8 +12,14 @@ const { _android } = require('playwright');
 const APK = process.argv[2], PKG = 'io.github.crstefanlab.fitness', OUT = process.env.SHOTS || path.join(__dirname, 'capturi');
 fs.mkdirSync(OUT, { recursive: true });
 let pass = 0, fail = 0, gata = false;
-// Dacă telefonul simulat moare la mijloc, Node iese liniștit, cu 0: o încercare netrecută până la capăt nu e o reușită
-process.on('exit', () => { if (!gata) { console.log('\nÎntreruptă după ' + pass + ' verificări: telefonul simulat s-a oprit'); process.exitCode = 1; } });
+// Telefonul simulat cu Android 16 se mai oprește singur la mijloc. Fără asta, Node ar ieși atunci liniștit, cu 0, iar o
+// încercare netrecută până la capăt ar părea o reușită. Semnul „simulator-oprit” cere încă o încercare (android.yml).
+process.on('exit', () => {
+  let alive = false; try { alive = /device/.test(execFileSync('adb', ['get-state'], { encoding: 'utf8', timeout: 5000 })); } catch (e) { }
+  if (gata && (!fail || alive)) return;
+  console.log('\nÎntreruptă după ' + pass + ' verificări: telefonul simulat s-a oprit'); process.exitCode = 1;
+  fs.writeFileSync(path.join(OUT, 'simulator-oprit'), '');
+});
 const assert = (c, msg, got) => { if (c) { pass++; console.log('  ✓ ' + msg); } else { fail++; console.log('  ✗ ' + msg + (got !== undefined ? '  → ' + String(typeof got === 'string' ? got : JSON.stringify(got)).slice(0, 1500) : '')); } };
 const section = t => console.log('▸ ' + t);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
