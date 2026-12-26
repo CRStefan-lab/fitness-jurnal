@@ -77,18 +77,18 @@ var WEEK={
   4:[['Upper A','push','push_h* pull.v* push_v* biceps? triceps?'],
      ['Lower A','lower','squat* hinge.hip* gambe core?'],
      ['Upper B','pull','pull.h* push_h* spate_post pull.h|pull? izo_piept? izo_umeri? triceps?'],
-     ['Lower B','lower','glute* lunge hinge.knee|core core? gambe?']],
+     ['Lower B','lower','glute* lunge hinge.knee|core squat? core? gambe?']],
   5:[['Push','push','push_h* push_v* triceps izo_piept?'],
      ['Pull','pull','pull.v* pull.h* spate_post biceps?'],
      ['Legs','lower','squat* hinge.hip* gambe core?'],
      ['Upper','push','push_h* pull.h* izo_umeri biceps? triceps?'],
-     ['Lower','lower','glute* lunge hinge.knee|core core? gambe?']],
+     ['Lower','lower','glute* lunge hinge.knee|core squat? core? gambe?']],
   6:[['Push A','push','push_h* push_v* triceps izo_umeri?'],
      ['Pull A','pull','pull.v* pull.h* spate_post biceps?'],
      ['Legs A','lower','squat* hinge.hip* gambe core?'],
      ['Push B','push','push_h* izo_umeri triceps izo_piept?'],
      ['Pull B','pull','pull.h* spate_post biceps pull.v?'],
-     ['Legs B','lower','glute* lunge hinge.knee|core core? gambe?']]
+     ['Legs B','lower','glute* lunge hinge.knee|core squat? core? gambe?']]
 };
 function slotsOf(txt){
   return txt.split(' ').map(function(s){
@@ -101,9 +101,9 @@ function slotsOf(txt){
    Hayden 2021). avoid = ce nu se dă; first = ce se ia înainte de celelalte; alt = ce mișcare ține locul alteia;
    last = se dă doar când altfel mușchiul ar rămâne nelucrat, cu grija scrisă în fișă (la încheietură: pe pumni, nu pe palme). */
 var LIMITS={
-  genunchi:{avoid:['gym_squat_bara','bw_bulgarian','bw_squat','bw_fandari','md_fandari','db_sumo','gym_leg_extension','gym_cable_crunch','ro_genunchi','ro_perete','bw_flotari_genunchi','bw_pike_genunchi'],
-    first:['gym_leg_press'],alt:{}},
-  spate:{avoid:['gym_squat_bara','bara_deadlift','kb_swing','bara_bent_over_row','db_ramat_aplecat','kb_ramat_doua','bara_ohp','db_impins_picioare','bw_superman','db_abdomene','gym_cable_crunch','bw_ridicari_picioare','bw_hanging_leg_raise','mg_abdomene','md_rotiri'],
+  genunchi:{avoid:['gym_squat_bara','db_goblet','kb_goblet','el_squat','md_squat','db_step_back','kb_fandari','bw_bulgarian','bw_squat','bw_fandari','md_fandari','db_sumo','gym_leg_extension','gym_cable_crunch','ro_genunchi','ro_perete','bw_flotari_genunchi','bw_pike_genunchi'],
+    first:['gym_leg_press','db_goblet_scaun','bw_squat_scaun'],alt:{lunge:'squat'}},
+  spate:{avoid:['gym_squat_bara','bara_deadlift','bara_rdl','db_rdl','kb_rdl','kb_swing','bara_bent_over_row','db_ramat_aplecat','kb_ramat_doua','bara_ohp','db_impins_picioare','bw_superman','db_abdomene','gym_cable_crunch','bw_ridicari_picioare','bw_hanging_leg_raise','mg_abdomene','md_rotiri'],
     first:['gym_leg_press','db_ramat_sprijinit','gym_seated_row','bw_plank','bw_dead_bug'],alt:{}},
   umar:{avoid:['bara_ohp','db_impins_deasupra','db_impins_picioare','gym_shoulder_press','bw_pike_pushup','bw_pike_genunchi','kb_impins_sus','el_impins_sus','md_impins_sus','gym_bench_bara','db_fluturari','db_fluturari_plat','gym_pec_deck','bw_dips_banca','pr_dips','db_pullover','db_pullover_podea','kb_pullover','bw_tractiuni','bw_hanging_leg_raise','gym_overhead_cablu','db_extensii_triceps','kb_triceps','el_triceps'],
     first:['db_impins_podea','gym_chest_press','cable_pushdown'],alt:{push_v:'izo_umeri',izo_piept:'spate_post'}},
@@ -150,6 +150,8 @@ function pickWeek(pool,o){
       var x=choose(pool,s.opts[j],s.star,used,o,d.ids);
       // mai bine ramatul cu gantera făcut și în altă zi decât unul cu prosopul la ușă, sau decât o zi fără niciun exercițiu mare
       if(s.star&&((!(x&&x.compound)&&d.slots.filter(function(q){return q.star;}).length===1)||(o.loaded&&x&&x.pattern==='pull'&&x.compound&&!x.equipment.length)))x=choose(pool,s.opts[j],true,d.ids,o,d.ids)||x;
+      // singurul ramat posibil (acasă, fără nimic) se face în două zile, nu o dată pe săptămână
+      if(!x&&s.star&&s.opts[j].pattern==='pull'&&used.filter(function(id){return pool.some(function(y){return y.id===id&&y.pattern==='pull';});}).length<2)x=choose(pool,s.opts[j],true,d.ids,o,d.ids);
       if(x){used.push(x.id);d.ids.push(x.id);d.pick[i]={ex:x,star:s.star&&!!x.compound,maybe:s.maybe,slot:s.opts[j]};return;}
     }
   });});});
@@ -243,7 +245,7 @@ function balance(days,o){
 function audit(days,goal,exp){
   var t=targetsFor(goal,exp),v=volumeOf(days),out={goal:t.goal,big:t.big,small:t.small,muscles:{},low:[],under:[],once:[]};
   MUSCLES.forEach(function(m){
-    var g=t.muscles[m],n=Math.round(v.sets[m]*10)/10,s=n<=0?'none':(n>g.want-1?'ok':(n<g.enough?'low':(v.direct[m]?'under':'side')));
+    var g=t.muscles[m],n=Math.round(v.sets[m]*10)/10,r=Math.round(n),s=n<=0?'none':(r>=g.want||n>g.want-1?'ok':(r<g.enough?'low':(v.direct[m]?'under':'side')));
     if(s==='none'&&g.floor)s='low';
     out.muscles[m]={sets:n,want:g.want,floor:g.floor,days:v.days[m],state:s};
     if(s==='low')out.low.push(m);else if(s!=='ok')out.under.push(m);

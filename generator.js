@@ -91,7 +91,7 @@ var EXERCISE_DB=[
    yt:'cable triceps pushdown form',ghid:{vezi:'cablul sus, coatele lipite de corp și nemișcate',start:'Cablul sus, coatele lipite de corp.',move:'Extinzi complet în jos, revii controlat.',err:'Coatele se mișcă în față.',tip:'Bun, dar variantele cu brațele deasupra capului cresc tricepsul mai mult (Maeo 2023).'}},
   {id:'bw_flotari_inguste',sub:'down',swapNote:'Cu brațul jos, capul lung al tricepsului lucrează mai puțin decât deasupra capului.',name:'Flotări înguste (diamond)',muscle:'Triceps',pattern:'triceps',equipment:[],level:2,compound:true,starEligible:false,prio:5,
    yt:'diamond push up form',ghid:{vezi:'mâinile apropiate sub piept, coatele lipite de corp',start:'Flotare cu mâinile apropiate sub piept.',move:'Cobori cu coatele lipite de corp, împingi sus.',err:'Coatele se deschid în lateral.',tip:'Prea greu? Pe genunchi.'}},
-  {id:'bw_dips_banca',sub:'down',swapNote:'Cu brațul jos, capul lung al tricepsului lucrează mai puțin decât deasupra capului.',name:'Dips cu sprijin pe bancă/scaun',muscle:'Triceps',pattern:'triceps',equipment:[],level:1,compound:true,starEligible:false,prio:6,
+  {id:'bw_dips_banca',sub:'down',swapNote:'Cu brațul jos, capul lung al tricepsului lucrează mai puțin decât deasupra capului.',name:'Dips cu sprijin pe bancă/scaun',muscle:'Triceps',pattern:'triceps',equipment:[],level:2,compound:true,starEligible:false,prio:6,
    yt:'bench dips form',ghid:{vezi:'mâinile pe marginea băncii, în spate; picioarele întinse în față',start:'Mâinile pe marginea unei bănci plate (0°) sau a unui scaun stabil, în spate; picioarele întinse în față.',move:'Cobori îndoind coatele la 90°, împingi sus.',err:'Umerii se ridică spre urechi la coborâre.',tip:'Cu cât duci picioarele mai departe, cu atât e mai greu.'}},
 
   // ── SQUAT (cvadriceps dominant) ──
@@ -108,6 +108,9 @@ var EXERCISE_DB=[
   // v222: genuflexiunea pornită de pe scaun, de la 60 de ani (FROM_60) sau când genuflexiunile sunt încă grele
   {id:'bw_squat_scaun',regressionOf:'bw_squat',reps:'10–20',repsWhy:'long',sub:'sq',swapNote:'Coapsa din față, fesierii și interiorul coapsei, toate odată.',name:'Ridicări de pe scaun',muscle:'Cvadriceps',pattern:'squat',equipment:[],level:1,compound:true,starEligible:true,from60:true,prio:5.5,
    yt:'sit to stand exercise from chair form',ghid:{vezi:'un scaun stabil lipit de perete; se ridică fără mâini, se așază încet',start:'Pe marginea unui scaun stabil, lipit de perete. Tălpile la lățimea umerilor, puțin în spatele genunchilor.',move:'Te apleci puțin în față și te ridici fără mâini. Te așezi încet, în 3 secunde.',err:'Te lași să cazi pe scaun. Genunchii se duc unul spre altul.',tip:'Dacă e greu fără mâini, te sprijini ușor de coapse. Când faci ușor 20, treci la genuflexiuni fără scaun.'}},
+  // genuflexiunea oprită de scaun, cu ganteră: doar pentru cine a bifat „Genunchii” (coboară exact cât permite scaunul)
+  {id:'db_goblet_scaun',kneeOnly:true,twin:'db_goblet',oneDb:true,sub:'sq',swapNote:'Coapsa din față, fesierii și interiorul coapsei, toate odată.',name:'Box squat cu ganteră',muscle:'Cvadriceps',pattern:'squat',equipment:['gantere'],level:1,compound:true,starEligible:true,prio:3.5,
+   yt:'dumbbell goblet box squat to chair form',ghid:{vezi:'o ganteră la piept; se așază pe un scaun și se ridică, fără să cadă pe el',start:'Gantera la piept, cu amândouă mâinile. Stai în fața unui scaun stabil, lipit de perete, cu tălpile la lățimea umerilor.',move:'Te așezi încet pe scaun, fără să te lași greu, apoi te ridici. Dacă genunchiul doare, pune o pernă tare pe scaun, ca să cobori mai puțin.',err:'Te lași să cazi pe scaun. Genunchii se duc unul spre altul.',tip:'O ușoară jenă la genunchi e în regulă dacă trece până a doua zi. Durere ascuțită: te oprești.'}},
   {id:'bw_bulgarian',sub:'sq',swapNote:'Coapsa din față, fesierii și interiorul coapsei, toate odată.',unilateral:true,name:'Bulgarian split squat',muscle:'Cvadriceps',pattern:'squat',equipment:[],level:2,compound:true,starEligible:true,prio:6,
    yt:'bulgarian split squat form',ghid:{vezi:'piciorul din spate pe bancă sau scaun, cobori pe piciorul din față',start:'Un picior în spate pe bancă/scaun, celălalt în față.',move:'Cobori pe piciorul din față până coapsa paralelă. Revii.',err:'Genunchiul din față trece mult de vârful piciorului.',tip:'Cel mai greu exercițiu de picioare fără greutăți. Cu gantere devine și mai greu.'}},
   {id:'gym_leg_extension',sub:'iso',swapNote:'Doar coapsa din față: fesierii și interiorul coapsei nu lucrează aici.',name:'Extensii cvadriceps la aparat',muscle:'Cvadriceps',pattern:'squat',equipment:['aparate'],level:1,compound:false,starEligible:false,prio:7,
@@ -409,6 +412,7 @@ var EX_WHY={
   db_sumo:['Lucrează mai mult interiorul coapsei','Coapsa din față lucrează ceva mai puțin'],
   bw_squat:['Oriunde, fără nimic','Devine ușor: faci mai multe repetări, mai încet'],
   bw_squat_scaun:['Ușor și sigur; aceeași mișcare ca zi de zi','Devine ușor: apoi faci genuflexiuni'],
+  db_goblet_scaun:['Scaunul hotărăște cât cobori: mai blând cu genunchii','Coapsa lucrează ceva mai puțin decât jos de tot'],
   bw_bulgarian:['Cel mai greu fără greutăți, un picior pe rând','Cere echilibru și durează dublu'],
   gym_leg_extension:['Doar coapsa din față, foarte țintit','Doar la sală; fesierii nu lucrează'],
   db_rdl:['Spatele coapsei și fesierii, din șold','Cere tehnică: spatele rămâne drept'],
@@ -522,7 +526,7 @@ var EX_NUME={
   bw_pike_pushup:['Flotări cu șoldurile sus','pike push-up'],bw_pike_genunchi:['Flotări cu șoldurile sus, pe genunchi','pike push-up'],
   gym_pec_deck:['Fluturări la aparat','pec deck'],db_skull_crusher:['Extensii triceps din culcat','skull crusher'],
   cable_pushdown:['Extensii triceps la cablu','pushdown'],bw_flotari_inguste:['Flotări cu palmele apropiate','diamond push-up'],
-  bw_dips_banca:['Flotări inverse pe scaun','bench dips'],db_goblet:['Genuflexiuni cu ganteră','goblet squat'],
+  bw_dips_banca:['Flotări inverse pe scaun','bench dips'],db_goblet:['Genuflexiuni cu ganteră','goblet squat'],db_goblet_scaun:['Pe scaun și sus, cu ganteră','dumbbell box squat'],
   gym_squat_bara:['Genuflexiuni cu bara','back squat'],gym_leg_press:['Presă pentru picioare','leg press'],
   db_sumo:['Genuflexiuni sumo','sumo squat'],bw_squat:['Genuflexiuni','bodyweight squat'],
   bw_bulgarian:['Genuflexiuni bulgărești','bulgarian split squat'],bara_deadlift:['Îndreptări cu bara','deadlift'],
@@ -602,7 +606,7 @@ var EX_RO={bw_plank:'stai sprijinit pe antebrațe, drept',bw_superman:'ridici br
 // gantere are). Mică intenționat: cu ea ies ușor repetările, iar „Cum a fost setul?” o urcă de la un set la altul.
 var START_KG={
   db_impins_inclinat:7,db_impins_orizontal:8,db_impins_deasupra:5,db_impins_picioare:5,db_ridicari_laterale:3,
-  db_fluturari:4,db_fluturari_plat:4,db_extensii_triceps:6,db_skull_crusher:4,db_goblet:10,db_sumo:12,db_rdl:10,
+  db_fluturari:4,db_fluturari_plat:4,db_extensii_triceps:6,db_skull_crusher:4,db_goblet:10,db_goblet_scaun:8,db_sumo:12,db_rdl:10,
   db_hip_thrust:14,db_step_back:5,db_calf:10,db_ramat_sprijinit:8,db_ramat_un_brat:10,db_pullover:8,
   db_reverse_fly:3,db_reverse_fly_banca:3,db_incline_curl:5,db_flexii_alternante:6,db_hammer:6,db_abdomene:4,
   db_suitcase_carry:12,
@@ -613,7 +617,7 @@ var START_KG={
 };
 // v228: ce mai cere din casă un exercițiu „fără echipament” (scaun = canapea sau scaun solid; textele: CASA_TXT din index.html)
 var HOME_PROP={
-  bw_flotari_banca:['scaun'],bw_flotari_declinate:['scaun'],bw_dips_banca:['scaun'],bw_squat_scaun:['scaun'],bw_rdl_un_picior:['scaun'],bw_bulgarian:['scaun'],
+  bw_flotari_banca:['scaun'],bw_flotari_declinate:['scaun'],bw_dips_banca:['scaun'],bw_squat_scaun:['scaun'],db_goblet_scaun:['scaun'],bw_rdl_un_picior:['scaun'],bw_bulgarian:['scaun'],
   bw_hip_thrust:['scaun'],bw_hip_thrust_un_picior:['scaun'],bw_row_masa:['masa'],bw_row_masa_genunchi:['masa'],bw_row_supinat:['masa'],
   el_tras_sus:['usa'],el_antirot:['usa'],ch_ramat:['usa'],ch_flotari:['usa'],ch_squat:['usa'],ch_leg_curl:['usa'],
   ch_biceps:['usa'],ch_fata:['usa'],
@@ -699,13 +703,36 @@ var MORNING_EASY_SWAP={
 // dimineață, nu în antrenament: nu lungește nimic din ce se face cu greutăți.
 var BALANCE_AGE=60;
 var MORNING_BALANCE={id:'morn_echilibru',name:'Stat într-un picior',target:'30 sec/picior'};
+// Limitările corpului („Ce nu poți face”) țin și dimineața: ce iese → ce intră în loc (null = iese fără înlocuitor)
+var MB={hinge:{id:'morn_hip_hinge',name:'Hip hinge (fără greutate)',target:'3×10 rep'},umeri:{id:'morn_mob_umeri',name:'Mobilitate umeri',target:'5 min'},
+  perete:{id:'morn_flotari_lente',name:'Flotări la perete',target:'3×8–10'},pereteIng:{id:'morn_flotari_inguste',name:'Flotări înguste la perete',target:'2×10 rep'},
+  bug:{id:'morn_dead_bug',name:'Dead bug',target:'2×10/parte'},picior:{id:'morn_echilibru',name:'Stat într-un picior',target:'30 sec/picior'},plank:{id:'morn_plank',name:'Plank',target:'2×30 sec'}};
+var MORNING_LIMIT={
+  genunchi:{morn_fandari:MB.hinge,morn_flotari_lente:MB.perete,morn_flotari_inguste:MB.pereteIng,morn_pike_pushup:null},
+  spate:{morn_superman:MB.bug},
+  umar:{morn_pike_pushup:null},
+  incheietura:{morn_flotari_lente:MB.plank,morn_flotari_inguste:MB.bug,morn_pike_pushup:null,morn_scapular:null,morn_mob_toracic:MB.umeri},
+  jos:{morn_flotari_lente:MB.perete,morn_flotari_inguste:MB.pereteIng,morn_pike_pushup:null,morn_glute_bridge:MB.hinge,morn_plank:MB.picior,morn_dead_bug:MB.picior,morn_plank_lateral:MB.picior,
+    morn_superman:MB.hinge,morn_scapular:null,morn_mob_toracic:MB.umeri,morn_mob_articulatii:MB.umeri,morn_stretch_full:{id:'morn_stretch_full',name:'Întinderi din picioare',target:'5 min'}}
+};
+function morningLimited(list,limits){
+  Motor.LIMIT_KEYS.filter(function(k){return (limits||[]).indexOf(k)>=0;}).forEach(function(k){
+    var M=MORNING_LIMIT[k];
+    list=list.map(function(it){
+      if(!Object.prototype.hasOwnProperty.call(M,it.id))return it;
+      var n=M[it.id];return n?{id:n.id,name:n.name,target:n.target}:null;
+    }).filter(function(it,i,a){return it&&a.findIndex(function(y){return y&&y.id===it.id;})===i;});
+  });
+  return list;
+}
 function morningFor(type,profile){
   var t=MORNING_TEMPLATES[type]||MORNING_TEMPLATES.full,list=t.list;
   if(profile.experience==='incepator')list=list.map(function(it){
     var sw=MORNING_EASY_SWAP[it.id];
     return sw?{id:it.id,name:sw.name,target:sw.target}:it;
   });
-  if(+profile.age>=BALANCE_AGE)list=list.concat([{id:MORNING_BALANCE.id,name:MORNING_BALANCE.name,target:MORNING_BALANCE.target}]);
+  if((profile.limits||[]).length)list=morningLimited(list,profile.limits);
+  if(+profile.age>=BALANCE_AGE&&!list.some(function(it){return it.id===MORNING_BALANCE.id;}))list=list.concat([{id:MORNING_BALANCE.id,name:MORNING_BALANCE.name,target:MORNING_BALANCE.target}]);
   if(list===t.list)return t;
   return {label:t.label,sub:t.sub,duration:t.duration,list:list};
 }
@@ -759,6 +786,7 @@ function poolFor(profile){
     for(var i=0;i<ex.equipment.length;i++){
       if(avail.indexOf(ex.equipment[i])<0)return false;
     }
+    if((profile.avoid||[]).indexOf(ex.id)>=0)return false; // exercițiul care îl doare pe om
     if(ex.gymOnly&&profile.equipment!=='gym')return false;
     if(profile.experience==='incepator'&&ex.level>1)return false;
     if(profile.experience==='incepator'&&ex.risky)return false;
@@ -772,6 +800,7 @@ function poolFor(profile){
     if(ex.onlyBar&&!onlyBar(avail))return false;
     if(kbTooHeavy(ex,profile))return false;
     // ridicările de pe scaun: de la 60 de ani la începători, sau la oricine are genunchi sensibili
+    if(ex.kneeOnly&&(profile.limits||[]).indexOf('genunchi')<0)return false;
     if(ex.from60)return (profile.limits||[]).indexOf('genunchi')>=0||(easyFirst(profile)&&+profile.age>=SENIOR_AGE);
     if(ex.easyOnly&&!easyFirst(profile))return false;
     return true;
@@ -782,7 +811,7 @@ function needsIncline(ex){var b=ex&&ex.ghid&&ex.ghid.banca;return !!b&&!/^plată
 // v222: EXERCIȚIUL PE MĂSURA TA. Fără greutăți nu poți pune mai puțin pe bară, deci o flotare clasică e prea grea pentru
 // mulți începători chiar din prima zi. Cine începe primește varianta ușoară (`regressionOf`) oriunde ar fi primit-o pe cea
 // întreagă; mai greu se trece dintr-o atingere, când îi iese (STEP_UP + Coach.variantStep).
-var SENIOR_AGE=60,SENIOR_SKIP=['gym_squat_bara','bw_pike_pushup'];
+var SENIOR_AGE=60,SENIOR_SKIP=['gym_squat_bara','bw_pike_pushup','bw_dips_banca','pr_dips'];
 function easyFirst(profile){return profile.experience==='incepator';}
 function easierInstead(ex,candidates){
   if(!ex||ex.equipment.length)return ex;
@@ -983,6 +1012,12 @@ function buildChecklist(profile,nutrition){
              days:2..6, goal:'fit'|'slabit'|'recomp'|'masa',
              morningRoutine:bool}
    ─────────────────────────────────────────────────────────────── */
+// Ziua de mers: două seturi de trunchi, cât permit limitările (cine nu poate sta pe jos are doar mersul)
+function recoveryList(limits){
+  if(limits.indexOf('jos')>=0)return [];
+  if(limits.indexOf('incheietura')>=0)return [{star:false,name:'Dead bug',sets:2,target:'10/parte'}];
+  return [{star:false,name:'Plank + Dead bug',sets:2,target:'30 sec + 10/parte'}];
+}
 function generateProgram(profile){
   var errors=[];
   if(!profile||typeof profile!=='object')return {errors:['profil lipsă']};
@@ -1001,7 +1036,7 @@ function generateProgram(profile){
   var limits=Motor.limitsClean(profile.limits),kit=availOf(profile);
   var o={days:profile.days,goal:profile.goal,exp:profile.experience,limits:limits,minutes:+profile.minutes||0,
     loaded:kit.some(function(k){return ['gantere','kettlebell','bara','cablu','aparate'].indexOf(k)>=0;}),
-    clash:function(x,week,day){return isRegressionConflict(x,day)||twinUsed(x,week);},
+    clash:function(x,week,day){return isRegressionConflict(x,day)||twinUsed(x,week)||(x.kneeOnly&&day.indexOf('bw_squat_scaun')>=0)||(x.id==='bw_squat_scaun'&&day.indexOf('db_goblet_scaun')>=0);},
     // începătorul primește varianta ușoară a exercițiilor fără greutate (v222), dacă o poate face
     // exercițiul întreg nu se dă unui începător nici când varianta ușoară nu se poate (limitări) sau e deja în săptămână
     tooHard:easyFirst(profile)?function(x){return !x.equipment.length&&EXERCISE_DB.some(function(y){return y.easyOnly&&y.regressionOf===x.id;});}:null,
@@ -1011,9 +1046,7 @@ function generateProgram(profile){
   var keys=DAY_KEYS[profile.days],rest=REST_KEYS[profile.days];
   rest.forEach(function(k,i){
     var last=i===rest.length-1;
-    exercises[k]={label:last?'Recovery + Mobilitate':'Recovery — Pași + Core',icon:last?'🧘':'🚶',duration:'Ușor',list:[
-      {star:false,name:'Plank + Dead bug',sets:2,target:'30 sec + 10/parte'}
-    ]};
+    exercises[k]={label:last?'Recovery + Mobilitate':'Recovery — Pași + Core',icon:last?'🧘':'🚶',duration:'Ușor',list:recoveryList(limits)};
     morningRoutines[k]=morningFor('recovery',profile);
   });
   week.forEach(function(d,i){
@@ -1083,7 +1116,7 @@ var LOAD_REL={
   // triceps
   gym_overhead_cablu:1,db_extensii_triceps:0.8,db_skull_crusher:0.4,cable_pushdown:1.2,
   // genuflexiuni
-  gym_squat_bara:1,db_goblet:0.35,db_sumo:0.35,gym_leg_press:1.8,gym_leg_extension:0.5,
+  gym_squat_bara:1,db_goblet:0.35,db_goblet_scaun:0.33,db_sumo:0.35,gym_leg_press:1.8,gym_leg_extension:0.5,
   // îndreptări / ischio
   bara_deadlift:1,db_rdl:0.35,gym_leg_curl:0.35,
   // hip thrust

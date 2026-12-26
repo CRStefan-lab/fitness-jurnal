@@ -507,7 +507,7 @@ console.log('\n▸ v175 — auditul: tras de sus + ramat, fără dubluri, spatel
   all('bench','cu bancă, nimic din mișcările „fără bancă”');all('fam','măsura de sănătate: cel puțin 4 seturi la împins, tras și picioare');
   all('use','cine are o greutate în casă o folosește');all('heavy','un kettlebell greu nu ajunge la mișcările mici');
   var nou=G.EXERCISE_DB.filter(function(e){return (e.noBench||e.onlyBar||e.equipment.some(function(k){return k==='kettlebell'||NOI.indexOf(k)>=0;}))&&!e.equipment.some(function(k){return k==='cablu';})&&!used[e.id];}).map(function(e){return e.id;});
-  assert(nou.join()==='kb_triceps,el_laterale,el_biceps,mg_extensii,md_rotiri','fiecare exercițiu nou ajunge în vreun program; câteva se aleg doar din Plan ('+nou.join(', ')+')');
+  assert(nou.join()==='kb_triceps,el_biceps,mg_extensii,md_rotiri','fiecare exercițiu nou ajunge în vreun program; câteva se aleg doar din Plan ('+nou.join(', ')+')');
   assert(G.availOf({equipment:'home_min',hasBara:true}).join()==='gantere,banca,bara'&&G.availOf({equipment:'bodyweight'}).join()===''&&G.availOf({equipment:'gym',home:['kettlebell']}).indexOf('aparate')>=0,'fără lista bifată rămâne regula veche; la sală lista nu contează');
   // programele fără lista bifată nu primesc nimic nou
   var leak=[];[['bodyweight',false],['home_min',false],['home_min',true],['gym',false]].forEach(function(q){G.allowedDays(q[0]).forEach(function(d){['incepator','intermediar'].forEach(function(xp){
